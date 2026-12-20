@@ -42,6 +42,8 @@ export const pct = (w: number) => `${Math.round(w * 100)}%`
 export const signed = (v: number, digits = 2) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(digits)}`
 
 export interface Push {
+  /** token id: the only unique key, several ids can decode to the same text */
+  id: number
   text: string
   raw: string
   value: number
@@ -56,7 +58,7 @@ export function labels(raws: string[]): string[] {
 function pushes(p: Payload, ids: number[], values: number[], factor: number): Push[] {
   const raws = ids.map((id) => tok(p, id))
   const texts = labels(raws)
-  return raws.map((raw, k) => ({ text: texts[k], raw, value: values[k] * factor }))
+  return raws.map((raw, k) => ({ id: ids[k], text: texts[k], raw, value: values[k] * factor }))
 }
 
 /** What one source token pushes at the looking position: stored push x attention / final-norm scale. */

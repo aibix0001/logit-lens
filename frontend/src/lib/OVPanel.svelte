@@ -62,18 +62,18 @@
     <div class="cols">
       <div class="col">
         <h4 class="up">Pushed up</h4>
-        {#each push.up as u (u.raw)}
+        {#each push.up as u (u.id)}
           <div class="item">
-            <div class="line mono small"><span title={exact(u.raw)}>{u.text}</span><span class="up">{signed(u.value)}</span></div>
+            <div class="line mono small"><span title={`${exact(u.raw)} · token ${u.id}`}>{u.text}</span><span class="up">{signed(u.value)}</span></div>
             <div class="bar" style={`width:${bar(u.value)};background:var(--up)`}></div>
           </div>
         {/each}
       </div>
       <div class="col">
         <h4 class="down">Pushed down</h4>
-        {#each push.down as d (d.raw)}
+        {#each push.down as d (d.id)}
           <div class="item">
-            <div class="line mono small"><span title={exact(d.raw)}>{d.text}</span><span class="down">{signed(d.value)}</span></div>
+            <div class="line mono small"><span title={`${exact(d.raw)} · token ${d.id}`}>{d.text}</span><span class="down">{signed(d.value)}</span></div>
             <div class="bar" style={`width:${bar(d.value)};background:var(--down)`}></div>
           </div>
         {/each}

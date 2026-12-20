@@ -12,10 +12,14 @@ from pydantic import BaseModel
 
 from lens import classify
 from lens.config import Settings, load_thresholds
-from lens.engine import Engine, PromptTooLong, Run
+from lens.engine import Engine, PromptTooLong
 from lens.lenses import IdentityTranslator, load_tuned_translator
 from lens.model import LensModel
 from lens.payload import build_payload
+
+
+# Refused before tokenising. Far above any prompt that fits the token limit.
+MAX_PROMPT_CHARS = 20_000
 
 
 class RunRequest(BaseModel):
@@ -36,7 +40,7 @@ class State:
         )
         self.heads = classify.head_table(self.scores, self.thresholds)
         self.forward_passes = 0
-        self._runs: OrderedDict[str, tuple[Run, dict]] = OrderedDict()
+        self._runs: OrderedDict[str, dict] = OrderedDict()
         self._lock = threading.Lock()
 
     def run(self, prompt: str) -> dict:
@@ -44,13 +48,13 @@ class State:
         with self._lock:
             if prompt in self._runs:
                 self._runs.move_to_end(prompt)
-                return self._runs[prompt][1]
+                return self._runs[prompt]
             run = self.engine.run(prompt)
             self.forward_passes += 1
             payload = build_payload(
                 self.engine, run, self.translators, self.settings.push_top_k, self.settings.lens_top_k
             )
-            self._runs[prompt] = (run, payload)
+            self._runs[prompt] = payload
             while len(self._runs) > self.settings.run_cache_size:
                 self._runs.popitem(last=False)
             return payload
@@ -93,6 +97,8 @@ def create_app(settings: Settings, state: State | None = None) -> FastAPI:
     def run(request: RunRequest) -> dict:
         if not request.prompt:
             raise HTTPException(status_code=422, detail="prompt is empty")
+        if len(request.prompt) > MAX_PROMPT_CHARS:
+            raise HTTPException(status_code=422, detail=f"prompt is longer than {MAX_PROMPT_CHARS} characters")
         try:
             return state.run(request.prompt)
         except PromptTooLong as exc:

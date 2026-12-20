@@ -5,7 +5,7 @@ status: active
 created: 2026-12-20
 updated: 2026-12-20
 related_issues: ["#1"]
-related_mrs: []
+related_mrs: ["!1"]
 ---
 
 ## Overview
@@ -26,8 +26,10 @@ uv run python -m lens ioi-report    # table: IOI paper against Lens
 ## Configuration
 
 `config/thresholds.toml`: `order` (first matching class wins), one table of bounds
-per class (`<score>_min`, `<score>_max`), and display thresholds. Changing a
-threshold needs a server restart, not a new measurement.
+per class (`<score>_min`, `<score>_max`), and display thresholds. A changed
+threshold takes effect at the next server start without a new measurement. The
+exception is a name-mover bound that changes the set of name movers: path
+patching depends on that set, so the scores are measured again.
 
 | Class | Bounds |
 |---|---|

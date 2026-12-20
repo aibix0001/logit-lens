@@ -23,7 +23,7 @@
       <p>{concept.definition}</p>
     </div>
     <div class="refs">
-      {#each concept.references as r (r.url)}
+      {#each concept.references as r, i (i)}
         <div class="ref">
           <span class="paper">{r.paper}</span>
           <span class="muted small">

@@ -6,6 +6,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "torch==2.14.1",
     "transformer-lens==4.5.0",
+    "huggingface-hub",
     "fastapi>=0.115",
     "uvicorn>=0.30",
 ]

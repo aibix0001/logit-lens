@@ -474,6 +474,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "fastapi" },
+    { name = "huggingface-hub" },
     { name = "torch" },
     { name = "transformer-lens" },
     { name = "uvicorn" },
@@ -488,6 +489,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
+    { name = "huggingface-hub" },
     { name = "torch", specifier = "==2.14.1", index = "https://download.pytorch.org/whl/cu130" },
     { name = "transformer-lens", specifier = "==4.5.0" },
     { name = "uvicorn", specifier = ">=0.30" },

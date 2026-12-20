@@ -105,6 +105,7 @@ def test_lens_last_layer_is_the_final_answer(payload):
 def test_bad_prompts_are_rejected(client, settings):
     assert client.post("/api/run", json={"prompt": ""}).status_code == 422
     assert client.post("/api/run", json={"prompt": "word " * (settings.max_tokens + 5)}).status_code == 422
+    assert client.post("/api/run", json={"prompt": "a" * 20_001}).status_code == 422
 
 
 def test_concepts_endpoint(client):
