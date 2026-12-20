@@ -14,6 +14,7 @@
   )
   const unclassified = $derived(meta.heads.flat().filter((h) => h.class === null).length)
   const selected = $derived(meta.heads[app.layer][app.head])
+  const layers = $derived(meta.heads.map((_, l) => l).reverse()) // top row = last layer, as in the lens view
 
   // Bounds of the selected head's class, to mark the scores that decided it.
   const rule = $derived(selected.class ? meta.thresholds.classes[selected.class] : {})
@@ -35,8 +36,8 @@
       <Help topic={selected.class ? CLASS_INFO[selected.class].concept : 'composition'} />
     </div>
     <p class="muted small">
-      Classified automatically from scores on synthetic prompts. Thresholds are in config/thresholds.toml. Click a
-      head.
+      Classified automatically from scores on synthetic prompts. Thresholds are in config/thresholds.toml. Top row
+      is the last layer. Click a head.
     </p>
   </div>
 
@@ -47,10 +48,10 @@
         <span class="label mono">H{h}</span>
       {/each}
     </div>
-    {#each meta.heads as heads, l (l)}
+    {#each layers as l (l)}
       <div class="row" style={`grid-template-columns:28px repeat(${meta.model.n_heads},minmax(0,1fr))`}>
         <span class="label mono left">L{l}</span>
-        {#each heads as info, h (h)}
+        {#each meta.heads[l] as info, h (h)}
           <button
             type="button"
             class={['cell mono', { selected: l === app.layer && h === app.head }]}
