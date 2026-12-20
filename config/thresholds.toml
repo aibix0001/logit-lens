@@ -1,0 +1,40 @@
+# Head classification thresholds. A head gets a class when every bound of that
+# class holds: "<score>_min" means score >= value, "<score>_max" means score <= value.
+# If several classes match, the first one in `order` wins. No match = unclassified.
+# Score definitions: lens/classify.py, SCORE_INFO.
+
+order = [
+    "name_mover",
+    "negative_name_mover",
+    "s_inhibition",
+    "induction",
+    "duplicate_token",
+    "previous_token",
+]
+
+[classes.name_mover]
+io_attention_min = 0.25
+logit_diff_direct_min = 0.4
+
+[classes.negative_name_mover]
+io_attention_min = 0.25
+logit_diff_direct_max = -0.4
+
+[classes.s_inhibition]
+s_inhibition_patch_max = -0.02
+
+[classes.induction]
+prefix_matching_min = 0.5
+copying_min = 0.1
+
+[classes.duplicate_token]
+duplicate_token_attention_min = 0.1
+
+[classes.previous_token]
+prev_token_attention_min = 0.4
+
+[display]
+# A direct effect is called "small" when no token's logit moves by more than this.
+small_direct_effect = 0.5
+# Sources with less attention than this get no arc and no push tag.
+min_arc_attention = 0.03

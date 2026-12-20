@@ -1,0 +1,420 @@
+{
+  "concepts": [
+    {
+      "id": "residual_stream",
+      "term": "Residual stream",
+      "summary": "The running sum of everything the layers have written at one token position.",
+      "definition": "Each position carries one vector through the model. Every attention head and MLP reads from it and adds its output to it. The vector after a layer is the sum of the embeddings and all outputs so far.",
+      "references": [
+        {
+          "paper": "A Mathematical Framework for Transformer Circuits",
+          "organisation": "Anthropic",
+          "year": 2021,
+          "anthropic": true,
+          "section": "Virtual Weights and the Residual Stream as a Communication Channel",
+          "covers": "Describes the residual stream as the sum of all earlier outputs and as the channel through which layers communicate.",
+          "url": "https://transformer-circuits.pub/2021/framework/index.html#residual-comms"
+        }
+      ]
+    },
+    {
+      "id": "attention_pattern",
+      "term": "Attention pattern",
+      "summary": "How one head spreads its attention from each token over the tokens so far.",
+      "definition": "From each position, a head gives a weight to every token up to that position. The weights of one position add up to 1. The arcs and the heatmap show these weights for your prompt.",
+      "references": [
+        {
+          "paper": "A Mathematical Framework for Transformer Circuits",
+          "organisation": "Anthropic",
+          "year": 2021,
+          "anthropic": true,
+          "section": "Attention Heads as Information Movement",
+          "covers": "Shows that a head moves information between positions, and that where it reads from is separate from what it moves.",
+          "url": "https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-as-movement"
+        }
+      ]
+    },
+    {
+      "id": "qk_circuit",
+      "term": "QK circuit",
+      "summary": "The part of a head that decides where it looks.",
+      "definition": "The query and key weights together give a score for every pair of looking token and token looked at. The scores become the attention pattern. The paper defines the QK circuit as a weight matrix of an attention-only model; this tool shows its result on your prompt, the attention pattern.",
+      "references": [
+        {
+          "paper": "A Mathematical Framework for Transformer Circuits",
+          "organisation": "Anthropic",
+          "year": 2021,
+          "anthropic": true,
+          "section": "Splitting Attention Head terms into Query-Key and Output-Value Circuits",
+          "covers": "Defines the QK circuit as the matrix that gives the attention score for each query and key token.",
+          "url": "https://transformer-circuits.pub/2021/framework/index.html#splitting-attention-head-terms-into-circuits"
+        }
+      ]
+    },
+    {
+      "id": "ov_circuit",
+      "term": "OV circuit",
+      "summary": "The part of a head that decides what an attended token writes.",
+      "definition": "The value and output weights together turn the residual stream at a source token into the vector the head adds at the looking position. The paper defines the OV circuit as a weight matrix of an attention-only model; this tool applies the same map to the real residual stream of your prompt.",
+      "references": [
+        {
+          "paper": "A Mathematical Framework for Transformer Circuits",
+          "organisation": "Anthropic",
+          "year": 2021,
+          "anthropic": true,
+          "section": "Splitting Attention Head terms into Query-Key and Output-Value Circuits",
+          "covers": "Defines the OV circuit as the matrix that says how attending to a token changes the output logits.",
+          "url": "https://transformer-circuits.pub/2021/framework/index.html#splitting-attention-head-terms-into-circuits"
+        }
+      ]
+    },
+    {
+      "id": "direct_logit_effect",
+      "term": "Direct logit effect",
+      "summary": "How much one component changes each output token's logit by itself, without going through later layers.",
+      "definition": "A component's output is passed through the final norm and the unembedding. The final norm is not linear, so its scale is fixed to the value from the real forward pass. Then the effects of all components add up to the logits. Values are shown relative to the average over all tokens.",
+      "references": [
+        {
+          "paper": "A Mathematical Framework for Transformer Circuits",
+          "organisation": "Anthropic",
+          "year": 2021,
+          "anthropic": true,
+          "section": "The Path Expansion Trick",
+          "covers": "Rewrites a model as a sum of end-to-end paths to the logits: the direct path plus one term per attention head.",
+          "url": "https://transformer-circuits.pub/2021/framework/index.html#onel-path-expansion"
+        },
+        {
+          "paper": "A Mathematical Framework for Transformer Circuits",
+          "organisation": "Anthropic",
+          "year": 2021,
+          "anthropic": true,
+          "section": "Handling Layer Normalization",
+          "covers": "Explains that layer normalization is linear apart from one scaling per vector, and how to treat that scaling.",
+          "url": "https://transformer-circuits.pub/2021/framework/index.html#handling-layer-normalization"
+        }
+      ]
+    },
+    {
+      "id": "composition",
+      "term": "Composition",
+      "summary": "A later head using what an earlier head wrote.",
+      "definition": "A head can read the output of an earlier head through its query, its key or its value. Query and key composition change where the later head looks. Value composition changes what it moves. A head with a small direct effect often works this way.",
+      "references": [
+        {
+          "paper": "A Mathematical Framework for Transformer Circuits",
+          "organisation": "Anthropic",
+          "year": 2021,
+          "anthropic": true,
+          "section": "Three Kinds of Composition",
+          "covers": "Names Q-, K- and V-composition: a later head reads a subspace that an earlier head wrote to.",
+          "url": "https://transformer-circuits.pub/2021/framework/index.html#three-kinds-of-composition"
+        }
+      ]
+    },
+    {
+      "id": "induction_head",
+      "term": "Induction head",
+      "summary": "A head that finds an earlier copy of the current token and predicts the token that followed it.",
+      "definition": "On a sequence like A B ... A, the head attends from the second A to B and raises the logit of B. This tool calls a head an induction head when its prefix-matching score and its copying score on repeated random tokens pass the thresholds.",
+      "references": [
+        {
+          "paper": "In-context Learning and Induction Heads",
+          "organisation": "Anthropic",
+          "year": 2022,
+          "anthropic": true,
+          "section": "Induction Heads",
+          "covers": "Defines an induction head by two properties on repeated random tokens: prefix matching and copying.",
+          "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#definition-of-induction-heads"
+        },
+        {
+          "paper": "A Mathematical Framework for Transformer Circuits",
+          "organisation": "Anthropic",
+          "year": 2021,
+          "anthropic": true,
+          "section": "Induction Heads",
+          "covers": "Introduces induction heads in two-layer attention-only models and explains them through composition.",
+          "url": "https://transformer-circuits.pub/2021/framework/index.html#induction-heads"
+        },
+        {
+          "paper": "Circuits Updates - July 2025",
+          "organisation": "Anthropic",
+          "year": 2025,
+          "anthropic": true,
+          "section": "Revisiting A Mathematical Framework with the Language of Features",
+          "covers": "Describes copy heads, previous token heads and the induction head again, in terms of features.",
+          "url": "https://transformer-circuits.pub/2025/july-update/index.html#math"
+        },
+        {
+          "paper": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+          "organisation": "Redwood Research and UC Berkeley",
+          "year": 2022,
+          "anthropic": false,
+          "section": "Appendix H Validation of the induction mechanism on sequences of random tokens",
+          "covers": "Measures previous-token and induction scores of GPT-2 small heads on repeated random tokens.",
+          "url": "https://arxiv.org/html/2211.00593v1#A8"
+        }
+      ]
+    },
+    {
+      "id": "prefix_matching",
+      "term": "Prefix matching",
+      "summary": "Attending to the token that came after an earlier copy of the current token.",
+      "definition": "The attention side of an induction head. The score is the mean attention from a repeated token to the token after its earlier copy, measured on random tokens repeated twice.",
+      "references": [
+        {
+          "paper": "In-context Learning and Induction Heads",
+          "organisation": "Anthropic",
+          "year": 2022,
+          "anthropic": true,
+          "section": "Induction Heads",
+          "covers": "Defines an induction head by two properties on repeated random tokens: prefix matching and copying.",
+          "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#definition-of-induction-heads"
+        },
+        {
+          "paper": "In-context Learning and Induction Heads",
+          "organisation": "Anthropic",
+          "year": 2022,
+          "anthropic": true,
+          "section": "(3) Head activation evaluators",
+          "covers": "Gives the procedure for the copying, prefix matching and previous-token scores of a head.",
+          "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#head-activation-evaluators"
+        },
+        {
+          "paper": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+          "organisation": "Redwood Research and UC Berkeley",
+          "year": 2022,
+          "anthropic": false,
+          "section": "Appendix H Validation of the induction mechanism on sequences of random tokens",
+          "covers": "Measures previous-token and induction scores of GPT-2 small heads on repeated random tokens.",
+          "url": "https://arxiv.org/html/2211.00593v1#A8"
+        }
+      ]
+    },
+    {
+      "id": "copying",
+      "term": "Copying",
+      "summary": "Raising the logit of the token the head attends to.",
+      "definition": "The output side of an induction head. The score here is the mean direct logit push on the token after the earlier copy, which is the correct next token, measured on random tokens repeated twice. This follows the check in the IOI paper; the Anthropic paper uses a ratio-based score.",
+      "references": [
+        {
+          "paper": "In-context Learning and Induction Heads",
+          "organisation": "Anthropic",
+          "year": 2022,
+          "anthropic": true,
+          "section": "Induction Heads",
+          "covers": "Defines an induction head by two properties on repeated random tokens: prefix matching and copying.",
+          "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#definition-of-induction-heads"
+        },
+        {
+          "paper": "In-context Learning and Induction Heads",
+          "organisation": "Anthropic",
+          "year": 2022,
+          "anthropic": true,
+          "section": "(3) Head activation evaluators",
+          "covers": "Gives the procedure for the copying, prefix matching and previous-token scores of a head.",
+          "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#head-activation-evaluators"
+        },
+        {
+          "paper": "A Mathematical Framework for Transformer Circuits",
+          "organisation": "Anthropic",
+          "year": 2021,
+          "anthropic": true,
+          "section": "Detecting Copying Behavior",
+          "covers": "Discusses how to tell from the OV matrix that a head copies, that is, makes a token raise its own probability.",
+          "url": "https://transformer-circuits.pub/2021/framework/index.html#copying-matrix"
+        },
+        {
+          "paper": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+          "organisation": "Redwood Research and UC Berkeley",
+          "year": 2022,
+          "anthropic": false,
+          "section": "Appendix H Validation of the induction mechanism on sequences of random tokens",
+          "covers": "Measures previous-token and induction scores of GPT-2 small heads on repeated random tokens.",
+          "url": "https://arxiv.org/html/2211.00593v1#A8"
+        }
+      ]
+    },
+    {
+      "id": "previous_token_head",
+      "term": "Previous-token head",
+      "summary": "A head that attends to the token just before the current one.",
+      "definition": "It writes information about the previous token into the current position. Induction heads use this through key composition. The score is the mean attention from each token to the one before it.",
+      "references": [
+        {
+          "paper": "In-context Learning and Induction Heads",
+          "organisation": "Anthropic",
+          "year": 2022,
+          "anthropic": true,
+          "section": "(3) Head activation evaluators",
+          "covers": "Gives the procedure for the copying, prefix matching and previous-token scores of a head.",
+          "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#head-activation-evaluators"
+        },
+        {
+          "paper": "Circuits Updates - July 2025",
+          "organisation": "Anthropic",
+          "year": 2025,
+          "anthropic": true,
+          "section": "Revisiting A Mathematical Framework with the Language of Features",
+          "covers": "Describes copy heads, previous token heads and the induction head again, in terms of features.",
+          "url": "https://transformer-circuits.pub/2025/july-update/index.html#math"
+        },
+        {
+          "paper": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+          "organisation": "Redwood Research and UC Berkeley",
+          "year": 2022,
+          "anthropic": false,
+          "section": "Appendix D Identification of Previous Token Heads",
+          "covers": "Finds the previous token heads of GPT-2 small by path patching into the induction heads' keys.",
+          "url": "https://arxiv.org/html/2211.00593v1#A4"
+        },
+        {
+          "paper": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+          "organisation": "Redwood Research and UC Berkeley",
+          "year": 2022,
+          "anthropic": false,
+          "section": "Appendix H Validation of the induction mechanism on sequences of random tokens",
+          "covers": "Measures previous-token and induction scores of GPT-2 small heads on repeated random tokens.",
+          "url": "https://arxiv.org/html/2211.00593v1#A8"
+        }
+      ]
+    },
+    {
+      "id": "duplicate_token_head",
+      "term": "Duplicate-token head",
+      "summary": "A head that attends from a repeated token to its earlier copy.",
+      "definition": "It marks that the current token has appeared before. The score is the mean attention from a repeated token to its earlier copy, measured on random tokens repeated twice.",
+      "references": [
+        {
+          "paper": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+          "organisation": "Redwood Research and UC Berkeley",
+          "year": 2022,
+          "anthropic": false,
+          "section": "3.3 Which heads affect S-Inhibition values?",
+          "covers": "Finds heads that attend from the second subject token to the first and names them Duplicate Token Heads.",
+          "url": "https://arxiv.org/html/2211.00593v1#S3.SS3"
+        },
+        {
+          "paper": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+          "organisation": "Redwood Research and UC Berkeley",
+          "year": 2022,
+          "anthropic": false,
+          "section": "Appendix I Validation of Duplicate Token Heads",
+          "covers": "Defines the duplicate token score on repeated random tokens.",
+          "url": "https://arxiv.org/html/2211.00593v1#A9"
+        }
+      ]
+    },
+    {
+      "id": "name_mover",
+      "term": "Name mover",
+      "summary": "A late head that attends to a name and pushes that name as the next token.",
+      "definition": "On sentences like 'When Mary and John went to the store, John gave a drink to', it attends from the last position to the indirect object and raises its logit. The scores are the attention to the indirect object and the direct push on logit(indirect object) minus logit(subject).",
+      "references": [
+        {
+          "paper": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+          "organisation": "Redwood Research and UC Berkeley",
+          "year": 2022,
+          "anthropic": false,
+          "section": "3.1 Which heads directly affect the output? (Name Mover Heads)",
+          "covers": "Finds the heads that write the answer directly, by path patching to the logits, and shows that they copy the names they attend to.",
+          "url": "https://arxiv.org/html/2211.00593v1#S3.SS1"
+        }
+      ]
+    },
+    {
+      "id": "negative_name_mover",
+      "term": "Negative name mover",
+      "summary": "A late head that attends to a name and pushes that name down.",
+      "definition": "It behaves like a name mover with the sign flipped: it attends to the indirect object and lowers its logit. The scores are the same as for name movers.",
+      "references": [
+        {
+          "paper": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+          "organisation": "Redwood Research and UC Berkeley",
+          "year": 2022,
+          "anthropic": false,
+          "section": "3.1 Which heads directly affect the output? (Name Mover Heads)",
+          "covers": "Also describes the Negative Name Mover Heads, which write against the names they attend to.",
+          "url": "https://arxiv.org/html/2211.00593v1#S3.SS1"
+        }
+      ]
+    },
+    {
+      "id": "s_inhibition",
+      "term": "S-inhibition",
+      "summary": "A head that makes the name movers attend less to the repeated subject.",
+      "definition": "Its direct effect on the logits is small. It works through query composition: it changes the name movers' queries. The score is the relative change of the logit difference under path patching: the head's output on prompts with unrelated names is passed only into the name movers' queries.",
+      "references": [
+        {
+          "paper": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+          "organisation": "Redwood Research and UC Berkeley",
+          "year": 2022,
+          "anthropic": false,
+          "section": "3.2 Which heads affect the Name Mover Heads’ attention? (S-Inhibition Heads)",
+          "covers": "Finds the heads that change the name movers' queries, by path patching, and shows that they reduce attention to the subject.",
+          "url": "https://arxiv.org/html/2211.00593v1#S3.SS2"
+        },
+        {
+          "paper": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+          "organisation": "Redwood Research and UC Berkeley",
+          "year": 2022,
+          "anthropic": false,
+          "section": "Appendix B Path patching",
+          "covers": "Describes the path patching method step by step.",
+          "url": "https://arxiv.org/html/2211.00593v1#A2"
+        }
+      ]
+    },
+    {
+      "id": "logit_lens",
+      "term": "Logit lens",
+      "summary": "Reading a next-token prediction off the residual stream after any layer.",
+      "definition": "Take the residual stream after a layer, apply the model's final norm and unembedding, and read the result as a next-token distribution. No training is involved.",
+      "references": [
+        {
+          "paper": "A Mathematical Framework for Transformer Circuits",
+          "organisation": "Anthropic",
+          "year": 2021,
+          "anthropic": true,
+          "section": "The Logit Lens",
+          "covers": "Relates the framework to the logit lens, which applies the unembedding to earlier stages of the residual stream.",
+          "url": "https://transformer-circuits.pub/2021/framework/index.html#the-logit-lens"
+        },
+        {
+          "paper": "interpreting GPT: the logit lens",
+          "organisation": "nostalgebraist, on LessWrong",
+          "year": 2020,
+          "anthropic": false,
+          "section": "the logit lens",
+          "covers": "Introduces the idea: convert the hidden states in the middle of GPT-2 to vocabulary space and observe that the results make sense.",
+          "url": "https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens#the_logit_lens"
+        },
+        {
+          "paper": "Eliciting Latent Predictions from Transformers with the Tuned Lens",
+          "organisation": "EleutherAI, FAR AI and others",
+          "year": 2023,
+          "anthropic": false,
+          "section": "2 The Logit Lens",
+          "covers": "States the logit lens as a formula and reports where it is unreliable.",
+          "url": "https://arxiv.org/html/2303.08112v6#S2"
+        }
+      ]
+    },
+    {
+      "id": "tuned_lens",
+      "term": "Tuned lens",
+      "summary": "A logit lens with one learned affine map per layer applied first.",
+      "definition": "Each layer gets a translator, an affine map trained so that the decoded distribution matches the model's final output. The translated vector then goes through the final norm and unembedding as in the logit lens. This tool uses the pretrained GPT-2 translators published by the paper's authors.",
+      "references": [
+        {
+          "paper": "Eliciting Latent Predictions from Transformers with the Tuned Lens",
+          "organisation": "EleutherAI, FAR AI and others",
+          "year": 2023,
+          "anthropic": false,
+          "section": "3 The Tuned Lens",
+          "covers": "Defines the tuned lens: a learned affine translator per layer, trained to match the final output distribution.",
+          "url": "https://arxiv.org/html/2303.08112v6#S3"
+        }
+      ]
+    }
+  ]
+}

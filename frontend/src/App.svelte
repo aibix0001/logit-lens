@@ -1,0 +1,79 @@
+<script lang="ts">
+  import HeadGrid from './lib/HeadGrid.svelte'
+  import Heatmap from './lib/Heatmap.svelte'
+  import LensView from './lib/LensView.svelte'
+  import OVPanel from './lib/OVPanel.svelte'
+  import Papers from './lib/Papers.svelte'
+  import { app, init, run } from './lib/state.svelte'
+  import TokenStrip from './lib/TokenStrip.svelte'
+
+  init()
+
+  function submit(event: SubmitEvent) {
+    event.preventDefault()
+    run()
+  }
+</script>
+
+<header>
+  <h1>Lens</h1>
+  <nav>
+    <button class={{ on: app.view === 'heads' }} type="button" aria-pressed={app.view === 'heads'} onclick={() => (app.view = 'heads')}>Heads</button>
+    <button class={{ on: app.view === 'lens' }} type="button" aria-pressed={app.view === 'lens'} onclick={() => (app.view = 'lens')}>Logit lens</button>
+  </nav>
+  <button type="button" class={['papers', { on: app.helpOpen }]} aria-pressed={app.helpOpen} onclick={() => (app.helpOpen = !app.helpOpen)}>Papers</button>
+  <form onsubmit={submit}>
+    <label for="prompt" class="muted small">Prompt</label>
+    <input id="prompt" class="mono" bind:value={app.prompt} autocomplete="off" spellcheck="false" />
+    <button type="submit" class="run" disabled={app.loading || !app.prompt}>{app.loading ? 'Running…' : 'Run'}</button>
+  </form>
+  {#if app.meta}
+    <span class="muted small">
+      {app.meta.model.name} · {app.meta.model.n_layers} layers × {app.meta.model.n_heads} heads · width {app.meta.model.d_model}
+    </span>
+  {/if}
+</header>
+
+{#if app.error}
+  <p class="error" role="alert">{app.error}</p>
+{/if}
+
+{#if app.meta && app.payload}
+  {#if app.view === 'heads'}
+    <div class="strip"><TokenStrip p={app.payload} meta={app.meta} /></div>
+    <main>
+      <div class="a"><HeadGrid meta={app.meta} /></div>
+      <div class="b"><Heatmap p={app.payload} meta={app.meta} /></div>
+      <div class="c"><OVPanel p={app.payload} meta={app.meta} /></div>
+    </main>
+  {:else}
+    <LensView p={app.payload} meta={app.meta} />
+  {/if}
+{:else if !app.error}
+  <p class="muted loading">Loading the model's answer…</p>
+{/if}
+
+{#if app.helpOpen}
+  <Papers />
+{/if}
+
+<style>
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 18px; font-weight: 600; letter-spacing: 0.02em; }
+  nav { display: flex; gap: 4px; }
+  nav button { padding: 10px 14px; border: none; border-radius: 6px; background: transparent; color: var(--muted); }
+  nav button.on { background: var(--raised); color: var(--text); font-weight: 600; }
+  .papers { height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; background: transparent; font-weight: 600; }
+  .papers.on { background: var(--text); color: var(--bg); }
+  form { flex: 1 1 360px; min-width: 0; display: flex; gap: 8px; align-items: center; }
+  input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
+  .run { height: 40px; padding: 0 18px; background: var(--text); color: var(--bg); border: none; border-radius: 6px; font-weight: 600; }
+  .run:disabled { opacity: 0.6; cursor: default; }
+  .error { margin: 16px 24px 0; padding: 10px 12px; border: 1px solid var(--down); border-radius: 8px; }
+  .loading { padding: 24px; }
+  .strip { padding: 16px 24px 0; }
+  main { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px 24px 24px; align-items: flex-start; }
+  .a { flex: 1 1 360px; min-width: 0; }
+  .b { flex: 1.3 1 420px; min-width: 0; }
+  .c { flex: 1 1 320px; min-width: 0; }
+</style>
