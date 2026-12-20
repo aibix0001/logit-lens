@@ -6,7 +6,8 @@ screen comes from a real forward pass on your prompt. There is no sample data.
 - **Heads view**: where a head looks from a token (QK), and what each attended
   token pushes up or down in the output (OV), with automatic head classes.
 - **Lens view**: the top next-token prediction read off the residual stream after
-  every layer, with the logit lens or a pretrained tuned lens.
+  every layer, with the logit lens or a pretrained tuned lens. It can also decode
+  each layer's attention output and MLP output on their own, as logit pushes.
 - **Papers sidebar**: each concept with a short definition and a deep link to the
   paper section that explains it.
 

@@ -96,3 +96,13 @@ def test_hook_names_exist(model, run):
     with torch.no_grad():
         _, cache = model.bridge.run_with_cache(run.tokens[None], names_filter=hook_names(model.n_layers))
     assert set(hook_names(model.n_layers)) <= set(cache.keys())
+
+
+def test_attention_output_push_is_the_sum_of_its_heads(model, engine, run):
+    """Decoding a whole attention layer must agree with decoding its heads one by one:
+    the layer output is the sum of the head outputs plus the layer bias."""
+    for layer in range(model.n_layers):
+        heads = model.direct_logits(engine.head_outputs(run, layer), run.final_scale[:, None, :]).sum(1)
+        bias = model.direct_logits(model.b_O[layer], run.final_scale)
+        whole = model.direct_logits(run.attn_out[layer], run.final_scale)
+        assert torch.allclose(heads + bias, whole, atol=1e-3), layer

@@ -4,8 +4,8 @@ type: reference
 status: active
 created: 2026-12-20
 updated: 2026-12-20
-related_issues: ["#1"]
-related_mrs: ["!1"]
+related_issues: ["#1", "#2"]
+related_mrs: ["!1", "!2"]
 ---
 
 ## Overview
@@ -91,6 +91,26 @@ residual stream after layer `l` uses translator `l + 1`; the last layer has none
 model's output than the logit lens at every layer, and that the neighbouring
 indexing is worse.
 
+
+### Layer outputs are decoded as direct logit effects
+
+The lens view has a second switch: decode the residual stream (the two lenses
+above), or one layer's attention output or MLP output on its own. A layer output
+is one component of the residual stream, not the whole stream, so the lenses do
+not fit it: the final norm's scale belongs to the full stream, and the tuned lens
+was trained on the full stream. `build_payload` sends these vectors through the
+same map as the heads, `LensModel.direct_logits` with the scale of the real pass.
+The values are logit changes relative to the average token, not probabilities, and
+the lens switch is disabled in these modes.
+
+Both vectors were already in the cache (`hook_attn_out`, `hook_mlp_out`), so the
+switch needs no new forward pass.
+`tests/test_engine.py::test_attention_output_push_is_the_sum_of_its_heads` checks
+that the decoded attention output equals the sum of the layer's head pushes plus
+the push of the layer bias, and
+`tests/test_server.py::test_component_push_matches_the_engine` checks the payload
+against the engine.
+
 ### Front end
 
 Svelte 5 with Vite, built to `frontend/dist` and served by FastAPI. All backend
@@ -113,5 +133,5 @@ anchor equals the stored heading exactly. Run it after every edit of the file.
 | Route | Returns |
 |---|---|
 | `GET api/meta` | Model sizes from the config, lens names, classes, thresholds, score descriptions, per-head class and scores |
-| `POST api/run` `{prompt}` | Tokens, attention `[layer][head][from][to]`, final scale, push tables, both lenses, vocabulary for the ids used. 422 for an empty or too long prompt |
+| `POST api/run` `{prompt}` | Tokens, attention `[layer][head][from][to]`, final scale, push tables, both lenses, decoded attention and MLP outputs `components.{attn,mlp}`, vocabulary for the ids used. 422 for an empty or too long prompt |
 | `GET api/concepts` | The concept map |

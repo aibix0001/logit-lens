@@ -88,6 +88,24 @@ def test_payload_push_matches_the_engine(payload, engine, model):
     assert abs(payload["head_push"][layer]["up"][head][dst][0] - float(total.max())) < 2e-2
 
 
+def test_component_push_matches_the_engine(payload, engine, model):
+    """Attention-layer and MLP outputs are decoded as the direct logit effect of the cached vectors."""
+    run = engine.run(IOI_PROMPT)
+    L, T = model.n_layers, len(payload["token_ids"])
+    answer = torch.tensor(payload["answer_ids"], device=run.tokens.device)
+    for name, vec in (("attn", run.attn_out), ("mlp", run.mlp_out)):
+        expected = model.direct_logits(vec, run.final_scale)  # (L, T, vocab)
+        block = payload["components"][name]
+        for key, sign in (("up", 1), ("down", -1)):
+            ids = torch.tensor(block[f"{key}_ids"], device=expected.device)
+            values = torch.tensor(block[key], device=expected.device)
+            assert ids.shape[:2] == (L, T)
+            assert torch.allclose(expected.gather(-1, ids), values, atol=2e-3)
+            assert torch.equal(ids[..., 0], (sign * expected).argmax(-1))
+        on_answer = expected.gather(-1, answer[None, :, None].expand(L, -1, 1))[..., 0]
+        assert torch.allclose(on_answer, torch.tensor(block["answer"], device=expected.device), atol=2e-3)
+
+
 def test_name_mover_pushes_the_indirect_object(payload, model):
     dst = len(payload["token_ids"]) - 1
     top = payload["head_push"][9]["up_ids"][9][dst][0]
