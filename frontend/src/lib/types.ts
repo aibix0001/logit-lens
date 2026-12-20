@@ -22,6 +22,8 @@ export interface Block {
   mean: number[][]
   /** [layer][position][temperature], same order as Payload.temperatures */
   log_z: number[][][]
+  /** lenses only: the token that follows in the prompt, [layer][position]; no entry for the last position */
+  next?: number[][]
 }
 
 /** What the lens view decodes: the residual stream, or one layer output on its own. */

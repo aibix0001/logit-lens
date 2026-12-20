@@ -32,7 +32,14 @@ def _top(
     return block
 
 
-def _decoded(logits: torch.Tensor, answer: torch.Tensor, k: int, temperatures: list[float], down: bool) -> dict:
+def _decoded(
+    logits: torch.Tensor,
+    answer: torch.Tensor,
+    k: int,
+    temperatures: list[float],
+    down: bool,
+    following: torch.Tensor | None = None,
+) -> dict:
     """Logits (L, T, vocab) -> what the front end needs to show them under any function.
 
     The listed values are centred logits, x = logit - mean over the vocabulary. With
@@ -43,6 +50,9 @@ def _decoded(logits: torch.Tensor, answer: torch.Tensor, k: int, temperatures: l
 
     where log_z[t] is the log of the sum of exp(x / t) over the vocabulary. All of
     these keep the order of the tokens, so one list of ids serves every function.
+
+    `following` holds the token that follows each position in the prompt, (T - 1,).
+    With it the block also carries `next`: that token's centred logit, (L, T - 1).
     """
     mean = logits.mean(dim=-1, keepdim=True)
     x = logits - mean
@@ -51,6 +61,9 @@ def _decoded(logits: torch.Tensor, answer: torch.Tensor, k: int, temperatures: l
     block["answer"] = _round(x.gather(-1, answer[None, :, None].expand(x.shape[0], -1, 1))[..., 0], 4)
     block["mean"] = _round(mean[..., 0], 3)
     block["log_z"] = _round(torch.stack([(x / t).logsumexp(dim=-1) for t in temperatures], dim=-1), 4)
+    if following is not None:
+        index = following[None, :, None].expand(x.shape[0], -1, 1)
+        block["next"] = _round(x[:, :-1].gather(-1, index)[..., 0], 4)
     return block
 
 
@@ -93,7 +106,9 @@ def build_payload(
     lenses = {}
     for translator in translators:
         logits = lens_logits(m, translator, run.resid_post)  # (L, T, vocab)
-        lenses[translator.name] = _decoded(logits, answer, lens_top_k, temperatures, down=False)
+        lenses[translator.name] = _decoded(
+            logits, answer, lens_top_k, temperatures, down=False, following=run.tokens[1:]
+        )
 
     # Layer outputs decoded on their own. They are single components of the residual
     # stream, so they get the same map as the heads: the direct logit effect with the
@@ -112,7 +127,7 @@ def build_payload(
         "source_push": source_push,  # [layer]{...}[head][source][k]
         "answer_ids": answer.tolist(),
         "temperatures": temperatures,  # the last axis of every log_z
-        "lenses": lenses,  # {name}{...}[layer][position]([k])
+        "lenses": lenses,  # {name}{...}[layer][position]([k]); `next` has no last position
         "components": components,  # {attn, mlp}{...}[layer][position]([k])
     }
     ids: set[int] = set(payload["token_ids"])

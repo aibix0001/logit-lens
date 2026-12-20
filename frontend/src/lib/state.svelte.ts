@@ -14,14 +14,15 @@ export const app = $state({
   view: 'heads' as 'heads' | 'lens',
   layer: 0,
   head: 0,
+  // true until the user selects a head: the app then selects one for every new prompt
+  headAuto: true,
   dst: 0,
   src: 0,
   showPush: true,
   lens: 'logit',
   decode: 'resid' as Decode,
-  // the function shown: one choice for the residual stream, one for layer outputs
+  // the function shown for the residual stream; layer outputs are always shown as centred logits
   fnResid: 'prob' as Fn,
-  fnPart: 'centered' as Fn,
   temperature: 1,
   cellLayer: 0,
   cellPos: 0,
@@ -36,7 +37,9 @@ function pickSource() {
   if (p) app.src = argmax(p.attention[app.layer][app.head][app.dst], app.dst + 1)
 }
 
+/** The user selects a head. From then on the selection stays across prompts. */
 export function selectHead(layer: number, head: number) {
+  app.headAuto = false
   app.layer = layer
   app.head = head
   pickSource()
@@ -65,7 +68,10 @@ export async function run() {
       app.dst = last
       app.cellPos = last
       app.cellLayer = p.attention.length - 1
-      // Start on the head with the largest direct effect at the last position.
+    }
+    if (!samePrompt && app.headAuto) {
+      // No head selected by the user yet: show the head with the largest direct effect
+      // at the last position. HeadGrid states this rule next to the head name.
       let best = { layer: 0, head: 0, value: -1 }
       p.attention.forEach((heads, layer) =>
         heads.forEach((_, head) => {

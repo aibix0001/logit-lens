@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { exact, headPush, pct, shade, show, signed, sourcePush, tok } from './format'
+  import { exact, headPush, pct, reveal, shade, show, signed, sourcePush, tok } from './format'
   import { app, selectDst } from './state.svelte'
   import Term from './Term.svelte'
   import type { Meta, Payload } from './types'
@@ -36,6 +36,14 @@
     }),
   )
 
+  // Keep the looking position in view when the strip is wider than the panel.
+  let scroller = $state<HTMLElement>()
+  $effect(() => {
+    void [p, app.dst]
+    const el = scroller?.querySelector<HTMLElement>('.token[aria-pressed="true"]')
+    if (scroller && el) reveal(scroller, el)
+  })
+
   function tokenStyle(j: number) {
     const later = j > app.dst
     const s = shade(later ? 0 : row[j] * 0.92)
@@ -70,7 +78,7 @@
     </button>
   </div>
 
-  <div class="scroll">
+  <div class="scroll" bind:this={scroller}>
     <div style={`min-width:${n * 78}px`}>
       <div class="arcs">
         {#each arcs as a (a.j)}

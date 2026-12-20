@@ -86,6 +86,13 @@
         {selected.class ? CLASS_INFO[selected.class].label : 'Unclassified'}
       </span>
     </h3>
+    {#if app.headAuto}
+      <p class="muted small">
+        Selected by the app: of all heads, this one moves a token’s logit most, up or down, at the last position of
+        the prompt (<Term id="direct_logit_effect">direct logit effect</Term>). The app selects again for every new
+        prompt until you click a head; your own selection then stays.
+      </p>
+    {/if}
     <table class="small">
       <tbody>
         {#each Object.entries(selected.scores) as [name, value] (name)}

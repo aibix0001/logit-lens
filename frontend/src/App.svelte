@@ -9,6 +9,10 @@
 
   init()
 
+  // The results on screen belong to the last prompt that ran. After an error, during a run
+  // and while the field is edited, that is not the text in the prompt field.
+  const stale = $derived(app.payload !== null && app.payload.prompt !== app.prompt)
+
   function submit(event: SubmitEvent) {
     event.preventDefault()
     run()
@@ -26,6 +30,9 @@
     <label for="prompt" class="muted small">Prompt</label>
     <input id="prompt" class="mono" bind:value={app.prompt} autocomplete="off" spellcheck="false" />
     <button type="submit" class="run" disabled={app.loading || !app.prompt}>{app.loading ? 'Running…' : 'Run'}</button>
+    {#if app.meta}
+      <span class="muted small limit">Limit: {app.meta.max_tokens} tokens, start token included</span>
+    {/if}
   </form>
   {#if app.meta}
     <span class="muted small">
@@ -39,16 +46,24 @@
 {/if}
 
 {#if app.meta && app.payload}
-  {#if app.view === 'heads'}
-    <div class="strip"><TokenStrip p={app.payload} meta={app.meta} /></div>
-    <main>
-      <div class="a"><HeadGrid meta={app.meta} /></div>
-      <div class="b"><Heatmap p={app.payload} meta={app.meta} /></div>
-      <div class="c"><OVPanel p={app.payload} meta={app.meta} /></div>
-    </main>
-  {:else}
-    <LensView p={app.payload} meta={app.meta} />
+  {#if stale}
+    <p class="stale small" role="status">
+      The results below are for an earlier prompt, not for the text in the prompt field:
+      <span class="mono shown">{app.payload.prompt}</span>
+    </p>
   {/if}
+  <div class={{ dim: stale }}>
+    {#if app.view === 'heads'}
+      <div class="strip"><TokenStrip p={app.payload} meta={app.meta} /></div>
+      <main>
+        <div class="a"><HeadGrid meta={app.meta} /></div>
+        <div class="b"><Heatmap p={app.payload} meta={app.meta} /></div>
+        <div class="c"><OVPanel p={app.payload} meta={app.meta} /></div>
+      </main>
+    {:else}
+      <LensView p={app.payload} meta={app.meta} />
+    {/if}
+  </div>
 {:else if !app.error}
   <p class="muted loading">Loading the model's answer…</p>
 {/if}
@@ -65,12 +80,15 @@
   nav button.on { background: var(--raised); color: var(--text); font-weight: 600; }
   .papers { height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; background: transparent; font-weight: 600; }
   .papers.on { background: var(--text); color: var(--bg); }
-  form { flex: 1 1 360px; min-width: 0; display: flex; gap: 8px; align-items: center; }
-  input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
+  form { flex: 1 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input { flex: 1 1 200px; min-width: 0; height: 40px; padding: 0 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
   .run { height: 40px; padding: 0 18px; background: var(--text); color: var(--bg); border: none; border-radius: 6px; font-weight: 600; }
   .run:disabled { opacity: 0.6; cursor: default; }
   .error { margin: 16px 24px 0; padding: 10px 12px; border: 1px solid var(--down); border-radius: 8px; }
   .loading { padding: 24px; }
+  .stale { margin: 16px 24px 0; padding: 10px 12px; border: 1px dashed var(--muted); border-radius: 8px; }
+  .shown { white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 600; }
+  .dim { opacity: 0.45; }
   .strip { padding: 16px 24px 0; }
   main { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px 24px 24px; align-items: flex-start; }
   .a { flex: 1 1 360px; min-width: 0; }
