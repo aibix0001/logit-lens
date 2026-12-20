@@ -1,6 +1,6 @@
 import { getConcepts, getMeta, runPrompt } from './api'
 import { argmax, headPush, strength } from './format'
-import type { Concept, Decode, Meta, Payload } from './types'
+import type { Concept, Decode, Fn, Meta, Payload } from './types'
 
 // The example sentence of the IOI paper. It is only the initial text of the
 // prompt box; what is shown always comes from a real forward pass on it.
@@ -19,6 +19,10 @@ export const app = $state({
   showPush: true,
   lens: 'logit',
   decode: 'resid' as Decode,
+  // the function shown: one choice for the residual stream, one for layer outputs
+  fnResid: 'prob' as Fn,
+  fnPart: 'centered' as Fn,
+  temperature: 1,
   cellLayer: 0,
   cellPos: 0,
   helpOpen: false,

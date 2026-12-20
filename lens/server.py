@@ -35,6 +35,9 @@ class State:
         self.engine = Engine(self.model, settings.max_tokens)
         self.translators = [IdentityTranslator(), load_tuned_translator(self.model)]
         self.thresholds = load_thresholds(settings.thresholds_path)
+        self.temperatures = [float(t) for t in self.thresholds["display"]["temperatures"]]
+        if 1.0 not in self.temperatures or min(self.temperatures) <= 0:
+            raise ValueError("[display] temperatures must be positive and contain 1.0")
         self.scores = classify.load_or_compute(
             self.model, classify.ScoreParams(), self.thresholds, settings.cache_dir / "head_scores.json"
         )
@@ -52,7 +55,12 @@ class State:
             run = self.engine.run(prompt)
             self.forward_passes += 1
             payload = build_payload(
-                self.engine, run, self.translators, self.settings.push_top_k, self.settings.lens_top_k
+                self.engine,
+                run,
+                self.translators,
+                self.settings.push_top_k,
+                self.settings.lens_top_k,
+                self.temperatures,
             )
             self._runs[prompt] = payload
             while len(self._runs) > self.settings.run_cache_size:

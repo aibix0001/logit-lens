@@ -5,7 +5,7 @@ from __future__ import annotations
 import torch
 
 from lens.engine import Engine, Run
-from lens.lenses import Translator, lens_probs
+from lens.lenses import Translator, lens_logits
 
 HEAD_FIRST = (1, 0, 2)  # (position, head, k) -> (head, position, k)
 
@@ -16,20 +16,42 @@ def _round(t: torch.Tensor, digits: int) -> list:
     return (t.double() * scale).round().div(scale).tolist()
 
 
-def _top(logits: torch.Tensor, k: int, order: tuple[int, ...] | None = None) -> dict:
-    """Most pushed-up and most pushed-down tokens along the last axis. `order` permutes the result's axes."""
-    up = logits.topk(k, dim=-1)
-    down = (-logits).topk(k, dim=-1)
+def _top(
+    logits: torch.Tensor, k: int, order: tuple[int, ...] | None = None, down: bool = True, digits: int = 3
+) -> dict:
+    """Largest and, with `down`, smallest values along the last axis. `order` permutes the result's axes."""
 
     def arrange(t: torch.Tensor) -> torch.Tensor:
         return t if order is None else t.permute(order)
 
-    return {
-        "up_ids": arrange(up.indices).tolist(),
-        "up": _round(arrange(up.values), 3),
-        "down_ids": arrange(down.indices).tolist(),
-        "down": _round(-arrange(down.values), 3),
-    }
+    up = logits.topk(k, dim=-1)
+    block = {"up_ids": arrange(up.indices).tolist(), "up": _round(arrange(up.values), digits)}
+    if down:
+        low = (-logits).topk(k, dim=-1)
+        block |= {"down_ids": arrange(low.indices).tolist(), "down": _round(-arrange(low.values), digits)}
+    return block
+
+
+def _decoded(logits: torch.Tensor, answer: torch.Tensor, k: int, temperatures: list[float], down: bool) -> dict:
+    """Logits (L, T, vocab) -> what the front end needs to show them under any function.
+
+    The listed values are centred logits, x = logit - mean over the vocabulary. With
+    `mean` and `log_z` the front end gets the rest without the full vocabulary:
+
+        logit                        = x + mean
+        log-softmax at temperature t = x / t - log_z[t]     (softmax = exp of it)
+
+    where log_z[t] is the log of the sum of exp(x / t) over the vocabulary. All of
+    these keep the order of the tokens, so one list of ids serves every function.
+    """
+    mean = logits.mean(dim=-1, keepdim=True)
+    x = logits - mean
+    # 4 digits: a low temperature multiplies the rounding error of x
+    block = _top(x, k, down=down, digits=4)
+    block["answer"] = _round(x.gather(-1, answer[None, :, None].expand(x.shape[0], -1, 1))[..., 0], 4)
+    block["mean"] = _round(mean[..., 0], 3)
+    block["log_z"] = _round(torch.stack([(x / t).logsumexp(dim=-1) for t in temperatures], dim=-1), 4)
+    return block
 
 
 def _collect_ids(obj, found: set[int]) -> None:
@@ -45,7 +67,14 @@ def _collect_ids(obj, found: set[int]) -> None:
 
 
 @torch.no_grad()
-def build_payload(engine: Engine, run: Run, translators: list[Translator], push_top_k: int, lens_top_k: int) -> dict:
+def build_payload(
+    engine: Engine,
+    run: Run,
+    translators: list[Translator],
+    push_top_k: int,
+    lens_top_k: int,
+    temperatures: list[float],
+) -> dict:
     m = engine.model
     one = torch.ones(1, device=run.final_scale.device)
 
@@ -63,24 +92,16 @@ def build_payload(engine: Engine, run: Run, translators: list[Translator], push_
     answer = run.logits.argmax(dim=-1)  # the model's final prediction at each position
     lenses = {}
     for translator in translators:
-        probs = lens_probs(m, translator, run.resid_post)  # (L, T, vocab)
-        top = probs.topk(lens_top_k, dim=-1)
-        answer_prob = probs.gather(-1, answer[None, :, None].expand(probs.shape[0], -1, 1))[..., 0]
-        lenses[translator.name] = {
-            "top_ids": top.indices.tolist(),
-            "top_probs": _round(top.values, 4),
-            "answer_prob": _round(answer_prob, 4),
-        }
+        logits = lens_logits(m, translator, run.resid_post)  # (L, T, vocab)
+        lenses[translator.name] = _decoded(logits, answer, lens_top_k, temperatures, down=False)
 
     # Layer outputs decoded on their own. They are single components of the residual
     # stream, so they get the same map as the heads: the direct logit effect with the
     # final norm's scale frozen at each position.
     components = {}
     for name, vec in (("attn", run.attn_out), ("mlp", run.mlp_out)):
-        push = m.direct_logits(vec, run.final_scale)  # (L, T, vocab)
-        block = _top(push, lens_top_k)
-        block["answer"] = _round(push.gather(-1, answer[None, :, None].expand(push.shape[0], -1, 1))[..., 0], 3)
-        components[name] = block
+        push = m.direct_logits(vec, run.final_scale, centered=False)  # (L, T, vocab)
+        components[name] = _decoded(push, answer, lens_top_k, temperatures, down=True)
 
     payload = {
         "prompt": run.prompt,
@@ -90,7 +111,8 @@ def build_payload(engine: Engine, run: Run, translators: list[Translator], push_
         "head_push": head_push,  # [layer]{...}[head][position][k]
         "source_push": source_push,  # [layer]{...}[head][source][k]
         "answer_ids": answer.tolist(),
-        "lenses": lenses,  # {name}{...}[layer][position][k]
+        "temperatures": temperatures,  # the last axis of every log_z
+        "lenses": lenses,  # {name}{...}[layer][position]([k])
         "components": components,  # {attn, mlp}{...}[layer][position]([k])
     }
     ids: set[int] = set(payload["token_ids"])
