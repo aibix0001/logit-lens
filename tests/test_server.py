@@ -153,6 +153,23 @@ def test_lens_values_give_back_logits_and_probabilities(payload, engine, model):
         check_log_z(payload, lens["log_z"][-1], run.logits - run.logits.mean(-1, keepdim=True))
 
 
+def test_lens_next_token_is_the_token_that_follows_in_the_prompt(payload, engine, model):
+    """`next` is the centred logit of the prompt's own next token. At the last layer it
+    must give the probability the model really assigned to that token."""
+    run = engine.run(IOI_PROMPT)
+    L, T = model.n_layers, len(payload["token_ids"])
+    following = run.tokens[1:, None]  # (T - 1, 1)
+    one = payload["temperatures"].index(1.0)
+    for name in ("logit", "tuned"):
+        lens = payload["lenses"][name]
+        nxt = torch.tensor(lens["next"], device=run.logits.device)
+        assert nxt.shape == (L, T - 1)
+        log_z = torch.tensor(lens["log_z"][-1], device=run.logits.device)[:-1, one]
+        expected = run.logits.softmax(-1)[:-1].gather(-1, following)[:, 0]
+        assert torch.allclose((nxt[-1] - log_z).exp(), expected, atol=1e-3)
+    assert all("next" not in block for block in payload["components"].values())
+
+
 def test_bad_prompts_are_rejected(client, settings):
     assert client.post("/api/run", json={"prompt": ""}).status_code == 422
     assert client.post("/api/run", json={"prompt": "word " * (settings.max_tokens + 5)}).status_code == 422

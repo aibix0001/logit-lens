@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CLASS_INFO, exact, show, tok } from './format'
+  import { CLASS_INFO, exact, pct1, show, tok } from './format'
   import { app, selectDst } from './state.svelte'
   import Term from './Term.svelte'
   import type { Meta, Payload } from './types'
@@ -45,7 +45,7 @@
             <div
               class={['cell', { marked: i === app.dst && j === app.src }]}
               style={j > i ? 'background:transparent' : `background:rgba(230,237,243,${(0.06 + 0.94 * w).toFixed(3)})`}
-              title={j > i ? '' : `${i} → ${j}: ${(w * 100).toFixed(1)}%`}
+              title={j > i ? '' : `${i} → ${j}: ${pct1(w)}`}
             ></div>
           {/each}
         </div>

@@ -28,9 +28,12 @@
   <div>
     <div class="heading">
       <h2>From “{show(tok(p, p.token_ids[app.dst]))}” · position {app.dst}</h2>
-      <Help topic="direct_logit_effect" />
+      <Help topic="attention_pattern" />
     </div>
-    <p class="muted small">Sources ranked by attention. Pick one to see what it writes.</p>
+    <p class="muted small">
+      Sources ranked by attention{app.dst + 1 > MAX_SOURCES ? `, top ${MAX_SOURCES} of ${app.dst + 1}` : ''}. Pick
+      one to see what it writes.
+    </p>
   </div>
 
   <div class="sources">

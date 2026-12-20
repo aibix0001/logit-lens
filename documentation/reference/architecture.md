@@ -3,9 +3,9 @@ title: "Lens architecture"
 type: reference
 status: active
 created: 2026-12-20
-updated: 2026-12-20
-related_issues: ["#1", "#2", "#4"]
-related_mrs: ["!1", "!2", "!4"]
+updated: 2026-12-21
+related_issues: ["#1", "#2", "#4", "#5"]
+related_mrs: ["!1", "!2", "!4", "!5"]
 ---
 
 ## Overview
@@ -103,6 +103,17 @@ same map as the heads, `LensModel.direct_logits` with the scale of the real pass
 The values are logit changes relative to the average token, not probabilities, and
 the lens switch is disabled in these modes.
 
+The tabs stand in the order of the computation inside a block: `Attention adds`,
+`MLP adds`, `Residual stream (running sum)`. The first two show what one layer
+adds. The third shows the sum of the embeddings and of every layer output up to
+that layer, so it is not that layer's attention plus MLP alone.
+
+The two kinds of view are not on one scale. `LensModel.decode` runs the real
+final norm, which divides each layer's state by that state's own scale. The layer
+outputs use `final_scale`, the scale of the last layer in the real pass. A centred
+logit that falls from one residual-stream row to the next therefore does not mean
+that a layer pushed the token down. The view says so in the logit lens description.
+
 Both vectors were already in the cache (`hook_attn_out`, `hook_mlp_out`), so the
 switch needs no new forward pass.
 `tests/test_engine.py::test_attention_output_push_is_the_sum_of_its_heads` checks
@@ -114,10 +125,20 @@ against the engine.
 
 ### The function applied to the logits is chosen in the browser
 
-The lens view shows a decoded logit vector under one of four functions: softmax
+The lens view shows the residual stream under one of four functions: softmax
 (probability), log-softmax, logits, or centred logits (logit minus the mean over
 the vocabulary). Softmax and log-softmax take a temperature: `softmax(x / T)`.
-Defaults are softmax for the residual stream and centred logits for layer outputs.
+The default is softmax.
+
+A layer output is always shown as centred logits. The other three functions are
+switched off there, each with its reason in a tooltip: a probability exists only
+for the complete residual stream, and the raw logit of one part includes that
+part's mean over the vocabulary, which moves every token by the same amount.
+
+With softmax the side panel adds a row `all other tokens`: 1 minus the sum of the
+listed probabilities, for the vocabulary size from the model config minus the
+number of listed tokens. Raw logits of different layers have different means, so
+with the logits function "Final answer across layers" shows numbers without bars.
 
 All four functions keep the order of the tokens, so one list of token ids serves
 all of them. Per cell, `_decoded` in `lens/payload.py` sends the centred logits `x`
@@ -133,8 +154,11 @@ The temperatures are a fixed list, `[display] temperatures` in
 `config/thresholds.toml` (must contain 1.0), because each one needs its own
 `log_z`. Changing function or temperature only reads the payload.
 
-For a layer output, softmax treats that one component as if it were the whole
-logit vector. The view states that this is not the model's probability.
+A lens block also carries `next`, `[layer][position]` without the last position:
+the centred logit of the token that follows in the prompt. The side panel shows it
+as "Actual next token in the prompt" under the chosen function.
+`tests/test_server.py::test_lens_next_token_is_the_token_that_follows_in_the_prompt`
+checks it against the model's own probabilities.
 
 `tests/test_server.py::test_lens_values_give_back_logits_and_probabilities` checks
 that the browser's formulas give the model's own logits and probabilities at the
@@ -162,5 +186,5 @@ anchor equals the stored heading exactly. Run it after every edit of the file.
 | Route | Returns |
 |---|---|
 | `GET api/meta` | Model sizes from the config, lens names, classes, thresholds, score descriptions, per-head class and scores |
-| `POST api/run` `{prompt}` | Tokens, attention `[layer][head][from][to]`, final scale, push tables, `temperatures`, both lenses and the decoded attention and MLP outputs `components.{attn,mlp}` as centred logits with `mean` and `log_z`, vocabulary for the ids used. 422 for an empty or too long prompt |
+| `POST api/run` `{prompt}` | Tokens, attention `[layer][head][from][to]`, final scale, push tables, `temperatures`, both lenses (with `next`) and the decoded attention and MLP outputs `components.{attn,mlp}` as centred logits with `mean` and `log_z`, vocabulary for the ids used. 422 for an empty or too long prompt |
 | `GET api/concepts` | The concept map |

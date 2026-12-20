@@ -38,7 +38,11 @@ export function show(text: string): string {
 
 export const exact = (text: string) => JSON.stringify(text)
 export const tok = (p: Payload, id: number) => p.vocab[String(id)] ?? `#${id}`
-export const pct = (w: number) => `${Math.round(w * 100)}%`
+/** A share as a whole percent. One that rounds to zero reads "<1%": only an exact zero may read "0%",
+ *  and a softmax share is never exactly zero. */
+export const pct = (w: number) => (w < 0.005 ? '<1%' : `${Math.round(w * 100)}%`)
+/** The same rule with one decimal place. */
+export const pct1 = (w: number) => (w < 0.0005 ? '<0.1%' : `${(w * 100).toFixed(1)}%`)
 export const signed = (v: number, digits = 2) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(digits)}`
 
 export interface Push {
@@ -89,6 +93,16 @@ export function argmax(values: number[], count = values.length): number {
   let best = 0
   for (let i = 1; i < count; i++) if (values[i] > values[best]) best = i
   return best
+}
+
+/** Scroll `scroller` sideways, and only sideways, until `el` is in view. `lead` is the width
+ *  of a sticky column at the left edge that would otherwise cover the element. */
+export function reveal(scroller: HTMLElement, el: HTMLElement, lead = 0) {
+  const view = scroller.getBoundingClientRect()
+  const box = el.getBoundingClientRect()
+  const margin = 8
+  if (box.left < view.left + lead) scroller.scrollLeft -= view.left + lead - box.left + margin
+  else if (box.right > view.right) scroller.scrollLeft += box.right - view.right + margin
 }
 
 /** Opacity for a weight in [0, 1], and whether dark text is needed on top of it. */
