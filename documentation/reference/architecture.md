@@ -4,7 +4,7 @@ type: reference
 status: active
 created: 2026-12-20
 updated: 2026-12-20
-related_issues: ["#1", "#2"]
+related_issues: ["#1", "#2", "#4"]
 related_mrs: ["!1", "!2"]
 ---
 
@@ -111,6 +111,35 @@ the push of the layer bias, and
 `tests/test_server.py::test_component_push_matches_the_engine` checks the payload
 against the engine.
 
+
+### The function applied to the logits is chosen in the browser
+
+The lens view shows a decoded logit vector under one of four functions: softmax
+(probability), log-softmax, logits, or centred logits (logit minus the mean over
+the vocabulary). Softmax and log-softmax take a temperature: `softmax(x / T)`.
+Defaults are softmax for the residual stream and centred logits for layer outputs.
+
+All four functions keep the order of the tokens, so one list of token ids serves
+all of them. Per cell, `_decoded` in `lens/payload.py` sends the centred logits `x`
+of the listed tokens plus two things the browser cannot compute without the whole
+vocabulary:
+
+| Field | Meaning | Use |
+|---|---|---|
+| `mean` | mean logit over the vocabulary | `logit = x + mean` |
+| `log_z[t]` | log of the sum of `exp(x / t)` over the vocabulary, one per temperature | `log-softmax = x / t - log_z[t]` |
+
+The temperatures are a fixed list, `[display] temperatures` in
+`config/thresholds.toml` (must contain 1.0), because each one needs its own
+`log_z`. Changing function or temperature only reads the payload.
+
+For a layer output, softmax treats that one component as if it were the whole
+logit vector. The view states that this is not the model's probability.
+
+`tests/test_server.py::test_lens_values_give_back_logits_and_probabilities` checks
+that the browser's formulas give the model's own logits and probabilities at the
+last layer, for every temperature.
+
 ### Front end
 
 Svelte 5 with Vite, built to `frontend/dist` and served by FastAPI. All backend
@@ -133,5 +162,5 @@ anchor equals the stored heading exactly. Run it after every edit of the file.
 | Route | Returns |
 |---|---|
 | `GET api/meta` | Model sizes from the config, lens names, classes, thresholds, score descriptions, per-head class and scores |
-| `POST api/run` `{prompt}` | Tokens, attention `[layer][head][from][to]`, final scale, push tables, both lenses, decoded attention and MLP outputs `components.{attn,mlp}`, vocabulary for the ids used. 422 for an empty or too long prompt |
+| `POST api/run` `{prompt}` | Tokens, attention `[layer][head][from][to]`, final scale, push tables, `temperatures`, both lenses and the decoded attention and MLP outputs `components.{attn,mlp}` as centred logits with `mean` and `log_z`, vocabulary for the ids used. 422 for an empty or too long prompt |
 | `GET api/concepts` | The concept map |

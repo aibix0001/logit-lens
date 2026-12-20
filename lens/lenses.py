@@ -75,10 +75,11 @@ def load_tuned_translator(model: LensModel) -> AffineTranslator:
 
 
 @torch.no_grad()
+def lens_logits(model: LensModel, translator: Translator, resid_post: torch.Tensor) -> torch.Tensor:
+    """Next-token logits at every layer and position, (L, T, vocab)."""
+    return torch.stack([model.decode(translator(resid_post[layer], layer)) for layer in range(resid_post.shape[0])])
+
+
 def lens_probs(model: LensModel, translator: Translator, resid_post: torch.Tensor) -> torch.Tensor:
     """Next-token probabilities at every layer and position, (L, T, vocab)."""
-    out = []
-    for layer in range(resid_post.shape[0]):
-        logits = model.decode(translator(resid_post[layer], layer))
-        out.append(logits.softmax(dim=-1))
-    return torch.stack(out)
+    return lens_logits(model, translator, resid_post).softmax(dim=-1)

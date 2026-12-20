@@ -3,7 +3,7 @@
   import Help from './Help.svelte'
   import { app } from './state.svelte'
   import Term from './Term.svelte'
-  import type { Decode, Meta, Payload } from './types'
+  import type { Decode, Fn, Meta, Payload } from './types'
 
   let { p, meta }: { p: Payload; meta: Meta } = $props()
 
@@ -24,36 +24,107 @@
     attn: 'Attention output: the sum of the layer’s heads plus the layer bias.',
     mlp: 'MLP output: what the layer’s MLP adds to the residual stream.',
   }
+  // The function applied to the decoded logits. `bright` completes "Brightness = ...".
+  const FN: { id: Fn; label: string; unit: string; note: string; bright: string }[] = [
+    {
+      id: 'prob',
+      label: 'Softmax',
+      unit: 'Probability',
+      note: 'Softmax: exp(logit / temperature), divided by the sum over the whole vocabulary. The values are probabilities and sum to 1.',
+      bright: 'the probability',
+    },
+    {
+      id: 'logprob',
+      label: 'Log-softmax',
+      unit: 'Log probability',
+      note: 'Log-softmax: the natural log of the softmax probability. 0 is certain, more negative is less likely.',
+      bright: 'the place between the smallest and the largest value in the grid',
+    },
+    {
+      id: 'logit',
+      label: 'Logits',
+      unit: 'Logit',
+      note: 'Logits: the output of the unembedding as it is, before softmax.',
+      bright: 'the place between the smallest and the largest value in the grid',
+    },
+    {
+      id: 'centered',
+      label: 'Centred logits',
+      unit: 'Centred logit',
+      note: 'Centred logits: logit minus the mean logit over the vocabulary. Softmax ignores that mean, so 0 is an average token.',
+      bright: 'the size, relative to the largest in the grid',
+    },
+  ]
 
   const lens = $derived(p.lenses[app.lens])
-  // null while the residual stream is decoded (probabilities); otherwise logit pushes
+  // null while the residual stream is decoded
   const part = $derived(app.decode === 'resid' ? null : p.components[app.decode])
-  const topIds = $derived(part ? part.up_ids : lens.top_ids)
-  const topVals = $derived(part ? part.up : lens.top_probs)
-  const answerVals = $derived(part ? part.answer : lens.answer_prob)
+  const block = $derived(part ?? lens)
   const topic = $derived(part ? 'direct_logit_effect' : LENS_CONCEPT[app.lens])
 
+  const fn = $derived(part ? app.fnPart : app.fnResid)
+  const info = $derived(FN.find((f) => f.id === fn)!)
+  const normalised = $derived(fn === 'prob' || fn === 'logprob') // softmax family: temperature applies
+  const ti = $derived(Math.max(0, p.temperatures.indexOf(p.temperatures.includes(app.temperature) ? app.temperature : 1)))
+
+  /** The chosen function of a centred logit x in the cell (layer, position). */
+  function value(x: number, l: number, pos: number): number {
+    if (fn === 'centered') return x
+    if (fn === 'logit') return x + block.mean[l][pos]
+    const logProb = x / p.temperatures[ti] - block.log_z[l][pos][ti]
+    return fn === 'logprob' ? logProb : Math.exp(logProb)
+  }
+
+  const largest = (values: number[]) => Math.max(1e-9, ...values.map(Math.abs))
+
+  /** Bar length and brightness as a fraction of 1. A probability is its own fraction, a centred logit is
+   *  measured from zero, logits and log probabilities between the smallest and largest value in view. */
+  function scaler(values: number[]): (v: number) => number {
+    if (fn === 'prob') return (v) => v
+    if (fn === 'centered') {
+      const hi = largest(values)
+      return (v) => Math.abs(v) / hi
+    }
+    const lo = Math.min(...values)
+    const hi = Math.max(...values)
+    return (v) => (hi > lo ? (v - lo) / (hi - lo) : 1)
+  }
+
   const n = $derived(p.token_ids.length)
-  const layers = $derived(topIds.map((_, l) => l).reverse()) // top row = last layer
+  const layers = $derived(block.up.map((_, l) => l).reverse()) // top row = last layer
   const cols = $derived(`44px repeat(${n},minmax(64px,1fr))`)
   const answer = $derived(tok(p, p.answer_ids[app.cellPos]))
   const small = $derived(meta.thresholds.display.small_direct_effect)
 
-  const largest = (values: number[]) => Math.max(1e-9, ...values.map(Math.abs))
-  // A probability is its own fraction of 1. A push is shown relative to the largest push in view.
-  const gridMax = $derived(part ? largest(part.up.flatMap((row) => row.map((top) => top[0]))) : 1)
-  const answerMax = $derived(part ? largest(part.answer.map((row) => row[app.cellPos])) : 1)
+  // value of the top token of every cell, [layer][position]
+  const grid = $derived(block.up.map((row, l) => row.map((top, pos) => value(top[0], l, pos))))
+  const gridScale = $derived(scaler(grid.flat()))
 
-  const cellIds = $derived(topIds[app.cellLayer][app.cellPos])
-  const cellVals = $derived(topVals[app.cellLayer][app.cellPos])
-  const cellLabels = $derived(labels(cellIds.map((id) => tok(p, id))))
-  const downIds = $derived(part ? part.down_ids[app.cellLayer][app.cellPos] : [])
-  const downVals = $derived(part ? part.down[app.cellLayer][app.cellPos] : [])
+  const upIds = $derived(block.up_ids[app.cellLayer][app.cellPos])
+  const upVals = $derived(block.up[app.cellLayer][app.cellPos].map((x) => value(x, app.cellLayer, app.cellPos)))
+  const upLabels = $derived(labels(upIds.map((id) => tok(p, id))))
+  const downIds = $derived(block.down_ids?.[app.cellLayer][app.cellPos] ?? [])
+  const downVals = $derived((block.down?.[app.cellLayer][app.cellPos] ?? []).map((x) => value(x, app.cellLayer, app.cellPos)))
   const downLabels = $derived(labels(downIds.map((id) => tok(p, id))))
-  const cellMax = $derived(part ? largest([cellVals[0], downVals[0]]) : 1)
+  const cellScale = $derived(scaler([...upVals, ...downVals]))
+  // largest centred-logit change of a layer output in this cell, whatever function is shown
+  const effect = $derived(
+    part ? largest([part.up[app.cellLayer][app.cellPos][0], part.down?.[app.cellLayer][app.cellPos][0] ?? 0]) : 0,
+  )
 
-  const number = (value: number) => (part ? signed(value) : `${(value * 100).toFixed(1)}%`)
-  const width = (fraction: number) => `${Math.max(1, Math.round(Math.min(1, Math.abs(fraction)) * 100))}%`
+  const answers = $derived(block.answer.map((row, l) => value(row[app.cellPos], l, app.cellPos))) // [layer]
+  const answerScale = $derived(scaler(answers))
+
+  function number(v: number): string {
+    if (fn === 'prob') return v > 0 && v < 0.0005 ? '<0.1%' : `${(v * 100).toFixed(1)}%`
+    return fn === 'centered' ? signed(v) : v.toFixed(2).replace(/^-0\.00$/, '0.00').replace('-', '−')
+  }
+  const width = (fraction: number) => `${Math.max(1, Math.round(Math.min(1, fraction) * 100))}%`
+
+  function setFn(id: Fn) {
+    if (part) app.fnPart = id
+    else app.fnResid = id
+  }
 
   function cellStyle(fraction: number, selected: boolean) {
     const a = Math.min(1, 0.05 + 0.95 * fraction)
@@ -85,18 +156,46 @@
       </button>
     {/each}
   </div>
-  {#if part}
-    <span class="small"><Term id="direct_logit_effect">Direct logit effect</Term></span>
-    <p class="muted small note">
-      {PART_NOTE[app.decode]} It is one part of the residual stream, so it is decoded as a push on the final prediction:
-      through the final norm, with the scale taken from the real pass, and the unembedding. Values are logit changes
-      relative to the average token, not probabilities. The lens switch does not apply: both lenses read the whole
-      residual stream.
-    </p>
-  {:else}
-    <span class="small"><Term id={LENS_CONCEPT[app.lens]}>{LENS_LABEL[app.lens]}</Term></span>
-    <p class="muted small note">{LENS_NOTE[app.lens]}</p>
-  {/if}
+  <div class="toggle" role="group" aria-label="Function applied to the logits">
+    {#each FN as f (f.id)}
+      <button class={{ on: fn === f.id }} type="button" aria-pressed={fn === f.id} onclick={() => setFn(f.id)}>
+        {f.label}
+      </button>
+    {/each}
+  </div>
+  <label class={['temp small', { off: !normalised }]}>
+    <span>Temperature</span>
+    <input
+      type="range"
+      min="0"
+      max={p.temperatures.length - 1}
+      step="1"
+      value={ti}
+      disabled={!normalised}
+      aria-valuetext={String(p.temperatures[ti])}
+      oninput={(e) => (app.temperature = p.temperatures[Number(e.currentTarget.value)])}
+    />
+    <span class="mono">{p.temperatures[ti]}</span>
+  </label>
+  <p class="muted small note">
+    {#if part}
+      <Term id="direct_logit_effect">Direct logit effect</Term>. {PART_NOTE[app.decode]} It is one part of the residual
+      stream, so its logits are its own push on the final prediction: through the final norm, with the scale taken from
+      the real pass, and the unembedding. The lens switch does not apply: both lenses read the whole residual stream.
+    {:else}
+      <Term id={LENS_CONCEPT[app.lens]}>{LENS_LABEL[app.lens]}</Term>. {LENS_NOTE[app.lens]}
+    {/if}
+    {info.note}
+    {#if normalised}
+      Temperature below 1 sharpens the distribution, above 1 flattens it; 1 is the model’s own.
+      {#if part}
+        Here softmax treats this one component as if it were the whole logit vector: the result is not the model’s
+        probability.
+      {/if}
+    {:else}
+      Temperature does not apply.
+    {/if}
+  </p>
 </div>
 
 <div class="main">
@@ -112,14 +211,12 @@
       </div>
       <p class="muted small">
         {#if part}
-          Each cell shows the token that the layer’s {PART[app.decode]} pushes up most at that position, by its
-          <Term id="direct_logit_effect">direct logit effect</Term>. Brightness = size of that push, relative to the
-          largest in the grid ({signed(gridMax)} logits).
+          Each cell shows the token that the layer’s {PART[app.decode]} pushes up most at that position.
         {:else}
           Each cell shows the top next-token prediction decoded from the
-          <Term id="residual_stream">residual stream</Term> after that layer, at that position. Brightness = its probability.
+          <Term id="residual_stream">residual stream</Term> after that layer, at that position.
         {/if}
-        Top row is the last layer. Click a cell.
+        Value: {info.unit.toLowerCase()}. Brightness = {info.bright}. Top row is the last layer. Click a cell.
       </p>
     </div>
     <div class="scroll">
@@ -127,13 +224,13 @@
         {#each layers as l (l)}
           <div class="row" style={`grid-template-columns:${cols}`}>
             <span class="label mono">L{l}</span>
-            {#each topIds[l] as ids, pos (pos)}
+            {#each block.up_ids[l] as ids, pos (pos)}
               <button
                 type="button"
                 class="cell mono"
-                style={cellStyle(topVals[l][pos][0] / gridMax, l === app.cellLayer && pos === app.cellPos)}
-                aria-label={`Layer ${l}, position ${pos}, ${part ? 'most pushed up' : 'top prediction'} ${exact(tok(p, ids[0]))}, ${number(topVals[l][pos][0])}`}
-                title={`${exact(tok(p, ids[0]))} ${number(topVals[l][pos][0])}`}
+                style={cellStyle(gridScale(grid[l][pos]), l === app.cellLayer && pos === app.cellPos)}
+                aria-label={`Layer ${l}, position ${pos}, ${part ? 'most pushed up' : 'top prediction'} ${exact(tok(p, ids[0]))}, ${info.unit.toLowerCase()} ${number(grid[l][pos])}`}
+                title={`${exact(tok(p, ids[0]))} ${number(grid[l][pos])}`}
                 onclick={() => {
                   app.cellLayer = l
                   app.cellPos = pos
@@ -159,19 +256,20 @@
       </div>
       <p class="muted small">
         {#if part}
-          What this layer’s {PART[app.decode]} pushes, in logits, for the token after “{show(tok(p, p.token_ids[app.cellPos]))}”.
+          What this layer’s {PART[app.decode]} pushes for the token after “{show(tok(p, p.token_ids[app.cellPos]))}”.
         {:else}
           Top predictions for the token after “{show(tok(p, p.token_ids[app.cellPos]))}” at this layer.
         {/if}
+        Value: {info.unit.toLowerCase()}.
       </p>
     </div>
     {#if part}<h3 class="up">Pushed up</h3>{/if}
     <div class="list">
-      {#each cellIds as id, k (id)}
+      {#each upIds as id, k (id)}
         <div class="item">
-          <span class="name mono" title={`${exact(tok(p, id))} · token ${id}`}>{cellLabels[k]}</span>
-          <span class="track"><span class={['fill', { blue: !!part }]} style={`width:${width(cellVals[k] / cellMax)}`}></span></span>
-          <span class="mono small w">{number(cellVals[k])}</span>
+          <span class="name mono" title={`${exact(tok(p, id))} · token ${id}`}>{upLabels[k]}</span>
+          <span class="track"><span class={['fill', { blue: !!part }]} style={`width:${width(cellScale(upVals[k]))}`}></span></span>
+          <span class="mono small w">{number(upVals[k])}</span>
         </div>
       {/each}
     </div>
@@ -181,15 +279,15 @@
         {#each downIds as id, k (id)}
           <div class="item">
             <span class="name mono" title={`${exact(tok(p, id))} · token ${id}`}>{downLabels[k]}</span>
-            <span class="track"><span class="fill orange" style={`width:${width(downVals[k] / cellMax)}`}></span></span>
+            <span class="track"><span class="fill orange" style={`width:${width(cellScale(downVals[k]))}`}></span></span>
             <span class="mono small w">{number(downVals[k])}</span>
           </div>
         {/each}
       </div>
-      {#if cellMax < small}
+      {#if effect < small}
         <p class="notice small">
           Small direct effect: this layer’s {PART[app.decode]} moves no token by more than {small} logits here (largest
-          change {cellMax.toFixed(2)}).
+          change {effect.toFixed(2)}).
         </p>
       {/if}
     {/if}
@@ -198,13 +296,13 @@
         {#if part}
           <h3>Push on the final answer “{show(answer)}” across layers</h3>
           <p class="muted small">
-            Logit change, layer by layer, that the {PART[app.decode]} adds to the token the model finally predicts at
+            {info.unit} that the {PART[app.decode]} gives, layer by layer, to the token the model finally predicts at
             this position.
           </p>
         {:else}
           <h3>Final answer “{show(answer)}” across layers</h3>
           <p class="muted small">
-            Probability, layer by layer, of the token the model finally predicts at this position.
+            {info.unit}, layer by layer, of the token the model finally predicts at this position.
           </p>
         {/if}
       </div>
@@ -214,11 +312,11 @@
             <span class={['mono lay', { on: l === app.cellLayer }]}>L{l}</span>
             <span class="track tall"
               ><span
-                class={['fill', answerVals[l][app.cellPos] < 0 ? 'orange' : 'blue']}
-                style={`width:${width(answerVals[l][app.cellPos] / answerMax)}`}
+                class={['fill', fn === 'centered' && answers[l] < 0 ? 'orange' : 'blue']}
+                style={`width:${width(answerScale(answers[l]))}`}
               ></span></span
             >
-            <span class="mono small w muted">{number(answerVals[l][app.cellPos])}</span>
+            <span class="mono small w muted">{number(answers[l])}</span>
           </div>
         {/each}
       </div>
@@ -228,7 +326,11 @@
 
 <style>
   .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 24px 0; }
-  .note { flex: 1 1 320px; min-width: 0; }
+  .note { flex: 1 1 100%; min-width: 0; }
+  .temp { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .temp input { width: 120px; accent-color: var(--up); }
+  .temp .mono { min-width: 32px; color: var(--text); font-weight: 600; }
+  .temp.off { opacity: 0.4; }
   .toggle { display: flex; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
   .toggle button { height: 36px; padding: 0 14px; border: none; border-radius: 6px; background: transparent; font-weight: 600; }
   .toggle button.on { background: var(--text); color: var(--bg); }
@@ -252,7 +354,7 @@
   .fill { display: block; height: 100%; background: var(--text); border-radius: 4px; }
   .fill.blue { background: var(--up); border-radius: 3px; }
   .fill.orange { background: var(--down); border-radius: 3px; }
-  .w { flex: 0 0 48px; text-align: right; }
+  .w { flex: 0 0 60px; text-align: right; }
   .lay { flex: 0 0 28px; font-size: 11px; color: var(--muted); }
   .lay.on { color: var(--text); font-weight: 600; }
   .notice { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }

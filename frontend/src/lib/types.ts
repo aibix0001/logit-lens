@@ -6,25 +6,29 @@ export interface PushBlock {
   down: number[][][]
 }
 
-/** One lens, indexed [layer][position]([k]). */
-export interface LensBlock {
-  top_ids: number[][][]
-  top_probs: number[][][]
-  answer_prob: number[][]
-}
-
-/** A layer output decoded on its own, indexed [layer][position]([k]). Values are logit pushes. */
-export interface ComponentBlock {
+/**
+ * Decoded logits, indexed [layer][position]([k]). The listed values are centred
+ * logits x (logit minus the mean over the vocabulary). From them:
+ * logit = x + mean, log-softmax at temperature t = x / t - log_z[t].
+ */
+export interface Block {
   up_ids: number[][][]
   up: number[][][]
-  down_ids: number[][][]
-  down: number[][][]
-  /** push on the model's final answer at that position */
+  /** layer outputs only: the most pushed-down tokens */
+  down_ids?: number[][][]
+  down?: number[][][]
+  /** the model's final answer at that position */
   answer: number[][]
+  mean: number[][]
+  /** [layer][position][temperature], same order as Payload.temperatures */
+  log_z: number[][][]
 }
 
 /** What the lens view decodes: the residual stream, or one layer output on its own. */
 export type Decode = 'resid' | 'attn' | 'mlp'
+
+/** The function that turns a decoded logit into the shown value. */
+export type Fn = 'prob' | 'logprob' | 'logit' | 'centered'
 
 /** Everything the backend cached for one prompt. */
 export interface Payload {
@@ -39,9 +43,11 @@ export interface Payload {
   /** push of a source at full attention and unit scale, [layer] */
   source_push: PushBlock[]
   answer_ids: number[]
-  lenses: Record<string, LensBlock>
+  /** temperatures offered for softmax and log-softmax */
+  temperatures: number[]
+  lenses: Record<string, Block>
   /** attention-layer and MLP outputs, decoded as direct logit effects */
-  components: Record<Exclude<Decode, 'resid'>, ComponentBlock>
+  components: Record<Exclude<Decode, 'resid'>, Block>
   vocab: Record<string, string>
 }
 

@@ -63,9 +63,12 @@ def test_payload_shapes(payload, model):
     for block in (payload["head_push"], payload["source_push"]):
         assert len(block) == L
         assert torch.tensor(block[0]["up_ids"]).shape[:2] == (H, T)
-    for name in ("logit", "tuned"):
-        assert torch.tensor(payload["lenses"][name]["top_ids"]).shape[:2] == (L, T)
-        assert torch.tensor(payload["lenses"][name]["answer_prob"]).shape == (L, T)
+    n_temps = len(payload["temperatures"])
+    for block in (*payload["lenses"].values(), *payload["components"].values()):
+        assert torch.tensor(block["up_ids"]).shape[:2] == (L, T)
+        assert torch.tensor(block["answer"]).shape == torch.tensor(block["mean"]).shape == (L, T)
+        assert torch.tensor(block["log_z"]).shape == (L, T, n_temps)
+    assert set(payload["lenses"]) == {"logit", "tuned"} and "down" not in payload["lenses"]["logit"]
     assert payload["vocab"][str(payload["token_ids"][0])] == "<|endoftext|>"
 
 
@@ -94,14 +97,19 @@ def test_component_push_matches_the_engine(payload, engine, model):
     L, T = model.n_layers, len(payload["token_ids"])
     answer = torch.tensor(payload["answer_ids"], device=run.tokens.device)
     for name, vec in (("attn", run.attn_out), ("mlp", run.mlp_out)):
-        expected = model.direct_logits(vec, run.final_scale)  # (L, T, vocab)
+        expected = model.direct_logits(vec, run.final_scale)  # (L, T, vocab), centred
+        uncentred = model.direct_logits(vec, run.final_scale, centered=False)
+        mean = torch.tensor(payload["components"][name]["mean"], device=expected.device)
+        assert torch.allclose(uncentred.mean(-1), mean, atol=2e-3)
+        check_log_z(payload, payload["components"][name]["log_z"], expected)
         block = payload["components"][name]
         for key, sign in (("up", 1), ("down", -1)):
             ids = torch.tensor(block[f"{key}_ids"], device=expected.device)
             values = torch.tensor(block[key], device=expected.device)
             assert ids.shape[:2] == (L, T)
             assert torch.allclose(expected.gather(-1, ids), values, atol=2e-3)
-            assert torch.equal(ids[..., 0], (sign * expected).argmax(-1))
+            # the first listed token is the extreme one (compared by value: near-ties may pick another id)
+            assert torch.allclose(sign * values[..., 0], (sign * expected).max(-1).values, atol=2e-3)
         on_answer = expected.gather(-1, answer[None, :, None].expand(L, -1, 1))[..., 0]
         assert torch.allclose(on_answer, torch.tensor(block["answer"], device=expected.device), atol=2e-3)
 
@@ -112,12 +120,37 @@ def test_name_mover_pushes_the_indirect_object(payload, model):
     assert payload["vocab"][str(top)] == " Mary"
 
 
+def check_log_z(payload, log_z, centred):
+    """log_z[t] is the log of the sum of exp(x / t) over the vocabulary, for every temperature offered."""
+    log_z = torch.tensor(log_z, device=centred.device)
+    for i, t in enumerate(payload["temperatures"]):
+        assert torch.allclose((centred / t).logsumexp(-1), log_z[..., i], atol=2e-3), t
+
+
 def test_lens_last_layer_is_the_final_answer(payload):
     for name in ("logit", "tuned"):
         lens = payload["lenses"][name]
-        assert [row[0] for row in lens["top_ids"][-1]] == payload["answer_ids"]
-        assert lens["answer_prob"][-1] == [row[0] for row in lens["top_probs"][-1]]
+        assert [row[0] for row in lens["up_ids"][-1]] == payload["answer_ids"]
+        assert lens["answer"][-1] == [row[0] for row in lens["up"][-1]]
     assert payload["vocab"][str(payload["answer_ids"][-1])] == " Mary"
+
+
+def test_lens_values_give_back_logits_and_probabilities(payload, engine, model):
+    """The browser rebuilds every function from centred logits, `mean` and `log_z`.
+    At the last layer the result must be the model's own logits and probabilities."""
+    run = engine.run(IOI_PROMPT)
+    assert 1.0 in payload["temperatures"]
+    for name in ("logit", "tuned"):
+        lens = payload["lenses"][name]
+        ids = torch.tensor(lens["up_ids"][-1], device=run.logits.device)  # (T, k)
+        x = torch.tensor(lens["up"][-1], device=run.logits.device)
+        mean = torch.tensor(lens["mean"][-1], device=run.logits.device)[:, None]
+        log_z = torch.tensor(lens["log_z"][-1], device=run.logits.device)  # (T, temperatures)
+        assert torch.allclose(x + mean, run.logits.gather(-1, ids), atol=5e-3)
+        for i, t in enumerate(payload["temperatures"]):
+            probs = (x / t - log_z[:, i : i + 1]).exp()
+            assert torch.allclose(probs, (run.logits / t).softmax(-1).gather(-1, ids), atol=1e-3), t
+        check_log_z(payload, lens["log_z"][-1], run.logits - run.logits.mean(-1, keepdim=True))
 
 
 def test_bad_prompts_are_rejected(client, settings):
