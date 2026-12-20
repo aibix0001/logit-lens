@@ -13,6 +13,19 @@ export interface LensBlock {
   answer_prob: number[][]
 }
 
+/** A layer output decoded on its own, indexed [layer][position]([k]). Values are logit pushes. */
+export interface ComponentBlock {
+  up_ids: number[][][]
+  up: number[][][]
+  down_ids: number[][][]
+  down: number[][][]
+  /** push on the model's final answer at that position */
+  answer: number[][]
+}
+
+/** What the lens view decodes: the residual stream, or one layer output on its own. */
+export type Decode = 'resid' | 'attn' | 'mlp'
+
 /** Everything the backend cached for one prompt. */
 export interface Payload {
   prompt: string
@@ -27,6 +40,8 @@ export interface Payload {
   source_push: PushBlock[]
   answer_ids: number[]
   lenses: Record<string, LensBlock>
+  /** attention-layer and MLP outputs, decoded as direct logit effects */
+  components: Record<Exclude<Decode, 'resid'>, ComponentBlock>
   vocab: Record<string, string>
 }
 

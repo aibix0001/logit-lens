@@ -15,6 +15,7 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 | Title | Status | Updated |
 |---|---|---|
 | [Build Lens: logit-lens and attention-head explorer for GPT-2 small](worklog/2026-12-20-lens-explorer.md) | record | 2026-12-20 |
+| [Lens view: decode attention-layer and MLP outputs](worklog/2026-12-20-decode-layer-outputs.md) | record | 2026-12-20 |
 
 ## Decisions
 

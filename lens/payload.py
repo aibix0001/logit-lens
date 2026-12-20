@@ -7,6 +7,8 @@ import torch
 from lens.engine import Engine, Run
 from lens.lenses import Translator, lens_probs
 
+HEAD_FIRST = (1, 0, 2)  # (position, head, k) -> (head, position, k)
+
 
 def _round(t: torch.Tensor, digits: int) -> list:
     """Round in float64 so the JSON stays short (0.1234, not 0.12340000271797)."""
@@ -14,16 +16,19 @@ def _round(t: torch.Tensor, digits: int) -> list:
     return (t.double() * scale).round().div(scale).tolist()
 
 
-def _top(logits: torch.Tensor, k: int) -> dict:
-    """Most pushed-up and most pushed-down tokens along the last axis; lead axes (pos, head) -> (head, pos)."""
+def _top(logits: torch.Tensor, k: int, order: tuple[int, ...] | None = None) -> dict:
+    """Most pushed-up and most pushed-down tokens along the last axis. `order` permutes the result's axes."""
     up = logits.topk(k, dim=-1)
     down = (-logits).topk(k, dim=-1)
-    order = (1, 0, 2)
+
+    def arrange(t: torch.Tensor) -> torch.Tensor:
+        return t if order is None else t.permute(order)
+
     return {
-        "up_ids": up.indices.permute(order).tolist(),
-        "up": _round(up.values.permute(order), 3),
-        "down_ids": down.indices.permute(order).tolist(),
-        "down": _round(-down.values.permute(order), 3),
+        "up_ids": arrange(up.indices).tolist(),
+        "up": _round(arrange(up.values), 3),
+        "down_ids": arrange(down.indices).tolist(),
+        "down": _round(-arrange(down.values), 3),
     }
 
 
@@ -49,11 +54,11 @@ def build_payload(engine: Engine, run: Run, translators: list[Translator], push_
         # Total push of each head at each position: the head's output through the
         # final norm (scale frozen at that position) and the unembedding.
         total = m.direct_logits(engine.head_outputs(run, layer), run.final_scale[:, None, :])
-        head_push.append(_top(total, push_top_k))
+        head_push.append(_top(total, push_top_k, HEAD_FIRST))
         # Push of each source at full attention and unit scale. The push of source j
         # at position i is this times attention[i][j] / final_scale[i].
         source = m.direct_logits(engine.source_outputs(run, layer), one)
-        source_push.append(_top(source, push_top_k))
+        source_push.append(_top(source, push_top_k, HEAD_FIRST))
 
     answer = run.logits.argmax(dim=-1)  # the model's final prediction at each position
     lenses = {}
@@ -67,6 +72,16 @@ def build_payload(engine: Engine, run: Run, translators: list[Translator], push_
             "answer_prob": _round(answer_prob, 4),
         }
 
+    # Layer outputs decoded on their own. They are single components of the residual
+    # stream, so they get the same map as the heads: the direct logit effect with the
+    # final norm's scale frozen at each position.
+    components = {}
+    for name, vec in (("attn", run.attn_out), ("mlp", run.mlp_out)):
+        push = m.direct_logits(vec, run.final_scale)  # (L, T, vocab)
+        block = _top(push, lens_top_k)
+        block["answer"] = _round(push.gather(-1, answer[None, :, None].expand(push.shape[0], -1, 1))[..., 0], 3)
+        components[name] = block
+
     payload = {
         "prompt": run.prompt,
         "token_ids": run.tokens.tolist(),
@@ -76,6 +91,7 @@ def build_payload(engine: Engine, run: Run, translators: list[Translator], push_
         "source_push": source_push,  # [layer]{...}[head][source][k]
         "answer_ids": answer.tolist(),
         "lenses": lenses,  # {name}{...}[layer][position][k]
+        "components": components,  # {attn, mlp}{...}[layer][position]([k])
     }
     ids: set[int] = set(payload["token_ids"])
     _collect_ids(payload, ids)
