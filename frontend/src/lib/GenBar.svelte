@@ -8,7 +8,7 @@
     generate,
     inputChanged,
     limitProblem,
-    limitReached,
+    generateBlocked,
     nextSub,
     prevSub,
     sampling,
@@ -32,12 +32,11 @@
   const end = $derived(lastSub(L, app.step < app.picks.length))
   const length = $derived(app.full?.token_ids.length ?? 0)
   const limit = $derived(tokenLimit())
-  const atLimit = $derived(limitReached(length))
   const badLimit = $derived(limitProblem())
   const badTopK = $derived(topKProblem())
   const greedy = $derived(app.temperature === 0)
-  // why Generate is off, if it is; greedy uses no filter, so a bad top-k value does not stop it
-  const blocked = $derived(atLimit || badLimit || (greedy ? '' : badTopK))
+  // why Generate is off, if it is
+  const blocked = $derived(generateBlocked())
   const off = $derived(app.stepping || app.loading || !!blocked)
 
   // what the filters would leave of the model's newest output: the next pick starts from it
@@ -79,7 +78,9 @@
     <button type="button" class="play" onclick={togglePlay}>{app.playing ? 'Pause' : 'Play'}</button>
     <button type="button" disabled={atEnd()} onclick={nextSub}>Next</button>
     <span class="muted small">
-      {#if length > limit}
+      {#if badLimit}
+        {length} tokens used
+      {:else if length > limit}
         {length} tokens used, more than the token limit of {limit}: no more tokens can be generated
       {:else}
         {length} of {limit} tokens used

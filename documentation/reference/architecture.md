@@ -4,8 +4,8 @@ type: reference
 status: active
 created: 2026-12-20
 updated: 2026-12-21
-related_issues: ["#1", "#2", "#4", "#5", "#6", "#7", "#8"]
-related_mrs: ["!1", "!2", "!4", "!5", "!6", "!7", "!8"]
+related_issues: ["#1", "#2", "#4", "#5", "#6", "#7", "#8", "#9"]
+related_mrs: ["!1", "!2", "!4", "!5", "!6", "!7", "!8", "!9"]
 ---
 
 ## Overview
@@ -242,7 +242,14 @@ field against that range before it sends anything: while the field holds no vali
 limit, Run and Generate are off and the reason stands next to the field. The app
 keeps working with the last valid limit (`app.limit`; the text of the field is
 `app.limitText`). The top-k field works the same way, from 0 to the vocabulary
-size. The cap exists because run time and payload size grow fast with the
+size. That last valid limit can be a value the user only passed through while
+typing, so while the field is invalid the counter shows no limit at all.
+
+`generateBlocked` in `state.svelte.ts` gives the one reason why "Generate next
+token" cannot be used: an invalid limit field first, then a reached limit, then an
+invalid top-k field (not at temperature 0, where filters are not used). The button's
+tooltip and the final-decode texts of both pages use it; the pages invite to press
+the button only when it returns nothing. The cap exists because run time and payload size grow fast with the
 length: measured on the development machine, 65 tokens take about 3.7 s and 11 MB,
 128 tokens about 9 s and 31 MB (the attention patterns grow with the square).
 
