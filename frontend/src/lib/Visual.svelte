@@ -2,7 +2,7 @@
   import { exact, pct1, reveal, show, tok } from './format'
   import { beat, beatLabel, builtLayers, filterNames, inForce, lastColumn, prediction } from './gen'
   import Help from './Help.svelte'
-  import { app, sampling } from './state.svelte'
+  import { app, limitReached, previewSampling } from './state.svelte'
   import type { Meta, Payload } from './types'
 
   // The same sub-steps as the Generation page, drawn as towers of layer blocks for people who
@@ -60,15 +60,23 @@
   )
 
   const actY = $derived(floor - (Math.max(b.layer, 0) + 1) * BH)
+  // The three largest shares of the attention of the last column, its own included: the first
+  // entries of the list on the Generation page. Arrows are drawn for the other columns only.
   const sources = $derived(
     b.phase !== 'attn'
       ? []
       : col[b.layer].attention
           .map((w, i) => ({ w, i }))
-          .filter((s) => s.i < last)
           .sort((x, y) => y.w - x.w)
           .slice(0, 3),
   )
+  // token texts that occur more than once in the sequence: they are named with their position
+  const repeated = $derived.by(() => {
+    const seen = new Map<string, number>()
+    for (const id of p.token_ids) seen.set(name(id), (seen.get(name(id)) ?? 0) + 1)
+    return seen
+  })
+  const twice = (i: number) => (repeated.get(name(p.token_ids[i])) ?? 0) > 1
   const r1 = (v: number) => Math.round(v * 10) / 10
   /** Arrow head at (ex, ey), pointing along the line from (cx, cy). */
   function head(cx: number, cy: number, ex: number, ey: number, size: number) {
@@ -80,23 +88,65 @@
     return `M${r1(ex)} ${r1(ey)} L${r1(bx - (uy * size) / 2)} ${r1(by + (ux * size) / 2)} L${r1(bx + (uy * size) / 2)} ${r1(by - (ux * size) / 2)} Z`
   }
   const arrows = $derived(
-    sources.map((s) => {
-      const y = actY + BH / 2
-      const sx = xOf(s.i) + W / 2
-      const ex = xNew - 5
-      const cx = (sx + ex) / 2
-      const cy = Math.max(14, y - 30 - 0.22 * (ex - sx))
-      return {
-        i: s.i,
-        d: `M${sx} ${y} Q${r1(cx)} ${r1(cy)} ${ex} ${y}`,
-        head: head(cx, cy, ex, y, 10),
-        width: r1(1.5 + 6 * s.w),
-        lx: Math.round(cx - 40),
-        ly: Math.round((y + cy) / 2 - 12),
-        label: `“${name(p.token_ids[s.i])}” ${pct1(s.w)}`,
-      }
-    }),
+    sources
+      .filter((s) => s.i < last)
+      .map((s) => {
+        const y = actY + BH / 2
+        const sx = xOf(s.i) + W / 2
+        const ex = xNew - 5
+        const cx = (sx + ex) / 2
+        const cy = Math.max(14, y - 30 - 0.22 * (ex - sx))
+        return {
+          i: s.i,
+          w: s.w,
+          d: `M${sx} ${y} Q${r1(cx)} ${r1(cy)} ${ex} ${y}`,
+          head: head(cx, cy, ex, y, 10),
+          width: r1(1.5 + 6 * s.w),
+          cx,
+          cy: (y + cy) / 2, // the top of the curve
+          label: `“${name(p.token_ids[s.i])}”${twice(s.i) ? `, position ${s.i}` : ''}: ${pct1(s.w)}`,
+        }
+      }),
   )
+
+  // Arrow labels: on the top of their curve, moved up or down in steps until they overlap neither
+  // each other nor the boxes and the tag of the scene. Widths are measured with the page's font.
+  const LABEL_H = 20
+  let measurer: CanvasRenderingContext2D | null | undefined
+  function textWidth(text: string): number {
+    if (measurer === undefined) {
+      measurer = document.createElement('canvas').getContext('2d')
+      if (measurer) measurer.font = `12px ${getComputedStyle(document.body).fontFamily}`
+    }
+    return measurer ? measurer.measureText(text).width : text.length * 8
+  }
+  interface Box {
+    x: number
+    y: number
+    w: number
+    h: number
+  }
+  const hits = (a: Box, b: Box) => a.x < b.x + b.w + 4 && b.x < a.x + a.w + 4 && a.y < b.y + b.h + 4 && b.y < a.y + a.h + 4
+  const placed = $derived.by(() => {
+    const taken: Box[] = []
+    if (guessLayer >= 0) taken.push({ x: 10, y: 8, w: 276, h: 84 }) // the "best guess" box, two or three lines
+    if (busy) taken.push({ x: xNew + W + DEP + 10, y: actY, w: textWidth(tagText) + 18, h: 22 })
+    const out = new Map<number, Box>()
+    for (const a of [...arrows].sort((x, y) => y.w - x.w)) {
+      const w = textWidth(a.label) + 20 // padding and border, with room to spare
+      const x = Math.max(0, Math.round(a.cx - w / 2))
+      const y0 = Math.round(a.cy - LABEL_H / 2)
+      let box = { x, y: Math.max(0, y0), w, h: LABEL_H }
+      for (let k = 1; k <= 24 && taken.some((t) => hits(box, t)); k++) {
+        const dy = (k % 2 ? -1 : 1) * Math.ceil(k / 2) * (LABEL_H + 6)
+        box = { x, y: Math.max(0, y0 + dy), w, h: LABEL_H }
+      }
+      taken.push(box)
+      out.set(a.i, box)
+    }
+    return out
+  })
+  const arrowLabels = $derived(arrows.flatMap((a) => (placed.has(a.i) ? [{ i: a.i, label: a.label, box: placed.get(a.i)! }] : [])))
 
   // the picked token: it appears above the tower and moves to the next input place
   const flyX = $derived(b.phase === 'append' ? xNew + PITCH : xNew)
@@ -110,7 +160,9 @@
 
   // shown while the column is being built; after that the box with the probabilities takes over
   const guessLayer = $derived(b.phase === 'attn' ? b.layer - 1 : b.phase === 'mlp' ? b.layer : -1)
-  const force = $derived(inForce(p, pick, sampling()))
+  const layerName = (l: number) => `Layer ${l + 1} of ${L} (L${l})`
+  const tagText = $derived(busy ? `${layerName(b.layer)}: ${b.phase === 'attn' ? 'look back' : 'process'}` : '')
+  const force = $derived(inForce(p, pick, previewSampling()))
   const filters = $derived(filterNames(force))
   const filtered = $derived(force.kept < meta.model.d_vocab) // the settings cut at least one token
   const pred = $derived(prediction(p, app.lens, force.temperature, filtered ? force : undefined))
@@ -124,7 +176,15 @@
   const perToken = $derived(L * 2 * meta.model.n_heads * meta.model.d_head)
   const memory = $derived(done ? T : prefill ? 0 : last) // columns that count as kept
   const quote = (id: number) => `“${name(id)}”`
-  const sourceList = $derived(sources.map((s) => `${quote(p.token_ids[s.i])} (${pct1(s.w)})`).join(', '))
+  const sourceList = $derived(
+    sources
+      .map((s) => {
+        const where = twice(s.i) ? ` at position ${s.i}` : ''
+        const what = `${quote(p.token_ids[s.i])}${where}`
+        return s.i === last ? `its own column, ${what} (${pct1(s.w)})` : `${what} (${pct1(s.w)})`
+      })
+      .join(', '),
+  )
 
   let scroller = $state<HTMLElement>()
   $effect(() => {
@@ -140,7 +200,7 @@
     <Help topic="autoregressive_generation" />
   </div>
   <div class="scroll" bind:this={scroller}>
-    <div class="scene" style={`width:${width}px;height:${height}px`}>
+    <div class="scene" style={`width:${width}px;height:${height}px`} role="img" aria-labelledby="visual-title" aria-describedby="visual-text">
       <div class="ground" style={`top:${floor}px;width:${width - 40}px`}></div>
 
       {#each towers as t (t.i)}
@@ -166,7 +226,7 @@
       <div class={['act', { on: busy, reading: b.phase === 'attn' }]} style={`left:${xNew}px;top:${actY}px`}></div>
       {#if busy}
         <div class="tag small" style={`left:${xNew + W + DEP + 10}px;top:${actY}px`}>
-          Layer {b.layer + 1} of {L}: {b.phase === 'attn' ? 'look back' : 'process'}
+          {tagText}
         </div>
       {/if}
 
@@ -180,8 +240,8 @@
           <path d={loop.head} fill="var(--down)" />
         {/if}
       </svg>
-      {#each arrows as a (a.i)}
-        <div class="note small" style={`left:${a.lx}px;top:${a.ly}px`}>{a.label}</div>
+      {#each arrowLabels as a (a.i)}
+        <div class="note small" style={`left:${a.box.x}px;top:${a.box.y}px`}>{a.label}</div>
       {/each}
       {#if b.phase === 'append'}
         <div class="note small orange" style={`left:${loop.lx}px;top:${loop.ly}px`}>next input</div>
@@ -193,7 +253,7 @@
 
       {#if guessLayer >= 0}
         <div class="box guess">
-          <div class="muted small">Best guess after layer {guessLayer + 1} of {L}</div>
+          <div class="muted small">Best guess after layer {guessLayer + 1} of {L} (L{guessLayer}), at temperature 1</div>
           <div class="big">{quote(col[guessLayer].resid.id)} {pct1(col[guessLayer].resid.value)}</div>
         </div>
       {/if}
@@ -229,49 +289,49 @@
   <div class="caption">
     {#if b.phase === 'input'}
       {#if prefill}
-        <h3>The prompt goes in</h3>
-        <p>
+        <h3 id="visual-title">The prompt goes in</h3>
+        <p id="visual-text">
           All {T} tokens of the prompt enter together. A token is a word or a piece of a word. The model turns each
           one into a list of {meta.model.d_model} numbers. Every token gets its own column.
         </p>
       {:else}
-        <h3>The new token goes in</h3>
-        <p>
+        <h3 id="visual-title">The new token goes in</h3>
+        <p id="visual-text">
           {quote(p.token_ids[last])} was picked in the last round. Now it enters as a new column. The {last} columns
           before it are finished and stay in memory.
         </p>
       {/if}
     {:else if b.phase === 'attn'}
-      <h3>Layer {b.layer + 1} of {L}: look back</h3>
-      <p>
+      <h3 id="visual-title">{tagText}</h3>
+      <p id="visual-text">
         {#if prefill}
-          Each column collects information from the columns before it. All columns do this at the same time. The
-          arrows show the last column.
+          Each column collects information from the columns up to and including itself. All columns do this at the
+          same time. The arrows show what the last column reads from the columns before it.
         {:else}
-          The new column collects information from the finished columns. It does not compute them again; it reads
-          what is in memory.
+          The new column collects information from itself and from the finished columns. It does not compute the
+          finished columns again; it reads what is in memory. The arrows show what it reads from them.
         {/if}
         {#if sources.length}It takes most from {sourceList}.{/if}
       </p>
     {:else if b.phase === 'mlp'}
-      <h3>Layer {b.layer + 1} of {L}: process</h3>
-      <p>
+      <h3 id="visual-title">{tagText}</h3>
+      <p id="visual-text">
         The layer works on what the column has collected and adds its result. If the model had to answer now, its
-        best guess would be {quote(col[b.layer].resid.id)} ({pct1(col[b.layer].resid.value)}).
+        best guess would be {quote(col[b.layer].resid.id)} ({pct1(col[b.layer].resid.value)} at temperature 1).
       </p>
     {:else if b.phase === 'decode'}
-      <h3>A probability for every token</h3>
-      <p>
+      <h3 id="visual-title">A probability for every token</h3>
+      <p id="visual-text">
         After the last layer the model gives each of the {count(meta.model.d_vocab)} tokens it knows a probability.
         The box shows the five most likely.
         {#if filtered}
           The sampling settings then cut the unlikely ones: only the {force.kept === 1 ? 'most likely token stays' : `${count(force.kept)} most likely tokens stay`}.
         {/if}
-        {#if !pick}Press “Generate next token” to take one.{/if}
+        {#if !pick}{limitReached(T) || 'Press “Generate next token” to take one.'}{/if}
       </p>
     {:else if b.phase === 'pick' && picked}
-      <h3>Pick one</h3>
-      <p>
+      <h3 id="visual-title">Pick one</h3>
+      <p id="visual-text">
         {#if picked.temperature === 0}
           The app takes the most likely token: {quote(picked.token_id)}. With a temperature above 0 it would sometimes
           take a less likely one.
@@ -282,8 +342,8 @@
         {/if}
       </p>
     {:else if picked}
-      <h3>Around again</h3>
-      <p>
+      <h3 id="visual-title">Around again</h3>
+      <p id="visual-text">
         {quote(picked.token_id)} goes back in at the bottom as the next input.
         {#if prefill}
           All {T} columns are now in memory. From here on the model builds one column for each new token.
@@ -294,8 +354,11 @@
       </p>
     {/if}
     <p class="muted small">
-      Generation page: sub-step {app.sub + 1} · {beatLabel(b)}. Each block shows the model’s best guess at that layer,
-      the same readout as the cells of the Logit lens page ({LENS_LABEL[app.lens]}).
+      Generation page: sub-step {app.sub + 1} · {beatLabel(b)}. Each block shows the model’s best guess at that layer:
+      the same top token as the cells of the Logit lens page under “Residual stream” ({LENS_LABEL[app.lens]}). The
+      percentages of the best guesses are at temperature 1{#if app.temperature !== 1}; the Logit lens page shows its
+        probabilities at the temperature of the slider, now {app.temperature.toFixed(2)}, so its percentages can
+        differ{/if}.
       {#if b.phase === 'attn'}Shares are the mean over the {meta.model.n_heads} attention heads of the layer.{/if}
       {#if showBars}
         Probabilities at temperature {pred.temperature}{#if greedy}, the model’s own{/if}{#if filters.length > 0}, after

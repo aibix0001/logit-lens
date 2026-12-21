@@ -273,6 +273,7 @@ def test_step_continues_from_generated_tokens(client, payload):
 def test_token_limit_and_its_cap(client, settings, payload):
     meta = client.get("/api/meta").json()
     assert meta["max_tokens"] == settings.max_tokens and meta["max_tokens_cap"] == settings.max_tokens_cap
+    assert meta["min_tokens"] == 2
     T = len(payload["token_ids"])
     assert client.post("/api/run", json={"prompt": IOI_PROMPT, "limit": T}).status_code == 200
     short = client.post("/api/run", json={"prompt": IOI_PROMPT, "limit": T - 1})

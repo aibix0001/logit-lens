@@ -23,6 +23,9 @@ from lens.payload import build_payload
 MAX_PROMPT_CHARS = 20_000
 
 
+# the smallest token limit: the start token and one token of text
+MIN_TOKENS = 2
+
 class RunRequest(BaseModel):
     prompt: str
     limit: int | None = None  # tokens allowed for prompt plus generated; the server default when absent
@@ -70,8 +73,8 @@ class State:
         """The token limit of a request: the default, or what the request asks for up to the cap."""
         if requested is None:
             return self.settings.max_tokens
-        if not 2 <= requested <= self.settings.max_tokens_cap:
-            raise PromptTooLong(f"the token limit must be between 2 and {self.settings.max_tokens_cap}")
+        if not MIN_TOKENS <= requested <= self.settings.max_tokens_cap:
+            raise PromptTooLong(f"the token limit must be between {MIN_TOKENS} and {self.settings.max_tokens_cap}")
         return requested
 
     def _cached(self, prompt: str, generated: tuple[int, ...], limit: int) -> tuple[dict, torch.Tensor]:
@@ -121,11 +124,11 @@ class State:
         The filters (`Engine.pick`) apply to sampling only; greedy ignores them.
         """
         if not 0 <= top_k <= self.model.d_vocab:
-            raise ValueError(f"top_k must be between 0 and {self.model.d_vocab}")
+            raise ValueError(f"Top-k must be between 0 and {self.model.d_vocab}")
         if not 0 < top_p <= 1:
-            raise ValueError("top_p must be above 0 and at most 1")
+            raise ValueError("Top-p must be above 0 and at most 1")
         if not 0 <= min_p <= 1:
-            raise ValueError("min_p must be between 0 and 1")
+            raise ValueError("Min-p must be between 0 and 1")
         if not 0 <= temperature <= self.temperatures[-1]:
             raise ValueError(f"temperature must be between 0 and {self.temperatures[-1]}")
         if any(not 0 <= token < self.model.d_vocab for token in generated):
@@ -166,6 +169,7 @@ class State:
             },
             "max_tokens": self.settings.max_tokens,  # default limit, prompt plus generated tokens
             "max_tokens_cap": self.settings.max_tokens_cap,  # the largest limit a request may ask for
+            "min_tokens": MIN_TOKENS,  # the smallest limit a request may ask for
             "lenses": [t.name for t in self.translators],
             "classes": self.thresholds["order"],
             "thresholds": self.thresholds,

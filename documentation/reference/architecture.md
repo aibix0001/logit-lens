@@ -4,7 +4,7 @@ type: reference
 status: active
 created: 2026-12-20
 updated: 2026-12-21
-related_issues: ["#1", "#2", "#4", "#5", "#6", "#7"]
+related_issues: ["#1", "#2", "#4", "#5", "#6", "#7", "#8"]
 related_mrs: ["!1", "!2", "!4", "!5", "!6", "!7"]
 ---
 
@@ -209,7 +209,7 @@ would leave, so the pages show the cut live, before a token is generated and
 without a backend call. A recorded step shows the values the server reported for
 its pick. The browser check compared the two for 12 picks; they agreed.
 `slicePayload` drops `last_sorted`, because the last position of a cut sequence is
-another one; `state.svelte.ts` keeps the prompt's own for "Back to the prompt".
+another one; `state.svelte.ts` keeps the prompt's own for "Discard generated tokens".
 
 All four views show the sequence of the step in view (`app.payload`); generated
 tokens are marked. Moving between recorded steps and sub-steps reads the payload
@@ -236,12 +236,24 @@ last column is new. Both pages draw this difference.
 ### Token limit
 
 `max_tokens` (64) is the default limit for prompt plus generated tokens. A request
-may ask for another limit up to `max_tokens_cap` (96); the field next to the prompt
-sends it. The cap exists because run time and payload size grow fast with the
+may ask for another limit from `min_tokens` (2) up to `max_tokens_cap` (96); both are
+in `api/meta`, and the field next to the prompt sends it. The front end checks the
+field against that range before it sends anything: while the field holds no valid
+limit, Run and Generate are off and the reason stands next to the field. The app
+keeps working with the last valid limit (`app.limit`; the text of the field is
+`app.limitText`). The top-k field works the same way, from 0 to the vocabulary
+size. The cap exists because run time and payload size grow fast with the
 length: measured on the development machine, 65 tokens take about 3.7 s and 11 MB,
 128 tokens about 9 s and 31 MB (the attention patterns grow with the square).
 
 ### Front end
+
+An error banner records which inputs the failed request depended on (`fail` in
+`state.svelte.ts`): the prompt and the limit for Run, the limit and the sampling
+settings for Generate. It goes away when one of them is changed to a valid value,
+or with the next successful request. When no answer arrives at all, `api.ts` throws
+`Unreachable` with a plain sentence instead of the browser's text; that error is
+not tied to an input.
 
 Svelte 5 with Vite, built to `frontend/dist` and served by FastAPI. All backend
 URLs are relative (`api/...`) and the build uses a relative base, so the page works
