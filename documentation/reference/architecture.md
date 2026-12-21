@@ -4,7 +4,7 @@ type: reference
 status: active
 created: 2026-12-20
 updated: 2026-12-21
-related_issues: ["#1", "#2", "#4", "#5", "#6", "#7", "#8", "#9", "#10"]
+related_issues: ["#1", "#2", "#4", "#5", "#6", "#7", "#8", "#9", "#10", "#11"]
 related_mrs: ["!1", "!2", "!4", "!5", "!6", "!7", "!8", "!9", "!10"]
 ---
 
@@ -267,6 +267,11 @@ URLs are relative (`api/...`) and the build uses a relative base, so the page wo
 from any host and path. No fonts or scripts are loaded from other servers. State
 lives in `frontend/src/lib/state.svelte.ts`; `run()` and `generate()` there are the
 only functions that can cause a forward pass.
+
+The app icon is one SVG, `frontend/public/favicon.svg`: a lens over three bars
+that grow from bottom to top, in the colours of `app.css`. It is the tab icon and
+the mark before the name in the header. `apple-touch-icon.png` is a 180 px render
+of it without the rounded corners; render it again when the SVG changes.
 
 ### Paper references
 

@@ -32,7 +32,7 @@
 </script>
 
 <header>
-  <h1>Lens</h1>
+  <h1><img src="./favicon.svg" alt="" width="22" height="22" />Lens</h1>
   <nav>
     <button class={{ on: app.view === 'heads' }} type="button" aria-pressed={app.view === 'heads'} onclick={() => (app.view = 'heads')}>Heads</button>
     <button class={{ on: app.view === 'lens' }} type="button" aria-pressed={app.view === 'lens'} onclick={() => (app.view = 'lens')}>Logit lens</button>
@@ -129,7 +129,7 @@
 
 <style>
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
-  h1 { font-size: 18px; font-weight: 600; letter-spacing: 0.02em; }
+  h1 { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; letter-spacing: 0.02em; }
   nav { display: flex; gap: 4px; }
   nav button { padding: 10px 14px; border: none; border-radius: 6px; background: transparent; color: var(--muted); }
   nav button.on { background: var(--raised); color: var(--text); font-weight: 600; }

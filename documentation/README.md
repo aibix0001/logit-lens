@@ -14,6 +14,7 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 
 | Title | Status | Updated |
 |---|---|---|
+| [App icon and favicon](worklog/2026-12-21-app-icon.md) | record | 2026-12-21 |
 | [Build Lens: logit-lens and attention-head explorer for GPT-2 small](worklog/2026-12-20-lens-explorer.md) | record | 2026-12-20 |
 | [Clarity fixes from the black-box test](worklog/2026-12-21-clarity-fixes.md) | record | 2026-12-21 |
 | [Container image for the Lens server](worklog/2026-12-21-container-image.md) | record | 2026-12-21 |
