@@ -104,10 +104,10 @@
         {#each p.token_ids as id, j (j)}
           <button
             type="button"
-            class="token mono"
+            class={['token mono', { made: j >= p.n_prompt }]}
             style={tokenStyle(j)}
             aria-pressed={j === app.dst}
-            title={exact(tok(p, id))}
+            title={j >= p.n_prompt ? `${exact(tok(p, id))} · generated` : exact(tok(p, id))}
             onclick={() => selectDst(j)}
           >
             <span class="pos">{j}</span>
@@ -184,6 +184,7 @@
     gap: 1px;
     overflow: hidden;
   }
+  .token.made { border-bottom: 3px solid var(--down); }
   .pos { font-size: 10px; white-space: nowrap; }
   .text { font-size: 13px; font-weight: 600; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 </style>

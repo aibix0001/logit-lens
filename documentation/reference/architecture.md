@@ -4,18 +4,20 @@ type: reference
 status: active
 created: 2026-12-20
 updated: 2026-12-21
-related_issues: ["#1", "#2", "#4", "#5"]
-related_mrs: ["!1", "!2", "!4", "!5"]
+related_issues: ["#1", "#2", "#4", "#5", "#6"]
+related_mrs: ["!1", "!2", "!4", "!5", "!6"]
 ---
 
 ## Overview
 
 Lens shows what GPT-2 small does on one prompt. A Python backend runs the model on
 the GPU and caches everything one forward pass produces. A browser front end reads
-that cache and never causes a forward pass by itself, except when the prompt changes.
+that cache and never causes a forward pass by itself, except when the prompt changes
+or when the user generates one more token.
 
 ```text
 browser (Svelte)  --POST api/run {prompt}-->  FastAPI  -->  Engine  -->  GPT-2 small (CUDA)
+                  --POST api/step {...}--->
         ^                                        |
         +----------- one JSON payload -----------+
 ```
@@ -27,9 +29,9 @@ browser (Svelte)  --POST api/run {prompt}-->  FastAPI  -->  Engine  -->  GPT-2 s
 | Lenses | `lens/lenses.py` | Translators: identity (logit lens) or one affine map per layer (tuned lens) |
 | Classifier | `lens/classify.py`, `lens/ioi.py` | Head scores on synthetic prompts, path patching, classes from thresholds |
 | Payload | `lens/payload.py` | Turns one cached run into the JSON the front end reads |
-| Server | `lens/server.py` | `api/meta`, `api/run`, `api/concepts`, static front end, prompt cache |
+| Server | `lens/server.py` | `api/meta`, `api/run`, `api/step`, `api/concepts`, static front end, cache of runs |
 | Concept map | `data/concepts.json`, `lens/concepts.py` | Paper references as data, and their verifier |
-| Front end | `frontend/src` | Two views and the papers sidebar |
+| Front end | `frontend/src` | Four views and the papers sidebar |
 
 ## Usage
 
@@ -150,13 +152,19 @@ vocabulary:
 | `mean` | mean logit over the vocabulary | `logit = x + mean` |
 | `log_z[t]` | log of the sum of `exp(x / t)` over the vocabulary, one per temperature | `log-softmax = x / t - log_z[t]` |
 
-The temperatures are a fixed list, `[display] temperatures` in
-`config/thresholds.toml` (must contain 1.0), because each one needs its own
-`log_z`. Changing function or temperature only reads the payload.
+The temperatures are a fixed grid, because each one needs its own `log_z`:
+`temperature_step`, twice that, and so on up to `temperature_max`, both under
+`[display]` in `config/thresholds.toml` (0.05 and 5.0; 1.0 must be on the grid).
+Changing function or temperature only reads the payload. Layer outputs carry no
+`log_z`: softmax is never applied to one part of the residual stream.
+
+The slider starts at 0. Temperature 0 has no `log_z`; the browser shows the limit
+of softmax there: probability 1 for the top token of a cell and 0 for all others.
 
 A lens block also carries `next`, `[layer][position]` without the last position:
 the centred logit of the token that follows in the prompt. The side panel shows it
-as "Actual next token in the prompt" under the chosen function.
+as "Actual next token in the prompt" under the chosen function (or "Next token, as
+generated" when that token was generated).
 `tests/test_server.py::test_lens_next_token_is_the_token_that_follows_in_the_prompt`
 checks it against the model's own probabilities.
 
@@ -164,13 +172,62 @@ checks it against the model's own probabilities.
 that the browser's formulas give the model's own logits and probabilities at the
 last layer, for every temperature.
 
+### Generation, one token per step
+
+`POST api/step` generates one token. `State.step` takes the logits of the last
+position of the sequence so far (kept in the run cache next to the payload),
+chooses a token with `Engine.pick`, and runs the longer sequence. Temperature 0 is
+greedy (`argmax`); above 0 one token is drawn with `torch.multinomial` from
+`softmax(logits / temperature)`. A step costs one forward pass. The engine has no
+KV cache: it runs the whole sequence again. The pages say so, and show what a
+system with a KV cache would keep and compute.
+
+The browser keeps one payload, the newest (`app.full`), and one record per
+generated token (`app.picks`: token, temperature, probability, drift). The sequence
+of an earlier step is a prefix of the newest payload, cut by `slicePayload` in
+`frontend/src/lib/gen.ts`. This is exact up to the stored digits, because a
+position reads only the positions up to itself;
+`tests/test_server.py::test_greedy_step_appends_the_most_probable_token` checks
+that a later token leaves the earlier positions unchanged. `drift` is the largest
+change the browser saw at the earlier positions between two passes.
+
+All four views show the sequence of the step in view (`app.payload`); generated
+tokens are marked. Moving between recorded steps and sub-steps reads the payload
+only.
+
+One token has these sub-steps, for L layers (`beat` in `gen.ts`):
+
+| Sub-step | What it shows |
+|---|---|
+| 0 | Input: token plus position embedding |
+| 1 to 2L | For each layer: attention (what the last position reads, mean over the heads), then MLP |
+| 2L + 1 | Final decode: the top tokens and the rest of the vocabulary |
+| 2L + 2, 2L + 3 | Pick and append. Only when the next token has been generated |
+
+In the pass for the prompt all columns are computed together; after that only the
+last column is new. Both pages draw this difference.
+
+| Page | File | For |
+|---|---|---|
+| Generation | `Generation.svelte` | Grid of lens readouts, detail of the sub-step, cost panel (size of a KV cache, columns to compute) |
+| Visual view | `Visual.svelte` | The same sub-steps as towers of layer blocks in a 2.5D scene, with arrows for attention and for the picked token; plain-language captions |
+| Controls | `GenBar.svelte`, `TempSlider.svelte` | Generate, back to the prompt, step and sub-step, play, temperature |
+
+### Token limit
+
+`max_tokens` (64) is the default limit for prompt plus generated tokens. A request
+may ask for another limit up to `max_tokens_cap` (96); the field next to the prompt
+sends it. The cap exists because run time and payload size grow fast with the
+length: measured on the development machine, 65 tokens take about 3.7 s and 11 MB,
+128 tokens about 9 s and 31 MB (the attention patterns grow with the square).
+
 ### Front end
 
 Svelte 5 with Vite, built to `frontend/dist` and served by FastAPI. All backend
 URLs are relative (`api/...`) and the build uses a relative base, so the page works
 from any host and path. No fonts or scripts are loaded from other servers. State
-lives in `frontend/src/lib/state.svelte.ts`; `run()` there is the only function
-that can cause a forward pass.
+lives in `frontend/src/lib/state.svelte.ts`; `run()` and `generate()` there are the
+only functions that can cause a forward pass.
 
 ### Paper references
 
@@ -185,6 +242,7 @@ anchor equals the stored heading exactly. Run it after every edit of the file.
 
 | Route | Returns |
 |---|---|
-| `GET api/meta` | Model sizes from the config, lens names, classes, thresholds, score descriptions, per-head class and scores |
-| `POST api/run` `{prompt}` | Tokens, attention `[layer][head][from][to]`, final scale, push tables, `temperatures`, both lenses (with `next`) and the decoded attention and MLP outputs `components.{attn,mlp}` as centred logits with `mean` and `log_z`, vocabulary for the ids used. 422 for an empty or too long prompt |
+| `GET api/meta` | Model sizes from the config, token limit and its cap, lens names, classes, thresholds (with the temperature grid), score descriptions, per-head class and scores |
+| `POST api/run` `{prompt, limit?}` | Tokens, `n_prompt`, attention `[layer][head][from][to]`, final scale, push tables, `temperatures`, both lenses (centred logits with `mean`, `log_z` and `next`) and the decoded attention and MLP outputs `components.{attn,mlp}` (centred logits with `mean`), vocabulary for the ids used. 422 for an empty or too long prompt or a limit outside 2 to the cap |
+| `POST api/step` `{prompt, generated, temperature, limit?}` | `pick` (`token_id`, `temperature`, `probability`) and `payload`, the same shape as `api/run`, for the sequence one token longer. `generated` holds the token ids generated so far. 422 when the limit is reached or the temperature is outside 0 to the largest on the grid |
 | `GET api/concepts` | The concept map |

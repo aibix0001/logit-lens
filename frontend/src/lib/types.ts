@@ -20,9 +20,10 @@ export interface Block {
   /** the model's final answer at that position */
   answer: number[][]
   mean: number[][]
-  /** [layer][position][temperature], same order as Payload.temperatures */
-  log_z: number[][][]
-  /** lenses only: the token that follows in the prompt, [layer][position]; no entry for the last position */
+  /** lenses only: [layer][position][temperature], same order as Payload.temperatures.
+   *  Layer outputs have none: one part of the residual stream has no probabilities. */
+  log_z?: number[][][]
+  /** lenses only: the token that follows in the sequence, [layer][position]; no entry for the last position */
   next?: number[][]
 }
 
@@ -35,6 +36,8 @@ export type Fn = 'prob' | 'logprob' | 'logit' | 'centered'
 /** Everything the backend cached for one prompt. */
 export interface Payload {
   prompt: string
+  /** tokens of the prompt, start token included; token_ids from here on were generated */
+  n_prompt: number
   token_ids: number[]
   /** [layer][head][looking token][token looked at] */
   attention: number[][][][]
@@ -45,12 +48,28 @@ export interface Payload {
   /** push of a source at full attention and unit scale, [layer] */
   source_push: PushBlock[]
   answer_ids: number[]
-  /** temperatures offered for softmax and log-softmax */
+  /** temperatures offered for softmax and log-softmax, ascending; 0 (greedy) is not one of them */
   temperatures: number[]
   lenses: Record<string, Block>
   /** attention-layer and MLP outputs, decoded as direct logit effects */
   components: Record<Exclude<Decode, 'resid'>, Block>
   vocab: Record<string, string>
+}
+
+/** The token chosen in one generation step. */
+export interface Pick {
+  token_id: number
+  /** 0 = greedy */
+  temperature: number
+  /** probability of the token under the softmax it was drawn from; for greedy, at temperature 1 */
+  probability: number
+  /** largest change of a stored lens value at the earlier positions between the pass before and the pass after */
+  drift: number
+}
+
+export interface StepResult {
+  pick: Omit<Pick, 'drift'>
+  payload: Payload
 }
 
 export interface HeadInfo {
@@ -59,14 +78,17 @@ export interface HeadInfo {
 }
 
 export interface Meta {
-  model: { name: string; n_layers: number; n_heads: number; d_model: number; d_vocab: number; n_ctx: number }
+  model: { name: string; n_layers: number; n_heads: number; d_model: number; d_head: number; d_vocab: number; n_ctx: number }
+  /** default limit for prompt plus generated tokens */
   max_tokens: number
+  /** the largest limit a request may ask for */
+  max_tokens_cap: number
   lenses: string[]
   classes: string[]
   thresholds: {
     order: string[]
     classes: Record<string, Record<string, number>>
-    display: { small_direct_effect: number; min_arc_attention: number }
+    display: { small_direct_effect: number; min_arc_attention: number; temperature_step: number; temperature_max: number }
   }
   score_info: Record<string, string>
   heads: HeadInfo[][]

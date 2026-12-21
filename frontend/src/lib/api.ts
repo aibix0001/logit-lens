@@ -1,4 +1,4 @@
-import type { Concept, Meta, Payload } from './types'
+import type { Concept, Meta, Payload, StepResult } from './types'
 
 // All URLs are relative to the page, so the front end works on any host and path.
 async function json<T>(url: string, init?: RequestInit): Promise<T> {
@@ -18,9 +18,10 @@ async function json<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const getMeta = () => json<Meta>('api/meta')
 export const getConcepts = async () => (await json<{ concepts: Concept[] }>('api/concepts')).concepts
-export const runPrompt = (prompt: string) =>
-  json<Payload>('api/run', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt }),
-  })
+const post = <T,>(url: string, body: unknown) =>
+  json<T>(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+
+export const runPrompt = (prompt: string, limit: number) => post<Payload>('api/run', { prompt, limit })
+/** One generated token: the backend chooses it and runs the longer sequence. */
+export const stepPrompt = (prompt: string, generated: number[], temperature: number, limit: number) =>
+  post<StepResult>('api/step', { prompt, generated, temperature, limit })

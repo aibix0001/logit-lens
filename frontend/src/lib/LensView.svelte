@@ -1,7 +1,9 @@
 <script lang="ts">
   import { exact, labels, pct1, reveal, show, signed, tok } from './format'
+  import { tempIndex } from './gen'
   import Help from './Help.svelte'
   import { app } from './state.svelte'
+  import TempSlider from './TempSlider.svelte'
   import Term from './Term.svelte'
   import type { Decode, Fn, Meta, Payload } from './types'
 
@@ -84,13 +86,19 @@
   const fn = $derived<Fn>(part ? 'centered' : app.fnResid)
   const info = $derived(FN.find((f) => f.id === fn)!)
   const normalised = $derived(fn === 'prob' || fn === 'logprob') // softmax family: temperature applies
-  const ti = $derived(Math.max(0, p.temperatures.indexOf(p.temperatures.includes(app.temperature) ? app.temperature : 1)))
+  const ti = $derived(tempIndex(p, app.temperature))
+  // Temperature 0 is the limit of softmax: all probability on the top token of the cell.
+  const greedy = $derived(normalised && app.temperature === 0)
 
   /** The chosen function of a centred logit x in the cell (layer, position). */
   function value(x: number, l: number, pos: number): number {
     if (fn === 'centered') return x
     if (fn === 'logit') return x + block.mean[l][pos]
-    const logProb = x / p.temperatures[ti] - block.log_z[l][pos][ti]
+    if (greedy) {
+      const top = x >= block.up[l][pos][0]
+      return fn === 'logprob' ? (top ? 0 : -Infinity) : top ? 1 : 0
+    }
+    const logProb = x / p.temperatures[ti] - block.log_z![l][pos][ti]
     return fn === 'logprob' ? logProb : Math.exp(logProb)
   }
 
@@ -104,9 +112,10 @@
       const hi = largest(values)
       return (v) => Math.abs(v) / hi
     }
-    const lo = Math.min(...values)
-    const hi = Math.max(...values)
-    return (v) => (hi > lo ? (v - lo) / (hi - lo) : 1)
+    const finite = values.filter(Number.isFinite) // a log probability at temperature 0 can be minus infinity
+    const lo = Math.min(...finite)
+    const hi = Math.max(...finite)
+    return (v) => (v === -Infinity ? 0 : hi > lo ? (v - lo) / (hi - lo) : 1)
   }
 
   const n = $derived(p.token_ids.length)
@@ -139,6 +148,7 @@
 
   // The token that follows in the prompt, and what this layer's readout gives it. None after the last position.
   const nextId = $derived(app.cellPos < n - 1 ? p.token_ids[app.cellPos + 1] : null)
+  const nextMade = $derived(app.cellPos + 1 >= p.n_prompt) // that token was generated, not typed
   const nextVal = $derived(
     !part && nextId !== null && lens.next ? value(lens.next[app.cellLayer][app.cellPos], app.cellLayer, app.cellPos) : null,
   )
@@ -149,7 +159,8 @@
   const answerBars = $derived(fn !== 'logit')
 
   function number(v: number): string {
-    if (fn === 'prob') return pct1(v)
+    if (fn === 'prob') return greedy ? `${v * 100}%` : pct1(v) // exactly 0 or 1 at temperature 0
+    if (v === -Infinity) return '−∞'
     return fn === 'centered' ? signed(v) : v.toFixed(2).replace(/^-0\.00$/, '0.00').replace('-', '−')
   }
   const width = (fraction: number) => `${Math.max(1, Math.round(Math.min(1, fraction) * 100))}%`
@@ -234,20 +245,7 @@
       </button>
     {/each}
   </div>
-  <label class={['temp small', { off: !normalised }]} title={normalised ? undefined : NO_TEMPERATURE}>
-    <span>Temperature</span>
-    <input
-      type="range"
-      min="0"
-      max={p.temperatures.length - 1}
-      step="1"
-      value={ti}
-      disabled={!normalised}
-      aria-valuetext={String(p.temperatures[ti])}
-      oninput={(e) => (app.temperature = p.temperatures[Number(e.currentTarget.value)])}
-    />
-    <span class="mono">{p.temperatures[ti]}</span>
-  </label>
+  <TempSlider {meta} disabled={!normalised} title={normalised ? undefined : NO_TEMPERATURE} />
   <p class="muted small note">
     {#if part}
       <Term id="direct_logit_effect">Direct logit effect</Term>. {PART_NOTE[app.decode]} It is one part of the residual
@@ -262,7 +260,8 @@
     {/if}
     {info.note}
     {#if normalised}
-      Temperature below 1 sharpens the distribution, above 1 flattens it; 1 is the model’s own.
+      Temperature below 1 sharpens the distribution, above 1 flattens it; 1 is the model’s own. 0 is the limit:
+      all probability on the top token (greedy).
     {:else}
       Temperature is the divisor inside softmax, so it does not apply to logits.
     {/if}
@@ -320,7 +319,10 @@
         <div class="row inputs" style={`grid-template-columns:${cols}`}>
           <span class="label">input</span>
           {#each p.token_ids as id, pos (pos)}
-            <span class={['input mono', { on: pos === app.cellPos }]} title={exact(tok(p, id))}>{show(tok(p, id))}</span>
+            <span
+              class={['input mono', { on: pos === app.cellPos, made: pos >= p.n_prompt }]}
+              title={pos >= p.n_prompt ? `${exact(tok(p, id))} · generated` : exact(tok(p, id))}>{show(tok(p, id))}</span
+            >
           {/each}
         </div>
       </div>
@@ -355,13 +357,13 @@
         <div class="item rest" title={`1 minus the sum of the ${upIds.length} probabilities above`}>
           <span class="name">all other tokens<span class="muted count">{restCount.toLocaleString('en-US')} tokens</span></span>
           <span class="track"><span class="fill hatched" style={`width:${width(rest)}`}></span></span>
-          <span class="mono small w">{pct1(rest)}</span>
+          <span class="mono small w">{greedy ? '0%' : pct1(rest)}</span>
         </div>
       {/if}
     </div>
     {#if nextVal !== null && nextId !== null}
       <div class="next">
-        <h3>Actual next token in the prompt</h3>
+        <h3>{nextMade ? 'Next token, as generated' : 'Actual next token in the prompt'}</h3>
         <div class="item">
           <span class="name mono" title={`${exact(tok(p, nextId))} · token ${nextId}`}>{show(tok(p, nextId))}</span>
           <span class="track"
@@ -374,7 +376,8 @@
         </div>
         <p class="muted small">
           {info.unit} that this layer’s readout gives to the token that follows
-          “{show(tok(p, p.token_ids[app.cellPos]))}” in the prompt. Same bar scale as the list above.
+          “{show(tok(p, p.token_ids[app.cellPos]))}” {nextMade ? 'in the generated sequence' : 'in the prompt'}. Same bar
+          scale as the list above.
         </p>
       </div>
     {/if}
@@ -437,10 +440,6 @@
 <style>
   .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 24px 0; }
   .note { flex: 1 1 100%; min-width: 0; }
-  .temp { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-  .temp input { width: 120px; accent-color: var(--up); }
-  .temp .mono { min-width: 32px; color: var(--text); font-weight: 600; }
-  .temp.off { opacity: 0.4; }
   .toggle { display: flex; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
   .toggle button { height: 36px; padding: 0 14px; border: none; border-radius: 6px; background: transparent; font-weight: 600; }
   .toggle button.on { background: var(--text); color: var(--bg); }
@@ -460,6 +459,7 @@
   .cell { height: 40px; padding: 0 2px; border: none; border-radius: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .input { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .input.on { color: var(--text); }
+  .input.made { border-bottom: 2px solid var(--down); }
   .list { display: flex; flex-direction: column; gap: 8px; }
   .list.tight { gap: 4px; }
   .item { display: flex; align-items: center; gap: 10px; }

@@ -16,7 +16,8 @@ class Settings:
     port: int = 8700
     model_name: str = "gpt2"
     device: str = "cuda"
-    max_tokens: int = 64
+    max_tokens: int = 64  # default limit for prompt plus generated tokens
+    max_tokens_cap: int = 96  # the largest limit a request may ask for
     push_top_k: int = 5
     lens_top_k: int = 10
     run_cache_size: int = 8

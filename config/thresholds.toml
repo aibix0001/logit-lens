@@ -38,5 +38,7 @@ prev_token_attention_min = 0.4
 small_direct_effect = 0.5
 # Sources with less attention than this get no arc and no push tag.
 min_arc_attention = 0.03
-# Temperatures offered for softmax and log-softmax in the lens view. Must contain 1.0.
-temperatures = [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0]
+# Temperatures offered for softmax and log-softmax: step, 2 * step, ... up to max. 1.0 must be one of them.
+# Temperature 0 (greedy) needs no entry: the browser shows the limit, all probability on the top token.
+temperature_step = 0.05
+temperature_max = 5.0
