@@ -19,6 +19,7 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 | [Generation pages, finer temperature, token limit](worklog/2026-12-21-generation-pages.md) | record | 2026-12-21 |
 | [Lens view: decode attention-layer and MLP outputs](worklog/2026-12-20-decode-layer-outputs.md) | record | 2026-12-20 |
 | [Lens view: function switch and temperature](worklog/2026-12-20-logit-functions-and-temperature.md) | record | 2026-12-20 |
+| [Sampling filters: top-k, top-p, min-p](worklog/2026-12-21-sampling-filters.md) | record | 2026-12-21 |
 
 ## Decisions
 

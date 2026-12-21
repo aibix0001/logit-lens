@@ -13,7 +13,8 @@ screen comes from a real forward pass on your prompt. There is no sample data.
 - **Generation**: the model writes one token per step. Each step is recorded as
   sub-steps (input, attention and MLP of every layer, decode, pick, append) that
   can be played or stepped through. Temperature 0 picks the most probable token;
-  above 0 the token is sampled. A panel shows what a KV cache would hold.
+  above 0 the token is sampled, optionally cut by top-k, top-p and min-p; the page
+  shows which tokens each setting cuts. A panel shows what a KV cache would hold.
 - **Visual view**: the same sub-steps as an animated scene for people who do not
   know the model: one tower of layer blocks per token, arrows for attention, the
   picked token moving to the next input place.

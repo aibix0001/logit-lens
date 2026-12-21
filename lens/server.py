@@ -31,6 +31,9 @@ class RunRequest(BaseModel):
 class StepRequest(RunRequest):
     generated: list[int] = []  # token ids generated so far, after the prompt
     temperature: float = 0.0  # 0 = greedy
+    top_k: int = 0  # keep the k most probable tokens; 0 = off
+    top_p: float = 1.0  # keep the most probable tokens until they hold this much; 1 = off
+    min_p: float = 0.0  # drop tokens below this share of the top probability; 0 = off
 
 
 def temperature_grid(display: dict) -> list[float]:
@@ -102,11 +105,27 @@ class State:
         with self._lock:
             return self._cached(prompt, (), self.limit(limit))[0]
 
-    def step(self, prompt: str, generated: list[int], temperature: float, limit: int | None = None) -> dict:
+    def step(
+        self,
+        prompt: str,
+        generated: list[int],
+        temperature: float,
+        limit: int | None = None,
+        top_k: int = 0,
+        top_p: float = 1.0,
+        min_p: float = 0.0,
+    ) -> dict:
         """Generate one token: choose it from the sequence's last position, then run the longer sequence.
 
         The sequence so far normally comes from the cache, so a step costs one forward pass.
+        The filters (`Engine.pick`) apply to sampling only; greedy ignores them.
         """
+        if not 0 <= top_k <= self.model.d_vocab:
+            raise ValueError(f"top_k must be between 0 and {self.model.d_vocab}")
+        if not 0 < top_p <= 1:
+            raise ValueError("top_p must be above 0 and at most 1")
+        if not 0 <= min_p <= 1:
+            raise ValueError("min_p must be between 0 and 1")
         if not 0 <= temperature <= self.temperatures[-1]:
             raise ValueError(f"temperature must be between 0 and {self.temperatures[-1]}")
         if any(not 0 <= token < self.model.d_vocab for token in generated):
@@ -117,10 +136,19 @@ class State:
             length = len(payload["token_ids"])
             if length + 1 > limit:
                 raise PromptTooLong(f"sequence has {length} tokens including the start token; the limit is {limit}")
-            token, probability = self.engine.pick(last_logits, temperature)
-            longer = self._cached(prompt, (*generated, token), limit)[0]
+            picked = self.engine.pick(last_logits, temperature, top_k, top_p, min_p)
+            longer = self._cached(prompt, (*generated, picked["token_id"]), limit)[0]
             return {
-                "pick": {"token_id": token, "temperature": temperature, "probability": round(probability, 4)},
+                "pick": {
+                    "token_id": picked["token_id"],
+                    "temperature": temperature,
+                    "top_k": top_k,
+                    "top_p": top_p,
+                    "min_p": min_p,
+                    "probability": round(picked["probability"], 4),
+                    "kept": picked["kept"],  # tokens left after the filters
+                    "kept_mass": round(picked["kept_mass"], 6),  # what they held before the cut
+                },
                 "payload": longer,
             }
 
@@ -179,7 +207,15 @@ def create_app(settings: Settings, state: State | None = None) -> FastAPI:
         """One generated token. This and /api/run are the only calls that run the model."""
         check(request)
         try:
-            return state.step(request.prompt, request.generated, request.temperature, request.limit)
+            return state.step(
+                request.prompt,
+                request.generated,
+                request.temperature,
+                request.limit,
+                request.top_k,
+                request.top_p,
+                request.min_p,
+            )
         except ValueError as exc:  # includes PromptTooLong
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 

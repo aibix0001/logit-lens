@@ -46,6 +46,33 @@ def hook_names(n_layers: int) -> list[str]:
     return names
 
 
+def keep_mask(probs: torch.Tensor, top_k: int = 0, top_p: float = 1.0, min_p: float = 0.0) -> torch.Tensor:
+    """Which tokens stay after top-k, then top-p, then min-p. probs: (vocab,), sums to 1.
+
+    top-k keeps the k most probable tokens. top-p keeps the most probable tokens until
+    their probabilities sum to top_p; the token that crosses the mark stays. min-p drops
+    every token below min_p times the probability of the most probable one. Each filter
+    sees what the one before left, rescaled to sum 1. 0, 1.0 and 0 switch them off, and
+    the most probable token always stays.
+
+    Order and edge rules follow the Hugging Face transformers warpers (TopKLogitsWarper,
+    TopPLogitsWarper, MinPLogitsWarper); tests/test_sampling.py compares against them.
+    """
+    keep = torch.ones_like(probs, dtype=torch.bool)
+    if top_k > 0:
+        keep &= probs >= probs.topk(min(top_k, probs.numel())).values[-1]
+    if top_p < 1:
+        left = probs * keep
+        order = left.argsort(descending=True)
+        ranked = left[order] / left.sum()
+        before = ranked.cumsum(0) - ranked  # what all more probable tokens hold together
+        keep[order[before >= top_p]] = False
+    if min_p > 0:
+        left = probs * keep
+        keep &= left >= min_p * left.max()
+    return keep
+
+
 class Engine:
     def __init__(self, model: LensModel, max_tokens: int = 64):
         self.model = model
@@ -87,20 +114,29 @@ class Engine:
         )
 
     @torch.no_grad()
-    def pick(self, logits: torch.Tensor, temperature: float) -> tuple[int, float]:
+    def pick(
+        self, logits: torch.Tensor, temperature: float, top_k: int = 0, top_p: float = 1.0, min_p: float = 0.0
+    ) -> dict:
         """Choose the next token from the logits of the last position, (vocab,).
 
-        Temperature 0 is greedy: the most probable token. Above 0, one token is drawn
-        from softmax(logits / temperature). Returns the token id and the probability
-        the token had: under that softmax, or for greedy under the model's own (temperature 1).
+        Temperature 0 is greedy: the most probable token; the filters cannot change it and
+        are not applied. Above 0, softmax(logits / temperature) is cut by `keep_mask`,
+        rescaled to sum 1, and one token is drawn from it.
+
+        Returns `token_id`; `probability`, the one the token was drawn with (for greedy,
+        the model's own at temperature 1); `kept`, the number of tokens left after the
+        filters; `kept_mass`, the probability those tokens held before the cut.
         """
         if temperature == 0:
             probs = logits.softmax(dim=-1)
             token = int(logits.argmax())
-        else:
-            probs = (logits / temperature).softmax(dim=-1)
-            token = int(torch.multinomial(probs, 1))
-        return token, float(probs[token])
+            return {"token_id": token, "probability": float(probs[token]), "kept": probs.numel(), "kept_mass": 1.0}
+        probs = (logits.double() / temperature).softmax(dim=-1)
+        keep = keep_mask(probs, top_k, top_p, min_p)
+        mass = (probs * keep).sum()
+        left = probs * keep / mass
+        token = int(torch.multinomial(left, 1))
+        return {"token_id": token, "probability": float(left[token]), "kept": int(keep.sum()), "kept_mass": float(mass)}
 
     # ---- per-head quantities, all derived from the cache -------------------------------
 

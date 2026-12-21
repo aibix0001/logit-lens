@@ -1,8 +1,8 @@
 <script lang="ts">
   import { exact, pct1, reveal, show, tok } from './format'
-  import { beat, beatLabel, builtLayers, lastColumn, prediction } from './gen'
+  import { beat, beatLabel, builtLayers, filterNames, inForce, lastColumn, prediction } from './gen'
   import Help from './Help.svelte'
-  import { app } from './state.svelte'
+  import { app, sampling } from './state.svelte'
   import type { Meta, Payload } from './types'
 
   // The same sub-steps as the Generation page, drawn as towers of layer blocks for people who
@@ -110,8 +110,11 @@
 
   // shown while the column is being built; after that the box with the probabilities takes over
   const guessLayer = $derived(b.phase === 'attn' ? b.layer - 1 : b.phase === 'mlp' ? b.layer : -1)
-  const pred = $derived(prediction(p, app.lens, pick ? pick.temperature : app.temperature))
-  const greedy = $derived((pick ? pick.temperature : app.temperature) === 0)
+  const force = $derived(inForce(p, pick, sampling()))
+  const filters = $derived(filterNames(force))
+  const filtered = $derived(force.kept < meta.model.d_vocab) // the settings cut at least one token
+  const pred = $derived(prediction(p, app.lens, force.temperature, filtered ? force : undefined))
+  const greedy = $derived(force.temperature === 0)
   const bars = $derived(pred.tokens.slice(0, 5))
   const listed = $derived(picked !== undefined && bars.some((t) => t.id === picked.token_id))
   const showBars = $derived(b.phase === 'decode' || b.phase === 'pick')
@@ -199,10 +202,10 @@
         <div class="box bars" style={`left:${barsX}px`}>
           <div class="muted small">What comes next? The five most likely tokens</div>
           {#each bars as t (t.id)}
-            <div class={['item small', { chosen: picked?.token_id === t.id }]}>
+            <div class={['item small', { chosen: picked?.token_id === t.id, cut: t.cut }]}>
               <span class="mono name" title={exact(tok(p, t.id))}>{name(t.id)}</span>
               <span class="track"><span class="fill" style={`width:${(t.value * 100).toFixed(1)}%`}></span></span>
-              <span class="mono w">{pct1(t.value)}</span>
+              <span class="mono w" title={filtered ? `${pct1(t.raw)} before the cut` : undefined}>{t.cut ? 'cut' : pct1(t.value)}</span>
             </div>
           {/each}
           {#if picked && !listed}
@@ -261,6 +264,9 @@
       <p>
         After the last layer the model gives each of the {count(meta.model.d_vocab)} tokens it knows a probability.
         The box shows the five most likely.
+        {#if filtered}
+          The sampling settings then cut the unlikely ones: only the {force.kept === 1 ? 'most likely token stays' : `${count(force.kept)} most likely tokens stay`}.
+        {/if}
         {#if !pick}Press “Generate next token” to take one.{/if}
       </p>
     {:else if b.phase === 'pick' && picked}
@@ -270,7 +276,8 @@
           The app takes the most likely token: {quote(picked.token_id)}. With a temperature above 0 it would sometimes
           take a less likely one.
         {:else}
-          The app draws one token at random; likely tokens are drawn more often. At temperature
+          The app draws one token at random{#if filtered}{' '}from the {count(force.kept)} that are left{/if}; likely
+          tokens are drawn more often. At temperature
           {picked.temperature.toFixed(2)} it drew {quote(picked.token_id)} ({pct1(picked.probability)}).
         {/if}
       </p>
@@ -291,7 +298,8 @@
       the same readout as the cells of the Logit lens page ({LENS_LABEL[app.lens]}).
       {#if b.phase === 'attn'}Shares are the mean over the {meta.model.n_heads} attention heads of the layer.{/if}
       {#if showBars}
-        Probabilities at temperature {pred.temperature}{#if greedy}, the model’s own{/if}.
+        Probabilities at temperature {pred.temperature}{#if greedy}, the model’s own{/if}{#if filters.length > 0}, after
+          {filters.join(', ')} ({filtered ? `${count(force.kept)} of ${count(meta.model.d_vocab)} tokens kept` : 'nothing cut'}){/if}.
       {/if}
       {#if b.phase === 'append'}One column in memory: {count(perToken)} numbers ({(perToken * 4) / 1024} KiB).{/if}
       Memory sizes are what a KV cache would hold; this app keeps none and runs the whole sequence again.
@@ -338,6 +346,8 @@
   .fill { display: block; height: 100%; background: var(--up); }
   .chosen .name { font-weight: 600; color: var(--down); }
   .chosen .fill { background: var(--down); }
+  .cut .name { color: var(--muted); text-decoration: line-through; }
+  .cut .w { color: var(--muted); }
   .w { flex: 0 0 46px; text-align: right; }
   .memory { position: absolute; border-top: 2px solid #7f8ea3; padding-top: 4px; white-space: nowrap; }
   .caption { display: flex; flex-direction: column; gap: 6px; min-height: 130px; }

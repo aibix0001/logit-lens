@@ -54,15 +54,32 @@ export interface Payload {
   /** attention-layer and MLP outputs, decoded as direct logit effects */
   components: Record<Exclude<Decode, 'resid'>, Block>
   vocab: Record<string, string>
+  /** the model's output at the last position for the whole vocabulary: centred logits, largest
+   *  first. Absent on a cut payload (an earlier step), whose last position is another one. */
+  last_sorted?: Float64Array
+}
+
+/** How the next token is chosen. */
+export interface Sampling {
+  /** 0 = greedy: the filters are not applied */
+  temperature: number
+  /** keep the k most probable tokens; 0 = off */
+  top_k: number
+  /** keep the most probable tokens until they hold this much probability; 1 = off */
+  top_p: number
+  /** drop tokens below this share of the top probability; 0 = off */
+  min_p: number
 }
 
 /** The token chosen in one generation step. */
-export interface Pick {
+export interface Pick extends Sampling {
   token_id: number
-  /** 0 = greedy */
-  temperature: number
-  /** probability of the token under the softmax it was drawn from; for greedy, at temperature 1 */
+  /** probability the token was drawn with, after the filters; for greedy, the model's own at temperature 1 */
   probability: number
+  /** tokens left after the filters */
+  kept: number
+  /** probability those tokens held before the cut */
+  kept_mass: number
   /** largest change of a stored lens value at the earlier positions between the pass before and the pass after */
   drift: number
 }

@@ -4,8 +4,8 @@ type: reference
 status: active
 created: 2026-12-20
 updated: 2026-12-21
-related_issues: ["#1", "#2", "#4", "#5", "#6"]
-related_mrs: ["!1", "!2", "!4", "!5", "!6"]
+related_issues: ["#1", "#2", "#4", "#5", "#6", "#7"]
+related_mrs: ["!1", "!2", "!4", "!5", "!6", "!7"]
 ---
 
 ## Overview
@@ -191,6 +191,26 @@ position reads only the positions up to itself;
 that a later token leaves the earlier positions unchanged. `drift` is the largest
 change the browser saw at the earlier positions between two passes.
 
+Sampling can be cut by three filters, applied after the temperature in the order
+top-k, top-p, min-p (`keep_mask` in `lens/engine.py`). Each filter sees what the
+one before left, rescaled to sum 1. Order and edge rules are those of the Hugging
+Face transformers warpers; `tests/test_sampling.py` compares the result with
+`TopKLogitsWarper`, `TopPLogitsWarper` and `MinPLogitsWarper` of the installed
+version. Other engines may apply the filters in another order. Greedy ignores the
+filters: the most probable token survives every one of them. The pick reports
+`kept`, the number of tokens left, and `kept_mass`, the probability they held
+before the cut.
+
+All three filters keep the most probable tokens, so the number of kept tokens
+describes the result. The payload carries `last_sorted`: the centred logits of the
+last position after the final layer for the whole vocabulary, largest first,
+without ids (about 0.4 MB). From it `keptBy` in `gen.ts` computes what any setting
+would leave, so the pages show the cut live, before a token is generated and
+without a backend call. A recorded step shows the values the server reported for
+its pick. The browser check compared the two for 12 picks; they agreed.
+`slicePayload` drops `last_sorted`, because the last position of a cut sequence is
+another one; `state.svelte.ts` keeps the prompt's own for "Back to the prompt".
+
 All four views show the sequence of the step in view (`app.payload`); generated
 tokens are marked. Moving between recorded steps and sub-steps reads the payload
 only.
@@ -211,7 +231,7 @@ last column is new. Both pages draw this difference.
 |---|---|---|
 | Generation | `Generation.svelte` | Grid of lens readouts, detail of the sub-step, cost panel (size of a KV cache, columns to compute) |
 | Visual view | `Visual.svelte` | The same sub-steps as towers of layer blocks in a 2.5D scene, with arrows for attention and for the picked token; plain-language captions |
-| Controls | `GenBar.svelte`, `TempSlider.svelte` | Generate, back to the prompt, step and sub-step, play, temperature |
+| Controls | `GenBar.svelte`, `TempSlider.svelte` | Generate, back to the prompt, step and sub-step, play, temperature, filters |
 
 ### Token limit
 
@@ -243,6 +263,6 @@ anchor equals the stored heading exactly. Run it after every edit of the file.
 | Route | Returns |
 |---|---|
 | `GET api/meta` | Model sizes from the config, token limit and its cap, lens names, classes, thresholds (with the temperature grid), score descriptions, per-head class and scores |
-| `POST api/run` `{prompt, limit?}` | Tokens, `n_prompt`, attention `[layer][head][from][to]`, final scale, push tables, `temperatures`, both lenses (centred logits with `mean`, `log_z` and `next`) and the decoded attention and MLP outputs `components.{attn,mlp}` (centred logits with `mean`), vocabulary for the ids used. 422 for an empty or too long prompt or a limit outside 2 to the cap |
-| `POST api/step` `{prompt, generated, temperature, limit?}` | `pick` (`token_id`, `temperature`, `probability`) and `payload`, the same shape as `api/run`, for the sequence one token longer. `generated` holds the token ids generated so far. 422 when the limit is reached or the temperature is outside 0 to the largest on the grid |
+| `POST api/run` `{prompt, limit?}` | Tokens, `n_prompt`, attention `[layer][head][from][to]`, final scale, push tables, `temperatures`, both lenses (centred logits with `mean`, `log_z` and `next`) and the decoded attention and MLP outputs `components.{attn,mlp}` (centred logits with `mean`), `last_sorted`, vocabulary for the ids used. 422 for an empty or too long prompt or a limit outside 2 to the cap |
+| `POST api/step` `{prompt, generated, temperature, top_k?, top_p?, min_p?, limit?}` | `pick` (`token_id`, the settings, `probability` after the filters, `kept`, `kept_mass`) and `payload`, the same shape as `api/run`, for the sequence one token longer. `generated` holds the token ids generated so far. `top_k` 0, `top_p` 1 and `min_p` 0 are off. 422 when the limit is reached, the temperature is outside 0 to the largest on the grid, or a filter value is out of range |
 | `GET api/concepts` | The concept map |
