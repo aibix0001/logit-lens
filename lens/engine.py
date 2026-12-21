@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import torch
@@ -18,6 +19,7 @@ class Run:
     """Everything cached from one forward pass. Shapes use L layers, H heads, T tokens."""
 
     prompt: str
+    n_prompt: int  # tokens of the prompt, start token included; the rest of `tokens` was generated
     tokens: torch.Tensor  # (T,)
     logits: torch.Tensor  # (T, vocab)
     pattern: torch.Tensor  # (L, H, T, T)  attention, row = looking token, column = token looked at
@@ -51,13 +53,18 @@ class Engine:
         self._names = hook_names(model.n_layers)
 
     @torch.no_grad()
-    def run(self, prompt: str) -> Run:
-        """The one real forward pass for a prompt."""
+    def run(self, prompt: str, generated: Sequence[int] = (), limit: int | None = None) -> Run:
+        """The one real forward pass for a prompt, or for a prompt followed by generated tokens."""
         m = self.model
         tokens = m.to_tokens(prompt)
-        if tokens.shape[0] > self.max_tokens:
+        n_prompt = tokens.shape[0]
+        limit = self.max_tokens if limit is None else limit
+        if generated:
+            tokens = torch.cat([tokens, torch.tensor(generated, dtype=tokens.dtype, device=tokens.device)])
+        if tokens.shape[0] > limit:
+            what = "sequence" if generated else "prompt"
             raise PromptTooLong(
-                f"prompt has {tokens.shape[0]} tokens including the start token; the limit is {self.max_tokens}"
+                f"{what} has {tokens.shape[0]} tokens including the start token; the limit is {limit}"
             )
         logits, cache = m.bridge.run_with_cache(tokens[None], names_filter=self._names)
 
@@ -66,6 +73,7 @@ class Engine:
 
         return Run(
             prompt=prompt,
+            n_prompt=n_prompt,
             tokens=tokens,
             logits=logits[0],
             pattern=stack("attn.hook_pattern"),
@@ -77,6 +85,22 @@ class Engine:
             resid_post=stack("hook_resid_post"),
             final_scale=cache["ln_final.hook_scale"][0],
         )
+
+    @torch.no_grad()
+    def pick(self, logits: torch.Tensor, temperature: float) -> tuple[int, float]:
+        """Choose the next token from the logits of the last position, (vocab,).
+
+        Temperature 0 is greedy: the most probable token. Above 0, one token is drawn
+        from softmax(logits / temperature). Returns the token id and the probability
+        the token had: under that softmax, or for greedy under the model's own (temperature 1).
+        """
+        if temperature == 0:
+            probs = logits.softmax(dim=-1)
+            token = int(logits.argmax())
+        else:
+            probs = (logits / temperature).softmax(dim=-1)
+            token = int(torch.multinomial(probs, 1))
+        return token, float(probs[token])
 
     # ---- per-head quantities, all derived from the cache -------------------------------
 

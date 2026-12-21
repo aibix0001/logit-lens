@@ -10,6 +10,13 @@ screen comes from a real forward pass on your prompt. There is no sample data.
   each layer's attention output and MLP output on their own, as centred logits.
   The residual stream can be shown as softmax (with temperature), log-softmax,
   logits or centred logits.
+- **Generation**: the model writes one token per step. Each step is recorded as
+  sub-steps (input, attention and MLP of every layer, decode, pick, append) that
+  can be played or stepped through. Temperature 0 picks the most probable token;
+  above 0 the token is sampled. A panel shows what a KV cache would hold.
+- **Visual view**: the same sub-steps as an animated scene for people who do not
+  know the model: one tower of layer blocks per token, arrows for attention, the
+  picked token moving to the next input place.
 - **Papers sidebar**: each concept with a short definition and a deep link to the
   paper section that explains it.
 
@@ -43,8 +50,9 @@ only on a network you trust, or bind it with `--host 127.0.0.1`.
 | Interface | `--host` | `LENS_HOST` | `0.0.0.0` |
 | Port | `--port` | `LENS_PORT` | `8700` |
 | Torch device | `--device` | `LENS_DEVICE` | `cuda` |
-| Longest prompt in tokens | | `LENS_MAX_TOKENS` | `64` |
-| Prompts kept in the cache | | `LENS_RUN_CACHE_SIZE` | `8` |
+| Default token limit, prompt plus generated | | `LENS_MAX_TOKENS` | `64` |
+| Largest token limit a request may ask for | | `LENS_MAX_TOKENS_CAP` | `96` |
+| Sequences kept in the cache | | `LENS_RUN_CACHE_SIZE` | `8` |
 
 Head class thresholds and display thresholds: `config/thresholds.toml`.
 Paper references: `data/concepts.json`.

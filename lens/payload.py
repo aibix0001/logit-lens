@@ -36,7 +36,7 @@ def _decoded(
     logits: torch.Tensor,
     answer: torch.Tensor,
     k: int,
-    temperatures: list[float],
+    temperatures: list[float] | None,
     down: bool,
     following: torch.Tensor | None = None,
 ) -> dict:
@@ -50,8 +50,10 @@ def _decoded(
 
     where log_z[t] is the log of the sum of exp(x / t) over the vocabulary. All of
     these keep the order of the tokens, so one list of ids serves every function.
+    Without `temperatures` the block has no `log_z`: one part of the residual stream
+    has no probabilities, so the front end never applies softmax to it.
 
-    `following` holds the token that follows each position in the prompt, (T - 1,).
+    `following` holds the token that follows each position in the sequence, (T - 1,).
     With it the block also carries `next`: that token's centred logit, (L, T - 1).
     """
     mean = logits.mean(dim=-1, keepdim=True)
@@ -60,7 +62,8 @@ def _decoded(
     block = _top(x, k, down=down, digits=4)
     block["answer"] = _round(x.gather(-1, answer[None, :, None].expand(x.shape[0], -1, 1))[..., 0], 4)
     block["mean"] = _round(mean[..., 0], 3)
-    block["log_z"] = _round(torch.stack([(x / t).logsumexp(dim=-1) for t in temperatures], dim=-1), 4)
+    if temperatures is not None:
+        block["log_z"] = _round(torch.stack([(x / t).logsumexp(dim=-1) for t in temperatures], dim=-1), 4)
     if following is not None:
         index = following[None, :, None].expand(x.shape[0], -1, 1)
         block["next"] = _round(x[:, :-1].gather(-1, index)[..., 0], 4)
@@ -116,17 +119,18 @@ def build_payload(
     components = {}
     for name, vec in (("attn", run.attn_out), ("mlp", run.mlp_out)):
         push = m.direct_logits(vec, run.final_scale, centered=False)  # (L, T, vocab)
-        components[name] = _decoded(push, answer, lens_top_k, temperatures, down=True)
+        components[name] = _decoded(push, answer, lens_top_k, None, down=True)
 
     payload = {
         "prompt": run.prompt,
+        "n_prompt": run.n_prompt,  # token_ids from here on were generated
         "token_ids": run.tokens.tolist(),
         "attention": _round(run.pattern, 4),  # [layer][head][looking token][token looked at]
         "final_scale": _round(run.final_scale[:, 0], 4),
         "head_push": head_push,  # [layer]{...}[head][position][k]
         "source_push": source_push,  # [layer]{...}[head][source][k]
         "answer_ids": answer.tolist(),
-        "temperatures": temperatures,  # the last axis of every log_z
+        "temperatures": temperatures,  # the last axis of every log_z; lenses only
         "lenses": lenses,  # {name}{...}[layer][position]([k]); `next` has no last position
         "components": components,  # {attn, mlp}{...}[layer][position]([k])
     }

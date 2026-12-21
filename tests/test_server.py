@@ -67,7 +67,10 @@ def test_payload_shapes(payload, model):
     for block in (*payload["lenses"].values(), *payload["components"].values()):
         assert torch.tensor(block["up_ids"]).shape[:2] == (L, T)
         assert torch.tensor(block["answer"]).shape == torch.tensor(block["mean"]).shape == (L, T)
+    for block in payload["lenses"].values():
         assert torch.tensor(block["log_z"]).shape == (L, T, n_temps)
+    # one part of the residual stream has no probabilities, so no softmax normaliser
+    assert all("log_z" not in block for block in payload["components"].values())
     assert set(payload["lenses"]) == {"logit", "tuned"} and "down" not in payload["lenses"]["logit"]
     assert payload["vocab"][str(payload["token_ids"][0])] == "<|endoftext|>"
 
@@ -101,7 +104,6 @@ def test_component_push_matches_the_engine(payload, engine, model):
         uncentred = model.direct_logits(vec, run.final_scale, centered=False)
         mean = torch.tensor(payload["components"][name]["mean"], device=expected.device)
         assert torch.allclose(uncentred.mean(-1), mean, atol=2e-3)
-        check_log_z(payload, payload["components"][name]["log_z"], expected)
         block = payload["components"][name]
         for key, sign in (("up", 1), ("down", -1)):
             ids = torch.tensor(block[f"{key}_ids"], device=expected.device)
@@ -179,3 +181,82 @@ def test_bad_prompts_are_rejected(client, settings):
 def test_concepts_endpoint(client):
     data = client.get("/api/concepts").json()
     assert len(data["concepts"]) >= 15
+
+
+def test_temperature_grid_comes_from_the_config(payload, state):
+    display = state.thresholds["display"]
+    temps = payload["temperatures"]
+    assert temps[0] == display["temperature_step"] and temps[-1] == display["temperature_max"]
+    assert len(temps) == round(display["temperature_max"] / display["temperature_step"])
+    assert 1.0 in temps and all(b > a for a, b in zip(temps, temps[1:]))
+
+
+def test_greedy_step_appends_the_most_probable_token(client, state, payload, engine):
+    run = engine.run(IOI_PROMPT)
+    before = state.forward_passes
+    response = client.post("/api/step", json={"prompt": IOI_PROMPT, "generated": [], "temperature": 0})
+    assert response.status_code == 200
+    step = response.json()
+    longer, pick = step["payload"], step["pick"]
+    assert state.forward_passes == before + 1  # the prompt came from the cache
+    assert pick["token_id"] == payload["answer_ids"][-1]
+    assert pick["probability"] == pytest.approx(float(run.logits[-1].softmax(-1).max()), abs=1e-3)
+    assert longer["token_ids"] == payload["token_ids"] + [pick["token_id"]]
+    assert longer["n_prompt"] == payload["n_prompt"] == len(payload["token_ids"])
+    # a later token changes nothing at the earlier positions
+    T = len(payload["token_ids"])
+    for name in ("logit", "tuned"):
+        old = torch.tensor(payload["lenses"][name]["up"])
+        new = torch.tensor(longer["lenses"][name]["up"])[:, :T]
+        assert torch.allclose(old, new, atol=1e-3)
+    old_att = torch.tensor(payload["attention"])
+    assert torch.allclose(old_att, torch.tensor(longer["attention"])[:, :, :T, :T], atol=1e-3)
+    # the same step again is served from the cache
+    again = client.post("/api/step", json={"prompt": IOI_PROMPT, "generated": [], "temperature": 0}).json()
+    assert state.forward_passes == before + 1 and again == step
+
+
+def test_sampled_step_reports_the_probability_it_drew_from(client, engine):
+    run = engine.run(IOI_PROMPT)
+    temperature = 1.5
+    step = client.post("/api/step", json={"prompt": IOI_PROMPT, "generated": [], "temperature": temperature}).json()
+    token = step["pick"]["token_id"]
+    expected = float((run.logits[-1] / temperature).softmax(-1)[token])
+    assert step["pick"]["probability"] == pytest.approx(expected, abs=1e-3)
+    assert step["payload"]["token_ids"][-1] == token
+
+
+def test_step_continues_from_generated_tokens(client, payload):
+    first = client.post("/api/step", json={"prompt": IOI_PROMPT, "generated": [], "temperature": 0}).json()
+    generated = [first["pick"]["token_id"]]
+    second = client.post("/api/step", json={"prompt": IOI_PROMPT, "generated": generated, "temperature": 0}).json()
+    assert second["pick"]["token_id"] == first["payload"]["answer_ids"][-1]
+    assert second["payload"]["token_ids"] == payload["token_ids"] + generated + [second["pick"]["token_id"]]
+    assert second["payload"]["n_prompt"] == payload["n_prompt"]
+
+
+def test_token_limit_and_its_cap(client, settings, payload):
+    meta = client.get("/api/meta").json()
+    assert meta["max_tokens"] == settings.max_tokens and meta["max_tokens_cap"] == settings.max_tokens_cap
+    T = len(payload["token_ids"])
+    assert client.post("/api/run", json={"prompt": IOI_PROMPT, "limit": T}).status_code == 200
+    short = client.post("/api/run", json={"prompt": IOI_PROMPT, "limit": T - 1})
+    assert short.status_code == 422 and f"the limit is {T - 1}" in short.json()["detail"]
+    assert client.post("/api/run", json={"prompt": IOI_PROMPT, "limit": settings.max_tokens_cap + 1}).status_code == 422
+    # no room for one more token
+    full = client.post("/api/step", json={"prompt": IOI_PROMPT, "generated": [], "temperature": 0, "limit": T})
+    assert full.status_code == 422 and "limit" in full.json()["detail"]
+    # a prompt longer than the default fits when the request raises the limit
+    long_prompt = "word " * (settings.max_tokens + 5)
+    assert client.post("/api/run", json={"prompt": long_prompt, "limit": settings.max_tokens_cap}).status_code == 200
+
+
+def test_bad_steps_are_rejected(client, model):
+    bad = [
+        {"prompt": IOI_PROMPT, "generated": [], "temperature": -0.1},
+        {"prompt": IOI_PROMPT, "generated": [], "temperature": 99},
+        {"prompt": IOI_PROMPT, "generated": [model.d_vocab], "temperature": 0},
+        {"prompt": "", "generated": [], "temperature": 0},
+    ]
+    for body in bad:
+        assert client.post("/api/step", json=body).status_code == 422, body

@@ -6,6 +6,7 @@ import json
 import threading
 from collections import OrderedDict
 
+import torch
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -24,6 +25,23 @@ MAX_PROMPT_CHARS = 20_000
 
 class RunRequest(BaseModel):
     prompt: str
+    limit: int | None = None  # tokens allowed for prompt plus generated; the server default when absent
+
+
+class StepRequest(RunRequest):
+    generated: list[int] = []  # token ids generated so far, after the prompt
+    temperature: float = 0.0  # 0 = greedy
+
+
+def temperature_grid(display: dict) -> list[float]:
+    """step, 2 * step, ... up to max, as configured under [display]."""
+    step, top = float(display["temperature_step"]), float(display["temperature_max"])
+    if step <= 0 or top < step:
+        raise ValueError("[display] temperature_step must be positive and at most temperature_max")
+    grid = [round(step * k, 6) for k in range(1, round(top / step) + 1)]
+    if 1.0 not in grid:
+        raise ValueError("[display] temperature_step and temperature_max must put 1.0 on the grid")
+    return grid
 
 
 class State:
@@ -35,37 +53,76 @@ class State:
         self.engine = Engine(self.model, settings.max_tokens)
         self.translators = [IdentityTranslator(), load_tuned_translator(self.model)]
         self.thresholds = load_thresholds(settings.thresholds_path)
-        self.temperatures = [float(t) for t in self.thresholds["display"]["temperatures"]]
-        if 1.0 not in self.temperatures or min(self.temperatures) <= 0:
-            raise ValueError("[display] temperatures must be positive and contain 1.0")
+        self.temperatures = temperature_grid(self.thresholds["display"])
         self.scores = classify.load_or_compute(
             self.model, classify.ScoreParams(), self.thresholds, settings.cache_dir / "head_scores.json"
         )
         self.heads = classify.head_table(self.scores, self.thresholds)
         self.forward_passes = 0
-        self._runs: OrderedDict[str, dict] = OrderedDict()
+        # (prompt, generated token ids) -> (payload, logits of the last position)
+        self._runs: OrderedDict[tuple[str, tuple[int, ...]], tuple[dict, torch.Tensor]] = OrderedDict()
         self._lock = threading.Lock()
 
-    def run(self, prompt: str) -> dict:
-        """One forward pass per distinct prompt; repeats are served from the cache."""
+    def limit(self, requested: int | None) -> int:
+        """The token limit of a request: the default, or what the request asks for up to the cap."""
+        if requested is None:
+            return self.settings.max_tokens
+        if not 2 <= requested <= self.settings.max_tokens_cap:
+            raise PromptTooLong(f"the token limit must be between 2 and {self.settings.max_tokens_cap}")
+        return requested
+
+    def _cached(self, prompt: str, generated: tuple[int, ...], limit: int) -> tuple[dict, torch.Tensor]:
+        """One forward pass per distinct sequence; repeats are served from the cache. Call with the lock held."""
+        key = (prompt, generated)
+        if key in self._runs:
+            self._runs.move_to_end(key)
+            payload = self._runs[key][0]
+            if len(payload["token_ids"]) > limit:
+                what = "sequence" if generated else "prompt"
+                raise PromptTooLong(
+                    f"{what} has {len(payload['token_ids'])} tokens including the start token; the limit is {limit}"
+                )
+            return self._runs[key]
+        run = self.engine.run(prompt, generated, limit)
+        self.forward_passes += 1
+        payload = build_payload(
+            self.engine,
+            run,
+            self.translators,
+            self.settings.push_top_k,
+            self.settings.lens_top_k,
+            self.temperatures,
+        )
+        self._runs[key] = (payload, run.logits[-1])
+        while len(self._runs) > self.settings.run_cache_size:
+            self._runs.popitem(last=False)
+        return self._runs[key]
+
+    def run(self, prompt: str, limit: int | None = None) -> dict:
         with self._lock:
-            if prompt in self._runs:
-                self._runs.move_to_end(prompt)
-                return self._runs[prompt]
-            run = self.engine.run(prompt)
-            self.forward_passes += 1
-            payload = build_payload(
-                self.engine,
-                run,
-                self.translators,
-                self.settings.push_top_k,
-                self.settings.lens_top_k,
-                self.temperatures,
-            )
-            self._runs[prompt] = payload
-            while len(self._runs) > self.settings.run_cache_size:
-                self._runs.popitem(last=False)
-            return payload
+            return self._cached(prompt, (), self.limit(limit))[0]
+
+    def step(self, prompt: str, generated: list[int], temperature: float, limit: int | None = None) -> dict:
+        """Generate one token: choose it from the sequence's last position, then run the longer sequence.
+
+        The sequence so far normally comes from the cache, so a step costs one forward pass.
+        """
+        if not 0 <= temperature <= self.temperatures[-1]:
+            raise ValueError(f"temperature must be between 0 and {self.temperatures[-1]}")
+        if any(not 0 <= token < self.model.d_vocab for token in generated):
+            raise ValueError("generated holds a token id outside the vocabulary")
+        with self._lock:
+            limit = self.limit(limit)
+            payload, last_logits = self._cached(prompt, tuple(generated), limit)
+            length = len(payload["token_ids"])
+            if length + 1 > limit:
+                raise PromptTooLong(f"sequence has {length} tokens including the start token; the limit is {limit}")
+            token, probability = self.engine.pick(last_logits, temperature)
+            longer = self._cached(prompt, (*generated, token), limit)[0]
+            return {
+                "pick": {"token_id": token, "temperature": temperature, "probability": round(probability, 4)},
+                "payload": longer,
+            }
 
     def meta(self) -> dict:
         m = self.model
@@ -75,10 +132,12 @@ class State:
                 "n_layers": m.n_layers,
                 "n_heads": m.n_heads,
                 "d_model": m.d_model,
+                "d_head": m.d_head,
                 "d_vocab": m.d_vocab,
                 "n_ctx": m.n_ctx,
             },
-            "max_tokens": self.settings.max_tokens,
+            "max_tokens": self.settings.max_tokens,  # default limit, prompt plus generated tokens
+            "max_tokens_cap": self.settings.max_tokens_cap,  # the largest limit a request may ask for
             "lenses": [t.name for t in self.translators],
             "classes": self.thresholds["order"],
             "thresholds": self.thresholds,
@@ -101,15 +160,27 @@ def create_app(settings: Settings, state: State | None = None) -> FastAPI:
     def meta() -> dict:
         return state.meta()
 
-    @app.post("/api/run")
-    def run(request: RunRequest) -> dict:
+    def check(request: RunRequest) -> None:
         if not request.prompt:
             raise HTTPException(status_code=422, detail="prompt is empty")
         if len(request.prompt) > MAX_PROMPT_CHARS:
             raise HTTPException(status_code=422, detail=f"prompt is longer than {MAX_PROMPT_CHARS} characters")
+
+    @app.post("/api/run")
+    def run(request: RunRequest) -> dict:
+        check(request)
         try:
-            return state.run(request.prompt)
+            return state.run(request.prompt, request.limit)
         except PromptTooLong as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/step")
+    def step(request: StepRequest) -> dict:
+        """One generated token. This and /api/run are the only calls that run the model."""
+        check(request)
+        try:
+            return state.step(request.prompt, request.generated, request.temperature, request.limit)
+        except ValueError as exc:  # includes PromptTooLong
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @app.get("/api/concepts")

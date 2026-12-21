@@ -415,6 +415,32 @@
           "url": "https://arxiv.org/html/2303.08112v6#S3"
         }
       ]
+    },
+    {
+      "id": "autoregressive_generation",
+      "term": "Generation, token by token",
+      "summary": "The model writes one token at a time; each new token becomes part of the input for the next.",
+      "definition": "The model predicts one next token. That token is added to the input, and the model runs again for the token after it. A position can read only the positions up to itself, so a new token changes nothing in the columns before it. The Generation page and the Visual view show these steps for your prompt.",
+      "references": [
+        {
+          "paper": "Attention Is All You Need",
+          "organisation": "Google",
+          "year": 2017,
+          "anthropic": false,
+          "section": "3 Model Architecture",
+          "covers": "States that the model is auto-regressive: at each step it takes the symbols generated so far as additional input when it generates the next.",
+          "url": "https://arxiv.org/html/1706.03762v7#S3"
+        },
+        {
+          "paper": "Attention Is All You Need",
+          "organisation": "Google",
+          "year": 2017,
+          "anthropic": false,
+          "section": "3.2.3 Applications of Attention in our Model",
+          "covers": "Explains that each decoder position may attend only to positions up to and including itself, and that later positions are masked out to keep the auto-regressive property.",
+          "url": "https://arxiv.org/html/1706.03762v7#S3.SS2.SSS3"
+        }
+      ]
     }
   ]
 }
