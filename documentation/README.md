@@ -16,6 +16,7 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 |---|---|---|
 | [Build Lens: logit-lens and attention-head explorer for GPT-2 small](worklog/2026-12-20-lens-explorer.md) | record | 2026-12-20 |
 | [Clarity fixes from the black-box test](worklog/2026-12-21-clarity-fixes.md) | record | 2026-12-21 |
+| [Fixes from the black-box test of the generation pages](worklog/2026-12-21-generation-findings.md) | record | 2026-12-21 |
 | [Generation pages, finer temperature, token limit](worklog/2026-12-21-generation-pages.md) | record | 2026-12-21 |
 | [Lens view: decode attention-layer and MLP outputs](worklog/2026-12-20-decode-layer-outputs.md) | record | 2026-12-20 |
 | [Lens view: function switch and temperature](worklog/2026-12-20-logit-functions-and-temperature.md) | record | 2026-12-20 |

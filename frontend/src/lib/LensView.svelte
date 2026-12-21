@@ -261,9 +261,11 @@
     {info.note}
     {#if normalised}
       Temperature below 1 sharpens the distribution, above 1 flattens it; 1 is the model’s own. 0 is the limit:
-      all probability on the top token (greedy).
+      all probability on the top token (greedy). One setting for all pages: it also sets how the next token is picked
+      on the Generation page and the Visual view.
     {:else}
-      Temperature is the divisor inside softmax, so it does not apply to logits.
+      Temperature is the divisor inside softmax, so it does not apply to logits. It is one setting for all pages: it
+      still sets how the next token is picked on the Generation page and the Visual view.
     {/if}
   </p>
 </div>

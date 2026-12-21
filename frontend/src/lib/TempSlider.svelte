@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app } from './state.svelte'
+  import { app, inputChanged } from './state.svelte'
   import type { Meta } from './types'
 
   // The one temperature of the app: softmax in the lens view, and the pick of the next token.
@@ -17,7 +17,10 @@
     value={app.temperature}
     {disabled}
     aria-valuetext={app.temperature === 0 ? '0, greedy' : app.temperature.toFixed(2)}
-    oninput={(e) => (app.temperature = Number(e.currentTarget.value))}
+    oninput={(e) => {
+      app.temperature = Number(e.currentTarget.value)
+      inputChanged('sampling')
+    }}
   />
   <span class="mono value">{app.temperature.toFixed(2)}</span>
 </label>

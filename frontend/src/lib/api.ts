@@ -1,8 +1,18 @@
 import type { Concept, Meta, Payload, Sampling, StepResult } from './types'
 
+/** The server did not answer at all (not running, restarting, or no network). */
+export class Unreachable extends Error {}
+
 // All URLs are relative to the page, so the front end works on any host and path.
 async function json<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init)
+  let response: Response
+  try {
+    response = await fetch(url, init)
+  } catch {
+    // fetch fails only when no answer arrives; the browser's own text ("Failed to fetch",
+    // "NetworkError ...") says nothing to the user
+    throw new Unreachable('The server did not answer. Check that it is running, then try again.')
+  }
   if (!response.ok) {
     let detail = `${response.status} ${response.statusText}`
     try {

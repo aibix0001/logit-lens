@@ -1,6 +1,25 @@
 <script lang="ts">
   import { beat, beatLabel, filterNames, keptBy, lastSub } from './gen'
-  import { app, backToPrompt, generate, sampling, setStep, setSub, togglePlay, tokenLimit } from './state.svelte'
+  import {
+    app,
+    atEnd,
+    atStart,
+    backToPrompt,
+    generate,
+    inputChanged,
+    limitProblem,
+    limitReached,
+    nextSub,
+    prevSub,
+    sampling,
+    setStep,
+    setSub,
+    setTopKText,
+    togglePlay,
+    tokenLimit,
+    topKProblem,
+  } from './state.svelte'
+
   import TempSlider from './TempSlider.svelte'
   import Term from './Term.svelte'
   import type { Meta, Payload } from './types'
@@ -13,11 +32,15 @@
   const end = $derived(lastSub(L, app.step < app.picks.length))
   const length = $derived(app.full?.token_ids.length ?? 0)
   const limit = $derived(tokenLimit())
-  const full = $derived(length >= limit)
-  const off = $derived(app.stepping || app.loading || full)
+  const atLimit = $derived(limitReached(length))
+  const badLimit = $derived(limitProblem())
+  const badTopK = $derived(topKProblem())
+  const greedy = $derived(app.temperature === 0)
+  // why Generate is off, if it is; greedy uses no filter, so a bad top-k value does not stop it
+  const blocked = $derived(atLimit || badLimit || (greedy ? '' : badTopK))
+  const off = $derived(app.stepping || app.loading || !!blocked)
 
   // what the filters would leave of the model's newest output: the next pick starts from it
-  const greedy = $derived(app.temperature === 0)
   const next = $derived(sampling())
   const filters = $derived(filterNames(next))
   const tail = $derived(app.full?.last_sorted)
@@ -32,14 +55,19 @@
       type="button"
       class="go"
       aria-disabled={off}
-      title={full ? `The sequence has reached the token limit of ${limit}.` : undefined}
+      title={blocked || undefined}
       onclick={() => {
         if (!off) generate()
       }}
     >
       {app.stepping ? 'Generating…' : 'Generate next token'}
     </button>
-    <button type="button" disabled={app.picks.length === 0} onclick={backToPrompt}>Back to the prompt</button>
+    <button
+      type="button"
+      disabled={app.picks.length === 0}
+      title="Back to the prompt alone. The generated tokens are discarded; sampled ones cannot be drawn again."
+      onclick={backToPrompt}>Discard generated tokens</button
+    >
     <span class="sep" aria-hidden="true"></span>
     <div class="group" role="group" aria-label="Generated tokens in view">
       <button type="button" aria-label="One generated token fewer" disabled={app.step === 0} onclick={() => setStep(app.step - 1)}>−</button>
@@ -47,10 +75,16 @@
       <button type="button" aria-label="One generated token more" disabled={app.step >= app.picks.length} onclick={() => setStep(app.step + 1)}>+</button>
     </div>
     <span class="sep" aria-hidden="true"></span>
-    <button type="button" disabled={app.sub === 0} onclick={() => setSub(app.sub - 1)}>Previous</button>
+    <button type="button" disabled={atStart()} onclick={prevSub}>Previous</button>
     <button type="button" class="play" onclick={togglePlay}>{app.playing ? 'Pause' : 'Play'}</button>
-    <button type="button" disabled={app.sub >= end} onclick={() => setSub(app.sub + 1)}>Next</button>
-    <span class="muted small">{length} of {limit} tokens used</span>
+    <button type="button" disabled={atEnd()} onclick={nextSub}>Next</button>
+    <span class="muted small">
+      {#if length > limit}
+        {length} tokens used, more than the token limit of {limit}: no more tokens can be generated
+      {:else}
+        {length} of {limit} tokens used
+      {/if}
+    </span>
   </div>
   <label class="line small muted">
     <span class="name">Sub-step</span>
@@ -65,33 +99,48 @@
       {:else}
         The next token is drawn at random from softmax at this temperature. 0 is greedy.
       {/if}
-      Used for the next “Generate next token”; recorded tokens keep theirs.
+      Used for the next “Generate next token”; recorded tokens keep theirs. One setting for all pages: it also sets
+      the softmax on the Logit lens page.
     </span>
   </div>
   <div class={['line small filters', { off: greedy }]} title={greedy ? GREEDY_TITLE : undefined}>
     <span class="name muted"><Term id="sampling_filters">Filters</Term></span>
     <label title="Top-k keeps the k most probable tokens. 0 switches it off.">
       <span class="muted">Top-k</span>
-      <input class="k mono" type="number" min="0" max={meta.model.d_vocab} step="1" disabled={greedy} bind:value={app.topK} />
+      <input
+        class={['k mono', { invalid: badTopK }]}
+        type="number"
+        min="0"
+        max={meta.model.d_vocab}
+        step="1"
+        disabled={greedy}
+        value={app.topKText}
+        aria-invalid={badTopK ? 'true' : undefined}
+        aria-describedby="filters-note"
+        oninput={(e) => setTopKText(e.currentTarget.value)}
+      />
     </label>
     <label title="Top-p keeps the most probable tokens until their probabilities sum to p. 1 switches it off.">
       <span class="muted">Top-p</span>
-      <input type="range" min="0.01" max="1" step="0.01" disabled={greedy} bind:value={app.topP} />
+      <input type="range" min="0.01" max="1" step="0.01" disabled={greedy} bind:value={app.topP} oninput={() => inputChanged('sampling')} />
       <span class="mono value">{app.topP.toFixed(2)}</span>
     </label>
     <label title="Min-p drops every token whose probability is below p times that of the most probable token. 0 switches it off.">
       <span class="muted">Min-p</span>
-      <input type="range" min="0" max="1" step="0.01" disabled={greedy} bind:value={app.minP} />
+      <input type="range" min="0" max="1" step="0.01" disabled={greedy} bind:value={app.minP} oninput={() => inputChanged('sampling')} />
       <span class="mono value">{app.minP.toFixed(2)}</span>
     </label>
-    <span class="muted note">
+    <span class="muted note" id="filters-note">
       {#if greedy}
         Not used at temperature 0.
+      {:else if badTopK}
+        <span class="bad">{badTopK} Generate is off until it is corrected.</span>
       {:else if filters.length === 0}
         All off (top-k 0, top-p 1, min-p 0): every token can be drawn.
       {:else if left}
-        Applied after the temperature, in this order. They leave <span class="mono kept">{count(left.kept)}</span> of
-        {count(meta.model.d_vocab)} tokens for the next pick.
+        Applied after the temperature, in this order. Each filter works on the tokens the one before left, rescaled to
+        100%. They leave <span class="mono kept">{count(left.kept)}</span> of {count(meta.model.d_vocab)} tokens for the
+        next pick.
       {/if}
     </span>
   </div>
@@ -118,5 +167,7 @@
   .filters .value { min-width: 32px; color: var(--text); font-weight: 600; }
   .filters .kept { color: var(--text); font-weight: 600; }
   .filters.off label { opacity: 0.4; }
+  .filters .k.invalid { border: 2px solid var(--down); }
+  .bad { color: var(--text); }
   .filters .note { flex: 1 1 260px; }
 </style>

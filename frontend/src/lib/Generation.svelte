@@ -2,7 +2,7 @@
   import { exact, pct, pct1, reveal, show, signed, tok } from './format'
   import { beat, beatLabel, builtLayers, filterNames, inForce, lastColumn, prediction } from './gen'
   import Help from './Help.svelte'
-  import { app, sampling } from './state.svelte'
+  import { app, limitReached, previewSampling } from './state.svelte'
   import Term from './Term.svelte'
   import type { Meta, Payload } from './types'
 
@@ -96,7 +96,7 @@
 
   // The distribution the next token is taken from: with the settings of the recorded pick,
   // or for the newest step with the settings chosen now.
-  const force = $derived(inForce(p, pick, sampling()))
+  const force = $derived(inForce(p, pick, previewSampling()))
   const filters = $derived(filterNames(force))
   const filtered = $derived(force.kept < meta.model.d_vocab) // the filters cut at least one token
   const pred = $derived(prediction(p, app.lens, force.temperature, filtered ? force : undefined))
@@ -212,14 +212,14 @@
         </p>
         <p class="muted small">
           <Term id="residual_stream">Residual stream</Term> of the {who} after L{b.layer}, read with the
-          {LENS_LABEL[app.lens]}: “{name(col[b.layer].resid.id)}” {pct1(col[b.layer].resid.value)}.
+          {LENS_LABEL[app.lens]} at temperature 1: “{name(col[b.layer].resid.id)}” {pct1(col[b.layer].resid.value)}.
         </p>
       {:else}
         {#if b.phase === 'decode'}
           <p>
             The final norm and the unembedding turn the top state of the column into one score for each of the
             {count(meta.model.d_vocab)} vocabulary tokens. Softmax turns the scores into probabilities.
-            {#if !pick}Press “Generate next token” to take one.{/if}
+            {#if !pick}{limitReached(T) || 'Press “Generate next token” to take one.'}{/if}
           </p>
         {:else if b.phase === 'pick' && picked}
           <p>

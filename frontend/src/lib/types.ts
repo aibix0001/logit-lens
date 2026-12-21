@@ -100,6 +100,8 @@ export interface Meta {
   max_tokens: number
   /** the largest limit a request may ask for */
   max_tokens_cap: number
+  /** the smallest limit a request may ask for */
+  min_tokens: number
   lenses: string[]
   classes: string[]
   thresholds: {

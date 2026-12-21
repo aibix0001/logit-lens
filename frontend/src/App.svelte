@@ -6,7 +6,7 @@
   import LensView from './lib/LensView.svelte'
   import OVPanel from './lib/OVPanel.svelte'
   import Papers from './lib/Papers.svelte'
-  import { app, init, run } from './lib/state.svelte'
+  import { app, init, inputChanged, limitProblem, run, setLimitText } from './lib/state.svelte'
   import TokenStrip from './lib/TokenStrip.svelte'
   import Visual from './lib/Visual.svelte'
 
@@ -15,6 +15,15 @@
   // The results on screen belong to the last prompt that ran. After an error, during a run
   // and while the field is edited, that is not the text in the prompt field.
   const stale = $derived(app.payload !== null && app.payload.prompt !== app.prompt)
+
+  const badLimit = $derived(limitProblem())
+  // Run starts again from the prompt: generated tokens are gone afterwards
+  const runTitle = $derived(
+    badLimit ||
+      (app.picks.length > 0
+        ? `Run starts again from the prompt and discards the ${app.picks.length} generated ${app.picks.length === 1 ? 'token' : 'tokens'}.`
+        : undefined),
+  )
 
   function submit(event: SubmitEvent) {
     event.preventDefault()
@@ -33,13 +42,38 @@
   <button type="button" class={['papers', { on: app.helpOpen }]} aria-pressed={app.helpOpen} onclick={() => (app.helpOpen = !app.helpOpen)}>Papers</button>
   <form onsubmit={submit}>
     <label for="prompt" class="muted small">Prompt</label>
-    <input id="prompt" class="mono" bind:value={app.prompt} autocomplete="off" spellcheck="false" />
-    <button type="submit" class="run" disabled={app.loading || !app.prompt}>{app.loading ? 'Running…' : 'Run'}</button>
+    <input
+      id="prompt"
+      class="mono"
+      bind:value={app.prompt}
+      oninput={(e) => {
+        if (e.currentTarget.value) inputChanged('prompt')
+      }}
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button type="submit" class="run" disabled={app.loading || !app.prompt || !!badLimit} title={runTitle}>
+      {app.loading ? 'Running…' : 'Run'}
+    </button>
     {#if app.meta}
       <label class="muted small limit" title="Prompt plus generated tokens, start token included. Applies to the next Run and to Generate next token.">
         Token limit
-        <input class="mono" type="number" min="2" max={app.meta.max_tokens_cap} step="1" bind:value={app.limit} />
-        <span>of at most {app.meta.max_tokens_cap}, start token included</span>
+        <input
+          class={['mono', { invalid: badLimit }]}
+          type="number"
+          min={app.meta.min_tokens}
+          max={app.meta.max_tokens_cap}
+          step="1"
+          value={app.limitText}
+          aria-invalid={badLimit ? 'true' : undefined}
+          aria-describedby="limit-note"
+          oninput={(e) => setLimitText(e.currentTarget.value)}
+        />
+        {#if badLimit}
+          <span id="limit-note" class="bad">{badLimit} Run and Generate are off until it is corrected.</span>
+        {:else}
+          <span id="limit-note">of at most {app.meta.max_tokens_cap}, start token included</span>
+        {/if}
       </label>
     {/if}
   </form>
@@ -104,6 +138,8 @@
   form { flex: 1 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .limit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
   .limit input { flex: 0 0 64px; width: 64px; padding: 0 8px; }
+  input.invalid { border: 2px solid var(--down); }
+  .bad { color: var(--text); }
   input { flex: 1 1 200px; min-width: 0; height: 40px; padding: 0 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
   .run { height: 40px; padding: 0 18px; background: var(--text); color: var(--bg); border: none; border-radius: 6px; font-weight: 600; }
   .run:disabled { opacity: 0.6; cursor: default; }
