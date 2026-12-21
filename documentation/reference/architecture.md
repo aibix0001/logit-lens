@@ -4,7 +4,7 @@ type: reference
 status: active
 created: 2026-12-20
 updated: 2026-12-21
-related_issues: ["#1", "#2", "#4", "#5", "#6", "#7", "#8", "#9"]
+related_issues: ["#1", "#2", "#4", "#5", "#6", "#7", "#8", "#9", "#10"]
 related_mrs: ["!1", "!2", "!4", "!5", "!6", "!7", "!8", "!9"]
 ---
 
@@ -285,3 +285,28 @@ anchor equals the stored heading exactly. Run it after every edit of the file.
 | `POST api/run` `{prompt, limit?}` | Tokens, `n_prompt`, attention `[layer][head][from][to]`, final scale, push tables, `temperatures`, both lenses (centred logits with `mean`, `log_z` and `next`) and the decoded attention and MLP outputs `components.{attn,mlp}` (centred logits with `mean`), `last_sorted`, vocabulary for the ids used. 422 for an empty or too long prompt or a limit outside 2 to the cap |
 | `POST api/step` `{prompt, generated, temperature, top_k?, top_p?, min_p?, limit?}` | `pick` (`token_id`, the settings, `probability` after the filters, `kept`, `kept_mass`) and `payload`, the same shape as `api/run`, for the sequence one token longer. `generated` holds the token ids generated so far. `top_k` 0, `top_p` 1 and `min_p` 0 are off. 422 when the limit is reached, the temperature is outside 0 to the largest on the grid, or a filter value is out of range |
 | `GET api/concepts` | The concept map |
+
+### Container image
+
+`Dockerfile` builds one image in two stages. The first stage builds the front end
+with Node 22. The second stage starts from the uv image for Python 3.12, installs
+the locked dependencies without the development group, copies `lens/`, `config/`,
+`data/` and the built front end, and then loads the model and the tuned lens once
+on the CPU through `LensModel` and `load_tuned_translator`. That run puts exactly
+the files a start reads into the Hugging Face cache of the image (`HF_HOME=/opt/hf`).
+After it the image sets `HF_HUB_OFFLINE=1`, so the server never asks Hugging Face.
+A model other than the default one is not in the image.
+
+The head scores are not in the image: they are measured on the GPU at the first
+start and written to `LENS_CACHE_DIR=/data`, which is a volume. The CUDA libraries
+come with the PyTorch wheel; the NVIDIA Container Toolkit adds the driver of the
+host. The process runs as user 1000 and is process 1, so a stop signal reaches
+uvicorn directly.
+
+`compose.yaml` describes one service with all GPUs, the port and the volume. It
+holds no reverse-proxy settings: host name, certificates and access control belong
+to the deployment.
+
+Measured on the build machine: image 6.8 GB; the first start is healthy after about
+a minute, a later start with the volume answers after 8 s; about 1.6 GB of memory and
+3 GB of GPU memory when idle; a stop takes 2 s.

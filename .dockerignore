@@ -1,0 +1,13 @@
+# Everything the image does not need. The Dockerfile copies by name.
+.git
+.claude
+.venv
+.cache
+.pytest_cache
+.mcp.json
+**/__pycache__
+**/node_modules
+frontend/dist
+documentation
+tests
+scripts
