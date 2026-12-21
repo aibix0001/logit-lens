@@ -139,6 +139,20 @@ export function limitReached(length: number): string {
   return `The sequence has ${length} tokens, more than the token limit of ${limit}.`
 }
 
+/** Why "Generate next token" cannot be used now, or '' when no input stands in its way. The
+ *  button's tooltip and the texts of the pages give this one reason. While the token-limit field
+ *  is invalid no limit is known, so that reason comes first. Greedy uses no filter, so a bad
+ *  top-k value does not stop it. */
+export function generateBlocked(): string {
+  return limitProblem() || limitReached(app.full?.token_ids.length ?? 0) || (app.temperature > 0 ? topKProblem() : '')
+}
+
+/** What the pages say about taking the next token at the newest step: the reason why Generate
+ *  is off, or the invitation to press it. Nothing while a request is running. */
+export function generateHint(): string {
+  return generateBlocked() || (app.stepping || app.loading ? '' : 'Press “Generate next token” to take one.')
+}
+
 // ---- errors: the banner names the last failed request and goes when its cause is corrected ----
 
 type Cause = 'prompt' | 'limit' | 'sampling'

@@ -2,7 +2,7 @@
   import { exact, pct, pct1, reveal, show, signed, tok } from './format'
   import { beat, beatLabel, builtLayers, filterNames, inForce, lastColumn, prediction } from './gen'
   import Help from './Help.svelte'
-  import { app, limitReached, previewSampling } from './state.svelte'
+  import { app, generateHint, previewSampling } from './state.svelte'
   import Term from './Term.svelte'
   import type { Meta, Payload } from './types'
 
@@ -219,7 +219,7 @@
           <p>
             The final norm and the unembedding turn the top state of the column into one score for each of the
             {count(meta.model.d_vocab)} vocabulary tokens. Softmax turns the scores into probabilities.
-            {#if !pick}{limitReached(T) || 'Press “Generate next token” to take one.'}{/if}
+            {#if !pick}{generateHint()}{/if}
           </p>
         {:else if b.phase === 'pick' && picked}
           <p>

@@ -2,7 +2,7 @@
   import { exact, pct1, reveal, show, tok } from './format'
   import { beat, beatLabel, builtLayers, filterNames, inForce, lastColumn, prediction } from './gen'
   import Help from './Help.svelte'
-  import { app, limitReached, previewSampling } from './state.svelte'
+  import { app, generateHint, previewSampling } from './state.svelte'
   import type { Meta, Payload } from './types'
 
   // The same sub-steps as the Generation page, drawn as towers of layer blocks for people who
@@ -327,7 +327,7 @@
         {#if filtered}
           The sampling settings then cut the unlikely ones: only the {force.kept === 1 ? 'most likely token stays' : `${count(force.kept)} most likely tokens stay`}.
         {/if}
-        {#if !pick}{limitReached(T) || 'Press “Generate next token” to take one.'}{/if}
+        {#if !pick}{generateHint()}{/if}
       </p>
     {:else if b.phase === 'pick' && picked}
       <h3 id="visual-title">Pick one</h3>
