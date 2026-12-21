@@ -6,7 +6,7 @@ REQUIRED = [
     "residual_stream", "attention_pattern", "qk_circuit", "ov_circuit", "direct_logit_effect",
     "composition", "induction_head", "prefix_matching", "copying", "previous_token_head",
     "duplicate_token_head", "name_mover", "s_inhibition", "logit_lens", "tuned_lens",
-    "negative_name_mover", "autoregressive_generation",
+    "negative_name_mover", "autoregressive_generation", "sampling_filters",
 ]  # fmt: skip
 
 PAGE = """

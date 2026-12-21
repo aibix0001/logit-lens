@@ -1,4 +1,4 @@
-import type { Concept, Meta, Payload, StepResult } from './types'
+import type { Concept, Meta, Payload, Sampling, StepResult } from './types'
 
 // All URLs are relative to the page, so the front end works on any host and path.
 async function json<T>(url: string, init?: RequestInit): Promise<T> {
@@ -21,7 +21,16 @@ export const getConcepts = async () => (await json<{ concepts: Concept[] }>('api
 const post = <T,>(url: string, body: unknown) =>
   json<T>(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
-export const runPrompt = (prompt: string, limit: number) => post<Payload>('api/run', { prompt, limit })
+/** The values for the whole vocabulary go into a typed array: compact, and not made reactive entry by entry. */
+function prepared(p: Payload): Payload {
+  if (p.last_sorted) p.last_sorted = Float64Array.from(p.last_sorted)
+  return p
+}
+
+export const runPrompt = async (prompt: string, limit: number) => prepared(await post<Payload>('api/run', { prompt, limit }))
 /** One generated token: the backend chooses it and runs the longer sequence. */
-export const stepPrompt = (prompt: string, generated: number[], temperature: number, limit: number) =>
-  post<StepResult>('api/step', { prompt, generated, temperature, limit })
+export async function stepPrompt(prompt: string, generated: number[], sampling: Sampling, limit: number) {
+  const result = await post<StepResult>('api/step', { prompt, generated, ...sampling, limit })
+  prepared(result.payload)
+  return result
+}

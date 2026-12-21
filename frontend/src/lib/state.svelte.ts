@@ -1,7 +1,7 @@
 import { getConcepts, getMeta, runPrompt, stepPrompt } from './api'
 import { argmax, headPush, strength } from './format'
 import { decodeSub, lastSub, slicePayload } from './gen'
-import type { Concept, Decode, Fn, Meta, Payload, Pick } from './types'
+import type { Concept, Decode, Fn, Meta, Payload, Pick, Sampling } from './types'
 
 // The example sentence of the IOI paper. It is only the initial text of the
 // prompt box; what is shown always comes from a real forward pass on it.
@@ -40,6 +40,10 @@ export const app = $state({
   fnResid: 'prob' as Fn,
   // softmax temperature of the lens view and of the next pick; 0 = greedy
   temperature: 1,
+  // filters of the next pick, applied after the temperature: 0, 1 and 0 switch them off
+  topK: 0,
+  topP: 1,
+  minP: 0,
   cellLayer: 0,
   cellPos: 0,
   helpOpen: false,
@@ -71,12 +75,22 @@ export function openHelp(topic: string) {
   app.helpOpen = true
 }
 
+/** How the next token will be chosen. An empty top-k field counts as 0, off. */
+export const sampling = (): Sampling => ({
+  temperature: app.temperature,
+  top_k: Math.max(0, Math.floor(app.topK || 0)),
+  top_p: app.topP,
+  min_p: app.minP,
+})
+
 /** The token limit in force: the field's value, or the server's default while the field is empty. */
 export const tokenLimit = () => app.limit || app.meta?.max_tokens || 0
 
 // ---- generation steps: a recording that is played back without any backend call ----
 
 const STEP_MS = 650
+// the model's output after the prompt for the whole vocabulary; "Back to the prompt" needs it again
+let promptTail: Float64Array | undefined
 let timer: ReturnType<typeof setInterval> | undefined
 let target = { step: 0, sub: 0 } // where playback stops
 
@@ -147,7 +161,7 @@ export function backToPrompt() {
   const full = app.full
   if (!full) return
   stop()
-  app.full = slicePayload(full, full.n_prompt)
+  app.full = { ...slicePayload(full, full.n_prompt), last_sorted: promptTail }
   app.picks = []
   show(0)
   app.sub = decodeSub(layerCount())
@@ -162,7 +176,7 @@ export async function generate() {
   app.error = ''
   try {
     const generated = before.token_ids.slice(before.n_prompt)
-    const { pick, payload } = await stepPrompt(before.prompt, generated, app.temperature, tokenLimit())
+    const { pick, payload } = await stepPrompt(before.prompt, generated, sampling(), tokenLimit())
     if (app.full !== before) return // a new prompt ran in the meantime
     // the earlier columns of the new pass against the pass before
     let drift = 0
@@ -197,6 +211,7 @@ export async function run() {
     stop()
     const last = p.token_ids.length - 1
     const samePrompt = app.payload?.prompt === p.prompt
+    promptTail = p.last_sorted
     app.full = p
     app.picks = []
     app.step = 0

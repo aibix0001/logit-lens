@@ -441,6 +441,41 @@
           "url": "https://arxiv.org/html/1706.03762v7#S3.SS2.SSS3"
         }
       ]
+    },
+    {
+      "id": "sampling_filters",
+      "term": "Top-k, top-p and min-p",
+      "summary": "Three ways to cut unlikely tokens before the next token is drawn at random.",
+      "definition": "Sampling draws the next token at random from the model's probabilities. Thousands of unlikely tokens hold a little probability each, and together they are drawn often enough to derail the text. A filter cuts them, and the tokens that stay are rescaled to sum to 100%. Top-k keeps the k most probable tokens. Top-p, also called nucleus sampling, keeps the most probable tokens until their probabilities sum to p, so the number of kept tokens changes with the shape of the distribution. Min-p drops every token whose probability is below p times that of the most probable token. This app applies them after the temperature, in the order top-k, top-p, min-p. Greedy picking (temperature 0) takes the most probable token, which no filter removes.",
+      "references": [
+        {
+          "paper": "The Curious Case of Neural Text Degeneration",
+          "organisation": "University of Washington and Allen Institute for AI",
+          "year": 2019,
+          "anthropic": false,
+          "section": "3.2 Top-k Sampling",
+          "covers": "Defines top-k sampling: the k most probable next tokens are kept, rescaled, and one of them is drawn; also why a fixed k is hard to choose.",
+          "url": "https://arxiv.org/html/1904.09751v2#S3.SS2"
+        },
+        {
+          "paper": "The Curious Case of Neural Text Degeneration",
+          "organisation": "University of Washington and Allen Institute for AI",
+          "year": 2019,
+          "anthropic": false,
+          "section": "3.1 Nucleus Sampling",
+          "covers": "Introduces nucleus (top-p) sampling: the smallest set of most probable tokens whose probabilities sum to at least p is kept and rescaled.",
+          "url": "https://arxiv.org/html/1904.09751v2#S3.SS1"
+        },
+        {
+          "paper": "Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs",
+          "organisation": "Wand.ai, New York University, Apart Research and others",
+          "year": 2024,
+          "anthropic": false,
+          "section": "3.1 Overview of Min-p Sampling",
+          "covers": "Defines min-p sampling in four steps: take the top probability, scale the base threshold by it, keep the tokens at or above the scaled threshold, and sample from them.",
+          "url": "https://arxiv.org/html/2407.01082v8#S3.SS1"
+        }
+      ]
     }
   ]
 }

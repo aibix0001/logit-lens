@@ -137,4 +137,9 @@ def build_payload(
     ids: set[int] = set(payload["token_ids"])
     _collect_ids(payload, ids)
     payload["vocab"] = {str(i): m.token_text(i) for i in sorted(ids)}
+    # The model's output at the last position for the whole vocabulary: centred logits,
+    # largest first, without ids. With it the browser shows what top-k, top-p and min-p
+    # would cut at any temperature, before a token is generated.
+    last = run.logits[-1].double()
+    payload["last_sorted"] = _round((last - last.mean()).sort(descending=True).values, 4)
     return payload

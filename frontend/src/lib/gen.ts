@@ -1,4 +1,4 @@
-import type { Block, Payload, PushBlock } from './types'
+import type { Block, Payload, Pick, PushBlock, Sampling } from './types'
 
 /** What happens in one sub-step of the pass for the last column. */
 export type Phase = 'input' | 'attn' | 'mlp' | 'decode' | 'pick' | 'append'
@@ -64,7 +64,65 @@ export function slicePayload(p: Payload, T: number): Payload {
     answer_ids: cut(p.answer_ids),
     lenses: each(p.lenses),
     components: each(p.components) as Payload['components'],
+    last_sorted: undefined, // belongs to the last position of the uncut sequence
   }
+}
+
+/** What the filters leave: how many of the most probable tokens, and the probability they held before the cut. */
+export interface Cut {
+  kept: number
+  mass: number
+}
+
+/** What top-k, then top-p, then min-p leave of softmax(x / temperature). `sorted` holds the centred
+ *  logits of the whole vocabulary, largest first. Each filter sees what the one before left, rescaled
+ *  to sum 1; all three keep the most probable tokens, so a count describes the result.
+ *  The same rules as `keep_mask` in lens/engine.py. Greedy (temperature 0) applies no filter. */
+export function keptBy(sorted: ArrayLike<number>, s: Sampling): Cut {
+  const V = sorted.length
+  if (s.temperature === 0 || V === 0) return { kept: V, mass: 1 }
+  // weights relative to the most probable token, which has 1
+  const w = new Float64Array(V)
+  let total = 0
+  for (let i = 0; i < V; i++) total += w[i] = Math.exp((sorted[i] - sorted[0]) / s.temperature)
+  let n = s.top_k > 0 ? Math.min(V, s.top_k) : V
+  if (s.top_p < 1) {
+    let left = 0
+    for (let i = 0; i < n; i++) left += w[i]
+    // a token stays while the more probable ones together hold less than top_p
+    let before = 0
+    let m = 0
+    while (m < n && before / left < s.top_p) before += w[m++]
+    n = Math.max(1, m)
+  }
+  if (s.min_p > 0) {
+    let m = 1
+    while (m < n && w[m] >= s.min_p) m++
+    n = m
+  }
+  let mass = 0
+  for (let i = 0; i < n; i++) mass += w[i]
+  return { kept: n, mass: mass / total }
+}
+
+/** The settings behind the prediction of a step, and what they leave: those of the recorded pick,
+ *  or for the newest step the settings chosen now, applied to the model's output. */
+export function inForce(p: Payload, pick: Pick | undefined, now: Sampling): Sampling & Cut {
+  if (pick) {
+    const { temperature, top_k, top_p, min_p } = pick
+    return { temperature, top_k, top_p, min_p, kept: pick.kept, mass: pick.kept_mass }
+  }
+  return { ...now, ...(p.last_sorted ? keptBy(p.last_sorted, now) : { kept: Infinity, mass: 1 }) }
+}
+
+/** The filters that are switched on, as text. Greedy has none. */
+export function filterNames(s: Sampling): string[] {
+  if (s.temperature === 0) return []
+  const names: string[] = []
+  if (s.top_k > 0) names.push(`top-k ${s.top_k}`)
+  if (s.top_p < 1) names.push(`top-p ${s.top_p.toFixed(2)}`)
+  if (s.min_p > 0) names.push(`min-p ${s.min_p.toFixed(2)}`)
+  return names
 }
 
 /** Index of the offered temperature nearest to t. */
@@ -101,13 +159,26 @@ export function lastColumn(p: Payload, lens: string) {
   }))
 }
 
+/** A token of the prediction: its probability before the filters (`raw`) and after them (`value`). */
+export interface Predicted extends Reading {
+  raw: number
+  cut: boolean
+}
+
 /** The model's prediction after the last position: the listed tokens and the rest of the vocabulary.
- *  Temperature 0 (greedy) has no distribution of its own: the model's own is shown, temperature 1. */
-export function prediction(p: Payload, lens: string, temperature: number) {
+ *  Temperature 0 (greedy) has no distribution of its own: the model's own is shown, temperature 1.
+ *  With `cut`, tokens past the kept ones get 0 and the kept ones are rescaled to sum 1. */
+export function prediction(p: Payload, lens: string, temperature: number, cut?: Cut) {
   const block = p.lenses[lens]
   const l = block.up.length - 1
   const last = p.token_ids.length - 1
   const ti = tempIndex(p, temperature === 0 ? 1 : temperature)
-  const tokens: Reading[] = block.up_ids[l][last].map((id, k) => ({ id, value: probAt(p, block, l, last, block.up[l][last][k], ti) }))
-  return { tokens, rest: Math.max(0, 1 - tokens.reduce((sum, t) => sum + t.value, 0)), temperature: p.temperatures[ti] }
+  const tokens: Predicted[] = block.up_ids[l][last].map((id, k) => {
+    const raw = probAt(p, block, l, last, block.up[l][last][k], ti)
+    const out = cut !== undefined && k >= cut.kept
+    return { id, raw, cut: out, value: out ? 0 : cut ? Math.min(1, raw / cut.mass) : raw }
+  })
+  // nothing is left outside the list when the filters keep no more tokens than it shows
+  const rest = cut && cut.kept <= tokens.length ? 0 : Math.max(0, 1 - tokens.reduce((sum, t) => sum + t.value, 0))
+  return { tokens, rest, temperature: p.temperatures[ti] }
 }

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { exact, pct, pct1, reveal, show, signed, tok } from './format'
-  import { beat, beatLabel, builtLayers, lastColumn, prediction } from './gen'
+  import { beat, beatLabel, builtLayers, filterNames, inForce, lastColumn, prediction } from './gen'
   import Help from './Help.svelte'
-  import { app } from './state.svelte'
+  import { app, sampling } from './state.svelte'
   import Term from './Term.svelte'
   import type { Meta, Payload } from './types'
 
@@ -94,10 +94,13 @@
           .slice(0, 5),
   )
 
-  // The distribution the next token is taken from: at the temperature of the recorded pick,
-  // or for the newest step at the temperature the slider has now.
-  const pred = $derived(prediction(p, app.lens, pick ? pick.temperature : app.temperature))
-  const greedy = $derived((pick ? pick.temperature : app.temperature) === 0)
+  // The distribution the next token is taken from: with the settings of the recorded pick,
+  // or for the newest step with the settings chosen now.
+  const force = $derived(inForce(p, pick, sampling()))
+  const filters = $derived(filterNames(force))
+  const filtered = $derived(force.kept < meta.model.d_vocab) // the filters cut at least one token
+  const pred = $derived(prediction(p, app.lens, force.temperature, filtered ? force : undefined))
+  const greedy = $derived(force.temperature === 0)
   const listed = $derived(picked !== undefined && pred.tokens.some((t) => t.id === picked.token_id))
 
   const count = (n: number) => n.toLocaleString('en-US')
@@ -223,7 +226,8 @@
             {#if picked.temperature === 0}
               Greedy (temperature 0): the most probable token is taken, “{name(picked.token_id)}”.
             {:else}
-              Sampling at temperature {picked.temperature.toFixed(2)}: one token is drawn at random with these
+              Sampling at temperature {picked.temperature.toFixed(2)}{#if filtered}, from the {count(force.kept)}
+                {force.kept === 1 ? 'token' : 'tokens'} the filters left{/if}: one token is drawn at random with these
               probabilities. Drawn: “{name(picked.token_id)}” ({pct1(picked.probability)}).
             {/if}
           </p>
@@ -240,16 +244,16 @@
         {/if}
         <div class="list">
           {#each pred.tokens as t (t.id)}
-            <div class={['item', { chosen: picked?.token_id === t.id }]}>
+            <div class={['item', { chosen: picked?.token_id === t.id, cut: t.cut }]}>
               <span class="mono name" title={`${exact(tok(p, t.id))} · token ${t.id}`}>{name(t.id)}</span>
               <span class="track"><span class="fill blue" style={`width:${(t.value * 100).toFixed(1)}%`}></span></span>
-              <span class="mono small w">{pct1(t.value)}</span>
+              <span class="mono small w" title={filtered ? `${pct1(t.raw)} before the filters` : undefined}>{t.cut ? 'cut' : pct1(t.value)}</span>
             </div>
           {/each}
           <div class="item rest">
             <span class="name">all other tokens</span>
             <span class="track"><span class="fill hatched" style={`width:${(pred.rest * 100).toFixed(1)}%`}></span></span>
-            <span class="mono small w">{pct1(pred.rest)}</span>
+            <span class="mono small w">{pred.rest === 0 ? '0%' : pct1(pred.rest)}</span>
           </div>
           {#if picked && !listed}
             <div class="item chosen">
@@ -262,6 +266,18 @@
         <p class="muted small">
           Top {pred.tokens.length} of {count(meta.model.d_vocab)} tokens, softmax at temperature {pred.temperature}.
           {#if greedy}Greedy has no distribution of its own: these are the model’s own probabilities.{/if}
+          {#if filtered}
+            Then {filters.join(', ')}: <span class="mono">{count(force.kept)}</span>
+            {#if force.kept === 1}
+              token stays. Before the cut it held {pct1(force.mass)} of the probability; alone, it has 100%.
+            {:else}
+              tokens stay. Before the cut they held {pct1(force.mass)} of the probability; the bars show them rescaled
+              to sum to 100%.
+            {/if}
+            Hover a value for the probability before the filters.
+          {:else if filters.length > 0}
+            {filters.join(', ')} cut nothing here.
+          {/if}
           {#if picked && !listed}The drawn token is not among the top {pred.tokens.length}; it is part of “all other tokens”.{/if}
         </p>
         {#if b.phase === 'append'}
@@ -326,6 +342,8 @@
   .item { display: flex; align-items: center; gap: 8px; }
   .item.chosen .name { color: var(--down); }
   .item.chosen .fill { background: var(--down); }
+  .item.cut .name { color: var(--muted); font-weight: 400; text-decoration: line-through; }
+  .item.cut .w { color: var(--muted); }
   .pos { flex: 0 0 22px; font-size: 11px; }
   .name { flex: 0 0 96px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rest .name { font-size: 11px; font-weight: 400; }

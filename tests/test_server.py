@@ -226,6 +226,41 @@ def test_sampled_step_reports_the_probability_it_drew_from(client, engine):
     assert step["payload"]["token_ids"][-1] == token
 
 
+def test_last_position_is_sent_for_the_whole_vocabulary(payload, engine, model):
+    run = engine.run(IOI_PROMPT)
+    centred = (run.logits[-1] - run.logits[-1].mean()).sort(descending=True).values
+    tail = torch.tensor(payload["last_sorted"])
+    assert tail.shape == (model.d_vocab,)
+    assert torch.allclose(tail, centred.cpu().float(), atol=1e-3)
+    # its head is what the lens shows for the last layer and position
+    top = torch.tensor(payload["lenses"]["logit"]["up"][-1][-1])
+    assert torch.allclose(tail[: len(top)], top, atol=1e-3)
+
+
+def test_filtered_step_draws_from_the_kept_tokens(client, engine):
+    run = engine.run(IOI_PROMPT)
+    probs = (run.logits[-1].double() / 1.5).softmax(-1)
+    ranked = probs.sort(descending=True)
+    body = {"prompt": IOI_PROMPT, "generated": [], "temperature": 1.5}
+
+    pick = client.post("/api/step", json=body | {"top_k": 3}).json()["pick"]
+    assert pick["kept"] == 3 and pick["top_k"] == 3 and pick["top_p"] == 1 and pick["min_p"] == 0
+    assert pick["token_id"] in ranked.indices[:3].tolist()
+    assert pick["kept_mass"] == pytest.approx(float(ranked.values[:3].sum()), abs=1e-4)
+    assert pick["probability"] == pytest.approx(float(probs[pick["token_id"]]) / pick["kept_mass"], abs=1e-3)
+
+    # one token left: the pick is certain, whatever the temperature
+    for filters in ({"top_k": 1}, {"top_p": 0.01}, {"min_p": 1.0}):
+        pick = client.post("/api/step", json=body | filters).json()["pick"]
+        assert pick["kept"] == 1 and pick["probability"] == 1, filters
+        assert pick["token_id"] == int(ranked.indices[0]), filters
+
+    # greedy ignores the filters
+    pick = client.post("/api/step", json=body | {"temperature": 0, "top_k": 3, "top_p": 0.5}).json()["pick"]
+    assert pick["kept"] == probs.numel() and pick["kept_mass"] == 1
+    assert pick["token_id"] == int(ranked.indices[0])
+
+
 def test_step_continues_from_generated_tokens(client, payload):
     first = client.post("/api/step", json={"prompt": IOI_PROMPT, "generated": [], "temperature": 0}).json()
     generated = [first["pick"]["token_id"]]
@@ -257,6 +292,12 @@ def test_bad_steps_are_rejected(client, model):
         {"prompt": IOI_PROMPT, "generated": [], "temperature": 99},
         {"prompt": IOI_PROMPT, "generated": [model.d_vocab], "temperature": 0},
         {"prompt": "", "generated": [], "temperature": 0},
+        {"prompt": IOI_PROMPT, "generated": [], "temperature": 1, "top_k": -1},
+        {"prompt": IOI_PROMPT, "generated": [], "temperature": 1, "top_k": model.d_vocab + 1},
+        {"prompt": IOI_PROMPT, "generated": [], "temperature": 1, "top_p": 0},
+        {"prompt": IOI_PROMPT, "generated": [], "temperature": 1, "top_p": 1.1},
+        {"prompt": IOI_PROMPT, "generated": [], "temperature": 1, "min_p": -0.1},
+        {"prompt": IOI_PROMPT, "generated": [], "temperature": 1, "min_p": 1.1},
     ]
     for body in bad:
         assert client.post("/api/step", json=body).status_code == 422, body
