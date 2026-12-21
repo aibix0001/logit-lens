@@ -1,0 +1,21 @@
+# One Lens server with the GPU. A reverse proxy, a host name and certificates belong to
+# the deployment and are not set here.
+services:
+  lens:
+    build: .
+    image: logit-lens:latest
+    restart: unless-stopped
+    ports:
+      - "${LENS_HOST_PORT:-8700}:8700"
+    volumes:
+      - lens-data:/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  lens-data:

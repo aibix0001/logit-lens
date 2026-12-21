@@ -44,6 +44,35 @@ measures the head scores (about 45 s); later starts use `.cache/`.
 **The backend listens on all network interfaces and has no authentication.** Run it
 only on a network you trust, or bind it with `--host 127.0.0.1`.
 
+## Run in a container
+
+The image holds the built front end, the Python environment, GPT-2 small and the
+tuned lens. A start needs no download. The host needs Docker with the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+and a CUDA 13 driver; the image is built for the machine's architecture.
+
+```bash
+docker compose up -d --build
+```
+
+Then open `http://<gpu-machine>:8700/`. `LENS_HOST_PORT` sets another host port.
+Without Compose:
+
+```bash
+docker build -t logit-lens .
+docker run -d --gpus all -p 8700:8700 -v lens-data:/data logit-lens
+```
+
+- The server listens on port 8700 in the container and runs as user 1000.
+- `/data` holds the measured head scores. Without a volume they are measured again
+  at each new container, which takes up to a minute.
+- The `LENS_*` variables of the table below also work in the container, except
+  that the image holds only the default model.
+- The health check asks `/api/meta`.
+
+The container has no authentication either: publish it only on a network you
+trust, or put a reverse proxy that controls access before it.
+
 ## Configuration
 
 | Setting | Flag | Environment | Default |
