@@ -2,3 +2,38 @@ title = "Cross-entropy loss"
 aka = ["negative log-likelihood"]
 needs = ["language-modeling", "softmax"]
 order = 30
+status = "card"
+summary = "The cross-entropy loss is the negative logarithm of the probability that the model gave to the correct answer, averaged over all examples. Language models are trained to make it small."
+body = """
+A language model outputs a probability for every [[token]] of the [[vocabulary]], the [[softmax]] of its [[logits]]. Training needs one number that says how good this output is. The cross-entropy loss looks only at the probability p of the token that really came next and returns `-log p`.
+
+If the model gave the correct token a probability of 1, the loss is 0. A probability of 0.5 gives 0.69 and a probability of 0.01 gives 4.6 (natural logarithm). The loss grows without limit as p goes to 0, so a model is punished hard for being sure and wrong. A model that knows nothing and spreads its probability evenly over 50,000 tokens has a loss of log 50,000, about 10.8.
+
+The loss of a text is the average over all its positions. Making this average small is the same as making the probability of the whole training text large, so the loss is also called negative log-likelihood. The name cross-entropy comes from information theory: the loss compares the distribution of the data with the distribution of the model (see [[kl-divergence]]). [[perplexity]] is the same number on another scale.
+"""
+why = "It is the training objective of nearly every language model, and the loss curves in papers and training logs show this number."
+formula = ["loss = -(1/N) * sum over positions t of log p(x_t | x_1, ..., x_(t-1))", "H(p, q) = -sum over i of p_i * log q_i  (p: data, q: model; with one correct token this is -log q_correct)"]
+
+[[papers]]
+paper = "A Neural Probabilistic Language Model"
+authors = "Bengio et al."
+year = 2003
+section = "2. A Neural Model"
+covers = "Sets the goal of a high likelihood on unseen text, trains the network by maximizing the average log-probability of each word given its context, and uses a softmax output so that the probabilities are positive and sum to 1."
+url = "https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=5"
+
+[[papers]]
+paper = "Understanding the difficulty of training deep feedforward neural networks"
+authors = "Glorot and Bengio"
+year = 2010
+section = "4.1 Effect of the Cost Function"
+covers = "Reports that the log-likelihood cost, -log P(y|x) with softmax outputs, trained classification networks much better than the quadratic cost, which showed more flat regions."
+url = "http://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf#page=4"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [184, 187]
+symbol = "F.cross_entropy"
+shows = "The loss of a GPT in one call: the logits of all positions and the true next tokens go into the cross-entropy function, which applies the softmax and averages -log p over the positions."

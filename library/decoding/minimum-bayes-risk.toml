@@ -2,3 +2,46 @@ title = "Minimum Bayes risk decoding"
 aka = ["MBR"]
 needs = ["sampling"]
 order = 180
+status = "card"
+summary = "Minimum Bayes risk decoding draws many outputs from the model and returns the one that is on average most similar to all the others, as measured by a quality metric."
+body = """
+[[beam-search]] looks for the single most probable output. In a model that spreads its probability over a very large number of outputs, that one output can hold a tiny share of the probability, and it need not be good. Eikema and Aziz argue that the many probable outputs together say more about the model than this one.
+
+Minimum Bayes risk (MBR) decoding uses them all. It draws N outputs by [[sampling]]. Each output is then scored as a candidate: a utility metric compares it with every sample, as if the samples were reference answers, and the scores are averaged. The candidate with the highest average wins. Take three samples: `The cat sat down`, `The cat sat`, `Dogs bark`. One of the first two wins, because they agree with each other. Search for the most probable output is the special case in which the metric counts only exact matches.
+
+The metric can count shared words (see [[n-gram-overlap-metrics]]) or be a trained model. Freitag and colleagues used the learned metric BLEURT and report that professional translators rated the result clearly better than beam search output. The price is the cost: N samples and about N times N metric calls. [[self-consistency]] follows the same idea for answers: sample several and take the most frequent.
+"""
+why = "MBR decoding is a strong decoder for machine translation, and it gives the general pattern behind methods that sample several answers and let them vote."
+formula = ["y* = argmax over candidates h of (1/N) * sum_s u(y_s, h)   (y_s: samples from the model, u: utility metric)"]
+
+[[papers]]
+paper = "Is MAP Decoding All You Need? The Inadequacy of the Mode in Neural Machine Translation"
+authors = "Eikema and Aziz"
+year = 2020
+section = "7.4 Minimum Bayes Risk Decoding"
+covers = "Gives the decision rule, notes that search for the mode is MBR with an exact-match utility, and defines the sampling approximation in which ancestral samples serve as candidates and as references."
+url = "https://arxiv.org/html/2005.10283#S7.SS4"
+
+[[papers]]
+paper = "Is MAP Decoding All You Need? The Inadequacy of the Mode in Neural Machine Translation"
+authors = "Eikema and Aziz"
+year = 2020
+section = "4 Biased Statistics and the Inadequacy of the Mode"
+covers = "Argues that the most probable output may hold only a tiny part of the probability and says little about the learnt distribution, and that all affordable samples represent the model better."
+url = "https://arxiv.org/html/2005.10283#S4"
+
+[[papers]]
+paper = "High Quality Rather than High Model Probability: Minimum Bayes Risk Decoding with Neural Metrics"
+authors = "Freitag et al."
+year = 2021
+section = "3.1 Minimum Bayes Risk Decoding"
+covers = "Derives the sample-based estimate with model samples as pseudo-references and states the cost: linear in the number of samples for sampling, quadratic for the utility computation."
+url = "https://arxiv.org/html/2111.09388#S3.SS1"
+
+[[papers]]
+paper = "High Quality Rather than High Model Probability: Minimum Bayes Risk Decoding with Neural Metrics"
+authors = "Freitag et al."
+year = 2021
+section = "5.2 Human Evaluation"
+covers = "Reports the evaluation by professional translators: MBR decoding with BLEURT as utility clearly outperforms beam search, significantly for English to German."
+url = "https://arxiv.org/html/2111.09388#S5.SS2"

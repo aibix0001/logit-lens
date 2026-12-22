@@ -2,3 +2,48 @@ title = "Gradient checkpointing"
 aka = ["activation checkpointing"]
 needs = ["backpropagation"]
 order = 290
+status = "card"
+summary = "Gradient checkpointing saves memory in training by storing the activations of only some layers and computing the others a second time during the backward pass."
+body = """
+[[backpropagation]] needs the intermediate results of the forward pass: to compute the gradient of a layer, it uses the activations that went into that layer. A normal training step therefore keeps the activations of all layers in memory until the backward pass has used them. This memory grows with the number of layers.
+
+Gradient checkpointing trades computation for memory. The network is divided into segments. The forward pass stores only the output of each segment, the checkpoint, and drops everything inside. The backward pass visits the segments from last to first. For each one it runs the forward pass again from the stored checkpoint, this time keeping the activations, computes the gradients of the segment and frees the memory.
+
+The memory is then the checkpoints plus the activations of one segment. With n layers of equal size and k segments, that is about k + n/k, which is smallest for k = sqrt(n). The price is a second forward pass. Chen and colleagues measured about 30% more running time for their memory-saving plan.
+
+The gradients are the same as without checkpointing. In a transformer a natural segment is one [[transformer-block]].
+"""
+why = "It lets a model or a sequence that does not fit into GPU memory be trained anyway, at the cost of time. Training libraries offer it as a simple switch."
+formula = ["memory ≈ k + n/k   (n layers, k segments, in units of one layer's activations)", "smallest for k = sqrt(n): memory ≈ 2 sqrt(n) instead of n"]
+
+[[papers]]
+paper = "Training Deep Nets with Sublinear Memory Cost"
+authors = "Chen, Xu and Guestrin"
+year = 2016
+section = "4.1 General Methodology"
+covers = "Proposes to drop intermediate results and recompute them in the backward pass. The algorithm for a chain network stores only the output of each segment and reruns the forward pass of a segment before its backward pass."
+url = "https://arxiv.org/html/1604.06174#S4.SS1"
+
+[[papers]]
+paper = "Training Deep Nets with Sublinear Memory Cost"
+authors = "Chen, Xu and Guestrin"
+year = 2016
+section = "5.4 Impact on Training Speed"
+covers = "Measures the running time: because of the second forward pass, the sublinear memory plan costs about 30% more time than the normal plan."
+url = "https://arxiv.org/html/1604.06174#S5.SS4"
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "a8d6afb511a69687bbb2b7e88a3cf67917e1697e"
+path = "torch/utils/checkpoint.py"
+lines = [571, 593]
+symbol = "def run_function"
+shows = "The end of `checkpoint_sequential`: a list of layers is cut into segments of equal size, and every segment except the last one is run through `checkpoint`, which keeps only its input and output."
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "a8d6afb511a69687bbb2b7e88a3cf67917e1697e"
+path = "torch/utils/checkpoint.py"
+lines = [225, 304]
+symbol = "class CheckpointFunction"
+shows = "The older variant of `checkpoint`: the forward pass runs the segment without recording gradients, and the backward pass runs it again with gradients switched on."

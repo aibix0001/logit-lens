@@ -1,3 +1,38 @@
 title = "Pretraining"
 needs = ["language-modeling", "self-supervised-learning"]
 order = 320
+status = "card"
+summary = "Pretraining is the first and largest training stage of a language model: it learns to predict text on a very large corpus without labels. The result is a general model that later stages adapt."
+body = """
+Labelled examples for a task such as question answering are scarce, while plain text exists in huge amounts. Pretraining uses the plain text. The model is trained on a task whose targets come from the text itself (see [[self-supervised-learning]]), most often [[language-modeling]]: predict the next [[token]] from the tokens before it. To do this well on many kinds of text, the model has to pick up grammar, facts and patterns of reasoning, and all of this is stored in its weights.
+
+Radford and colleagues described the procedure in two stages that became the standard. Stage one trains a transformer as a language model on a large corpus of unlabelled text. Stage two, [[fine-tuning]], continues the training on a small labelled data set for one task, with few changes to the model. BERT uses the same two stages with another pretraining task, [[masked-language-modeling]].
+
+Pretraining is by far the most expensive stage, and its data is the subject of [[pretraining-data]]. The result is a model that continues text. It does not yet follow instructions or hold a conversation; those behaviours come from later stages such as [[instruction-tuning]] and [[rlhf]]. A pretrained model can also be used directly, with the task described in the [[prompt]] (see [[in-context-learning]]).
+"""
+why = "Every current language model starts as a pretrained model. What it knows and how capable it is are mostly decided in this stage; the later stages shape how it behaves."
+formula = ["L(U) = sum_i log P(u_i | u_(i-k), ..., u_(i-1))   (U: the tokens of the corpus, k: size of the context window)"]
+
+[[papers]]
+paper = "Improving Language Understanding by Generative Pre-Training"
+authors = "Radford et al."
+year = 2018
+section = "3.1 Unsupervised pre-training"
+covers = "Section 3 on this page describes the two stages: a language model objective on a corpus of unlabelled text trains a transformer decoder, and supervised fine-tuning then adapts the weights to a task with one added output layer."
+url = "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=3"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "3 BERT"
+covers = "States the two steps of the framework: pre-training on unlabelled data, then fine-tuning all weights on labelled data of a task, with almost the same architecture in both steps."
+url = "https://arxiv.org/html/1810.04805#S3"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [116, 131]
+symbol = "def get_batch"
+shows = "How training examples come from plain text: a random window of tokens is the input and the same window moved by one token is the target. No labels are needed."

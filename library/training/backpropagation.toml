@@ -2,3 +2,45 @@ title = "Backpropagation"
 aka = ["automatic differentiation"]
 needs = ["gradient-descent"]
 order = 110
+status = "card"
+summary = "Backpropagation computes the gradient of the loss with respect to every parameter in one backward pass through the network. It applies the chain rule of calculus step by step, from the output back to the input."
+body = """
+[[gradient-descent]] needs to know how the loss changes with each parameter. A direct way is to nudge one parameter, run the model again and look at the loss. With a billion parameters that means a billion runs for a single step.
+
+Backpropagation gets all these numbers from one extra pass. The model is a long chain of simple operations: additions, multiplications, [[activation-function|activation functions]]. In the forward pass the program computes the loss and records every intermediate value and the operation that produced it. In the backward pass it walks through this record in reverse. For each intermediate value it computes how much the loss changes when that value changes. The chain rule gives this number from the same number of the next step, times the local derivative of the operation in between. If a value is used in several places, the contributions are added. For `y = a * b`, for example, `a` receives the gradient of `y` times `b`, and `b` receives the gradient of `y` times `a`.
+
+Deep-learning libraries do this for any program built from their operations (automatic differentiation in reverse mode). The price is memory: all intermediate values must be kept until the backward pass (see [[gradient-checkpointing]]). And the repeated multiplication along a deep chain can make gradients shrink or grow (see [[vanishing-gradients]]).
+"""
+why = "Backpropagation makes it possible to train models with billions of parameters: the gradient for all of them comes from one forward and one backward pass."
+
+[[papers]]
+paper = "Automatic Differentiation in Machine Learning: a Survey"
+authors = "Baydin et al."
+year = 2015
+section = "3.2 Reverse Mode"
+covers = "Describes the two phases: run the function forward and record the intermediate variables and their dependencies, then propagate the sensitivity of the output backward through them. A worked example gives both partial derivatives in one reverse pass."
+url = "https://arxiv.org/html/1502.05767#S3.SS2"
+
+[[papers]]
+paper = "Automatic Differentiation in Machine Learning: a Survey"
+authors = "Baydin et al."
+year = 2015
+section = "3.3 Origins of AD and Backpropagation"
+covers = "Traces the history: reverse mode and backpropagation were found several times in different fields before Rumelhart and colleagues made the method known in machine learning in 1986."
+url = "https://arxiv.org/html/1502.05767#S3.SS3"
+
+[[code]]
+repo = "karpathy/micrograd"
+commit = "7bc720e951fe422b8f8814aa5aa1b64121d26b4c"
+path = "micrograd/engine.py"
+lines = [54, 70]
+symbol = "def backward"
+shows = "The whole backward pass for scalar values: sort the recorded operations so that each comes after its inputs, set the gradient of the output to 1, and call the local backward step of every operation in reverse order."
+
+[[code]]
+repo = "karpathy/micrograd"
+commit = "7bc720e951fe422b8f8814aa5aa1b64121d26b4c"
+path = "micrograd/engine.py"
+lines = [24, 33]
+symbol = "def __mul__"
+shows = "One operation with its local backward step: a multiplication stores its inputs, and its backward function adds to each input the gradient of the output times the other input."

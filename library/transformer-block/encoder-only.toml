@@ -2,3 +2,39 @@ title = "Encoder-only transformer"
 aka = ["bidirectional encoder"]
 needs = ["transformer"]
 order = 230
+status = "card"
+summary = "An encoder-only transformer has no causal mask: every position attends to the whole input, left and right. It produces one vector per token for understanding tasks and does not generate text."
+body = """
+For many tasks a model has to understand a text and not continue it: classify a review, find the names in a sentence, decide whether a passage answers a question. For such tasks the best vector for a word uses the words on both sides. A model that reads only from left to right has seen only a part of the sentence when it reaches a word.
+
+An encoder-only model is the encoder stack of the [[transformer]] alone. Its [[self-attention]] has no [[causal-mask]], so every position attends to all positions in every layer. The output is one vector per input token, informed by the full context. A small extra layer on top maps these vectors to the answer of a task. For one label per text, BERT uses the final vector of a special first token.
+
+Without the mask such a model cannot be trained to predict the next token, because it would see the answer. BERT is trained with [[masked-language-modeling]] instead: some tokens of the input are hidden, and the model predicts them from both sides. The BERT authors hide 15% of the tokens.
+
+An encoder-only model cannot write text token by token. Its typical uses are classification, re-ranking and text embeddings (see [[bert]] and [[text-embedding-model]]).
+"""
+why = "Encoder-only models are small and fast and still do much of the classification, search and embedding work around large language models."
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Model Architecture"
+covers = "Describes BERT as a multi-layer bidirectional transformer encoder and contrasts it with GPT, where every token attends only to the context on its left; a footnote names the two forms encoder and decoder."
+url = "https://arxiv.org/html/1810.04805#S3.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Task #1: Masked LM"
+covers = "Explains why a bidirectional model cannot be trained on next-token prediction and introduces the masked LM: 15% of the tokens are chosen at random and predicted."
+url = "https://arxiv.org/html/1810.04805#S3.SS1.SSS0.Px1"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Input/Output Representations"
+covers = "Describes the special first token whose final hidden state stands for the whole sequence in classification tasks."
+url = "https://arxiv.org/html/1810.04805#S3.SS0.SSS0.Px2"

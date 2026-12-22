@@ -3,3 +3,38 @@ aka = ["multinomial sampling"]
 needs = ["autoregressive-generation"]
 order = 50
 exhibit = "lens/gen"
+status = "card"
+summary = "Ancestral sampling draws each next token at random with the probabilities of the next-token distribution. The finished text is then a random draw from the distribution that the model defines over whole texts."
+body = """
+In each step of [[autoregressive-generation]] a token with probability 0.3 is chosen in 30 percent of the cases. The same prompt therefore gives different texts. The name says that each token is drawn given its ancestors, the tokens before it. Because the probability of a text is the product of its stepwise probabilities, drawing step by step produces each possible text exactly as often as the model's probability for it says. In code the step is one call, `torch.multinomial(probs, num_samples=1)`, hence the other name, multinomial sampling.
+
+The weak point is the tail of the [[next-token-distribution]]. At any step most of the vocabulary does not fit. Each of these tokens has a very small probability, but there are tens of thousands of them. When one is drawn, it becomes part of the input of all later steps. Hewitt, Manning and Liang note that long, varied samples of good quality at present require moving probability away from the tail (see [[neural-text-degeneration]]).
+
+So the plain form is rarely used for writing text. [[temperature]] sharpens the distribution, and [[top-k-sampling]], [[top-p-sampling]] and [[min-p-sampling]] cut the tail before the draw. The plain form is right where the samples must follow the model's own distribution, as in [[minimum-bayes-risk]] decoding.
+"""
+why = "Sampling is the reason why a chat model answers the same question differently each time. The common sampler settings are all changes to this basic draw."
+formula = ["x_t ~ P(· | x_1 ... x_(t-1))"]
+
+[[papers]]
+paper = "Generating Sequences With Recurrent Neural Networks"
+authors = "Graves"
+year = 2013
+section = "1 Introduction"
+covers = "Describes generating by repeatedly sampling from the predictive distribution and feeding the sample back in, and notes that the random picks induce a distribution over sequences."
+url = "https://arxiv.org/html/1308.0850#S1"
+
+[[papers]]
+paper = "Truncation Sampling as Language Model Desmoothing"
+authors = "Hewitt, Manning and Liang"
+year = 2022
+section = "2.1 Language Models"
+covers = "Defines an autoregressive language model and generation as sampling from it, and states that good long samples currently require moving probability away from the tail of the conditional distributions."
+url = "https://arxiv.org/html/2210.15191#S2.SS1"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [323, 328]
+symbol = "idx_next = torch.multinomial(probs, num_samples=1)"
+shows = "Softmax turns the logits into probabilities, torch.multinomial draws one token id with these probabilities, and the id is appended to the sequence."

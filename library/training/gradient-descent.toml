@@ -1,3 +1,30 @@
 title = "Gradient descent"
 needs = ["cross-entropy-loss"]
 order = 100
+status = "card"
+summary = "Gradient descent lowers a loss step by step: compute the gradient, which says how the loss changes with every parameter, and move all parameters a small step in the opposite direction."
+body = """
+A model has millions or billions of parameters, and training must find values for them that make the loss small (for a language model the [[cross-entropy-loss]]). Trying values at random is hopeless. But the loss is a smooth function of the parameters, so calculus can say, at the current values, in which direction it falls fastest.
+
+That information is the gradient: a list with one number per parameter. Each number says how much the loss rises if this parameter is increased a little. Gradient descent subtracts the gradient, multiplied by a small factor, from the parameters. Then it computes the gradient again at the new point, and so on. The factor is the learning rate. If it is too small, training takes very long. If it is too large, the steps jump over the low region and the loss rises.
+
+A picture: a walker in fog on a hillside feels the slope under the feet and takes one step downhill at a time. The walker reaches a valley, but not always the deepest one. For a neural network there is no promise of the best point, only of a point where the slope is flat (see [[loss-landscape]]). The gradient itself is computed by [[backpropagation]]. In practice each step uses a small sample of the data (see [[stochastic-gradient-descent]]).
+"""
+why = "Every large language model is trained by a variant of gradient descent. Optimizers such as [[adam]] differ only in how they turn the gradient into a step."
+formula = ["theta_new = theta - lr * gradient of the loss at theta  (theta: all parameters; lr: learning rate)"]
+
+[[papers]]
+paper = "An overview of gradient descent optimization algorithms"
+authors = "Ruder"
+year = 2016
+section = "2.1 Batch gradient descent"
+covers = "Gives the update rule, parameters minus learning rate times gradient, with the gradient computed over the whole training set, a code sketch of the loop, and the guarantee: a global minimum for convex surfaces, a local one otherwise."
+url = "https://arxiv.org/html/1609.04747#S2.SS1"
+
+[[papers]]
+paper = "Why Momentum Really Works"
+authors = "Goh"
+year = 2017
+section = "First Steps: Gradient Descent"
+covers = "Works out gradient descent on a quadratic function in closed form: along each eigenvector of the curvature the error shrinks by a constant factor per step, which depends on the step size."
+url = "https://distill.pub/2017/momentum/#citation-2"

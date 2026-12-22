@@ -1,3 +1,47 @@
 title = "Logits"
 needs = ["transformer"]
 order = 220
+status = "card"
+summary = "Logits are the raw scores that a model computes for every token of its vocabulary, before the softmax. A higher logit means a more probable next token."
+body = """
+The last step of a [[transformer]] is a [[linear-layer]] that maps the final vector of a position to one number per token of the [[vocabulary]] (see [[unembedding]]). GPT-2 has 50,257 tokens, so it produces 50,257 numbers for a position. These numbers are the logits. They can be positive or negative.
+
+A [[softmax]] turns the logits into the [[next-token-distribution]]. Only the differences between logits count. If the logit of one token is higher than that of another by 1, the first token is about 2.7 times as probable, whatever the other logits are. Adding the same number to all logits changes nothing.
+
+Many controls of text generation act on the logits, before the softmax. [[temperature]] divides all logits by a number. [[top-k-sampling]] sets all but the k highest logits to minus infinity, which gives those tokens the probability 0. A [[logit-bias]] adds a fixed amount to the logits of chosen tokens.
+
+Logits are also the usual quantity in analysis. Unlike probabilities, they are a linear function of the vector that enters the output layer. The logit of a token can therefore be split into the contributions of the parts of the model (see [[direct-logit-attribution]]), and the output layer can be applied to earlier layers (see [[logit-lens]]). Training compares the logits with the true next token through the [[cross-entropy-loss]].
+"""
+why = "Logits are what a language model computes; probabilities and the chosen token are derived from them. Sampling settings, the logit lens and attribution methods all work on logits."
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.4 Embeddings and Softmax"
+covers = "Describes the output step: a learned linear transformation and a softmax convert the decoder output into next-token probabilities. The paper calls the step before the softmax the pre-softmax linear transformation; its outputs are what later papers call logits."
+url = "https://arxiv.org/html/1706.03762#S3.SS4"
+
+[[papers]]
+paper = "Distilling the Knowledge in a Neural Network"
+authors = "Hinton, Vinyals and Dean"
+year = 2015
+section = "2 Distillation"
+covers = "Uses the term: the softmax layer converts the logit computed for each class into a probability by comparing it with the other logits, optionally after division by a temperature."
+url = "https://arxiv.org/html/1503.02531#S2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [182, 190]
+symbol = "logits = self.lm_head(x)"
+shows = "The logits are the output of the linear layer lm_head on the normalised final vectors; in generation only the last position is computed."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [316, 324]
+symbol = "logits[:, -1, :] / temperature"
+shows = "What happens to the logits in generation: division by the temperature, the top-k cut to minus infinity, then softmax."

@@ -2,3 +2,38 @@ title = "Min-p sampling"
 needs = ["top-p-sampling"]
 order = 100
 exhibit = "lens/gen"
+status = "card"
+summary = "Min-p sampling keeps every token whose probability is at least a fixed fraction of the probability of the most probable token, and samples from the tokens that remain."
+body = """
+Min-p sampling sets its cut relative to the best token. The threshold is the setting p_base times the highest probability in the [[next-token-distribution]]. Tokens below the threshold are removed, the rest is rescaled, and the next token is drawn.
+
+Take p_base = 0.1. If the best token has probability 0.9, the threshold is 0.09 and at most one other token can pass: the model is sure, and the sampler follows it. If the best token has probability 0.05, the threshold is 0.005 and many tokens pass: the model is unsure, and the choice stays open. [[top-p-sampling]] looks at a sum over many tokens; min-p compares each token with the best one only.
+
+The authors, Nguyen and colleagues, name high [[temperature]] as the main use. A high temperature flattens the distribution, and unlikely tokens come into reach of the other methods. The min-p threshold moves with the best token and still cuts the tail. They recommend p_base between 0.05 and 0.1 and advise against stacking several truncation methods. In the implementations they describe, the temperature is applied before the cut. The same rule occurs earlier as the plausibility constraint of [[contrastive-decoding]]. Like every truncation method, min-p adds a setting that has to be tuned together with the temperature.
+"""
+why = "Min-p is built into widely used inference libraries such as Hugging Face Transformers and vLLM. It is used mainly where a high temperature is wanted, as in creative writing."
+formula = ["threshold = p_base * max_i P(i)", "keep token x if P(x) >= threshold, then rescale and sample"]
+
+[[papers]]
+paper = "Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs"
+authors = "Nguyen et al."
+year = 2024
+section = "3.1 Overview of Min-p Sampling"
+covers = "Gives the four steps: find the highest probability, scale the base threshold by it, keep the tokens at or above the scaled threshold, sample from the rescaled pool."
+url = "https://arxiv.org/html/2407.01082#S3.SS1.m1"
+
+[[papers]]
+paper = "Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs"
+authors = "Nguyen et al."
+year = 2024
+section = "3.4 Implementation Details"
+covers = "Says that the threshold is computed after temperature scaling, recommends a base threshold of 0.05 to 0.1 and advises to use min-p as the main truncation method."
+url = "https://arxiv.org/html/2407.01082#S3.SS4"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [790, 806]
+symbol = "scaled_min_p = self.min_p * top_probs"
+shows = "The probability of the top token is multiplied by min_p, and every token with a lower probability is masked out, except a minimum number of tokens that always stay."

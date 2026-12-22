@@ -1,3 +1,47 @@
 title = "Data filtering and deduplication"
 needs = ["pretraining-data"]
 order = 340
+status = "card"
+summary = "Data filtering removes low-quality documents from a training corpus, and deduplication removes repeated ones. Both happen before training and change what the model learns."
+body = """
+A web crawl contains spam, menus, machine-made pages and the same text many times (see [[pretraining-data]]). Training on all of it wastes compute and teaches the model the wrong things. Two kinds of cleaning are standard.
+
+Quality filtering keeps documents that look like good text. Simple filters are rules: detect the language, require a minimum length, check the share of punctuation. Learned filters use a classifier. For [[gpt-3]], a classifier was trained to tell curated text such as Wikipedia and books from raw Common Crawl, and documents with a high score were kept with a higher probability.
+
+Deduplication removes repeats. Comparing whole documents exactly is not enough, because web pages often differ only in a date or a name. Lee and colleagues use two methods. One removes every passage of 50 tokens that occurs word for word in more than one document. The other, MinHash, estimates how many n-grams two documents share and removes documents with a high overlap. They found near-duplicates for 3% of the C4 web corpus and for 14% of a news corpus.
+
+The authors report that a model trained on deduplicated data repeats passages of its training data about ten times less often (see [[memorization]]). Duplicates also sat on both sides of the [[train-test-split]], which makes a model look better than it is.
+"""
+why = "Every pretraining corpus goes through these steps, and their settings are part of the recipe of a model. Deduplication also lowers the risk that a model repeats its training text word for word."
+
+[[papers]]
+paper = "Deduplicating Training Data Makes Language Models Better"
+authors = "Lee et al."
+year = 2021
+section = "4 Methods for Identifying Duplicates"
+covers = "Introduces the two methods: removing substrings of 50 tokens that occur verbatim in more than one example, found with a suffix array, and removing whole examples with a high n-gram overlap, found with MinHash."
+url = "https://arxiv.org/html/2107.06499#S4"
+
+[[papers]]
+paper = "Deduplicating Training Data Makes Language Models Better"
+authors = "Lee et al."
+year = 2021
+section = "5.1 Amount of Text Removed"
+covers = "Reports the share of near-duplicates per data set, from 3.04% in C4 to 13.63% in RealNews, and the share of validation examples that have a duplicate in the training set."
+url = "https://arxiv.org/html/2107.06499#S5.SS1"
+
+[[papers]]
+paper = "Deduplicating Training Data Makes Language Models Better"
+authors = "Lee et al."
+year = 2021
+section = "6.2 Generated Text"
+covers = "Models trained on the original data emit over 1% of their tokens as part of a 50-token sequence copied from the training set; for models trained on deduplicated data the share is about ten times lower."
+url = "https://arxiv.org/html/2107.06499#S6.SS2"
+
+[[papers]]
+paper = "Language Models are Few-Shot Learners"
+authors = "Brown et al."
+year = 2020
+section = "Appendix A Details of Common Crawl Filtering"
+covers = "Describes the quality classifier trained on curated text against raw Common Crawl, the rule by which documents are kept according to their score, and fuzzy deduplication with MinHash, which removed about 10% of the data."
+url = "https://arxiv.org/html/2005.14165#A1"

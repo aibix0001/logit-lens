@@ -1,3 +1,38 @@
 title = "Contrastive search"
 needs = ["neural-text-degeneration"]
 order = 190
+status = "card"
+summary = "Contrastive search picks, among the few most probable tokens, the one that combines a high probability with a hidden representation unlike those of the tokens already in the text."
+body = """
+Contrastive search is a deterministic answer to [[neural-text-degeneration]]. It keeps the idea of [[greedy-decoding]], to trust the probable tokens, and adds a check against repetition that does not look at the token itself but at what the model computes for it.
+
+At each step the method takes the k most probable tokens, with k usually between 3 and 10. For each candidate it runs the model on the text plus the candidate and reads the hidden vector at the new position. The degeneration penalty of the candidate is the largest [[cosine-similarity]] between this vector and the vectors of all earlier tokens. A candidate that the model represents nearly like an earlier position is likely to continue a loop. The score is the probability, weighted by 1 - alpha, minus the penalty, weighted by alpha. The candidate with the highest score is appended. With alpha = 0 the method is greedy decoding.
+
+The cost is the extra model run for the k candidates of every step; Su and colleagues measure a delay close to that of [[beam-search]] of the same width. The penalty needs token vectors that differ clearly from each other; the same paper adds a training term that pushes the vectors of different tokens apart. The method shares only its name with [[contrastive-decoding]], which compares two models.
+"""
+why = "It is a known alternative to sampling for long, coherent text without randomness, and an example of a decoder that reads the hidden states of the model and not only its output probabilities."
+formula = ["x_t = argmax over v in top-k of (1 - alpha) * P(v | text) - alpha * max_j cos(h_v, h_j)   (h_v: hidden vector of candidate v, h_j: of earlier token j)"]
+
+[[papers]]
+paper = "A Contrastive Framework for Neural Text Generation"
+authors = "Su et al."
+year = 2022
+section = "3.2 Contrastive Search"
+covers = "Defines the selection rule with model confidence and degeneration penalty over the top-k candidates, says that k is typically 3 to 10, and notes that alpha = 0 gives greedy search."
+url = "https://arxiv.org/html/2202.06417#S3.SS2"
+
+[[papers]]
+paper = "A Contrastive Framework for Neural Text Generation"
+authors = "Su et al."
+year = 2022
+section = "3.1 Contrastive Training"
+covers = "Adds a contrastive term to the training loss that pulls the representations of different tokens of a sequence apart, measured by cosine similarity."
+url = "https://arxiv.org/html/2202.06417#S3.SS1"
+
+[[papers]]
+paper = "A Contrastive Framework for Neural Text Generation"
+authors = "Su et al."
+year = 2022
+section = "6.4 Decoding Latency Comparison"
+covers = "Compares the decoding delay with greedy and beam search: greedy is fastest, and contrastive search is about as fast as beam search of the same width."
+url = "https://arxiv.org/html/2202.06417#S6.SS4"

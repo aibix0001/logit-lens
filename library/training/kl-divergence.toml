@@ -2,3 +2,30 @@ title = "Kullback-Leibler divergence"
 aka = ["KL divergence", "relative entropy"]
 needs = ["cross-entropy-loss"]
 order = 40
+status = "card"
+summary = "The Kullback-Leibler divergence measures how far a probability distribution q is from a reference distribution p. It is zero when both are equal and large when q gives little probability to outcomes that are likely under p."
+body = """
+Many steps in training and analysis compare two probability distributions over the same outcomes, for example the [[next-token-distribution]] of two models. The KL divergence does this with one number. For every outcome it takes the logarithm of the ratio p/q, and it averages these values with the weights of p.
+
+The result is never negative, and it is zero only when p and q are equal. It is not symmetric: KL(p || q) and KL(q || p) are different numbers, so it is not a distance. Where p is high and q is close to zero the term is very large; where p is zero, q is free. An example: p = (0.5, 0.5) and q = (0.9, 0.1) give KL(p || q) = 0.51 and KL(q || p) = 0.37 (natural logarithm).
+
+The link to training is direct. The [[cross-entropy-loss]] equals the [[entropy]] of the data plus the KL divergence from the data to the model. The entropy of the data is fixed, so lowering the cross-entropy lowers the KL divergence by the same amount. The divergence also appears where one distribution is pulled towards another, for example a student model towards its teacher in [[knowledge-distillation]]. Pereyra and colleagues show that [[label-smoothing]] adds a KL term between the uniform distribution and the output of the model.
+"""
+why = "Training with cross-entropy minimises a KL divergence, and the KL divergence is the usual measure when the outputs of two models are compared, for example a model and its compressed copy."
+formula = ["KL(p || q) = sum over i of p_i * log(p_i / q_i)", "H(p, q) = H(p) + KL(p || q)  (cross-entropy = entropy + KL divergence)"]
+
+[[papers]]
+paper = "Notes on Kullback-Leibler Divergence and Likelihood Theory"
+authors = "Shlens"
+year = 2014
+section = "Notes on Kullback-Leibler Divergence and Likelihood Theory"
+covers = "A short note without section headings. Its first page defines the divergence and lists its properties: not negative, not symmetric, zero for equal distributions, possibly infinite. It then links the divergence to the average likelihood of data from p under the model q."
+url = "https://arxiv.org/pdf/1404.2000#page=1"
+
+[[papers]]
+paper = "Regularizing Neural Networks by Penalizing Confident Output Distributions"
+authors = "Pereyra et al."
+year = 2017
+section = "3.2 Connection to Label Smoothing"
+covers = "Shows that label smoothing with a uniform prior adds the KL divergence from the uniform distribution to the model output to the loss, and that the reversed direction of the divergence gives a different regularizer, the confidence penalty."
+url = "https://arxiv.org/html/1701.06548#S3.SS2"

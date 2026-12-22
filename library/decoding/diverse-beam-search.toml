@@ -1,3 +1,29 @@
 title = "Diverse beam search"
 needs = ["beam-search"]
 order = 170
+status = "card"
+summary = "Diverse beam search splits the beam into groups and lowers the score of a token in one group when earlier groups have already chosen it at the same step. The returned outputs then differ from each other."
+body = """
+[[beam-search]] returns B outputs, but they are often one sentence with small changes, because most hypotheses descend from one strong candidate. That wastes the beam when several different outputs are wanted, for example several captions for one image.
+
+Diverse beam search divides the B hypotheses into G groups of equal size. At each step the groups are processed one after another. The first group does a normal beam search step. Every later group first changes the log-probabilities of its candidate tokens: a term for the dissimilarity to the choices of the earlier groups at this step is added, weighted by a strength lambda. Then it does a normal step with the changed scores. The simplest dissimilarity, Hamming diversity, lowers the score of a token in proportion to how often earlier groups selected it. In the example of the paper, B is 6 and G is 3, so each group runs a beam search of width 2.
+
+G = 1 is plain beam search; G = B gives the widest exploration and is what Vijayakumar and colleagues use for their results. They report that lambda between 0.2 and 0.8 works for most tasks and that very high values produce ungrammatical outputs. [[sampling]] is the cheaper source of diversity when single outputs need not have a high probability.
+"""
+why = "It is the standard way to get a set of different high-probability outputs from one model, for example as candidates for reranking or for minimum Bayes risk decoding."
+
+[[papers]]
+paper = "Diverse Beam Search: Decoding Diverse Solutions from Neural Sequence Models"
+authors = "Vijayakumar et al."
+year = 2016
+section = "3 Diverse Beam Search: Formulation and Algorithm"
+covers = "Splits the beam into groups that are optimised in order, adds a weighted dissimilarity term to the log-probabilities of each later group, and walks through an example with six beams in three groups."
+url = "https://arxiv.org/html/1610.02424#S3"
+
+[[papers]]
+paper = "Diverse Beam Search: Decoding Diverse Solutions from Neural Sequence Models"
+authors = "Vijayakumar et al."
+year = 2016
+section = "5.1 Sensitivity Analysis and Effect of Diversity Functions"
+covers = "Studies the number of groups and the diversity strength, reports that values of 0.2 to 0.8 work for most tasks, and defines Hamming diversity."
+url = "https://arxiv.org/html/1610.02424#S5.SS1"

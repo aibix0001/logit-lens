@@ -2,3 +2,37 @@ title = "Autoregressive generation"
 needs = ["decoder-only", "next-token-distribution"]
 order = 30
 exhibit = "lens/gen"
+status = "card"
+summary = "Autoregressive generation produces a text one token at a time: the model predicts the next token, this token is appended to the input, and the model runs again."
+body = """
+A language model gives only a [[next-token-distribution]]. A text of many tokens comes from a loop around the model: run the model on the tokens so far, choose one token from the distribution, append it, repeat. The model then reads its own output as if it were given text. Autoregressive means that each output depends on the earlier outputs.
+
+The choice of the token is not part of the model. [[greedy-decoding]] takes the most probable token, [[sampling]] draws one at random, [[beam-search]] follows several candidates. The loop ends through [[stop-conditions]]. In nanoGPT the whole loop is a dozen lines: crop the input to the [[context-window]], run the model, take the logits of the last position, pick a token, concatenate.
+
+The loop has costs. It needs one run of the model per token, and the runs cannot happen in parallel, because each one needs the token before it. A [[kv-cache]] avoids recomputing the earlier positions. A written token is never revised, and an early mistake stays in the input of all later steps (see [[exposure-bias]]). [[non-autoregressive-generation]] and [[text-diffusion]] try to produce many tokens at once.
+"""
+why = "Every answer of a chat model comes from this loop. It explains why output arrives token by token, why long answers take long, and why a model cannot take back what it has written."
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3 Model Architecture"
+covers = "States that the decoder generates the output one element at a time and is auto-regressive: it takes the symbols generated so far as additional input for the next one."
+url = "https://arxiv.org/html/1706.03762#S3"
+
+[[papers]]
+paper = "Generating Sequences With Recurrent Neural Networks"
+authors = "Graves"
+year = 2013
+section = "1 Introduction"
+covers = "Describes generation as a loop: sample from the output distribution of the network, feed the sample in as the next input, so that the network treats its own outputs as real data."
+url = "https://arxiv.org/html/1308.0850#S1"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [306, 330]
+symbol = "def generate"
+shows = "The whole loop: crop the context, run the model, take the logits of the last position, sample a token and append it, max_new_tokens times."

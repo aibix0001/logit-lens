@@ -2,3 +2,47 @@ title = "Decoder-only transformer"
 aka = ["causal language model"]
 needs = ["transformer", "causal-mask"]
 order = 240
+status = "card"
+summary = "A decoder-only transformer is one stack of blocks with a causal mask. It predicts the next token from the tokens before it and generates text by repeating this step. GPT, LLaMA and most chat models have this form."
+body = """
+The original transformer had an encoder for the input and a decoder for the output. A decoder-only model drops the encoder and with it the [[cross-attention]]. What remains is one stack of blocks in which every [[self-attention]] layer has a [[causal-mask]]: a position sees itself and the positions before it.
+
+There is no separate input any more. Task and answer are one sequence of tokens. The model reads the prompt and gives a distribution for the next token. One token is chosen and appended, and the model runs again (see [[autoregressive-generation]]). Translation, question answering and summarising all become the same job: continue this text.
+
+Training is as uniform. The model learns to predict every next token of plain text (see [[language-modeling]]). No labels are needed, and because of the mask every position of a text is an exercise. The first GPT model worked this way: Radford and colleagues describe it as a multi-layer transformer decoder with a language modeling objective. [[gpt-2]], [[gpt-3]] and [[llama]] kept the form and changed size and details.
+
+The name is historical: the model is the decoder half of the original without the layer that looked at the encoder. Compared with an [[encoder-only]] model it sees only the left context. An [[encoder-decoder]] model keeps both halves.
+"""
+why = "Nearly every large language model in use today is decoder-only. The form explains why such models work on one growing sequence and produce their answer one token at a time."
+
+[[papers]]
+paper = "Improving Language Understanding by Generative Pre-Training"
+authors = "Radford et al."
+year = 2018
+section = "3.1 Unsupervised pre-training"
+covers = "Defines the first GPT: a multi-layer transformer decoder trained to predict each token from the tokens before it; embeddings, a stack of transformer blocks and a softmax over the vocabulary."
+url = "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=3"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "High-Level Architecture"
+covers = "Describes autoregressive, decoder-only transformer language models such as GPT-3 and notes that the original transformer had an encoder-decoder structure that many language models no longer include."
+url = "https://transformer-circuits.pub/2021/framework/index.html#high-level-architecture"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Model Architecture"
+covers = "Notes in a footnote that the left-context-only transformer is called a transformer decoder because it can be used to generate text."
+url = "https://arxiv.org/html/1810.04805#S3.SS0.SSS0.Px1"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [305, 330]
+symbol = "def generate"
+shows = "The generation loop of a decoder-only model: run the model on the sequence so far, take the logits of the last position, draw one token, append it, repeat."

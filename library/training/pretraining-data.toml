@@ -2,3 +2,29 @@ title = "Pretraining corpora"
 aka = ["web-scale data", "Common Crawl"]
 needs = ["pretraining"]
 order = 330
+status = "card"
+summary = "A pretraining corpus is the text on which a language model is pretrained: hundreds of billions of tokens, mostly crawled web pages, mixed with books, code and reference text."
+body = """
+[[pretraining]] needs more text than any hand-made collection holds. The main source is therefore the public web. Common Crawl is a free copy of a large part of it; Brown and colleagues put its size at nearly a trillion words. That is enough to train a large model without showing it the same passage twice.
+
+Raw web text is uneven in quality, so a corpus is built in steps: download, filter and deduplicate (see [[data-filtering]]), then mix with smaller sources of known quality. [[gpt-3]] was trained on filtered Common Crawl (410 billion tokens), a second web collection, two book collections and English Wikipedia. The mix does not follow the sizes: sources that the authors rated higher are sampled more often, so Wikipedia was seen about three times and Common Crawl less than once. [[llama]] used only public data, about 1.4 trillion tokens: 67% Common Crawl, 15% the C4 web corpus, and smaller parts of GitHub code, Wikipedia in 20 languages, books, arXiv papers and Stack Exchange.
+
+The corpus decides what a model knows, which languages it handles and when its knowledge ends. It also brings problems: benchmark questions that were on the web ([[data-contamination]]), private and copyrighted text that the model can repeat ([[memorization]]), and the biases of the sources ([[social-bias]]).
+"""
+why = "The data is as much a part of a model as its architecture. Differences between models of the same size often come from what they were trained on."
+
+[[papers]]
+paper = "Language Models are Few-Shot Learners"
+authors = "Brown et al."
+year = 2020
+section = "2.2 Training Dataset"
+covers = "Describes the GPT-3 corpus: filtered and deduplicated Common Crawl plus WebText2, two book corpora and Wikipedia, with a table of token counts, sampling weights and how often each source was seen."
+url = "https://arxiv.org/html/2005.14165#S2.SS2"
+
+[[papers]]
+paper = "LLaMA: Open and Efficient Foundation Language Models"
+authors = "Touvron et al."
+year = 2023
+section = "2.1 Pre-training Data"
+covers = "Lists the seven public sources of the LLaMA corpus with their share, the cleaning applied to each, and the total of about 1.4 trillion tokens."
+url = "https://arxiv.org/html/2302.13971#S2.SS1"

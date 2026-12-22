@@ -1,3 +1,37 @@
 title = "Attention head"
 needs = ["multi-head-attention"]
 order = 120
+status = "card"
+summary = "An attention head is one of the parallel attention functions of a multi-head layer. It has its own attention pattern and adds its own contribution to the residual stream."
+body = """
+[[multi-head-attention]] describes the heads of a layer as one joined operation. To understand a model it is more useful to treat each head as a unit of its own. Elhage and colleagues show that both views are the same: the final output matrix can be cut into one block per head, and the output of the layer is then the sum of the outputs of its heads. Each head reads from the [[residual-stream]] and adds its result to it, independently of the other heads of the layer.
+
+A head does one kind of work: it moves information from some positions to others. Its queries and keys decide from where to where (the [[attention-pattern]]). Its values and its output matrix decide what is moved. A head is named by its layer and its index in the layer.
+
+Heads specialise. In translation models, Voita and colleagues found heads that attend to the neighbouring token, heads that follow a syntactic relation such as verb and subject, and heads that attend to the rarest words. Many heads are not needed after training: Michel and colleagues report that most single heads can be switched off at test time without a clear loss in quality. Head types found in language models include the [[previous-token-head]] and the [[induction-head]].
+"""
+why = "Heads are the parts of a transformer that are easiest to inspect, because their attention patterns can be shown directly. Most circuits found in language models are described as chains of heads."
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Attention Heads are Independent and Additive"
+covers = "Shows that concatenating the head results and multiplying by one output matrix equals running the heads independently, each with its own output matrix, and adding their outputs into the residual stream."
+url = "https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-independent"
+
+[[papers]]
+paper = "Analyzing Multi-Head Self-Attention: Specialized Heads Do the Heavy Lifting, the Rest Can Be Pruned"
+authors = "Voita et al."
+year = 2019
+section = "5 Characterizing heads"
+covers = "Finds three functions of important encoder heads in translation models: positional heads that point to an adjacent token, syntactic heads that follow a dependency relation, and heads that point to the least frequent tokens."
+url = "https://arxiv.org/html/1905.09418#S5"
+
+[[papers]]
+paper = "Are Sixteen Heads Really Better than One?"
+authors = "Michel, Levy and Neubig"
+year = 2019
+section = "3.2 Ablating One Head"
+covers = "Masks one head at a time in a translation model and in BERT: most heads can be removed without a large change of the score, so most heads are redundant at test time."
+url = "https://arxiv.org/html/1905.10650#S3.SS2"

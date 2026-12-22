@@ -2,3 +2,48 @@ title = "Token log-probabilities"
 aka = ["logprobs"]
 needs = ["next-token-distribution"]
 order = 230
+status = "card"
+summary = "A token log-probability is the logarithm of the probability that the model gave to a token. Summed over a text, the log-probabilities give the log-probability of the whole text."
+body = """
+The [[next-token-distribution]] holds probabilities between 0 and 1. Software works with their logarithms. A log-probability is 0 for a certain token and negative otherwise: -0.105 stands for a probability of 0.90, -2.3 for 0.10.
+
+The logarithm is used because the probability of a text is a product of many small numbers. A text of a thousand tokens with probability 0.1 each has a probability of 10 to the power of -1000, too small for a floating-point number. The sum of the log-probabilities, about -2303, is easy to store. The average negative log-probability per token is the [[cross-entropy-loss]], and its exponential is the [[perplexity]].
+
+Many APIs can return the log-probability of each generated token and of the few most probable alternatives. They serve to compare fixed answers such as `A`, `B`, `C`, to mark tokens where the model was unsure, and to score a given text. Kadavath and colleagues report that large models give well-calibrated probabilities on multiple-choice questions when the options are shown (see [[calibration]]).
+
+A log-probability belongs to a token, not to a statement. The same answer can be written in many ways, and its probability is spread over all of them. Carlini and colleagues show that log-probabilities together with a [[logit-bias]] let a user reconstruct full logit vectors, a step towards [[model-extraction]].
+"""
+why = "Log-probabilities are the only direct view into a hosted model's uncertainty. Evaluation by perplexity, classification with a language model and many confidence scores are computed from them."
+formula = ["log P(x_1 ... x_n) = sum_t log P(x_t | x_1 ... x_(t-1))", "perplexity = exp(-(1/n) * sum_t log P(x_t | x_1 ... x_(t-1)))"]
+
+[[papers]]
+paper = "Sequence Level Training with Recurrent Neural Networks"
+authors = "Ranzato et al."
+year = 2015
+section = "3.1.1 Cross Entropy Training (XENT)"
+covers = "Writes the log-probability of a sequence as the sum of the log-probabilities of its words, each given the words before, and uses its negative as the training loss."
+url = "https://arxiv.org/html/1511.06732#S3.SS1.SSS1"
+
+[[papers]]
+paper = "Language Models (Mostly) Know What They Know"
+authors = "Kadavath et al."
+year = 2022
+section = "2 Larger Models are Calibrated on Diverse Multiple Choice Questions"
+covers = "Reads the probabilities of the answer labels of multiple-choice questions and finds them well calibrated for large models; explains why the options must be shown: an answer has many paraphrases."
+url = "https://arxiv.org/html/2207.05221#S2"
+
+[[papers]]
+paper = "Stealing Part of a Production Language Model"
+authors = "Carlini et al."
+year = 2024
+section = "5.1 Description of the API"
+covers = "Describes APIs that return the log-probabilities of the top K tokens and accept a logit bias, and states that the full logit vector can be recovered through them."
+url = "https://arxiv.org/html/2403.06634#S5.SS1"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [1855, 1857]
+symbol = "scores_processed = scores.log_softmax(dim=-1)"
+shows = "The log-softmax turns the scores of the vocabulary into log-probabilities in one step."

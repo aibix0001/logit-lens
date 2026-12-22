@@ -2,3 +2,64 @@ title = "Eta and epsilon sampling"
 aka = ["truncation sampling"]
 needs = ["top-p-sampling", "entropy"]
 order = 120
+status = "card"
+summary = "Epsilon sampling removes every token whose probability is below a fixed threshold. Eta sampling lowers this threshold when the entropy of the distribution is high, so that flat distributions keep more tokens."
+body = """
+Hewitt, Manning and Liang ask what truncation is for. Their model: the [[next-token-distribution]] of a language model is the true distribution mixed with a small amount of a nearly uniform one. Such smoothing helps the training objective, because it leaves no token with a probability of zero. A sampler should undo it and remove the tokens that have their probability from the smoothing alone.
+
+Two principles follow. Absolute: a token above some small probability cannot come from smoothing and must stay. Relative: in a distribution with high [[entropy]] the smoothing gives each token less, so the threshold must be lower there.
+
+Epsilon sampling applies the first principle: keep every token with a probability above epsilon, for example 0.0003. It fails after a prompt such as `The`, where thousands of words fit and each is below the threshold. Eta sampling adds the second principle. Its threshold eta is the smaller of epsilon and alpha times exp(-H), where H is the entropy. One setting remains, because alpha is derived from epsilon; the transformers library uses the square root of epsilon.
+
+The thresholds are very small numbers and have to be found per model. The authors call the assumption behind the relative principle the weakest part of their argument. [[min-p-sampling]] adapts its threshold with a simpler rule.
+"""
+why = "The paper gives a reason for truncation that the earlier methods lacked, and both samplers are available in common generation libraries."
+formula = ["epsilon sampling: keep x if P(x) > epsilon", "eta sampling: keep x if P(x) > eta, with eta = min(epsilon, alpha * exp(-H))"]
+
+[[papers]]
+paper = "Truncation Sampling as Language Model Desmoothing"
+authors = "Hewitt, Manning and Liang"
+year = 2022
+section = "3.4 Principles for truncation as desmoothing"
+covers = "Derives the two principles from the smoothing model: tokens above a small absolute probability stay, and only tokens that are also low relative to the entropy of the distribution are cut."
+url = "https://arxiv.org/html/2210.15191#S3.SS4"
+
+[[papers]]
+paper = "Truncation Sampling as Language Model Desmoothing"
+authors = "Hewitt, Manning and Liang"
+year = 2022
+section = "4.3 ϵ-sampling (ours)"
+covers = "Defines epsilon sampling as a fixed probability threshold and shows where it fails: after a prompt with very many plausible continuations."
+url = "https://arxiv.org/html/2210.15191#S4.SS3.m1"
+
+[[papers]]
+paper = "Truncation Sampling as Language Model Desmoothing"
+authors = "Hewitt, Manning and Liang"
+year = 2022
+section = "4.4 η-sampling (ours)"
+covers = "Defines eta as the minimum of epsilon and an entropy-dependent threshold alpha times exp(-h), and ties alpha to epsilon so that one hyperparameter remains."
+url = "https://arxiv.org/html/2210.15191#S4.SS4.m1"
+
+[[papers]]
+paper = "Truncation Sampling as Language Model Desmoothing"
+authors = "Hewitt, Manning and Liang"
+year = 2022
+section = "3.2 A neural LM as a smoothed distribution"
+covers = "States the model of a language model as an interpolation of the true distribution and a near-uniform one, and admits that the link between high entropy and less smoothing is the most tenuous assumption."
+url = "https://arxiv.org/html/2210.15191#S3.SS2"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [1036, 1047]
+symbol = "eta = torch.min(self.epsilon, torch.sqrt(self.epsilon) * torch.exp(-entropy))[..., None]"
+shows = "Eta sampling: the threshold is the minimum of epsilon and the square root of epsilon times exp(-entropy); tokens with a lower probability are removed."
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [953, 963]
+symbol = "indices_to_remove = probabilities < self.epsilon"
+shows = "Epsilon sampling: every token with a probability below epsilon is removed, except a minimum number of top tokens."

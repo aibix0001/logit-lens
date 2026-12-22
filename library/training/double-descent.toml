@@ -1,3 +1,45 @@
 title = "Double descent"
 needs = ["overfitting"]
 order = 390
+status = "card"
+summary = "Double descent is a test error that falls, rises and falls again as a model gets larger or trains longer. The peak lies where the model is just able to fit its training data."
+body = """
+The classical picture of [[overfitting]] is a U-shaped curve. A model that is too small cannot fit the data, a model that is too large fits the noise, and the best size is in between. Modern networks do not match this picture: they are large enough to fit their training data perfectly and still work well on new data.
+
+Double descent joins the two observations. As the model grows, the test error first follows the U: it falls, then rises. The rise ends at the interpolation threshold, the size at which the model can just reach zero training error. Beyond it the test error falls again. Nakkiran and colleagues showed this for image networks and for transformers on translation. They found the same shape over training time: for a large enough model, the test error can fall, rise and fall again.
+
+To cover both cases they define the effective model complexity of a training procedure: the largest number of training examples that it can fit to almost zero error. Their hypothesis is that trouble occurs when this number is close to the size of the training set. In that critical region a larger model, a longer training and even more data can make the result worse. Wrong labels in the training data make the peak higher.
+"""
+why = "It explains why the old rule that a larger model overfits more does not hold for modern networks, and why making a model much larger can be the safe choice."
+
+[[papers]]
+paper = "Deep Double Descent: Where Bigger Models and More Data Hurt"
+authors = "Nakkiran et al."
+year = 2019
+section = "2 Our results"
+covers = "Defines effective model complexity and states the hypothesis: more complexity helps when it is well below or well above the number of training samples, and may hurt when the two are about equal."
+url = "https://arxiv.org/html/1912.02292#S2"
+
+[[papers]]
+paper = "Deep Double Descent: Where Bigger Models and More Data Hurt"
+authors = "Nakkiran et al."
+year = 2019
+section = "5 Model-wise Double Descent"
+covers = "Test error of models of growing size across architectures and data sets: a peak around the interpolation point that becomes more prominent with label noise."
+url = "https://arxiv.org/html/1912.02292#S5"
+
+[[papers]]
+paper = "Deep Double Descent: Where Bigger Models and More Data Hurt"
+authors = "Nakkiran et al."
+year = 2019
+section = "6 Epoch-wise Double Descent"
+covers = "Test error over training time: large models show a fall, a rise and a second fall, medium models a U-shaped curve where early stopping is better, small models a steady fall."
+url = "https://arxiv.org/html/1912.02292#S6"
+
+[[papers]]
+paper = "Deep Double Descent: Where Bigger Models and More Data Hurt"
+authors = "Nakkiran et al."
+year = 2019
+section = "7 Sample-wise Non-monotonicity"
+covers = "Varies the number of training samples for a fixed model: there are ranges in which training on more samples does not improve the test error or makes it worse."
+url = "https://arxiv.org/html/1912.02292#S7"

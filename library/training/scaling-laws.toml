@@ -1,3 +1,32 @@
 title = "Scaling laws"
 needs = ["pretraining", "cross-entropy-loss"]
 order = 360
+status = "card"
+summary = "Scaling laws are measured rules that predict the loss of a language model from its size, its amount of training data and the compute spent. The loss falls as a power law in each of the three."
+body = """
+Before a large model is trained, its builders want to know what the extra cost will buy. Scaling laws answer this from experiments with many smaller models: train models of different sizes on different amounts of data, measure the test [[cross-entropy-loss|loss]], and fit a curve through the results.
+
+Kaplan and colleagues did this for transformer language models. They found that the loss depends mostly on three quantities: the number of parameters N (without the embeddings, see [[parameter-count]]), the number of training tokens D and the training compute C. When the other two do not limit it, the loss follows a power law in each one. A power law is a straight line when both axes are logarithmic: every doubling multiplies the loss by the same factor. Doubling the parameters, for example, multiplies the loss by about 0.95. Details of the architecture, such as depth against width, matter little.
+
+The laws also say how the quantities should grow together. A model that is too large for its data [[overfitting|overfits]]; the authors found that 8 times more parameters need about 5 times more data.
+
+The fitted numbers belong to one data set and one training setup. They describe the loss, not the abilities that users care about (see [[emergent-abilities]]), and later work measured a different balance between model size and data ([[compute-optimal-scaling]]).
+"""
+why = "Scaling laws are the reason why laboratories invest in ever larger training runs: the gain can be estimated before the money is spent. They also set the sizes of model and data for a given budget."
+formula = ["L(N) = (N_c / N)^a_N,  a_N ≈ 0.076   (N: parameters without embeddings)", "L(D) = (D_c / D)^a_D,  a_D ≈ 0.095   (D: training tokens)", "L(C_min) = (C_c / C_min)^a_C,  a_C ≈ 0.050   (C_min: compute, spent in the best way)"]
+
+[[papers]]
+paper = "Scaling Laws for Neural Language Models"
+authors = "Kaplan et al."
+year = 2020
+section = "1.2 Summary of Scaling Laws"
+covers = "States the three power laws for the test loss as a function of parameters, data set size and compute, with the fitted exponents, and notes that doubling the parameters multiplies the loss by 0.95."
+url = "https://arxiv.org/html/2001.08361#S1.SS2"
+
+[[papers]]
+paper = "Scaling Laws for Neural Language Models"
+authors = "Kaplan et al."
+year = 2020
+section = "1.1 Summary"
+covers = "Lists the findings in words: performance depends strongly on scale and weakly on model shape, follows smooth power laws, and needs about 5 times more data for 8 times more parameters to avoid a penalty."
+url = "https://arxiv.org/html/2001.08361#S1.SS1"

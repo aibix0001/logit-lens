@@ -2,3 +2,32 @@ title = "ReLU"
 aka = ["rectified linear unit"]
 needs = ["activation-function"]
 order = 30
+status = "card"
+summary = "ReLU (rectified linear unit) is the activation function max(0, x): it sets negative numbers to zero and leaves positive numbers unchanged."
+body = """
+ReLU is the simplest [[activation-function]] in use. For each number of a vector it returns the number itself if it is positive, and 0 otherwise. The input `[-2.0, 0.5, 3.0]` becomes `[0, 0.5, 3.0]`.
+
+Two properties made it the standard choice for deep networks. First, for positive inputs the slope is exactly 1, so the training signal passes backwards through the function without getting smaller. Sigmoid and tanh flatten out for large inputs and shrink the signal in every layer (see [[vanishing-gradients]]). Second, it is cheap: one comparison and no exponential function.
+
+Glorot and colleagues describe a third property: the outputs are sparse. After random initialisation about half of the units give an exact zero. For one input the network is then a linear function of the units that are active, and different inputs switch on different sets of units.
+
+The weak point is the hard zero. A unit whose input is negative gives no output and gets no training signal for that input. The authors tested a smooth variant for this reason and found that the hard zero did not hurt. Later smooth variants such as [[gelu]] are still the usual choice in transformers. The original transformer used ReLU in its [[mlp-block]].
+"""
+why = "ReLU is the activation function of the original transformer and the reference point for the smoother functions that current models use."
+formula = ["ReLU(x) = max(0, x)"]
+
+[[papers]]
+paper = "Deep Sparse Rectifier Neural Networks"
+authors = "Glorot, Bordes and Bengio"
+year = 2011
+section = "3.1 Rectifier Neurons"
+covers = "Defines the rectifier max(0, x) and lists its advantages (sparse outputs, about half of the units at zero after initialisation, no shrinking gradients on active paths, cheap computation) and the possible problem of the hard zero."
+url = "http://proceedings.mlr.press/v15/glorot11a/glorot11a.pdf#page=4"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.3 Position-wise Feed-Forward Networks"
+covers = "Shows ReLU in the transformer: the feed-forward network is max(0, x W1 + b1) W2 + b2."
+url = "https://arxiv.org/html/1706.03762#S3.SS3"

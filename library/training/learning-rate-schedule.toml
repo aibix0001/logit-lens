@@ -2,3 +2,46 @@ title = "Learning-rate schedule"
 aka = ["cosine decay", "linear decay"]
 needs = ["stochastic-gradient-descent"]
 order = 180
+status = "card"
+summary = "A learning-rate schedule changes the learning rate during training by a fixed plan. The common plan is a short rise at the start, then a slow fall to a small value at the end."
+body = """
+The best learning rate is not the same throughout a run. Early on, large steps bring the loss down fast. Later the same steps are too coarse: the noise of [[stochastic-gradient-descent]] keeps the parameters jumping around a low region, and they cannot settle into it. A schedule is a function that gives the learning rate for each step number.
+
+Three shapes are common after the [[warmup]]. Linear decay goes down in a straight line; BERT used it. Inverse-square-root decay, from the original transformer, falls in proportion to 1 / sqrt(step): fast at first, then more and more slowly. Cosine decay follows half a cosine wave from the peak to a minimum: it stays near the peak for a while, falls fastest in the middle and flattens out at the end. Loshchilov and Hutter introduced it together with restarts, where the rate jumps back up at set times. Training code for language models, such as nanoGPT, often uses one cosine cycle without restarts.
+
+Linear and cosine decay stretch their shape over the whole run, so the total number of steps must be known in advance. A run that is stopped early or made longer does not follow the planned curve. The peak value, the final value and the length of the warmup are settings to tune.
+"""
+why = "The schedule is part of every training recipe. With too high a rate at the end the model does not settle; with too low a rate too early it stops improving and compute is wasted."
+formula = ["cosine: lr(t) = lr_min + 0.5 * (lr_max - lr_min) * (1 + cos(pi * t / T))  (t: step; T: number of decay steps)", "inverse square root: lr(t) proportional to 1 / sqrt(t)"]
+
+[[papers]]
+paper = "SGDR: Stochastic Gradient Descent with Warm Restarts"
+authors = "Loshchilov and Hutter"
+year = 2016
+section = "3 Stochastic Gradient Descent with warm restarts (SGDR)"
+covers = "Defines cosine annealing of the learning rate between a maximum and a minimum within one run, and restarts that set the rate back to the maximum after a number of epochs."
+url = "https://arxiv.org/html/1608.03983#S3"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "5.3 Optimizer"
+covers = "Gives the schedule of the original transformer: a linear rise over the first 4,000 steps, then a fall in proportion to the inverse square root of the step number."
+url = "https://arxiv.org/html/1706.03762#S5.SS3"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "A.2 Pre-training Procedure"
+covers = "Gives the schedule of BERT: a learning rate of 1e-4 with warmup over the first 10,000 steps and linear decay after it."
+url = "https://arxiv.org/html/1810.04805#A1.SS2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [231, 242]
+symbol = "def get_lr"
+shows = "A full schedule in twelve lines: linear warmup, then cosine decay from the peak to a minimum rate, then the minimum rate for all later steps."

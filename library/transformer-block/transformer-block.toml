@@ -3,3 +3,48 @@ aka = ["transformer layer"]
 needs = ["multi-head-attention", "mlp-block", "pre-norm-and-post-norm"]
 order = 200
 exhibit = "lens/visual"
+status = "card"
+summary = "A transformer block is the repeating unit of a transformer: an attention layer and an MLP block, each with a normalisation and a residual connection. A model is a stack of such blocks."
+body = """
+A transformer does its work by applying the same kind of layer many times. This layer is the block. It has two parts, one after the other. The first part is [[multi-head-attention]]. Here the positions exchange information: every position collects what it needs from other positions. The second part is the [[mlp-block]]. Here every position works alone on what it has collected. Each part is wrapped in a [[residual-connection]], so its output is added to its input. Each part also has a [[layer-normalization]]: before the part in current models, after the addition in the original transformer (see [[pre-norm-and-post-norm]]).
+
+Input and output of a block have the same shape, one vector of the model width per position. Blocks can therefore be stacked directly. All blocks have the same structure, but each has its own weights. The original transformer stacks 6 blocks on each side, and GPT-2 small has 12.
+
+In the encoder-decoder form, a decoder block has a third part between the two, the [[cross-attention]] to the encoder. Later designs change the parts and keep the frame: [[rmsnorm]] for the normalisation, [[swiglu]] for the MLP, [[grouped-query-attention]] for the attention.
+
+Seen from the [[residual-stream]], a block is two steps that each read the stream and add to it.
+"""
+why = "The block is the unit in which the depth of a model is counted. Whoever understands one block has understood the structure of the whole stack."
+formula = ["x = x + Attention(Norm(x))", "x = x + MLP(Norm(x))  (pre-norm form)"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.1 Encoder and Decoder Stacks"
+covers = "Defines the layer of the original transformer: a multi-head self-attention sub-layer and a feed-forward sub-layer, each with a residual connection followed by layer normalization, stacked 6 times; the decoder layer has a third sub-layer."
+url = "https://arxiv.org/html/1706.03762#S3.SS1"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "High-Level Architecture"
+covers = "Describes a decoder-only transformer as an embedding, a series of residual blocks and an unembedding; each block is an attention layer and an MLP layer that read from the residual stream and add to it."
+url = "https://transformer-circuits.pub/2021/framework/index.html#high-level-architecture"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [94, 106]
+symbol = "class Block"
+shows = "The block of GPT-2: two normalisations, attention and MLP, and a forward pass of two lines that each add to x."
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/model.py"
+lines = [351, 410]
+symbol = "class TransformerBlock"
+shows = "The block of LLaMA with the same frame: RMSNorm before attention and before the feed-forward part, and two additions."

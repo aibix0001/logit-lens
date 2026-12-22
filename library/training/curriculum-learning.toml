@@ -1,3 +1,31 @@
 title = "Curriculum learning"
 needs = ["stochastic-gradient-descent"]
 order = 260
+status = "card"
+summary = "Curriculum learning presents the training examples in a planned order, from easy to hard, instead of in random order."
+body = """
+[[stochastic-gradient-descent]] normally draws its training examples in random order. Curriculum learning replaces the random order by a plan: the model first trains on easy examples, and harder ones are added step by step until it trains on the full data.
+
+Bengio and colleagues define a curriculum with weights. Every example has a weight between 0 and 1 that says how likely it is to be drawn. At the start only easy examples have a high weight. The weights never fall, and at the end all are 1, which is the normal training distribution. The authors explain the benefit with continuation methods from optimization: first solve a smoothed, easier version of a problem, then use the solution as the start for the real problem.
+
+What counts as easy depends on the task. In their language model experiment the authors grow the [[vocabulary]]. The first pass over Wikipedia uses only text windows whose words are all among the 5,000 most frequent ones, and each later pass allows 5,000 more words, up to 20,000. They report a slightly better final rank of the correct next word than without a curriculum.
+
+A curriculum needs a measure of difficulty and a schedule, and both are chosen by hand. Staged training is a related idea: [[pretraining]] on general text first, [[fine-tuning]] on a task afterwards.
+"""
+why = "It shows that the order of the training data is a design choice that can change both the speed of training and the result."
+
+[[papers]]
+paper = "Curriculum Learning"
+authors = "Bengio et al."
+year = 2009
+section = "3. A curriculum as a continuation method"
+covers = "The section starts on this page and continues on the next. It describes continuation methods and defines a curriculum as a sequence of reweighted training distributions whose weights and entropy grow until the target distribution is reached."
+url = "https://ronan.collobert.com/pub/2009_curriculum_icml.pdf#page=2"
+
+[[papers]]
+paper = "Curriculum Learning"
+authors = "Bengio et al."
+year = 2009
+section = "6.2. Experiments"
+covers = "A language model trained on Wikipedia with a vocabulary that grows by 5,000 words per pass, compared with training on the full 20,000 words from the start. The result, a better final rank with the curriculum, is on the following page."
+url = "https://ronan.collobert.com/pub/2009_curriculum_icml.pdf#page=6"

@@ -2,3 +2,54 @@ title = "Language modelling"
 aka = ["next-token prediction", "causal language modelling"]
 needs = ["token"]
 order = 10
+status = "card"
+summary = "Language modelling is the task of giving a probability to every possible next [[token]], given the tokens before it. A model trained on this task is a language model."
+body = """
+A text is a sequence of tokens. The probability of a whole text can be written as a product: the probability of the first token, times the probability of the second token given the first, and so on. A language model learns only these factors. For every position it outputs one probability for each entry of the [[vocabulary]] (see [[next-token-distribution]]).
+
+Training needs no labels. Every position of every text is an example: the input is the tokens up to that position, the target is the token that follows. The model is trained to give the true next token a high probability, which the [[cross-entropy-loss]] measures. After "the cat sat on the", a good model gives "mat" and "floor" much more probability than "of".
+
+Older models looked only a few tokens back (see [[n-gram-model]]). A [[decoder-only]] transformer sees the whole [[context-window]], and a [[causal-mask]] keeps each position from seeing the tokens after it. Because the model predicts from left to right, it can also write text: sample a token, append it, predict again (see [[autoregressive-generation]]). [[masked-language-modeling]] is a different task, which predicts hidden tokens from both sides.
+"""
+why = "Next-token prediction is the training task of the GPT models and of almost every current chat model. What such a model can do, it learned as a side effect of this one task."
+formula = ["p(x_1, ..., x_n) = product over i of p(x_i | x_1, ..., x_(i-1))"]
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "2. Approach"
+covers = "Frames language modelling as estimating the probability of a sequence of symbols and writes this probability as a product of conditional probabilities, one per symbol given the symbols before it."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=2"
+
+[[papers]]
+paper = "Improving Language Understanding by Generative Pre-Training"
+authors = "Radford et al."
+year = 2018
+section = "3.1 Unsupervised pre-training"
+covers = "States the objective: maximize the sum of the log-probabilities of each token given the k tokens before it, with a transformer decoder that ends in a softmax over the vocabulary."
+url = "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=3"
+
+[[papers]]
+paper = "A Neural Probabilistic Language Model"
+authors = "Bengio et al."
+year = 2003
+section = "2. A Neural Model"
+covers = "Defines the task for a neural network: learn a function that gives the probability of the next word from the words before it, so that the product of these probabilities is a model of whole word sequences."
+url = "https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=5"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [170, 193]
+symbol = "def forward"
+shows = "The forward pass of a GPT: it turns the input tokens into logits for the next token at every position and, when targets are given, computes the cross-entropy between these logits and the targets."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [116, 131]
+symbol = "def get_batch"
+shows = "How training examples are cut from raw text: x is a block of tokens and the target y is the same block moved one token to the right."

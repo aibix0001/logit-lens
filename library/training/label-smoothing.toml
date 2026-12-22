@@ -1,3 +1,46 @@
 title = "Label smoothing"
 needs = ["cross-entropy-loss", "overfitting"]
 order = 250
+status = "card"
+summary = "Label smoothing replaces the one-hot training target by a slightly softer one: most of the probability stays on the correct class and a small part is spread over all classes."
+body = """
+With [[cross-entropy-loss]], the target for one training example is a [[one-hot-vector]]: probability 1 for the correct token and 0 for all others. A [[softmax]] reaches this target only when the [[logits|logit]] of the correct token is far above all the others. Training therefore pushes the model to be more and more certain. Szegedy and colleagues name two problems: the model may [[overfitting|overfit]], and it becomes too confident and adapts less well.
+
+Label smoothing changes the target. With a smoothing value ε and K classes, the correct class gets 1 - ε, and ε is spread evenly over all K classes. Now a very large logit is punished, because every class must keep a little probability. The new loss equals (1 - ε) times the normal cross-entropy plus ε times the cross-entropy against the uniform distribution.
+
+The original transformer used ε = 0.1. Its authors report that this made [[perplexity]] worse, because the model learns to be less sure, but improved the translation quality. Müller and colleagues found that label smoothing improves [[calibration]]: the confidence of the model fits its real accuracy better, about as well as scaling the logits with a [[temperature]] after training.
+"""
+why = "Label smoothing is a standard setting in translation and classification models. It shows that the training target shapes how confident a model is, not only how often it is right."
+formula = ["q'(k) = (1 - ε) * [k = y] + ε / K   (y: correct class, K: number of classes)", "H(q', p) = (1 - ε) H(q, p) + ε H(u, p)   (u: uniform distribution)"]
+
+[[papers]]
+paper = "Rethinking the Inception Architecture for Computer Vision"
+authors = "Szegedy et al."
+year = 2015
+section = "7 Model Regularization via Label Smoothing"
+covers = "Introduces label smoothing: explains why one-hot targets make the model too confident, defines the smoothed target as a mix of the true label and a uniform distribution, and reports an improvement of about 0.2% on ImageNet with ε = 0.1."
+url = "https://arxiv.org/html/1512.00567#S7"
+
+[[papers]]
+paper = "When Does Label Smoothing Help?"
+authors = "Müller, Kornblith and Hinton"
+year = 2019
+section = "3 Implicit model calibration"
+covers = "Measures the calibration error of image and translation models: label smoothing reduces over-confidence about as much as temperature scaling after training."
+url = "https://arxiv.org/html/1906.02629#S3"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "5.4 Regularization"
+covers = "The transformer is trained with label smoothing of 0.1; the authors note that this hurts perplexity but improves accuracy and BLEU score."
+url = "https://arxiv.org/html/1706.03762#S5.SS4"
+
+[[code]]
+repo = "harvardnlp/annotated-transformer"
+commit = "debc9fd747bb2123160a98046ad1c2d4da44a567"
+path = "the_annotated_transformer.py"
+lines = [1148, 1170]
+symbol = "class LabelSmoothing"
+shows = "Builds the smoothed target: 1 - smoothing on the correct token, the rest spread over the other tokens (none on padding). The loss is the KL divergence between this target and the prediction."

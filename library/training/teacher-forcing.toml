@@ -1,3 +1,53 @@
 title = "Teacher forcing"
 needs = ["language-modeling"]
 order = 60
+status = "card"
+summary = "Teacher forcing means that during training the model always receives the true previous tokens as input, not the tokens that it predicted itself."
+body = """
+A language model predicts one [[token]] from the tokens before it. In use it has only its own earlier outputs to go on (see [[autoregressive-generation]]). In training there is a choice: feed the model its own predictions, or feed it the real text. Teacher forcing feeds the real text. At every position the input is the true beginning of the sequence, whatever the model would have predicted there.
+
+This has two effects. An early mistake does not spoil the rest of the sequence, so every position gives a useful training signal from the first step on. And all positions can be computed at once. In a transformer the target sequence is the input moved by one token, and the [[causal-mask]] keeps each position from looking ahead. One forward pass over a text of 1,000 tokens gives 1,000 predictions and 1,000 loss terms.
+
+The price is a mismatch between training and use. The model never sees its own mistakes in training, so one wrong token during generation can lead it into text unlike anything it was trained on, and the errors can add up. This is [[exposure-bias]]. Bengio and colleagues proposed scheduled sampling against it: during training, the true previous token is replaced by a predicted one with a probability that rises over time.
+"""
+why = "All transformer language models are trained with teacher forcing. It is the reason why training runs in parallel over all positions while generation runs one token at a time."
+
+[[papers]]
+paper = "Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks"
+authors = "Bengio et al."
+year = 2015
+section = "2.4 Bridging the Gap with Scheduled Sampling"
+covers = "Names the difference between training and inference, the true previous token against the model's own estimate, and proposes to choose between the two at random during training, with a probability for the true token that falls by a schedule."
+url = "https://arxiv.org/html/1506.03099#S2.SS4"
+
+[[papers]]
+paper = "Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks"
+authors = "Bengio et al."
+year = 2015
+section = "2.3 Inference"
+covers = "Describes generation, where the model must use its own previous output, and the risk: a wrong decision can put the model into a state it never saw in training, and further bad decisions follow."
+url = "https://arxiv.org/html/1506.03099#S2.SS3"
+
+[[papers]]
+paper = "Professor Forcing: A New Algorithm for Training Recurrent Networks"
+authors = "Lamb et al."
+year = 2016
+section = "2.1 Definitions and Notation"
+covers = "Distinguishes the two ways to run a sequence model: teacher forcing mode, where the output sequence comes from the training data, and free-running mode, where the model generates it."
+url = "https://arxiv.org/html/1610.09038#S2.SS1"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "Decoder:"
+covers = "States how the transformer decoder is set up for this kind of training: self-attention is masked and the output embeddings are offset by one position, so that the prediction for a position depends only on the known outputs before it."
+url = "https://arxiv.org/html/1706.03762#S3.SS1.SSS0.Px2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [116, 131]
+symbol = "def get_batch"
+shows = "Input x and target y are the same true text, with y moved one token to the right. The model never gets its own predictions as input during training."

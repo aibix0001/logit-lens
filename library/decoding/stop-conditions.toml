@@ -2,3 +2,55 @@ title = "Stop conditions"
 aka = ["end-of-sequence token", "stop sequences", "maximum length"]
 needs = ["autoregressive-generation", "special-tokens"]
 order = 220
+status = "card"
+summary = "Stop conditions end the generation loop: the model produces an end-of-sequence token, a maximum number of tokens is reached, or the output ends with a stop string set by the caller."
+body = """
+The loop of [[autoregressive-generation]] has no natural end: a model always gives a next-token distribution. Three conditions end it. The first is the end-of-sequence token, one of the [[special-tokens]]. In training, every text ends with it, so the model learns to give it a high probability where a text is complete. When it is chosen, the loop stops. Sutskever, Vinyals and Le note that this token is what lets a model define a distribution over sequences of every length. In a chat model the token that ends a turn in the [[chat-template]] has this role.
+
+The second is the maximum length, a hard limit on the number of new tokens. It bounds the cost and cuts the text wherever it happens to be.
+
+The third is a stop string chosen by the caller, for example the label of the next speaker. The check is made on text, not on tokens: the stop string `stop` is also completed by the two tokens `st` and `opera`.
+
+The end-of-sequence token is chosen like any other token, so every change to the distribution also changes where a text ends, and a model can stop too early or not at all. An application should check which condition ended an output: a text that reached the maximum length is incomplete.
+"""
+why = "A cut-off answer, an answer that runs on into an invented next turn, and an empty answer are all stop condition problems. The settings max tokens and stop of every API are these conditions."
+
+[[papers]]
+paper = "Sequence to Sequence Learning with Neural Networks"
+authors = "Sutskever, Vinyals and Le"
+year = 2014
+section = "2 The model"
+covers = "Requires every sentence to end with an end-of-sentence symbol and notes that this lets the model define a distribution over sequences of all possible lengths."
+url = "https://arxiv.org/html/1409.3215#S2"
+
+[[papers]]
+paper = "Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks"
+authors = "Bengio et al."
+year = 2015
+section = "2.3 Inference"
+covers = "Describes inference as generating one token at a time until an end-of-sequence token is generated."
+url = "https://arxiv.org/html/1506.03099#S2.SS3"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/stopping_criteria.py"
+lines = [548, 597]
+symbol = "is_done = torch.isin(input_ids[:, -new_token_length:], self.eos_token_id).any(dim=-1)"
+shows = "The end-of-sequence check: a sequence is done when its newest token is one of the end-of-sequence ids."
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/stopping_criteria.py"
+lines = [60, 86]
+symbol = "is_done = cur_len >= self.max_length"
+shows = "The maximum length check: generation is done when the number of tokens, prompt included, reaches max_length."
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/stopping_criteria.py"
+lines = [112, 140]
+symbol = "class StopStringCriteria"
+shows = "The description of the stop string check, with examples of token sequences that complete the stop string although a token reaches beyond it."

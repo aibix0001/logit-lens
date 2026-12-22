@@ -2,3 +2,38 @@ title = "Contrastive learning"
 aka = ["InfoNCE"]
 needs = ["cross-entropy-loss"]
 order = 90
+status = "card"
+summary = "Contrastive learning trains a model to give similar vectors to inputs that belong together and different vectors to all others. The InfoNCE loss makes this a classification: find the true partner among many wrong ones."
+body = """
+Some models should not predict tokens but produce one vector per input, so that related inputs lie close together: a question and the passage that answers it, or a picture and its caption. No label says what the vector should be. Contrastive learning needs only pairs that belong together, called positive pairs.
+
+Training takes a batch of positive pairs. For one input, its partner is the positive, and the members of all other pairs in the batch serve as negatives. The model computes a similarity score between the input and every candidate, usually the [[cosine-similarity]] divided by a [[temperature]]. The scores are treated as [[logits]], and the loss is the [[cross-entropy-loss]] of picking the true partner. This loss is called InfoNCE; the SimCLR paper uses the same form under the name NT-Xent. To lower it, the model must pull partners together and push everything else apart.
+
+Van den Oord and colleagues tie the loss to the mutual information between the two sides: with N candidates, log N minus the loss is a lower bound on it, and the bound gets tighter as N grows. This is one reason for large batches. The method depends on how the pairs are made. In SimCLR the two partners are two random crops of the same image with changed colours.
+"""
+why = "Contrastive learning trains the [[text-embedding-model|embedding models]] behind [[dense-retrieval]], and it trained [[clip]], which links images to text."
+formula = ["loss_i = -log( exp(sim(z_i, z_p) / t) / sum over k of exp(sim(z_i, z_k) / t) )  (z_p: the partner of z_i; k: all candidates; t: temperature)"]
+
+[[papers]]
+paper = "Representation Learning with Contrastive Predictive Coding"
+authors = "van den Oord, Li and Vinyals"
+year = 2018
+section = "2.3 InfoNCE Loss and Mutual Information Estimation"
+covers = "Defines the InfoNCE loss over one positive and N-1 negative samples as the cross-entropy of picking the positive, and shows that log N minus the loss is a lower bound on the mutual information, tighter for larger N."
+url = "https://arxiv.org/html/1807.03748#S2.SS3"
+
+[[papers]]
+paper = "A Simple Framework for Contrastive Learning of Visual Representations"
+authors = "Chen et al."
+year = 2020
+section = "2.1 The Contrastive Learning Framework"
+covers = "Builds positive pairs from two random augmentations of the same image, uses the other examples of the minibatch as negatives, and defines the loss with cosine similarity and a temperature (NT-Xent)."
+url = "https://arxiv.org/html/2002.05709#S2.SS1"
+
+[[code]]
+repo = "google-research/simclr"
+commit = "383d4143fd8cf7879ae10f1046a9baeb753ff438"
+path = "objective.py"
+lines = [34, 88]
+symbol = "def add_contrastive_loss"
+shows = "The loss of SimCLR: normalize the vectors, compute all pairwise similarities divided by the temperature, mask each vector's similarity to itself, and apply softmax cross-entropy with the partner as the correct class."

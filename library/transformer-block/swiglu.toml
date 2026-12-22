@@ -2,3 +2,48 @@ title = "SwiGLU and gated MLPs"
 aka = ["gated linear unit"]
 needs = ["mlp-block"]
 order = 270
+status = "card"
+summary = "SwiGLU is a gated form of the MLP block. Two linear layers read the input side by side, one result passes through the SiLU activation, the two are multiplied, and a third linear layer maps back."
+body = """
+The standard [[mlp-block]] is a chain: widen, apply an [[activation-function]], narrow. A gated linear unit (GLU) replaces the first two steps. It applies two different [[linear-layer|linear layers]] to the same input and multiplies their results number by number. One of the two results first passes through an activation function. It works as a gate: where it is near zero it closes the matching number of the other branch, and where it is large it lets that number pass.
+
+The variants differ in the function on the gate branch. The original GLU uses a sigmoid, ReGLU uses ReLU, GEGLU uses [[gelu]], and SwiGLU uses Swish, also called SiLU: `x * sigmoid(x)`.
+
+A gated block has three matrices where the standard block has two. To keep the number of parameters the same, the hidden width is cut to two thirds: 8/3 of the model width in place of 4 times. Shazeer tested the variants in a T5 model under this equal budget. GEGLU and SwiGLU gave the best perplexities, better than the baselines with ReLU and GELU. The paper says openly that it has no explanation for the gain.
+
+LLaMA uses SwiGLU with the two-thirds width, and Mixtral uses the same block for its experts (see [[mixture-of-experts]]).
+"""
+why = "SwiGLU is the MLP form of LLaMA and of many open models built on its design. In their code the MLP block has three weight matrices and not two."
+formula = ["MLP_SwiGLU(x) = W_2 ( SiLU(W x) * (V x) )  (* multiplies number by number)", "SiLU(x) = x * sigmoid(x)"]
+
+[[papers]]
+paper = "GLU Variants Improve Transformer"
+authors = "Shazeer"
+year = 2020
+section = "2 Gated Linear Units (GLU) and Variants"
+covers = "Defines GLU as the product of two linear maps of the input, one of them activated, lists the variants ReGLU, GEGLU and SwiGLU, and reduces the hidden size by a factor of 2/3 to keep parameters constant."
+url = "https://arxiv.org/html/2002.05202#S2"
+
+[[papers]]
+paper = "GLU Variants Improve Transformer"
+authors = "Shazeer"
+year = 2020
+section = "3.2 Pre-Training and Perplexity Results"
+covers = "Reports the pre-training runs of T5 models with each variant at equal parameters and computation: GEGLU and SwiGLU give the best perplexities."
+url = "https://arxiv.org/html/2002.05202#S3.SS2"
+
+[[papers]]
+paper = "LLaMA: Open and Efficient Foundation Language Models"
+authors = "Touvron et al."
+year = 2023
+section = "SwiGLU activation function [PaLM]."
+covers = "States that LLaMA replaces the ReLU non-linearity by SwiGLU and uses a hidden dimension of two thirds of 4d."
+url = "https://arxiv.org/html/2302.13971#S2.SS2.SSS0.Px2"
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/model.py"
+lines = [307, 348]
+symbol = "F.silu(self.w1(x)) * self.w3(x)"
+shows = "The block in LLaMA: the hidden size is set to two thirds of the given size, and the forward pass multiplies the SiLU of one linear layer with a second linear layer before the third maps back."

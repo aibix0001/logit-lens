@@ -2,3 +2,38 @@ title = "Linear layer"
 aka = ["fully connected layer", "dense layer"]
 needs = []
 order = 10
+status = "card"
+summary = "A linear layer multiplies its input vector by a matrix of learned weights and adds a learned bias vector. It is the basic building part of a neural network."
+body = """
+A neural network has to turn one list of numbers into another, and the rule for this has to be learnable. The linear layer is the simplest such rule. It holds a weight matrix `W` and a bias vector `b`. For an input vector `x` it computes `y = W x + b`. Each output number is a weighted sum of all input numbers plus one constant. Because every input is connected to every output, the layer is also called fully connected.
+
+Input and output may have different sizes. A layer from 768 to 3072 numbers has a matrix with 3072 rows and 768 columns, that is 2,359,296 weights, and 3072 biases. Weights and biases are the parameters of the layer: training changes them in small steps (see [[gradient-descent]]).
+
+A linear layer alone is limited. Two linear layers in a row do the same as one, because the product of two matrices is again a matrix. A network gains power only when an [[activation-function]] stands between them. In a transformer, linear layers produce the queries, keys and values of [[attention]], both halves of the [[mlp-block]] and the final step to the [[logits]].
+"""
+why = "Almost all parameters of a language model are the weight matrices of linear layers. To count the parameters of a model or to read its code, one has to know this layer."
+formula = ["y = W x + b  (W: weight matrix, b: bias vector)"]
+
+[[papers]]
+paper = "Layer Normalization"
+authors = "Ba, Kiros and Hinton"
+year = 2016
+section = "2 Background"
+covers = "Describes one layer of a feed-forward network: the summed inputs are a linear projection of the layer input with a weight matrix, a bias is added, and an element-wise non-linear function follows."
+url = "https://arxiv.org/html/1607.06450#S2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.3 Position-wise Feed-Forward Networks"
+covers = "Defines the feed-forward part of a transformer layer as two linear transformations, each with a weight matrix and a bias, and a ReLU between them."
+url = "https://arxiv.org/html/1706.03762#S3.SS3"
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "4663760e67e6edf7317eaae0a6dbd10bb68f2e0f"
+path = "torch/nn/modules/linear.py"
+lines = [53, 134]
+symbol = "class Linear"
+shows = "The layer as a module: a weight matrix of shape (out_features, in_features), an optional bias vector, and a forward pass that computes the product of input and weights plus the bias."

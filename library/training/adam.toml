@@ -2,3 +2,40 @@ title = "Adam"
 aka = ["adaptive moment estimation"]
 needs = ["momentum"]
 order = 150
+status = "card"
+summary = "Adam is an optimizer that gives every parameter its own step size. It keeps a running average of the gradient and of the squared gradient, and divides the first by the square root of the second."
+body = """
+In [[stochastic-gradient-descent]] one learning rate serves all parameters. But the gradients of different parameters can differ in size by orders of magnitude. One learning rate is then too large for some parameters and too small for others.
+
+Adam keeps two running averages per parameter. The first, m, averages the gradient, as in [[momentum]]. The second, v, averages the squared gradient, so it tracks how large the gradient of this parameter usually is. The step is the learning rate times m divided by the square root of v. A parameter with large gradients is slowed down, one with small gradients is sped up. If the gradient keeps its sign, each parameter moves by about one learning rate per step, whatever the scale of its gradient.
+
+Both averages start at zero and are too small in the first steps. Adam corrects this: it divides each by `1 - beta^t`, where t is the step number. The paper suggests a learning rate of 0.001, beta1 = 0.9, beta2 = 0.999 and epsilon = 1e-8. Epsilon keeps the division safe.
+
+Adam needs two extra vectors of the size of the model. Its first steps rest on few samples, which is one reason for [[warmup]]. Its handling of [[weight-decay]] was corrected in [[adamw]].
+"""
+why = "Adam and its variant AdamW are the standard optimizers for transformers. The original transformer was already trained with Adam."
+formula = ["m = beta1 * m + (1 - beta1) * g  (g: gradient)", "v = beta2 * v + (1 - beta2) * g^2", "m_hat = m / (1 - beta1^t),  v_hat = v / (1 - beta2^t)  (t: step number)", "theta = theta - lr * m_hat / (sqrt(v_hat) + eps)"]
+
+[[papers]]
+paper = "Adam: A Method for Stochastic Optimization"
+authors = "Kingma and Ba"
+year = 2014
+section = "2 ALGORITHM"
+covers = "Gives the algorithm as pseudo-code with its default settings and explains it: moving averages of the gradient and of the squared gradient estimate the first and second moment, and both are corrected for their start at zero."
+url = "https://arxiv.org/pdf/1412.6980#page=2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "5.3 Optimizer"
+covers = "Trains the transformer with Adam (beta1 = 0.9, beta2 = 0.98, epsilon = 1e-9) and a learning rate that changes during training."
+url = "https://arxiv.org/html/1706.03762#S5.SS3"
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/optim/adam.py"
+lines = [377, 432]
+symbol = "exp_avg_sq.mul_(beta2).addcmul_(grad, grad.conj(), value=1 - beta2)"
+shows = "The core of PyTorch's Adam: update the two running averages, compute the two bias corrections from the step number, and move the parameter by the averaged gradient divided by the root of the averaged squared gradient plus epsilon."

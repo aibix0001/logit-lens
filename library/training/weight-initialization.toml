@@ -2,3 +2,70 @@ title = "Weight initialization"
 aka = ["Xavier initialization", "He initialization"]
 needs = ["vanishing-gradients"]
 order = 220
+status = "card"
+summary = "Weight initialization sets the random start values of the weights. Their scale is chosen so that signals keep about the same size from layer to layer, forward and backward."
+body = """
+Training starts from random weights. If they are too large, the activations grow from layer to layer; if they are too small, they shrink. The same holds for the gradients on the way back (see [[vanishing-gradients]]). After many layers the signal is useless either way.
+
+The standard answer looks at the variance. A unit sums n inputs, each multiplied by a weight. For the output to have the same variance as one input, the variance of the weights must be 1/n. Glorot and Bengio derived this for the forward pass (n is the number of inputs of the layer) and for the backward pass (n is the number of outputs), and proposed the compromise 2 / (inputs + outputs). This is Xavier (Glorot) initialization. It assumes an activation that is linear near zero. [[relu]] sets half of its inputs to zero, which halves the variance, so He and colleagues double the variance of the weights to 2/n (He or Kaiming initialization). They report that a 30-layer network converged with it and stalled with the Xavier scale.
+
+GPT-2 adds a rule for the [[residual-connection]]: the weights of the residual layers are scaled at the start by 1 / sqrt(N), where N is the number of residual layers. nanoGPT draws its weights with a standard deviation of 0.02 and applies this scaling.
+"""
+why = "A wrong scale at the start can keep a deep model from training at all. The initializers of deep-learning libraries hide this step, but each of them comes from the variance argument."
+formula = ["Xavier: Var(w) = 2 / (n_in + n_out)", "He (for ReLU): Var(w) = 2 / n_in"]
+
+[[papers]]
+paper = "Understanding the difficulty of training deep feedforward neural networks"
+authors = "Glorot and Bengio"
+year = 2010
+section = "4.2.1 Theoretical Considerations and a New Normalized Initialization"
+covers = "Derives, for a network in its linear regime, the conditions under which the variance of activations and of back-propagated gradients stays the same across layers, and proposes the compromise Var(W) = 2 / (n_i + n_i+1). The derivation continues on the next page."
+url = "http://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf#page=4"
+
+[[papers]]
+paper = "Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification"
+authors = "He et al."
+year = 2015
+section = "2.2 Initialization of Filter Weights for Rectifiers"
+covers = "Repeats the variance argument for ReLU, which gives a factor of 1/2 per layer, and derives a zero-mean Gaussian with a standard deviation of sqrt(2/n) for the forward and for the backward pass."
+url = "https://arxiv.org/html/1502.01852#S2.SS2"
+
+[[papers]]
+paper = "Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification"
+authors = "He et al."
+year = 2015
+section = "Comparisons with “Xavier” Initialization [7]"
+covers = "Compares the two scales: a 22-layer model converges with both, a 30-layer model converges with the new initialization and stalls with the Xavier one."
+url = "https://arxiv.org/html/1502.01852#S2.SS2.SSSx4.1"
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "2.3. Model"
+covers = "Lists the changes of GPT-2 against GPT, among them a modified initialization that scales the weights of residual layers by 1 / sqrt(N), with N the number of residual layers."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [140, 168]
+symbol = "def _init_weights"
+shows = "The initialization of a GPT: normal distribution with a standard deviation of 0.02 for linear layers and embeddings, zeros for biases, and a smaller scale, divided by sqrt(2 * n_layer), for the output projections of the residual branches."
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/nn/init.py"
+lines = [366, 404]
+symbol = "def xavier_uniform_"
+shows = "Xavier initialization: the standard deviation is gain * sqrt(2 / (fan_in + fan_out)), drawn from a uniform distribution with matching bounds."
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/nn/init.py"
+lines = [521, 571]
+symbol = "def kaiming_normal_"
+shows = "He initialization: a normal distribution with a standard deviation of gain / sqrt(fan), where the gain depends on the activation function."

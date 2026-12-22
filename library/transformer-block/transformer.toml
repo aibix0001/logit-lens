@@ -1,3 +1,47 @@
 title = "Transformer"
 needs = ["transformer-block", "positional-encoding", "unembedding"]
 order = 210
+status = "card"
+summary = "The transformer is a neural network for sequences that is built from a stack of blocks with attention and MLP layers. It is the architecture of nearly all current large language models."
+body = """
+Before the transformer, sequence models read a text word by word with a [[recurrent-neural-network]]. Each step had to wait for the step before it, so the positions of one text could not be computed in parallel. The transformer of Vaswani and colleagues removes the recurrence. All positions are processed at the same time, and [[attention]] alone carries information between them.
+
+The path of a text through a language model of this kind has four stages. First, the tokens are turned into vectors (see [[token-embedding]]), and information about their order is added (see [[positional-encoding]]). Second, the vectors pass through a stack of [[transformer-block|transformer blocks]]. Each block lets the positions exchange information and then works on every position alone. Third, the [[unembedding]] turns the final vector of a position into one score per token of the vocabulary, the [[logits]]. Fourth, a [[softmax]] turns the scores into probabilities for the next token.
+
+The original model had two stacks, built for translation: an encoder that reads the source sentence and a decoder that writes the target (see [[encoder-decoder]]). Later models keep one of them. [[encoder-only]] models such as BERT serve for understanding text, [[decoder-only]] models such as GPT for generating it. Today's chat models are decoder-only.
+
+The cost of attention grows with the square of the input length (see [[attention-complexity]]).
+"""
+why = "The language models in use today are transformers, and so are most models for images, audio and code. The other cards of this wing describe its parts."
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "1 Introduction"
+covers = "Gives the motive: recurrent models compute position after position, which rules out parallel computation inside a training example; the transformer drops recurrence and relies on attention alone."
+url = "https://arxiv.org/html/1706.03762#S1"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3 Model Architecture"
+covers = "Describes the whole model: an encoder and a decoder made of stacked self-attention and fully connected layers, with the decoder generating one symbol at a time from the symbols generated so far."
+url = "https://arxiv.org/html/1706.03762#S3"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "High-Level Architecture"
+covers = "Describes the decoder-only form used by language models such as GPT-3: token embedding, a series of residual blocks with attention and MLP layers, token unembedding."
+url = "https://transformer-circuits.pub/2021/framework/index.html#high-level-architecture"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [170, 193]
+symbol = "def forward"
+shows = "A whole GPT in a few lines: token and position embeddings are added, the blocks run in a loop, a final normalisation follows, and the output layer gives the logits."

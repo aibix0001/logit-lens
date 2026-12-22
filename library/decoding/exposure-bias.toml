@@ -1,3 +1,37 @@
 title = "Exposure bias"
 needs = ["autoregressive-generation", "teacher-forcing"]
 order = 260
+status = "card"
+summary = "Exposure bias is the mismatch between training, where a model always continues correct text, and generation, where it continues its own output, mistakes included."
+body = """
+With [[teacher-forcing]], a model learns to predict each token from the true tokens before it. The text it continues is always text from the data. In [[autoregressive-generation]] the text before a position is the model's own output. When the model writes a token that is unlikely in real text, it is in a context of a kind it has never seen in training. Its next prediction may be worse, and the errors can add up over a long output. Ranzato and colleagues named this exposure bias: the model was exposed only to the data, never to its own predictions.
+
+The proposed remedies change the training. Scheduled sampling, by Bengio and colleagues, tosses a coin for every token: the model gets the true previous token with probability epsilon and its own prediction otherwise. Epsilon is high at the start and falls during training, a form of [[curriculum-learning]]. Ranzato and colleagues train on whole generated sequences and reward them with a quality metric, using a [[policy-gradient]] method.
+
+The size of the effect is hard to isolate. Eikema and Aziz point out that it was studied only together with search for the most probable output, which itself moves the output away from the statistics of the data. The pretraining of large language models still uses teacher forcing alone.
+"""
+why = "It is one explanation of why long generations drift and why an early error in an answer is rarely corrected later. It also motivates training that lets a model see its own output."
+
+[[papers]]
+paper = "Sequence Level Training with Recurrent Neural Networks"
+authors = "Ranzato et al."
+year = 2015
+section = "1 Introduction"
+covers = "Introduces the term: a model trained on ground-truth words is used on its own predictions, a different distribution of inputs, so errors accumulate along the generated sequence."
+url = "https://arxiv.org/html/1511.06732#S1"
+
+[[papers]]
+paper = "Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks"
+authors = "Bengio et al."
+year = 2015
+section = "2.4 Bridging the Gap with Scheduled Sampling"
+covers = "Proposes to choose at random, for every token in training, between the true previous token and the model's own estimate, with a probability of the true token that decays over training."
+url = "https://arxiv.org/html/1506.03099#S2.SS4"
+
+[[papers]]
+paper = "Is MAP Decoding All You Need? The Inadequacy of the Mode in Neural Machine Translation"
+authors = "Eikema and Aziz"
+year = 2020
+section = "Exposure bias."
+covers = "Notes that exposure bias has been studied only with approximate search for the most probable output, which shifts the generated text away from the data statistics and so makes the bias worse."
+url = "https://arxiv.org/html/2005.10283#S3.SS0.SSS0.Px1"

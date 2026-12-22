@@ -2,3 +2,48 @@ title = "Linear-time attention"
 aka = ["Performer", "Linformer", "Reformer"]
 needs = ["attention-complexity"]
 order = 310
+status = "card"
+summary = "Linear-time attention methods approximate full attention without computing all n × n scores. They use low-rank projections, random features or hashing, and their cost grows about linearly with the sequence length."
+body = """
+[[sparse-attention]] decides by position which scores to drop. The methods here keep the idea that any token may influence any other, and compute an approximation of the result at lower cost (see [[attention-complexity]] for the problem). Three papers stand for three ideas.
+
+Linformer shortens one side of the table. A learned projection compresses the n keys and values to k rows, with k much smaller than n. The queries attend to these k rows, and the table has n · k entries. The authors justify this with their finding that the attention matrix of a trained model has low rank: a few components hold most of its information.
+
+Performer never builds the table. It maps queries and keys through random features, so that an ordinary product of the mapped vectors approximates the attention weight before normalising. The order of the matrix multiplications can then be changed: keys and values are multiplied first, which gives a small matrix, and the queries are applied to it.
+
+Reformer uses the fact that a [[softmax]] is dominated by its largest scores. A locality-sensitive hash puts similar vectors into the same bucket with high probability, and each query attends only inside its bucket. All three trade exactness for speed. Large language models have mostly stayed with exact attention and efficient implementations of it (see [[flash-attention]]).
+"""
+why = "These methods mark the limits of what was tried against the quadratic cost. Their ideas, low rank, kernels and hashing, come back in other parts of machine learning."
+formula = ["Performer: Attention(Q, K, V) ≈ D^-1 ( Q' ( K'ᵀ V ) )  (Q', K': queries and keys after the random feature map; D: row sums that normalise)"]
+
+[[papers]]
+paper = "Linformer: Self-Attention with Linear Complexity"
+authors = "Wang et al."
+year = 2020
+section = "4 Model"
+covers = "Defines linear self-attention: two projection matrices reduce keys and values from n to k rows, so the attention costs n times k in time and memory."
+url = "https://arxiv.org/html/2006.04768#S4"
+
+[[papers]]
+paper = "Linformer: Self-Attention with Linear Complexity"
+authors = "Wang et al."
+year = 2020
+section = "3 Self-Attention is Low Rank"
+covers = "Shows by a spectrum analysis of pretrained models that most of the information of the attention matrix is in its few largest singular values."
+url = "https://arxiv.org/html/2006.04768#S3"
+
+[[papers]]
+paper = "Rethinking Attention with Performers"
+authors = "Choromanski et al."
+year = 2020
+section = "2.2 Generalized Kernelizable Attention"
+covers = "Writes the attention matrix as a kernel of queries and keys, approximates it with random feature maps and reorders the products, which gives time linear in the sequence length."
+url = "https://arxiv.org/html/2009.14794#S2.SS2"
+
+[[papers]]
+paper = "Reformer: The Efficient Transformer"
+authors = "Kitaev, Kaiser and Levskaya"
+year = 2020
+section = "LSH attention."
+covers = "Defines attention restricted to the positions whose keys fall into the same hash bucket as the query, with sorting and chunking to make it run in batches."
+url = "https://arxiv.org/html/2001.04451#S2.SS0.SSS0.Px7"

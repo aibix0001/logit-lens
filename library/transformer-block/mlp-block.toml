@@ -2,3 +2,32 @@ title = "MLP block"
 aka = ["feed-forward network", "FFN"]
 needs = ["linear-layer", "gelu"]
 order = 140
+status = "card"
+summary = "The MLP block is the second part of a transformer block: two linear layers with an activation function between them, applied to every position separately."
+body = """
+[[attention]] moves information between positions, but its result is only a weighted average of vectors. The model also has to compute something new from what a position has collected. This is the job of the MLP block, also called the feed-forward network.
+
+The block has three steps. A [[linear-layer]] widens the vector of a position, usually to four times the model width. An [[activation-function]] is applied to every number: ReLU in the original transformer, [[gelu]] in GPT-2. A second linear layer brings the vector back to the model width. In the original transformer the two widths are 512 and 2048, in GPT-2 small 768 and 3072.
+
+The same weights are used at every position, and inside this block no position sees another one. Each layer of the model has its own weights. The numbers after the activation function are often called neurons.
+
+The MLP blocks hold about two thirds of the weights of the blocks (see [[parameter-count]]). A common picture is that attention gathers the context and the MLP block adds what follows from it; [[mlp-memory]] describes this view. Newer models use a gated form with three matrices (see [[swiglu]]). [[mixture-of-experts]] models keep several MLP blocks per layer and use only a few of them for each token.
+"""
+why = "Most of the weights of a transformer block are in its MLP. Much of what a model knows about the world is thought to be stored there."
+formula = ["MLP(x) = W_2 f(W_1 x + b_1) + b_2  (f: activation function)"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.3 Position-wise Feed-Forward Networks"
+covers = "Defines the block: two linear transformations with a ReLU between them, applied to each position separately with the same weights, with width 512 outside and 2048 inside."
+url = "https://arxiv.org/html/1706.03762#S3.SS3"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [78, 92]
+symbol = "class MLP"
+shows = "The MLP of GPT-2: a linear layer from the model width to four times the width, GELU, a linear layer back, dropout."

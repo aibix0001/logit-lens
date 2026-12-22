@@ -2,3 +2,46 @@ title = "Top-k sampling"
 needs = ["neural-text-degeneration"]
 order = 80
 exhibit = "lens/gen"
+status = "card"
+summary = "Top-k sampling keeps the k most probable tokens, sets the probability of all other tokens to zero, rescales the rest to a sum of 1 and samples from it."
+body = """
+Pure [[sampling]] sometimes draws a token from the long tail of the [[next-token-distribution]], and one such token can derail a text (see [[neural-text-degeneration]]). Top-k sampling removes the tail with a fixed count. Only the k tokens with the highest probability stay; their probabilities are divided by their sum, and the next token is drawn from these k. With k = 1 this is [[greedy-decoding]]; with k equal to the vocabulary size it is pure sampling. Fan and colleagues generated stories with k = 10.
+
+The implementation is short. nanoGPT finds the k-th largest logit and sets every smaller logit to minus infinity. The softmax then gives these tokens probability 0 and rescales the others in the same step.
+
+The weakness is the fixed count. Holtzman and colleagues point out that the right number changes from step to step. In some contexts hundreds of tokens are reasonable, and a small k cuts good candidates and makes the text bland. In others one or two tokens hold nearly all probability, and a large k lets unsuitable tokens in, whose probability the rescaling even raises. [[top-p-sampling]] and [[min-p-sampling]] let the number of kept tokens follow the shape of the distribution, and [[mirostat]] adjusts k by feedback.
+"""
+why = "Top-k is a standard setting of most inference tools. It is the simplest way to cut the tail and the reference point for the other truncation methods."
+formula = ["P'(x) = P(x) / sum of P over the top k tokens, if x is among them; otherwise 0"]
+
+[[papers]]
+paper = "Hierarchical Neural Story Generation"
+authors = "Fan, Lewis and Dauphin"
+year = 2018
+section = "5.4 Generation"
+covers = "Describes sampling from the 10 most likely next words and gives the reasons: beam search output is short and generic, fully random sampling introduces very unlikely words."
+url = "https://arxiv.org/html/1805.04833#S5.SS4"
+
+[[papers]]
+paper = "The Curious Case of Neural Text Degeneration"
+authors = "Holtzman et al."
+year = 2019
+section = "3.2 Top-k Sampling"
+covers = "Defines the top-k vocabulary and the rescaling, and explains why a constant k is too small for flat distributions and too large for peaked ones."
+url = "https://arxiv.org/html/1904.09751#S3.SS2.2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [319, 326]
+symbol = "v, _ = torch.topk(logits, min(top_k, logits.size(-1)))"
+shows = "Every logit below the k-th largest one is set to minus infinity; the softmax and the draw that follow then use only the top k tokens."
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [619, 624]
+symbol = "indices_to_remove = scores < torch.topk(scores, top_k)[0][..., -1, None]"
+shows = "The same cut as a logits processor: scores below the k-th largest score are replaced by a filter value that removes them."

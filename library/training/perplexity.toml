@@ -2,3 +2,30 @@ title = "Perplexity"
 aka = ["bits per token"]
 needs = ["cross-entropy-loss"]
 order = 50
+status = "card"
+summary = "Perplexity is the exponential of the [[cross-entropy-loss]]. It says among how many equally likely tokens the model is choosing, on average, at each position."
+body = """
+The cross-entropy loss is an average of logarithms, which is hard to picture. Perplexity turns it back into a count. A model that always spreads its probability evenly over k tokens has a perplexity of k. A perplexity of 20 therefore means: at each position the model is as unsure as if it had to pick among 20 equally likely tokens. A perfect model has a perplexity of 1, and a model that guesses evenly over the whole [[vocabulary]] has a perplexity equal to the vocabulary size.
+
+Said another way, perplexity is the geometric mean of 1/p over a text, where p is the probability that the model gave to each true token. It is measured on text that was not used for training (see [[train-test-split]]).
+
+The same loss is also reported in bits: divide the loss in natural-logarithm units by ln 2. Bits per token, per character and per byte are all in use. Two perplexities can be compared only if they come from the same test text and the same unit. A model with longer tokens predicts fewer and harder units, so its perplexity per token is higher even if it predicts the text equally well.
+"""
+why = "Perplexity is the standard measure of how well a language model predicts text. It needs no labels and no task, only held-out text and the probabilities of the model."
+formula = ["perplexity = exp(loss) = exp(-(1/N) * sum over t of ln p(x_t | x_1, ..., x_(t-1)))", "bits per token = loss / ln 2"]
+
+[[papers]]
+paper = "A Neural Probabilistic Language Model"
+authors = "Bengio et al."
+year = 2003
+section = "2. A Neural Model"
+covers = "Defines perplexity as the geometric average of 1/P over the words of a text, which equals the exponential of the average negative log-likelihood."
+url = "https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=5"
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "3.1. Language Modeling"
+covers = "Notes that language-modelling results are reported as a scaled or exponentiated average negative log-probability per unit, where the unit is a character, a byte or a word, and evaluates GPT-2 in these units."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4"
