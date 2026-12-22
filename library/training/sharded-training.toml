@@ -1,0 +1,4 @@
+title = "Sharding the model state"
+aka = ["ZeRO", "FSDP"]
+needs = ["data-parallel-training"]
+order = 310

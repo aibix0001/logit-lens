@@ -1,0 +1,4 @@
+title = "Selecting examples for a prompt"
+aka = ["retrieved demonstrations"]
+needs = ["few-shot-prompting"]
+order = 80

@@ -1,0 +1,3 @@
+title = "Batch size and gradient accumulation"
+needs = ["stochastic-gradient-descent"]
+order = 130

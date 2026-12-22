@@ -1,0 +1,4 @@
+title = "Continuous batching"
+aka = ["iteration-level scheduling"]
+needs = ["batched-inference"]
+order = 50

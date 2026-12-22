@@ -1,0 +1,4 @@
+title = "Hypothetical document embeddings"
+aka = ["HyDE", "query rewriting"]
+needs = ["retrieval-augmented-generation"]
+order = 130

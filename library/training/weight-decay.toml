@@ -1,0 +1,4 @@
+title = "Weight decay"
+aka = ["L2 regularization"]
+needs = ["stochastic-gradient-descent"]
+order = 160

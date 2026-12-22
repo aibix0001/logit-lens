@@ -1,0 +1,4 @@
+title = "Autoregressive image generation"
+aka = ["DALL-E", "Parti"]
+needs = ["image-tokens", "decoder-only"]
+order = 130

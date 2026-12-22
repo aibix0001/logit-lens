@@ -1,0 +1,4 @@
+title = "Sparse and local attention"
+aka = ["sliding-window attention", "Longformer", "BigBird"]
+needs = ["attention-complexity"]
+order = 300

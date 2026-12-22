@@ -1,0 +1,4 @@
+title = "Proximal policy optimization"
+aka = ["PPO"]
+needs = ["policy-gradient", "kl-divergence"]
+order = 160

@@ -1,0 +1,4 @@
+title = "State-space sequence models"
+aka = ["Mamba", "S4"]
+needs = ["attention-complexity"]
+order = 320

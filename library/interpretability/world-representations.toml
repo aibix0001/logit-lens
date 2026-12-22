@@ -1,0 +1,4 @@
+title = "Emergent world representations"
+aka = ["Othello-GPT"]
+needs = ["probing"]
+order = 320

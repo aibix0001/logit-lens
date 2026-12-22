@@ -1,0 +1,4 @@
+title = "Approximate nearest-neighbour search"
+aka = ["ANN", "vector index"]
+needs = ["dense-retrieval"]
+order = 80

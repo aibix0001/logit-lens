@@ -1,0 +1,4 @@
+title = "Out-of-vocabulary problem"
+aka = ["OOV", "unknown token"]
+needs = ["character-and-word-tokenization"]
+order = 60

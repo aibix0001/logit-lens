@@ -1,0 +1,4 @@
+title = "Composition of heads"
+aka = ["Q-composition", "K-composition", "V-composition"]
+needs = ["qk-circuit", "ov-circuit"]
+order = 100

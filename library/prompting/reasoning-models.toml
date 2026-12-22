@@ -1,0 +1,4 @@
+title = "Reasoning models"
+aka = ["thinking tokens", "test-time compute"]
+needs = ["chain-of-thought", "verifiable-rewards"]
+order = 180

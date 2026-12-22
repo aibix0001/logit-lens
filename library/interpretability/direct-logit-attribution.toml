@@ -1,0 +1,5 @@
+title = "Direct logit attribution"
+aka = ["direct logit effect"]
+needs = ["residual-stream", "logits"]
+order = 50
+exhibit = "lens/heads"

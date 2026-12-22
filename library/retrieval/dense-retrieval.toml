@@ -1,0 +1,4 @@
+title = "Dense retrieval"
+aka = ["DPR"]
+needs = ["text-embedding-model"]
+order = 40

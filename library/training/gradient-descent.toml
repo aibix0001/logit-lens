@@ -1,0 +1,3 @@
+title = "Gradient descent"
+needs = ["cross-entropy-loss"]
+order = 100

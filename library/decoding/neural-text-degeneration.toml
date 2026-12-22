@@ -1,0 +1,4 @@
+title = "Neural text degeneration"
+aka = ["repetition loops"]
+needs = ["greedy-decoding", "sampling"]
+order = 70

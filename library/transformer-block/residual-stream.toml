@@ -1,0 +1,4 @@
+title = "Residual stream"
+needs = ["residual-connection", "token-embedding"]
+order = 160
+exhibit = "lens/lens"

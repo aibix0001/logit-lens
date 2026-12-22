@@ -1,0 +1,4 @@
+title = "Self-generated instruction data"
+aka = ["Self-Instruct", "Alpaca"]
+needs = ["instruction-tuning", "synthetic-data"]
+order = 80

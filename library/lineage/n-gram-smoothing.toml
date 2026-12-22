@@ -1,0 +1,4 @@
+title = "Smoothing of n-gram counts"
+aka = ["Kneser-Ney smoothing", "back-off"]
+needs = ["n-gram-model"]
+order = 20

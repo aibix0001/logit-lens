@@ -1,0 +1,4 @@
+title = "QK circuit"
+needs = ["attention-head"]
+order = 80
+exhibit = "lens/heads"

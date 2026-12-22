@@ -1,0 +1,4 @@
+title = "Long short-term memory"
+aka = ["LSTM"]
+needs = ["recurrent-neural-network", "vanishing-gradients"]
+order = 80

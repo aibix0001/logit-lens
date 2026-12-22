@@ -1,0 +1,4 @@
+title = "Name mover head"
+needs = ["ioi-circuit"]
+order = 170
+exhibit = "lens/heads"

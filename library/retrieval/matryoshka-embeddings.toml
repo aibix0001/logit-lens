@@ -1,0 +1,3 @@
+title = "Matryoshka embeddings"
+needs = ["text-embedding-model"]
+order = 30

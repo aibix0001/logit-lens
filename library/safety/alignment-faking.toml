@@ -1,0 +1,3 @@
+title = "Alignment faking"
+needs = ["sleeper-agents", "chain-of-thought"]
+order = 230

@@ -1,0 +1,4 @@
+title = "Geometry of embedding space"
+aka = ["word analogies", "anisotropy"]
+needs = ["cosine-similarity"]
+order = 210

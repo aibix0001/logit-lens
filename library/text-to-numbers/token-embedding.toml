@@ -1,0 +1,4 @@
+title = "Token embedding"
+aka = ["embedding matrix", "input embedding"]
+needs = ["one-hot-vector"]
+order = 190

@@ -1,0 +1,4 @@
+title = "Encoder-only transformer"
+aka = ["bidirectional encoder"]
+needs = ["transformer"]
+order = 230

@@ -1,0 +1,3 @@
+title = "Self-supervised learning"
+needs = ["language-modeling"]
+order = 20

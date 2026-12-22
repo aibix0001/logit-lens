@@ -1,0 +1,4 @@
+title = "Mechanism of grokking"
+aka = ["progress measures", "modular addition"]
+needs = ["grokking", "circuit"]
+order = 470

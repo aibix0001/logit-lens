@@ -1,0 +1,5 @@
+title = "Ancestral sampling"
+aka = ["multinomial sampling"]
+needs = ["autoregressive-generation"]
+order = 50
+exhibit = "lens/gen"

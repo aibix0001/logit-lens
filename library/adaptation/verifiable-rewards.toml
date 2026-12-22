@@ -1,0 +1,4 @@
+title = "Reinforcement learning on verifiable rewards"
+aka = ["RLVR"]
+needs = ["policy-gradient", "chain-of-thought"]
+order = 200

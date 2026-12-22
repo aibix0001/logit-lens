@@ -1,0 +1,3 @@
+title = "Chain-of-thought monitoring"
+needs = ["chain-of-thought-faithfulness"]
+order = 280

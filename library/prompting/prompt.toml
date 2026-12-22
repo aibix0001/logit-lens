@@ -1,0 +1,3 @@
+title = "Prompt"
+needs = ["autoregressive-generation"]
+order = 10

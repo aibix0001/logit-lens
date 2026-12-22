@@ -1,0 +1,4 @@
+title = "Temperature"
+needs = ["sampling"]
+order = 60
+exhibit = "lens/gen"

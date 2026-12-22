@@ -1,0 +1,3 @@
+title = "Label smoothing"
+needs = ["cross-entropy-loss", "overfitting"]
+order = 250

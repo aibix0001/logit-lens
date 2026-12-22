@@ -1,0 +1,4 @@
+title = "Q-Former"
+aka = ["BLIP-2"]
+needs = ["vision-language-model", "cross-attention"]
+order = 60

@@ -1,0 +1,3 @@
+title = "Quadratic cost of attention"
+needs = ["self-attention"]
+order = 290

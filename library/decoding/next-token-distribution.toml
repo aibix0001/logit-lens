@@ -1,0 +1,4 @@
+title = "Next-token distribution"
+needs = ["logits", "softmax"]
+order = 10
+exhibit = "lens/gen"

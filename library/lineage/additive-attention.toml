@@ -1,0 +1,4 @@
+title = "Attention for alignment"
+aka = ["Bahdanau attention", "additive attention"]
+needs = ["seq2seq"]
+order = 110

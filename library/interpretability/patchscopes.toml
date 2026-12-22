@@ -1,0 +1,4 @@
+title = "Patchscopes"
+aka = ["self-interpretation"]
+needs = ["logit-lens", "activation-patching"]
+order = 40

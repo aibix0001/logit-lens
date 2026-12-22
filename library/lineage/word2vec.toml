@@ -1,0 +1,4 @@
+title = "word2vec"
+aka = ["skip-gram", "CBOW", "negative sampling"]
+needs = ["neural-language-model", "distributional-hypothesis"]
+order = 50

@@ -1,0 +1,4 @@
+title = "Latency and throughput"
+aka = ["tokens per second"]
+needs = ["prefill-and-decode"]
+order = 30

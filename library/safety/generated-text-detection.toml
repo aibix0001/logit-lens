@@ -1,0 +1,3 @@
+title = "Detection of generated text"
+needs = ["watermarking", "perplexity"]
+order = 320

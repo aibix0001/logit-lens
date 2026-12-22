@@ -1,0 +1,4 @@
+title = "Tool use"
+aka = ["function calling"]
+needs = ["prompt", "constrained-decoding"]
+order = 10

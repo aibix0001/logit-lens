@@ -1,0 +1,4 @@
+title = "Stochastic gradient descent"
+aka = ["SGD", "minibatch"]
+needs = ["backpropagation"]
+order = 120

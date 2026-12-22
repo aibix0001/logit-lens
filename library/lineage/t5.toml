@@ -1,0 +1,4 @@
+title = "T5"
+aka = ["text-to-text transfer"]
+needs = ["encoder-decoder", "span-corruption"]
+order = 260

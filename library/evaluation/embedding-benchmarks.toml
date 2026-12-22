@@ -1,0 +1,4 @@
+title = "Embedding benchmarks"
+aka = ["MTEB", "BEIR"]
+needs = ["benchmark", "text-embedding-model"]
+order = 160

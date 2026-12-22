@@ -1,0 +1,4 @@
+title = "Contrastive learning"
+aka = ["InfoNCE"]
+needs = ["cross-entropy-loss"]
+order = 90

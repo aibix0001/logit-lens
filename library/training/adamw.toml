@@ -1,0 +1,4 @@
+title = "AdamW"
+aka = ["decoupled weight decay"]
+needs = ["adam", "weight-decay"]
+order = 170

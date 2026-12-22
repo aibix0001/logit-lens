@@ -1,0 +1,5 @@
+title = "Indirect object identification circuit"
+aka = ["IOI"]
+needs = ["circuit", "induction-head", "duplicate-token-head"]
+order = 160
+exhibit = "lens/heads"

@@ -1,0 +1,3 @@
+title = "InstructGPT"
+needs = ["gpt-3", "rlhf"]
+order = 300

@@ -1,0 +1,4 @@
+title = "MLP block"
+aka = ["feed-forward network", "FFN"]
+needs = ["linear-layer", "gelu"]
+order = 140

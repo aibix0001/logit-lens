@@ -1,0 +1,4 @@
+title = "Reinforcement learning from human feedback"
+aka = ["RLHF"]
+needs = ["reward-model", "ppo"]
+order = 180

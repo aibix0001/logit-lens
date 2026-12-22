@@ -1,0 +1,4 @@
+title = "AI safety via debate"
+aka = ["scalable oversight"]
+needs = ["multi-agent-debate"]
+order = 300

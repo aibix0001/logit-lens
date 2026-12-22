@@ -1,0 +1,4 @@
+title = "Hallucination"
+aka = ["confabulation"]
+needs = ["next-token-distribution"]
+order = 10

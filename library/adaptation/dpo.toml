@@ -1,0 +1,4 @@
+title = "Direct preference optimization"
+aka = ["DPO"]
+needs = ["rlhf"]
+order = 190

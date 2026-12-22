@@ -1,0 +1,4 @@
+title = "Tree search for agents"
+aka = ["LATS"]
+needs = ["agent-loop", "tree-of-thoughts"]
+order = 90

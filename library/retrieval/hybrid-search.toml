@@ -1,0 +1,4 @@
+title = "Hybrid search"
+aka = ["reciprocal rank fusion"]
+needs = ["dense-retrieval", "sparse-retrieval"]
+order = 50

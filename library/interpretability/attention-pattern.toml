@@ -1,0 +1,4 @@
+title = "Attention pattern"
+needs = ["attention-head"]
+order = 60
+exhibit = "lens/heads"

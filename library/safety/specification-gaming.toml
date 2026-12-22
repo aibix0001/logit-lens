@@ -1,0 +1,4 @@
+title = "Specification gaming"
+aka = ["reward hacking"]
+needs = ["reward-model"]
+order = 210

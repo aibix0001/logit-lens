@@ -1,0 +1,4 @@
+title = "Discovering latent knowledge"
+aka = ["CCS", "eliciting latent knowledge"]
+needs = ["probing"]
+order = 290

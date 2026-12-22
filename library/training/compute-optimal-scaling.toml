@@ -1,0 +1,4 @@
+title = "Compute-optimal training"
+aka = ["Chinchilla"]
+needs = ["scaling-laws"]
+order = 370

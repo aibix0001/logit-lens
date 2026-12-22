@@ -1,0 +1,4 @@
+title = "Eta and epsilon sampling"
+aka = ["truncation sampling"]
+needs = ["top-p-sampling", "entropy"]
+order = 120

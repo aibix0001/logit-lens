@@ -1,0 +1,4 @@
+title = "ReAct"
+aka = ["reasoning and acting"]
+needs = ["tool-use", "chain-of-thought"]
+order = 40

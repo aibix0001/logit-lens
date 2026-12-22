@@ -1,0 +1,3 @@
+title = "Memory footprint of a model"
+needs = ["parameter-count", "floating-point-formats"]
+order = 90

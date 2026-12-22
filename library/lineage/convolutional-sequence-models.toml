@@ -1,0 +1,4 @@
+title = "Convolutional sequence models"
+aka = ["ConvS2S", "ByteNet"]
+needs = ["seq2seq"]
+order = 130

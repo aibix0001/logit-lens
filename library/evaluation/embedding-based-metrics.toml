@@ -1,0 +1,4 @@
+title = "Embedding-based metrics"
+aka = ["BERTScore"]
+needs = ["n-gram-overlap-metrics", "contextual-embeddings"]
+order = 50

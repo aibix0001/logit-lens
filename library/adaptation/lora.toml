@@ -1,0 +1,4 @@
+title = "Low-rank adaptation"
+aka = ["LoRA"]
+needs = ["parameter-efficient-fine-tuning"]
+order = 110

@@ -1,0 +1,4 @@
+title = "Reward model from human preferences"
+aka = ["preference model"]
+needs = ["fine-tuning"]
+order = 170

@@ -1,0 +1,3 @@
+title = "Self-consistency"
+needs = ["chain-of-thought", "sampling"]
+order = 140

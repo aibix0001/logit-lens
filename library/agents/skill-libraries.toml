@@ -1,0 +1,4 @@
+title = "Skill libraries"
+aka = ["Voyager"]
+needs = ["agent-loop", "code-execution"]
+order = 100

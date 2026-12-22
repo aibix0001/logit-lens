@@ -1,0 +1,3 @@
+title = "Many-shot in-context learning"
+needs = ["few-shot-prompting", "context-window"]
+order = 90

@@ -1,0 +1,4 @@
+title = "Logit bias"
+aka = ["banned tokens", "logit processor"]
+needs = ["logits"]
+order = 240

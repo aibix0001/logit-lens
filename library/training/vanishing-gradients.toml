@@ -1,0 +1,3 @@
+title = "Vanishing and exploding gradients"
+needs = ["backpropagation"]
+order = 200

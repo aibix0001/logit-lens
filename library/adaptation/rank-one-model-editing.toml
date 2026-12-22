@@ -1,0 +1,4 @@
+title = "Rank-one model editing"
+aka = ["ROME", "MEMIT"]
+needs = ["knowledge-editing", "causal-tracing"]
+order = 230

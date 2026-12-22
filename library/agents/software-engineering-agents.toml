@@ -1,0 +1,4 @@
+title = "Software engineering agents"
+aka = ["SWE-agent", "agent-computer interface"]
+needs = ["agent-loop", "code-execution"]
+order = 140

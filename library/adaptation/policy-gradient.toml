@@ -1,0 +1,4 @@
+title = "Policy gradient"
+aka = ["REINFORCE"]
+needs = ["gradient-descent"]
+order = 150

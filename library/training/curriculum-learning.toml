@@ -1,0 +1,3 @@
+title = "Curriculum learning"
+needs = ["stochastic-gradient-descent"]
+order = 260

@@ -1,0 +1,4 @@
+title = "Linear layer"
+aka = ["fully connected layer", "dense layer"]
+needs = []
+order = 10

@@ -1,0 +1,3 @@
+title = "Scaling laws"
+needs = ["pretraining", "cross-entropy-loss"]
+order = 360

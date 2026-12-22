@@ -1,0 +1,4 @@
+title = "Recurrent neural network"
+aka = ["RNN"]
+needs = ["neural-language-model"]
+order = 70

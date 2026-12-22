@@ -1,0 +1,4 @@
+title = "Min-p sampling"
+needs = ["top-p-sampling"]
+order = 100
+exhibit = "lens/gen"

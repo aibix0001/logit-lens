@@ -1,0 +1,4 @@
+title = "Prompt tuning"
+aka = ["soft prompts"]
+needs = ["prefix-tuning"]
+order = 140

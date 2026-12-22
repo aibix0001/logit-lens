@@ -1,0 +1,4 @@
+title = "Models without a tokenizer"
+aka = ["byte-level models", "ByT5"]
+needs = ["vocabulary-size"]
+order = 150

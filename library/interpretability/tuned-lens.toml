@@ -1,0 +1,4 @@
+title = "Tuned lens"
+needs = ["logit-lens"]
+order = 30
+exhibit = "lens/lens"

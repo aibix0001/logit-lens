@@ -1,0 +1,4 @@
+title = "Entropy of a distribution"
+aka = ["Shannon entropy", "surprisal"]
+needs = ["next-token-distribution"]
+order = 20

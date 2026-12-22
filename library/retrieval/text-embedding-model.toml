@@ -1,0 +1,4 @@
+title = "Text embedding model"
+aka = ["sentence embeddings", "bi-encoder", "Sentence-BERT"]
+needs = ["encoder-only", "contrastive-learning", "cosine-similarity"]
+order = 20

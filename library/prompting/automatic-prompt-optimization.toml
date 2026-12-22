@@ -1,0 +1,4 @@
+title = "Automatic prompt optimization"
+aka = ["APE", "DSPy"]
+needs = ["prompt"]
+order = 190

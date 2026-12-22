@@ -1,0 +1,3 @@
+title = "Zero-shot chain of thought"
+needs = ["chain-of-thought"]
+order = 130

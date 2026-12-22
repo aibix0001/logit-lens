@@ -1,0 +1,3 @@
+title = "Cross-encoder reranking"
+needs = ["dense-retrieval"]
+order = 60

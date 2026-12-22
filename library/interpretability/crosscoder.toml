@@ -1,0 +1,4 @@
+title = "Crosscoder"
+aka = ["model diffing"]
+needs = ["sparse-autoencoder"]
+order = 390

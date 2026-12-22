@@ -1,0 +1,4 @@
+title = "Model merging"
+aka = ["task arithmetic", "TIES", "model soups"]
+needs = ["fine-tuning"]
+order = 210

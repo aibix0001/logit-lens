@@ -1,0 +1,4 @@
+title = "LLaMA"
+aka = ["Llama 2", "open-weight models"]
+needs = ["gpt-3", "rotary-positions", "rmsnorm", "swiglu"]
+order = 320

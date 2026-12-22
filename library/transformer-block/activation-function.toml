@@ -1,0 +1,4 @@
+title = "Activation function"
+aka = ["nonlinearity"]
+needs = ["linear-layer"]
+order = 20

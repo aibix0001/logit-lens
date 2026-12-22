@@ -1,0 +1,4 @@
+title = "Weight tying"
+aka = ["tied embeddings"]
+needs = ["unembedding"]
+order = 230

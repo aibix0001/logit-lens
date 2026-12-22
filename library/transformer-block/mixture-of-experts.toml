@@ -1,0 +1,4 @@
+title = "Mixture-of-experts layers"
+aka = ["MoE", "sparse experts"]
+needs = ["mlp-block"]
+order = 330

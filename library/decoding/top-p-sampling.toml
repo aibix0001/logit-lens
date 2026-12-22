@@ -1,0 +1,5 @@
+title = "Nucleus sampling"
+aka = ["top-p sampling"]
+needs = ["neural-text-degeneration"]
+order = 90
+exhibit = "lens/gen"

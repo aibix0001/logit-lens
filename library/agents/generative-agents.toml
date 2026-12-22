@@ -1,0 +1,4 @@
+title = "Generative agents"
+aka = ["simulated societies"]
+needs = ["agent-loop", "assistant-memory"]
+order = 110

@@ -1,0 +1,3 @@
+title = "Zero-shot prompting"
+needs = ["prompt"]
+order = 20

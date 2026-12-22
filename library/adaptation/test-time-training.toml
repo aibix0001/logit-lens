@@ -1,0 +1,4 @@
+title = "Test-time training"
+aka = ["test-time adaptation"]
+needs = ["fine-tuning"]
+order = 240

@@ -1,0 +1,5 @@
+title = "Transformer block"
+aka = ["transformer layer"]
+needs = ["multi-head-attention", "mlp-block", "pre-norm-and-post-norm"]
+order = 200
+exhibit = "lens/visual"

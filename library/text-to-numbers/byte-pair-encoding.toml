@@ -1,0 +1,4 @@
+title = "Byte-pair encoding"
+aka = ["BPE"]
+needs = ["subword-tokenization"]
+order = 80

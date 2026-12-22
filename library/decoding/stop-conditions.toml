@@ -1,0 +1,4 @@
+title = "Stop conditions"
+aka = ["end-of-sequence token", "stop sequences", "maximum length"]
+needs = ["autoregressive-generation", "special-tokens"]
+order = 220

@@ -1,0 +1,4 @@
+title = "Constrained decoding"
+aka = ["grammar-constrained decoding", "structured output", "JSON mode"]
+needs = ["logit-bias"]
+order = 250

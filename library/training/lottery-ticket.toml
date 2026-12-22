@@ -1,0 +1,3 @@
+title = "Lottery ticket hypothesis"
+needs = ["weight-initialization"]
+order = 410

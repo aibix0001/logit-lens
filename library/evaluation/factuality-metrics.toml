@@ -1,0 +1,4 @@
+title = "Factuality metrics"
+aka = ["FActScore"]
+needs = ["hallucination"]
+order = 180

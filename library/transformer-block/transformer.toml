@@ -1,0 +1,3 @@
+title = "Transformer"
+needs = ["transformer-block", "positional-encoding", "unembedding"]
+order = 210

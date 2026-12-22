@@ -1,0 +1,4 @@
+title = "Splitting a model across devices"
+aka = ["tensor parallelism", "pipeline parallelism"]
+needs = ["memory-footprint"]
+order = 170

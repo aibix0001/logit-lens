@@ -1,0 +1,4 @@
+title = "Self-refine"
+aka = ["iterative refinement"]
+needs = ["chain-of-thought"]
+order = 80

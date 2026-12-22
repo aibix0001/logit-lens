@@ -1,0 +1,4 @@
+title = "Perplexity"
+aka = ["bits per token"]
+needs = ["cross-entropy-loss"]
+order = 50

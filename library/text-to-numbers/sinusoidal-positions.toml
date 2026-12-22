@@ -1,0 +1,3 @@
+title = "Sinusoidal positional encoding"
+needs = ["positional-encoding"]
+order = 250

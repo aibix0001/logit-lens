@@ -1,0 +1,4 @@
+title = "Vision-language-action models"
+aka = ["RT-2"]
+needs = ["vision-language-model", "grounded-robot-planning"]
+order = 160

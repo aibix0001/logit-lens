@@ -1,0 +1,4 @@
+title = "Reflexion"
+aka = ["verbal self-reflection"]
+needs = ["agent-loop"]
+order = 70

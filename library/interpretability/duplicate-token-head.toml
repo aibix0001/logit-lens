@@ -1,0 +1,4 @@
+title = "Duplicate-token head"
+needs = ["attention-pattern"]
+order = 140
+exhibit = "lens/heads"

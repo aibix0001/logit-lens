@@ -1,0 +1,4 @@
+title = "SwiGLU and gated MLPs"
+aka = ["gated linear unit"]
+needs = ["mlp-block"]
+order = 270

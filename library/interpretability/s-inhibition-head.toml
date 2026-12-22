@@ -1,0 +1,4 @@
+title = "S-inhibition head"
+needs = ["ioi-circuit"]
+order = 180
+exhibit = "lens/heads"

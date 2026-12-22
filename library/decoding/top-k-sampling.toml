@@ -1,0 +1,4 @@
+title = "Top-k sampling"
+needs = ["neural-text-degeneration"]
+order = 80
+exhibit = "lens/gen"

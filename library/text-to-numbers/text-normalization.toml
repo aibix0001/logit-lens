@@ -1,0 +1,4 @@
+title = "Text normalization before tokenization"
+aka = ["Unicode normalization", "pre-tokenization"]
+needs = ["tokenization"]
+order = 40

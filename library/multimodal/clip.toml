@@ -1,0 +1,4 @@
+title = "CLIP"
+aka = ["contrastive language-image pretraining", "SigLIP"]
+needs = ["vision-transformer", "contrastive-learning"]
+order = 30
