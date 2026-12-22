@@ -1,3 +1,30 @@
 title = "Sinusoidal positional encoding"
 needs = ["positional-encoding"]
 order = 250
+status = "card"
+summary = "Sinusoidal positional encoding builds the vector of a position from sine and cosine waves of many different wavelengths. Nothing is learned."
+body = """
+Each pair of dimensions of the position vector holds the sine and the cosine of the position, at one frequency. The first pairs change quickly from one position to the next, the last ones very slowly: the wavelengths grow geometrically from 2π to 10000 · 2π. Read together, the dimensions identify a position much like the hands of several clocks that run at different speeds.
+
+The vectors are computed once and added to the [[token-embedding|token embeddings]]. They need no training and exist for any position, also beyond the longest training text.
+
+The authors chose sines for a property of these functions: the vector of position `pos + k` is a linear function of the vector of position `pos`, for any fixed distance k. This should make it easy for the model to attend by relative position. In their tests, [[learned-positions]] gave nearly identical results.
+"""
+why = "This is the position method of the original transformer, and its idea of many frequencies returns in rotary position embeddings."
+formula = ["PE(pos, 2i) = sin(pos / 10000^(2i / d_model))", "PE(pos, 2i+1) = cos(pos / 10000^(2i / d_model))"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.5 Positional Encoding"
+covers = "Gives the two formulas, the range of wavelengths, the reason for choosing sinusoids and the comparison with learned positional embeddings."
+url = "https://arxiv.org/html/1706.03762#S3.SS5"
+
+[[code]]
+repo = "harvardnlp/annotated-transformer"
+commit = "debc9fd747bb2123160a98046ad1c2d4da44a567"
+path = "the_annotated_transformer.py"
+lines = [748, 768]
+symbol = "class PositionalEncoding"
+shows = "The table of sine and cosine values is computed once for all positions and added to the input in the forward pass."

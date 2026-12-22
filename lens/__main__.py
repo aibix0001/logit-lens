@@ -36,6 +36,7 @@ def main() -> int:
     ref_pdf = sub.add_parser("ref-pdf", help="list the pages of a PDF that contain a text")
     ref_pdf.add_argument("url")
     ref_pdf.add_argument("text")
+    ref_pdf.add_argument("--chars", type=int, default=0, help="also print this many characters of each page found")
 
     code_ls = sub.add_parser("code-ls", help="list the files of a GitHub repository at a pinned commit")
     code_ls.add_argument("repo", help="owner/name")
@@ -46,6 +47,7 @@ def main() -> int:
     code_grep.add_argument("path")
     code_grep.add_argument("pattern", help="regular expression")
     code_grep.add_argument("--commit", required=True, help="full commit hash, as printed by code-ls")
+    code_grep.add_argument("--lines", default="", help="print these lines instead of searching, for example 20-49")
 
     args = parser.parse_args()
 
@@ -135,6 +137,8 @@ def library_command(args) -> int:
         for number, text in enumerate(refcheck.pdf_pages(pages.get(args.url)), 1):
             if wanted in "".join(text.split()):
                 print(f"#page={number}")
+                if args.chars:
+                    print(text[: args.chars])
         return 0
 
     if args.command == "code-ls":
@@ -145,6 +149,12 @@ def library_command(args) -> int:
                 print(path)
         return 0
 
+    if args.lines:
+        first, _, last = args.lines.partition("-")
+        text = pages.get(refcheck.raw_url(args.repo, args.commit, args.path), forever=True).decode("utf-8", errors="replace")
+        for number, line in list(enumerate(text.splitlines(), 1))[int(first) - 1 : int(last or first)]:
+            print(f"{number}: {line}")
+        return 0
     for number, line in refcheck.grep_file(args.repo, args.commit, args.path, args.pattern, pages):
         print(f"{number}: {line}")
     return 0

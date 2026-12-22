@@ -2,3 +2,38 @@ title = "Byte-pair encoding"
 aka = ["BPE"]
 needs = ["subword-tokenization"]
 order = 80
+status = "card"
+summary = "Byte-pair encoding builds a vocabulary by repeatedly merging the most frequent pair of neighbouring symbols into one new symbol."
+body = """
+Training starts with a [[vocabulary]] of single characters (or bytes) and the training text written in these symbols. Then one step is repeated: count every pair of neighbouring symbols, take the most frequent pair, add the joined pair to the vocabulary as a new symbol, and replace the pair everywhere in the text. After the wanted number of merges the training stops. The result is an ordered list of merges.
+
+To encode a new text, the same merges are applied in the order in which they were learned. Frequent words end up as one [[token]], rare words stay split into several pieces.
+
+The only setting is the number of merges. The final vocabulary size is the size of the start alphabet plus the number of merges (see [[vocabulary-size]]). The method comes from data compression and was adapted for text models by Sennrich and colleagues.
+"""
+why = "Byte-pair encoding is the tokenizer of the GPT models and of many others. Its merge list explains why a word is split in one place and not in another."
+formula = ["vocabulary size = size of the start alphabet + number of merges"]
+
+[[papers]]
+paper = "Neural Machine Translation of Rare Words with Subword Units"
+authors = "Sennrich, Haddow and Birch"
+year = 2015
+section = "3.2 Byte Pair Encoding (BPE)"
+covers = "Describes the algorithm: start from characters, repeatedly replace the most frequent symbol pair by a new symbol; the number of merges is the only hyperparameter. Includes a short reference program."
+url = "https://arxiv.org/html/1508.07909#S3.SS2"
+
+[[code]]
+repo = "karpathy/minbpe"
+commit = "1acefe89412b20245db5a22d2a02001e547dc602"
+path = "minbpe/basic.py"
+lines = [20, 49]
+symbol = "def train"
+shows = "The whole training loop: count the pairs, take the most frequent one, give it the next free id, replace it in the text, remember the merge."
+
+[[code]]
+repo = "karpathy/minbpe"
+commit = "1acefe89412b20245db5a22d2a02001e547dc602"
+path = "minbpe/base.py"
+lines = [13, 42]
+symbol = "def merge"
+shows = "The two helper functions of the loop: counting neighbouring pairs and replacing one pair by a new id."

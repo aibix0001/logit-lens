@@ -2,3 +2,29 @@ title = "Geometry of embedding space"
 aka = ["word analogies", "anisotropy"]
 needs = ["cosine-similarity"]
 order = 210
+status = "card"
+summary = "Learned embedding vectors have structure: similar tokens lie close together, some relations appear as fixed directions, and the vectors often fill only a narrow cone."
+body = """
+Nobody tells a model where to put a [[token]] in its vector space. Still, after training, the positions are far from random. Words with similar use are neighbours by [[cosine-similarity]].
+
+Some relations between words show up as a constant offset. In the vectors of [[word2vec]], the step from `France` to `Paris` is nearly the same as from `Italy` to `Rome`, so `Paris - France + Italy` lands close to `Rome`. This is early evidence that a model can store a concept as a direction (see [[linear-representation]]).
+
+A second, less welcome property is anisotropy. If vectors were spread evenly in all directions, two random ones would have a cosine similarity near 0. In the layers of models such as BERT and GPT-2 the average is far above 0: the vectors lie in a narrow cone. Similarities between such vectors must be read against that high baseline.
+"""
+why = "The geometry is what makes embeddings useful beyond the model itself, and it is the starting point of the idea that models compute with directions."
+
+[[papers]]
+paper = "Efficient Estimation of Word Representations in Vector Space"
+authors = "Mikolov et al."
+year = 2013
+section = "5 Examples of the Learned Relationships"
+covers = "Shows relations as vector offsets: subtracting two word vectors and adding the result to a third word gives, for example, Paris - France + Italy = Rome."
+url = "https://arxiv.org/html/1301.3781#S5"
+
+[[papers]]
+paper = "How Contextual are Contextualized Word Representations? Comparing the Geometry of BERT, ELMo, and GPT-2 Embeddings"
+authors = "Ethayarajh"
+year = 2019
+section = "4.1 (An)Isotropy"
+covers = "Explains anisotropy as vectors occupying a narrow cone and reports it for almost all layers of BERT, ELMo and GPT-2."
+url = "https://arxiv.org/html/1909.00512#S4.SS1"

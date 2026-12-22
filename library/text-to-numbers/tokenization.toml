@@ -2,3 +2,29 @@ title = "Tokenization"
 aka = ["tokenisation"]
 needs = ["token"]
 order = 20
+status = "card"
+summary = "Tokenization cuts a text into tokens and replaces each token by its number in the vocabulary. The reverse step turns numbers back into text."
+body = """
+A tokenizer has two directions. Encoding takes a string and returns a list of integers, one per [[token]]. Decoding takes the integers and returns the string. The model itself only ever works with the integers.
+
+The rules for cutting are not written by hand. They are learned once from a large amount of text, before the model is trained, and then stay fixed: [[byte-pair-encoding]], [[wordpiece]] and [[unigram-tokenization]] are the three common ways to learn them. A model and its tokenizer belong together. Text cut by another tokenizer gives numbers that mean something else to the model.
+
+A good tokenizer is lossless: decoding the encoded text gives back exactly the same text, including spaces. Older pipelines split on spaces and punctuation first and lost the information where the spaces were.
+"""
+why = "Tokenization fixes what the model can see. Errors and oddities at this step, such as a word split in a strange place, cannot be repaired by the model later."
+
+[[papers]]
+paper = "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing"
+authors = "Kudo and Richardson"
+year = 2018
+section = "3.1 Lossless Tokenization"
+covers = "Shows why splitting on words loses information about spaces, and defines lossless tokenization: decoding the encoded text returns the normalized text exactly."
+url = "https://arxiv.org/html/1808.06226#S3.SS1"
+
+[[papers]]
+paper = "Glitch Tokens in Large Language Models: Categorization Taxonomy and Effective Detection"
+authors = "Li et al."
+year = 2024
+section = "2.1. Token and Tokenization in LLMs"
+covers = "Describes tokenization as the step that turns a continuous text into discrete tokens before the model runs."
+url = "https://arxiv.org/html/2404.09894#S2.SS1"

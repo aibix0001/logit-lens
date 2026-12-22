@@ -4,7 +4,7 @@ type: reference
 status: active
 created: 2026-12-22
 updated: 2026-12-22
-related_issues: ["#12", "#13"]
+related_issues: ["#12", "#13", "#15"]
 related_mrs: ["!12"]
 ---
 
@@ -78,13 +78,55 @@ A reference is written from the source, not from memory:
 uv run python -m lens ref-toc https://arxiv.org/html/1706.03762v7        # anchors and headings
 uv run python -m lens ref-text "https://arxiv.org/html/1706.03762v7#S3.SS2.SSS1"   # the text of one section
 uv run python -m lens ref-pdf https://example.org/paper.pdf "3.2 Byte Pair Encoding"   # pages of a PDF that hold a text
+uv run python -m lens ref-pdf https://example.org/paper.pdf "3.2 Byte Pair Encoding" --chars 3000   # and the text of those pages
 uv run python -m lens code-ls karpathy/nanoGPT '\.py$'                   # prints the commit, then the files
 uv run python -m lens code-grep karpathy/nanoGPT model.py '^class ' --commit <hash>   # line numbers
+uv run python -m lens code-grep karpathy/nanoGPT model.py . --commit <hash> --lines 29-76   # read those lines
 ```
 
 Take the anchor and the heading from `ref-toc`, read the section with `ref-text`
 before writing `covers`, and take commit and line numbers from `code-ls` and
 `code-grep`. A PDF without section anchors is linked with `#page=N`.
+
+### Writing a card
+
+The reader knows how to program but has not studied machine learning.
+
+Text:
+
+- Simple English: short sentences, active voice, one term for one thing. No praise
+  words, no history that the reader does not need.
+- `summary`: one or two sentences that say what the concept is. At most 40 words.
+- `body`: two to four paragraphs, 120 to 220 words. Start with the problem that the
+  concept solves or with what it does, then how it works, then its limits or its
+  relatives. Give one concrete example where one exists.
+- `why`: one or two sentences on why the concept matters for models in use today.
+- `formula`: only where a formula is the clearest statement. Plain text, one line
+  each, with the symbols explained in the body or in brackets.
+- Link another concept with `[[id]]` where it is first used in a text. Link only to
+  ids that exist.
+- A number or a result that is not common knowledge comes from a section that the
+  card cites. Say whose result it is ("the authors report").
+- The text is a paraphrase in the words of the library. Do not copy sentences from
+  a paper.
+
+References:
+
+- At least one paper. The section is the place where the paper defines or shows the
+  concept, not its abstract or its introduction, unless the concept is the subject
+  of the introduction.
+- Prefer the HTML page on arXiv, `https://arxiv.org/html/<id>#<anchor>`. It exists
+  for most papers. For a paper that has no HTML page, link its PDF with `#page=N`.
+- `authors`: up to three family names ("Press, Smith and Lewis"), otherwise
+  "Vaswani et al.". `year`: the year of the first public version.
+- `covers`: one or two sentences that say what this section shows, written after
+  reading it with `ref-text`.
+- Code is optional. Use it where a small, readable implementation exists, from the
+  repository of the paper or a known teaching implementation. Read the lines with
+  `--lines` first. `lines` covers the whole function or the statements that matter,
+  `symbol` is a text inside them, `shows` says what the lines do.
+
+A card does not change `title`, `aka`, `needs`, `order` or `exhibit` of its stub.
 
 ### Checking
 

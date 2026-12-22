@@ -1,3 +1,29 @@
 title = "WordPiece"
 needs = ["subword-tokenization"]
 order = 100
+status = "card"
+summary = "WordPiece is the subword tokenizer of BERT. It learns a vocabulary by merging pieces, like BPE, and encodes a word by taking the longest known piece first."
+body = """
+WordPiece was developed at Google for speech recognition and used in its translation system, then in [[bert]]. Training is close to [[byte-pair-encoding]]: pieces are merged step by step. The difference is the choice of the merge: not the most frequent pair, but the pair whose merge most improves the likelihood of the training text under a simple language model.
+
+Encoding is a greedy search from left to right. For each word the tokenizer takes the longest piece from the [[vocabulary]] that matches the start of the word, then continues with the rest. In BERT, a piece that continues a word is marked with `##`: `unaffable` becomes `un`, `##aff`, `##able`. If a word cannot be built from known pieces, it becomes the unknown token.
+
+Unlike [[byte-level-bpe]], WordPiece in BERT works on words that were split at spaces and punctuation first, so spaces are not part of the tokens.
+"""
+why = "WordPiece is the tokenizer of BERT and of the many encoder models that follow it. The `##` marks in their token lists come from it."
+
+[[papers]]
+paper = "Google's Neural Machine Translation System: Bridging the Gap between Human and Machine Translation"
+authors = "Wu et al."
+year = 2016
+section = "4.1 Wordpiece Model"
+covers = "Describes the wordpiece model as data-driven and deterministic for any character sequence, with word boundary symbols so that the words can be restored; gives an example."
+url = "https://arxiv.org/html/1609.08144#S4.SS1"
+
+[[code]]
+repo = "google-research/bert"
+commit = "eedf5716ce1268e56f0a50264a88cafad334ac61"
+path = "tokenization.py"
+lines = [300, 359]
+symbol = "class WordpieceTokenizer"
+shows = "The greedy longest-match-first encoding: for every word, the longest known piece is taken first, and later pieces get the prefix ##."

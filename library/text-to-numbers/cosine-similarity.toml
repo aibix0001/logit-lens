@@ -1,3 +1,22 @@
 title = "Cosine similarity"
 needs = ["token-embedding"]
 order = 200
+status = "card"
+summary = "Cosine similarity measures how alike two vectors are by the angle between them: 1 for the same direction, 0 for a right angle, -1 for opposite directions."
+body = """
+To compare two embedding vectors, their dot product is divided by the product of their lengths. The result depends only on the directions of the vectors, not on how long they are.
+
+Length is removed for a reason. In embedding spaces the length of a vector often reflects how frequent a [[token]] is, not what it means. Two vectors that point the same way are treated as the same, whatever their lengths.
+
+Cosine similarity is the standard measure for nearest neighbours in an embedding space, for example to list the tokens most similar to a given one, and for comparing the vectors of whole texts. Its values are only meaningful relative to a baseline: in many models all vectors lie in a narrow cone, so that even unrelated vectors have a high cosine similarity (see [[embedding-geometry]]).
+"""
+why = "It is the usual way to ask whether two vectors mean the same, from word embeddings to vector search."
+formula = ["cos(a, b) = (a · b) / (|a| * |b|)"]
+
+[[papers]]
+paper = "How Contextual are Contextualized Word Representations? Comparing the Geometry of BERT, ELMo, and GPT-2 Embeddings"
+authors = "Ethayarajh"
+year = 2019
+section = "3.3 Measures of Contextuality"
+covers = "Builds its measures on cosine similarity, for example self-similarity: the average cosine similarity between the vectors of one word in different contexts."
+url = "https://arxiv.org/html/1909.00512#S3.SS3"

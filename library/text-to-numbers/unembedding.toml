@@ -2,3 +2,30 @@ title = "Unembedding"
 aka = ["output embedding", "language-model head"]
 needs = ["token-embedding"]
 order = 220
+status = "card"
+summary = "The unembedding is the last linear layer of a language model. It turns the final vector at a position into one score per vocabulary entry."
+body = """
+At the end of the model each position holds one vector of the model's width. The unembedding matrix has one row per entry of the [[vocabulary]]. The score of a token is the dot product of the final vector with the row of that token: the more the vector points in the direction of a token's row, the higher the score. These scores are the [[logits]], and [[softmax]] turns them into probabilities for the next token.
+
+The unembedding mirrors the [[token-embedding]]: one maps a token to a vector, the other maps a vector to scores for all tokens. Many models use the same matrix for both (see [[weight-tying]]).
+
+Because the layer is linear, it can be applied to any vector of the right width, not only the final one. Applying it to the vectors between the layers shows which token the model would predict at that depth. This is the [[logit-lens]].
+"""
+why = "It is the only place where the model's internal vectors are translated back into tokens. Every reading of a model in terms of tokens goes through it."
+formula = ["logit(token) = h · W_U[token]  (final vector h, row of the unembedding matrix W_U)"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.4 Embeddings and Softmax"
+covers = "Describes the learned linear transformation and softmax that convert the decoder output to next-token probabilities, and its shared weights with the embedding layers."
+url = "https://arxiv.org/html/1706.03762#S3.SS4"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [182, 186]
+symbol = "logits = self.lm_head(x)"
+shows = "After the last normalization, one linear layer maps the vector at every position to one score per vocabulary entry."

@@ -1,3 +1,21 @@
 title = "Character-level and word-level tokenization"
 needs = ["vocabulary"]
 order = 50
+status = "card"
+summary = "The two simplest ways to cut text: one token per character, or one token per word. Both have a weakness that subword tokenization avoids."
+body = """
+With one token per character the [[vocabulary]] is tiny and every text can be written. But a text becomes very long, and the model must learn from scratch that the letters `c`, `a`, `t` together mean something.
+
+With one token per word the sequences are short and each token carries meaning. But a language has no fixed number of words: names, numbers, compounds and typing errors appear all the time. A word list of any practical size leaves some words out (see [[out-of-vocabulary]]), and related forms such as `walk` and `walked` share nothing.
+
+Mixed schemes keep a word list and spell the remaining words in characters. [[subword-tokenization]] generalizes this idea and is what current models use.
+"""
+why = "The two extremes show the trade-off every tokenizer makes: a small vocabulary means long sequences, short sequences mean a large or incomplete vocabulary."
+
+[[papers]]
+paper = "Google's Neural Machine Translation System: Bridging the Gap between Human and Machine Translation"
+authors = "Wu et al."
+year = 2016
+section = "4 Segmentation Approaches"
+covers = "States that models with a fixed word vocabulary face an open-vocabulary problem and lists the alternatives: characters, mixed words and characters, and subword units."
+url = "https://arxiv.org/html/1609.08144#S4"

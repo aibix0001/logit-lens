@@ -2,3 +2,38 @@ title = "Weight tying"
 aka = ["tied embeddings"]
 needs = ["unembedding"]
 order = 230
+status = "card"
+summary = "Weight tying uses one matrix for both the token embedding at the input and the unembedding at the output."
+body = """
+The [[token-embedding]] and the [[unembedding]] have the same shape: one row per [[vocabulary]] entry, one column per model dimension. Tying them means that the vector that represents a token on the way in is also the vector the final state is compared with on the way out.
+
+The first gain is size. In GPT-2 small the matrix has 50,257 × 768 entries, about 38.6 million of the model's 124 million parameters. An untied model would hold it twice.
+
+The second gain is training signal. An input row is only updated when its token occurs in the input, so rows of rare tokens get few updates. An output row is updated at every step, because every token gets a probability. A tied matrix receives both kinds of update. Press and Wolf showed that tying lowers the perplexity of language models.
+"""
+why = "Most language models tie these weights. It is also the reason why the embedding of a token and the direction that predicts that token are the same vector."
+formula = ["W_U = E  (one matrix S used as input embedding and as output embedding)"]
+
+[[papers]]
+paper = "Using the Output Embedding to Improve Language Models"
+authors = "Press and Wolf"
+year = 2016
+section = "3 Weight Tying"
+covers = "Compares the updates of the input and output embedding, sets both to one matrix S and analyses the updates a row of the tied matrix receives."
+url = "https://arxiv.org/html/1608.05859#S3"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.4 Embeddings and Softmax"
+covers = "States that the transformer shares one weight matrix between the two embedding layers and the linear layer before the softmax."
+url = "https://arxiv.org/html/1706.03762#S3.SS4"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [133, 138]
+symbol = "self.transformer.wte.weight = self.lm_head.weight"
+shows = "One assignment makes the token table and the output layer the same parameter."

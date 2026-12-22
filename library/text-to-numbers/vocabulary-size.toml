@@ -1,3 +1,29 @@
 title = "Choosing the vocabulary size"
 needs = ["byte-pair-encoding"]
 order = 140
+status = "card"
+summary = "The vocabulary size is a design choice: a larger vocabulary gives shorter token sequences but more rare tokens and larger embedding tables."
+body = """
+With [[byte-pair-encoding]] the size is set by the number of merges. Few merges leave the text close to characters: long sequences, but every [[token]] is seen very often in training. Many merges bring the text close to words: short sequences, but a long tail of tokens that are seen only a few times and are learned badly.
+
+The sequence length of a subword tokenizer therefore lies between the length in characters and the length in words, and the size moves it between the two.
+
+The size also costs parameters. The [[token-embedding]] table and the [[unembedding]] have one row per entry, and every generation step computes one score per entry. Models for many languages need larger vocabularies than models for one. Typical values range from about 30,000 to about 250,000.
+"""
+why = "The vocabulary size changes how much text fits into the context window and how well rare tokens are learned. It cannot be changed after training."
+
+[[papers]]
+paper = "Finding the Optimal Vocabulary Size for Neural Machine Translation"
+authors = "Gowda and May"
+year = 2020
+section = "2.3 Choosing the Vocabulary Size Systematically"
+covers = "Explains how the number of BPE merges changes the sequence length and the balance of token frequencies, between the extremes of character and whitespace segmentation."
+url = "https://arxiv.org/html/2004.02334#S2.SS3"
+
+[[code]]
+repo = "karpathy/minbpe"
+commit = "1acefe89412b20245db5a22d2a02001e547dc602"
+path = "minbpe/basic.py"
+lines = [20, 22]
+symbol = "num_merges = vocab_size - 256"
+shows = "The wanted vocabulary size minus the 256 byte tokens is the number of merges to learn."

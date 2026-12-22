@@ -2,3 +2,30 @@ title = "Rotary position embedding"
 aka = ["RoPE"]
 needs = ["relative-positions"]
 order = 280
+status = "card"
+summary = "Rotary position embedding (RoPE) rotates the query and key vectors by an angle that grows with their position, so that attention scores depend on the distance between tokens."
+body = """
+RoPE adds nothing to the input. Inside every attention layer, just before the scores are computed, the query and key vectors are changed (see [[query-key-value]]). Their dimensions are taken in pairs, and each pair is treated as a point in a plane. The point is rotated by an angle of position times a frequency. As in [[sinusoidal-positions]], each pair has its own frequency, from fast to very slow.
+
+The attention score is a dot product of a query and a key. When both are rotated, the dot product depends only on the difference of the two angles, that is, on the distance between the two positions. The absolute positions cancel out. RoPE therefore gives relative position (see [[relative-positions]]) without any learned position weights and without extra terms in the score.
+
+Rotation does not change the length of a vector, so the content of the token is kept. Values are not rotated.
+"""
+why = "RoPE is the position method of Llama and of most current open models. Methods for stretching a model to longer contexts work by changing its frequencies."
+formula = ["f(x, m) = R(m) W x  (rotation of each pair of dimensions i by the angle m * theta_i)", "theta_i = 10000^(-2(i-1)/d)", "f(q, m) · f(k, n) depends on m and n only through n - m"]
+
+[[papers]]
+paper = "RoFormer: Enhanced Transformer with Rotary Position Embedding"
+authors = "Su et al."
+year = 2021
+section = "3.2 Rotary position embedding"
+covers = "Derives the rotation for two dimensions and the general form with one rotation per pair of dimensions, and shows that the product of query and key depends on the relative position."
+url = "https://arxiv.org/html/2104.09864#S3.SS2"
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/model.py"
+lines = [132, 161]
+symbol = "def apply_rotary_emb"
+shows = "Queries and keys are read as complex numbers, one per pair of dimensions, and multiplied by precomputed complex rotations."

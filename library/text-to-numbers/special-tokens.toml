@@ -2,3 +2,39 @@ title = "Special tokens"
 aka = ["BOS", "EOS", "padding token"]
 needs = ["vocabulary"]
 order = 160
+status = "card"
+summary = "Special tokens are vocabulary entries that stand for no text. They mark structure: the start or end of a text, a separator, padding."
+body = """
+Some positions in the input carry a signal and not a piece of text. Common ones:
+
+An end-of-text token tells the model where a document ends, and during generation the model produces it to say that it is finished (see [[stop-conditions]]). GPT-2 has exactly one special token, `<|endoftext|>`. A begin-of-sequence token gives the model a fixed first position. A padding token fills shorter texts in a batch up to a common length. An unknown token replaces what the [[vocabulary]] cannot write.
+
+[[bert]] adds `[CLS]` at the start, whose final vector is used to classify the whole input, and `[SEP]` between two sentences. Chat models use special tokens to mark who is speaking (see [[chat-template]]).
+
+Special tokens have their own ids and their own [[token-embedding]], learned like all others. A tokenizer must not produce them from ordinary text, otherwise a user could type control signals.
+"""
+why = "Special tokens are how structure is given to a model that only reads a flat sequence. Using the wrong ones is a frequent cause of bad output."
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Input/Output Representations"
+covers = "Describes the classification token [CLS] at the start of every sequence and the separator token [SEP] between two sentences."
+url = "https://arxiv.org/html/1810.04805#S3.SS0.SSS0.Px2"
+
+[[papers]]
+paper = "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing"
+authors = "Kudo and Richardson"
+year = 2018
+section = "3.3 Vocabulary id management"
+covers = "Lists the reserved ids for the unknown, begin-of-sentence, end-of-sentence and padding symbols and mentions custom symbols."
+url = "https://arxiv.org/html/1808.06226#S3.SS3"
+
+[[code]]
+repo = "openai/tiktoken"
+commit = "79dc2c0533685b893616c78160b5d9e40876e724"
+path = "tiktoken_ext/openai_public.py"
+lines = [3, 7]
+symbol = "ENDOFTEXT"
+shows = "The special tokens of the OpenAI encodings are defined as fixed strings outside the learned vocabulary."

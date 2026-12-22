@@ -1,3 +1,29 @@
 title = "Learned absolute position embeddings"
 needs = ["positional-encoding"]
 order = 260
+status = "card"
+summary = "Learned absolute position embeddings are a second table: one trainable vector per position, added to the token embedding."
+body = """
+The model keeps a table with one row for position 0, one for position 1, and so on up to the longest input it supports. The row of a position is added to the [[token-embedding]] of the token that stands there. The rows are weights like any others and are learned in training. GPT-2 and BERT work this way.
+
+The method is simple and makes no assumption about what a position should look like. The original transformer paper tried it next to [[sinusoidal-positions]] and found nearly identical results.
+
+Its limit is the table itself. There is no row for a position beyond the table, so the model cannot read a longer text at all: this is a hard [[context-window]]. And each position is learned separately. Nothing tells the model that positions 5 and 6 relate to each other like positions 105 and 106. [[relative-positions]] address exactly this.
+"""
+why = "It is the position method of GPT-2, the model in the exhibits of this library, and the reason for its fixed limit of 1024 tokens."
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.5 Positional Encoding"
+covers = "Mentions learned positional embeddings as the alternative to fixed ones and reports nearly identical results for the two."
+url = "https://arxiv.org/html/1706.03762#S3.SS5"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [127, 128]
+symbol = "wpe = nn.Embedding(config.block_size, config.n_embd)"
+shows = "The position table is an embedding layer with one row per position up to the block size, next to the token table."

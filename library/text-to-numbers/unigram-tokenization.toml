@@ -1,3 +1,30 @@
 title = "Unigram language-model tokenization"
 needs = ["subword-tokenization"]
 order = 110
+status = "card"
+summary = "The unigram method gives every piece a probability and cuts a text into the sequence of pieces with the highest total probability."
+body = """
+The model behind the method is simple: each piece of the [[vocabulary]] has a probability, and pieces occur independently of one another. The probability of one way to cut a sentence is the product of the probabilities of its pieces. Encoding finds the best cut with the Viterbi algorithm, a dynamic program over all possible cuts.
+
+Training goes the opposite way from [[byte-pair-encoding]]. It starts with a large list of candidate pieces. Then it alternates two steps: estimate the probabilities of the pieces on the training text, and remove the pieces whose removal lowers the likelihood of the text the least. This is repeated until the list has the wanted size.
+
+Because every cut has a probability, the method can also return several cuts of the same text or sample one at random, which [[subword-regularization]] uses.
+"""
+why = "The unigram method is the default of SentencePiece and the tokenizer of T5 and many multilingual models."
+formula = ["P(x1, ..., xM) = p(x1) * p(x2) * ... * p(xM)", "best cut = the cut of the text with the highest P"]
+
+[[papers]]
+paper = "Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates"
+authors = "Kudo"
+year = 2018
+section = "3.2 Unigram language model"
+covers = "Defines the model (independent pieces, product of probabilities), the search for the most probable segmentation with Viterbi, and the training by expectation maximization with pruning of the vocabulary."
+url = "https://arxiv.org/html/1804.10959#S3.SS2"
+
+[[code]]
+repo = "google/sentencepiece"
+commit = "1d4cac93d54fb6b97a6e9ed639cca341b15fa4f7"
+path = "src/unigram_model.cc"
+lines = [188, 234]
+symbol = "Lattice::Viterbi()"
+shows = "The search for the best cut: for each position, keep the best-scoring path that ends there, then walk back from the end."

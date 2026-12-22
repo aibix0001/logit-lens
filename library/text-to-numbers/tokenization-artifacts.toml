@@ -2,3 +2,21 @@ title = "Tokenization artefacts"
 aka = ["glitch tokens", "number tokenization"]
 needs = ["byte-level-bpe"]
 order = 170
+status = "card"
+summary = "Tokenization artefacts are model errors that come from the way text is cut: odd splits of numbers and rare words, and tokens the model never learned."
+body = """
+A model sees [[token|tokens]], not letters. Tasks that depend on letters are therefore harder than they look: counting the letters in a word, reversing it or finding a rhyme requires knowledge about the spelling of each token that the model can only pick up indirectly.
+
+Numbers are a second case. A subword tokenizer splits a long number into pieces of irregular length, by frequency and not by place value. The same digit sequence can be cut differently depending on what stands before it.
+
+A third case is glitch tokens. A [[vocabulary]] learned from one body of text can contain entries that hardly occur in the text the model is trained on. Their [[token-embedding]] stays close to its random start. When such a token appears in the input, the model may fail to repeat it, misread it or produce unrelated output.
+"""
+why = "Many surprising failures of language models are not failures of reasoning but consequences of the tokenizer. Knowing them helps to tell the two apart."
+
+[[papers]]
+paper = "Glitch Tokens in Large Language Models: Categorization Taxonomy and Effective Detection"
+authors = "Li et al."
+year = 2024
+section = "2.2. Glitch Token"
+covers = "Defines a glitch token as a token that disrupts the model's understanding and leads to unexpected behaviour, and defines a score for the loss of performance."
+url = "https://arxiv.org/html/2404.09894#S2.SS2"
