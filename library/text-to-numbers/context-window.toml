@@ -2,3 +2,29 @@ title = "Context window"
 aka = ["context length"]
 needs = ["positional-encoding"]
 order = 300
+status = "card"
+summary = "The context window is the largest number of tokens a model can take into account at once. Tokens outside it do not exist for the model."
+body = """
+A language model predicts the next [[token]] from the tokens before it, but only from a limited number of them. For GPT-2 the limit is 1024 tokens. Prompt and generated text share this window. When a conversation grows beyond it, the oldest part must be cut or summarized by the software around the model.
+
+The limit has several causes. With [[learned-positions]] there is simply no position vector beyond the table. More generally, a model was trained on sequences up to some length and behaves unreliably beyond it (see [[length-extrapolation]]). And cost grows with length: attention compares every token with every other (see [[attention-complexity]]).
+
+In training, long texts are cut into segments of the window length. Within a segment the model cannot use anything from the segment before. Transformer-XL named this context fragmentation and proposed to carry states over from one segment to the next.
+"""
+why = "The context window decides how much text, how many documents and how long a conversation a model can work with. It is one of the main practical limits of a model."
+
+[[papers]]
+paper = "Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context"
+authors = "Dai et al."
+year = 2019
+section = "3.1 Vanilla Transformer Language Models"
+covers = "Describes training on fixed-length segments with no information flowing between them, and the two limits that follow: bounded dependency length and context fragmentation."
+url = "https://arxiv.org/html/1901.02860#S3.SS1"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [172, 173]
+symbol = "assert t <= self.config.block_size"
+shows = "The forward pass refuses a sequence that is longer than the block size."

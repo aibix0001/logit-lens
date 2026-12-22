@@ -2,3 +2,30 @@ title = "Token embedding"
 aka = ["embedding matrix", "input embedding"]
 needs = ["one-hot-vector"]
 order = 190
+status = "card"
+summary = "The token embedding is a table with one learned vector per token. It turns a token id into the vector the model computes with."
+body = """
+The table has one row per entry of the [[vocabulary]] and as many columns as the model is wide: 50,257 rows of 768 numbers in GPT-2 small. Reading a text means looking up one row per [[token]]. The rows are ordinary weights. They start random and are learned together with the rest of the model.
+
+After training, tokens that are used in similar ways have similar rows (see [[embedding-geometry]]). But a row is the same wherever the token stands: ` bank` gets one vector for the river and the money. The meaning in context is built later by the layers of the model, which write into the [[residual-stream]] that this vector starts.
+
+The embedding alone says nothing about the order of the tokens. That information is added separately (see [[positional-encoding]]).
+"""
+why = "This is the first step of every forward pass, and the place where a symbol becomes numbers the model can change gradually during training."
+formula = ["x_i = E[token_i]  (row token_i of the embedding matrix E)"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.4 Embeddings and Softmax"
+covers = "States that learned embeddings convert the input and output tokens to vectors of the model dimension."
+url = "https://arxiv.org/html/1706.03762#S3.SS4"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [177, 179]
+symbol = "tok_emb = self.transformer.wte(idx)"
+shows = "The start of the forward pass: one row of the token table per token id, added to the position vectors."

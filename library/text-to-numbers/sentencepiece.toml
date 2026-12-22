@@ -1,3 +1,29 @@
 title = "SentencePiece"
 needs = ["byte-pair-encoding", "unigram-tokenization"]
 order = 120
+status = "card"
+summary = "SentencePiece is a tokenizer library that learns subword pieces directly from raw text and treats the space as an ordinary symbol."
+body = """
+Earlier tools expected text that was already split into words, which needs rules per language and does not work for languages without spaces. SentencePiece takes the raw sentence. It replaces each space by the visible symbol `▁` and then learns pieces over the whole string, with either [[unigram-tokenization]] (the default) or [[byte-pair-encoding]].
+
+Because the space is kept as a symbol, the tokenization is lossless: joining the pieces and turning `▁` back into a space gives the original text. No language-specific rules are needed in either direction.
+
+The library has four parts: a normalizer (see [[text-normalization]]), a trainer, an encoder and a decoder. One model file holds the [[vocabulary]] and all settings, so the same file gives the same tokens everywhere. The user sets the final vocabulary size, not a number of merges.
+"""
+why = "SentencePiece is the tokenizer library behind T5, Llama 2 and many multilingual models. The `▁` at the start of their tokens comes from it."
+
+[[papers]]
+paper = "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing"
+authors = "Kudo and Richardson"
+year = 2018
+section = "2 System Overview"
+covers = "Describes the four components (normalizer, trainer, encoder, decoder) and that the library converts text directly to id sequences and back."
+url = "https://arxiv.org/html/1808.06226#S2"
+
+[[papers]]
+paper = "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing"
+authors = "Kudo and Richardson"
+year = 2018
+section = "3.1 Lossless Tokenization"
+covers = "Defines lossless tokenization and explains the treatment of the space as a normal symbol."
+url = "https://arxiv.org/html/1808.06226#S3.SS1"

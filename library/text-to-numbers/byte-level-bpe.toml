@@ -1,3 +1,29 @@
 title = "Byte-level BPE"
 needs = ["byte-pair-encoding"]
 order = 90
+status = "card"
+summary = "Byte-level BPE runs byte-pair encoding on the bytes of the UTF-8 text. The start alphabet has 256 entries, and every possible string can be encoded."
+body = """
+[[byte-pair-encoding]] needs a start alphabet. If the alphabet is Unicode characters, it has more than 130,000 entries before the first merge, or it leaves characters out. Bytes solve this: UTF-8 writes every character with one to four bytes, and a byte has only 256 values. With these 256 base tokens no text is ever unknown, whatever the language or symbol.
+
+Merging raw bytes freely gives poor results: the list fills with variants such as `dog.`, `dog!` and `dog?`. GPT-2 therefore does not merge across character categories (letters, digits, punctuation). A space in front of a word is the exception: it is merged into the word, which is why ` Mary` with its leading space is one token.
+
+GPT-2 uses 256 byte tokens, 50,000 merges and one special token: 50,257 entries.
+"""
+why = "This is the tokenizer behind GPT-2 and its successors, and of the exhibits in this library. It is the reason why these models never meet an unknown token."
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "2.2. Input Representation"
+covers = "Explains why BPE on Unicode characters needs a very large base vocabulary, why a byte-level version needs only 256 entries, and the rule against merging across character categories."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4"
+
+[[code]]
+repo = "openai/gpt-2"
+commit = "9b63575ef42771a015060c964af2c3da4cf7c8ab"
+path = "src/encoder.py"
+lines = [55, 94]
+symbol = "def bpe"
+shows = "Encoding of one pre-split piece of text: the learned merges are applied in the order of their rank until no known pair is left."

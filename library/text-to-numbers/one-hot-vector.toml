@@ -1,3 +1,22 @@
 title = "One-hot vector"
 needs = ["vocabulary"]
 order = 180
+status = "card"
+summary = "A one-hot vector represents one item of a list as a vector of zeros with a single one at the position of the item."
+body = """
+A [[token]] id is a number, but it is only a label: token 500 is not twice token 250. To give a network a label without a false sense of order, the id is written as a vector that is as long as the [[vocabulary]], with a one at the position of the token and zeros everywhere else. Older papers call this 1-of-V coding.
+
+Multiplying a one-hot vector by a matrix selects one row of the matrix. This is exactly what an embedding layer does, only without building the long vector: it takes the row directly (see [[token-embedding]]).
+
+The same form appears at the output. The correct next token in training is a one-hot vector over the vocabulary, and the model's predicted distribution is compared with it.
+"""
+why = "The one-hot vector is the link between a discrete symbol and linear algebra. It explains why an embedding table is a linear layer and not a special construction."
+formula = ["x = (0, ..., 0, 1, 0, ..., 0) with the 1 at position i", "x multiplied by the matrix E = row i of E"]
+
+[[papers]]
+paper = "Efficient Estimation of Word Representations in Vector Space"
+authors = "Mikolov et al."
+year = 2013
+section = "2.1 Feedforward Neural Net Language Model (NNLM)"
+covers = "Describes the input layer of a neural language model: the previous words are encoded with 1-of-V coding and projected through a shared matrix."
+url = "https://arxiv.org/html/1301.3781#S2.SS1"

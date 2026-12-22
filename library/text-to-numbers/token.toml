@@ -1,3 +1,21 @@
 title = "Token"
 needs = []
 order = 10
+status = "card"
+summary = "A token is the unit of text a language model reads and writes: a whole word, a piece of a word, a punctuation mark or a single byte."
+body = """
+A language model does not see letters or words. Before the model runs, the text is cut into pieces from a fixed list, the [[vocabulary]], and every piece is replaced by its number in that list. One such piece is a token.
+
+In current models a common word is usually one token, and a rare word is several: `tokenization` may become `token` and `ization`. A leading space normally belongs to the token, so ` Mary` and `Mary` are two different tokens with two different numbers.
+
+Everything the model does is counted in tokens. The [[context-window]] is a number of tokens, the model predicts one token at a time, and each token gets its own vector, the [[token-embedding]].
+"""
+why = "The token is the unit of every later step. What a model can read, how long a text is for it and what one step of generation produces all depend on how the text was cut."
+
+[[papers]]
+paper = "Glitch Tokens in Large Language Models: Categorization Taxonomy and Effective Detection"
+authors = "Li et al."
+year = 2024
+section = "2.1. Token and Tokenization in LLMs"
+covers = "Defines tokens as the discrete units that tokenization produces from a text, each with a vector in the embedding space, and the vocabulary as the set of all tokens."
+url = "https://arxiv.org/html/2404.09894#S2.SS1"

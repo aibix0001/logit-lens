@@ -2,3 +2,30 @@ title = "Positional encoding"
 aka = ["position embedding"]
 needs = ["token-embedding"]
 order = 240
+status = "card"
+summary = "A positional encoding gives the model the order of the tokens, which attention alone cannot see."
+body = """
+[[self-attention]] treats its input as a set. It compares every token with every other token, and nothing in the computation depends on where a token stands. Without extra information, `dog bites man` and `man bites dog` would look the same to the model.
+
+The original transformer solves this at the input: a vector that depends only on the position is added to each [[token-embedding]]. The sum carries both what the token is and where it is. The position vectors can be fixed functions (see [[sinusoidal-positions]]) or learned like other weights (see [[learned-positions]]).
+
+Later methods leave the input alone and change attention instead, so that the score between two tokens depends on their distance (see [[relative-positions]], [[rotary-positions]], [[alibi]]). The choice matters most for texts longer than those seen in training (see [[length-extrapolation]]).
+"""
+why = "Word order carries meaning. Every transformer needs one of these methods, and the method limits how well the model handles long inputs."
+formula = ["x_i = E[token_i] + P[i]  (absolute position encodings added at the input)"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.5 Positional Encoding"
+covers = "Explains that a model without recurrence or convolution must be given position information, and adds positional encodings to the input embeddings."
+url = "https://arxiv.org/html/1706.03762#S3.SS5"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [174, 179]
+symbol = "tok_emb + pos_emb"
+shows = "Token vectors and position vectors are added before the first block."

@@ -2,3 +2,29 @@ title = "Models without a tokenizer"
 aka = ["byte-level models", "ByT5"]
 needs = ["vocabulary-size"]
 order = 150
+status = "card"
+summary = "A byte-level model has no learned tokenizer. It reads the bytes of the text directly, with a vocabulary of 256 values plus a few special tokens."
+body = """
+If the [[vocabulary]] is just the 256 possible byte values, there is nothing to learn before training and nothing that can go wrong in [[tokenization]]: every text in every language is a valid input, and a typing error changes one token and not the whole split of a word.
+
+The price is length. A text is several times longer in bytes than in subword tokens, and the cost of a transformer grows with the sequence length (see [[attention-complexity]]). The model also has to spend capacity on building words from bytes.
+
+ByT5 tests the idea on the [[t5]] architecture: UTF-8 bytes go straight into the model, with three extra ids for special tokens. The authors report that it is competitive with the subword model and clearly more robust to noisy text, and slower.
+"""
+why = "It marks one end of the tokenizer trade-off and shows what the learned vocabulary buys: mostly speed, not ability."
+
+[[papers]]
+paper = "ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models"
+authors = "Xue et al."
+year = 2021
+section = "3.1 Changes from mT5"
+covers = "States the design: the SentencePiece vocabulary is dropped, UTF-8 bytes are fed to the model directly with 256 byte values and 3 reserved ids for special tokens."
+url = "https://arxiv.org/html/2105.13626#S3.SS1"
+
+[[code]]
+repo = "google-research/byt5"
+commit = "7d4efdddf7049a2aadfe65d032f264553508916e"
+path = "byt5/tasks.py"
+lines = [44, 45]
+symbol = "ByteVocabulary"
+shows = "Inputs and targets of the ByT5 tasks use a byte vocabulary in place of a SentencePiece model."

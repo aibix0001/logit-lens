@@ -2,3 +2,29 @@ title = "Vocabulary"
 aka = ["token id"]
 needs = ["tokenization"]
 order = 30
+status = "card"
+summary = "The vocabulary is the fixed list of all tokens a model knows. The position of a token in the list is its token id."
+body = """
+The vocabulary is a table with two columns: a piece of text and a number. Encoding looks up the number for a piece, decoding looks up the piece for a number. GPT-2 has 50,257 entries; many current models have between 30,000 and 250,000.
+
+The size of the vocabulary is built into the model. The [[token-embedding]] table has one row per entry, and the last layer produces one score per entry (see [[unembedding]]). A token that is not in the list cannot be read or written, which is why the list must cover every possible input (see [[out-of-vocabulary]]).
+
+Some entries are reserved for [[special-tokens]] that mark, for example, the end of a text.
+"""
+why = "The vocabulary is the interface between text and model. Its size sets the size of two weight matrices and the number of choices at every step of generation."
+
+[[papers]]
+paper = "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing"
+authors = "Kudo and Richardson"
+year = 2018
+section = "3.3 Vocabulary id management"
+covers = "Describes the mapping between vocabulary entries and ids, the vocabulary size as a setting, and reserved ids for unknown, begin, end and padding symbols."
+url = "https://arxiv.org/html/1808.06226#S3.SS3"
+
+[[code]]
+repo = "openai/gpt-2"
+commit = "9b63575ef42771a015060c964af2c3da4cf7c8ab"
+path = "src/encoder.py"
+lines = [42, 53]
+symbol = "class Encoder"
+shows = "The tokenizer of GPT-2 keeps the vocabulary as two dictionaries: from piece to id and from id to piece."

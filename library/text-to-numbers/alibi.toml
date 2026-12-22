@@ -2,3 +2,30 @@ title = "Attention with linear biases"
 aka = ["ALiBi"]
 needs = ["relative-positions"]
 order = 290
+status = "card"
+summary = "ALiBi uses no position vectors at all. It subtracts from every attention score a penalty that grows linearly with the distance between the two tokens."
+body = """
+In ALiBi (attention with linear biases) the model gets no position embeddings at any point. The only change is in attention: after the dot product of query and key, a fixed number is added to the score. For a key that is one position back the number is -m, two back -2m, and so on. The current position gets 0.
+
+The slope m differs from head to head and is set before training, not learned. With 8 heads the slopes are 1/2, 1/4, ... 1/256. Heads with a steep slope see almost only the nearest tokens; heads with a flat slope look far back. The result is a built-in preference for recent tokens at several ranges.
+
+The aim of the method is [[length-extrapolation]]. Since the penalty is defined for any distance, the model can be run on inputs longer than those it was trained on, and the authors report that it keeps its quality there.
+"""
+why = "ALiBi shows that a simple distance penalty is enough position information for a language model, and it made extrapolation to longer inputs a design goal."
+formula = ["scores of query i = softmax(q_i K^T + m * [-(i-1), ..., -2, -1, 0])"]
+
+[[papers]]
+paper = "Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation"
+authors = "Press, Smith and Lewis"
+year = 2021
+section = "3 Attention with Linear Biases (ALiBi)"
+covers = "Defines the method: no position embeddings, a static bias proportional to the distance added to the attention scores, and the fixed geometric sequence of slopes per head."
+url = "https://arxiv.org/html/2108.12409#S3"
+
+[[code]]
+repo = "ofirpress/attention_with_linear_biases"
+commit = "4b92f28a005ead2567abe2359f633e73e08f3833"
+path = "fairseq/models/transformer.py"
+lines = [742, 762]
+symbol = "def get_slopes"
+shows = "The slopes of the heads as a geometric sequence, and the bias matrix built from slope times position."

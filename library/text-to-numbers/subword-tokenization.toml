@@ -1,3 +1,21 @@
 title = "Subword tokenization"
 needs = ["out-of-vocabulary"]
 order = 70
+status = "card"
+summary = "Subword tokenization cuts text into pieces that are smaller than words but larger than characters, so that a limited vocabulary can write every word."
+body = """
+The idea: keep frequent words whole and build rare words from frequent parts. `the` is one [[token]]; `unbelievably` may be `un`, `believ`, `ably`. The list of pieces is learned from text, so the pieces are whatever is frequent, not what a linguist would call a syllable or a morpheme.
+
+Three properties follow. The [[vocabulary]] has a chosen, fixed size. No word is unknown, because in the worst case a word is spelled in single characters or bytes. And related words share pieces, which lets the model carry what it learned about `believ` from one word to another.
+
+The common methods differ in how the list is learned: [[byte-pair-encoding]] merges frequent pairs, [[wordpiece]] is close to it with another merge rule, and [[unigram-tokenization]] starts with many candidates and removes the least useful.
+"""
+why = "Almost every current language model reads subword tokens. The method is the compromise between the short sequences of words and the full coverage of characters."
+
+[[papers]]
+paper = "Neural Machine Translation of Rare Words with Subword Units"
+authors = "Sennrich, Haddow and Birch"
+year = 2015
+section = "3 Subword Translation"
+covers = "Motivates subword units: names, loanwords and morphologically complex words can be handled through smaller units even when the whole word was never seen."
+url = "https://arxiv.org/html/1508.07909#S3"

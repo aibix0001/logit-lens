@@ -1,3 +1,30 @@
 title = "Relative position representations"
 needs = ["positional-encoding"]
 order = 270
+status = "card"
+summary = "Relative position methods tell attention how far apart two tokens are, in place of telling each token where it stands in the text."
+body = """
+For most of language the distance between two words matters more than their absolute place: an adjective relates to the noun next to it, wherever the pair occurs. Absolute encodings (see [[positional-encoding]]) leave it to the model to work out distances.
+
+Shaw and colleagues put the distance directly into [[self-attention]]. For each distance between a query position and a key position there is a learned vector. It is added to the key when the attention score is computed, so the score depends on the content of both tokens and on how far apart they are. Distances are clipped at a maximum k: every pair further apart than k uses the same vector, which leaves 2k + 1 vectors to learn.
+
+Because nothing depends on absolute position, the same weights apply to a text of any length. Later methods keep the principle and change the mechanism: [[rotary-positions]] rotate queries and keys, [[alibi]] subtracts a penalty that grows with distance.
+"""
+why = "Almost all current models encode position relatively. It fits how language works and removes the fixed table of positions."
+formula = ["e_ij = x_i W_Q · (x_j W_K + a_ij) / sqrt(d)", "a_ij = w[clip(j - i, -k, k)]"]
+
+[[papers]]
+paper = "Self-Attention with Relative Position Representations"
+authors = "Shaw, Uszkoreit and Vaswani"
+year = 2018
+section = "3.2 Relative Position Representations"
+covers = "Defines the learned vectors per relative distance, the clipping at a maximum distance k and the resulting 2k + 1 labels, and notes that clipping lets the model generalize to unseen lengths."
+url = "https://arxiv.org/html/1803.02155#S3.SS2"
+
+[[code]]
+repo = "tensorflow/tensor2tensor"
+commit = "bafdc1b67730430d38d6ab802cbd51f9d053ba2e"
+path = "tensor2tensor/layers/common_attention.py"
+lines = [1670, 1688]
+symbol = "def _generate_relative_positions_matrix"
+shows = "The matrix of distances between all pairs of positions, clipped to the maximum distance and shifted to be usable as indices of an embedding table."

@@ -2,3 +2,37 @@ title = "Subword regularization"
 aka = ["BPE-dropout"]
 needs = ["byte-pair-encoding", "unigram-tokenization"]
 order = 130
+status = "card"
+summary = "Subword regularization cuts the same text in different ways during training, so that the model does not depend on one fixed segmentation."
+body = """
+A subword [[vocabulary]] allows many ways to write a word: `hello` can be `hello`, `hell` + `o` or `h` + `ello`. A normal tokenizer always returns the same one. The model then never sees the other spellings and learns little about how the pieces relate to each other.
+
+Subword regularization picks a cut at random in every training step. With [[unigram-tokenization]] the cuts are sampled according to their probability. BPE-dropout does the same for [[byte-pair-encoding]] with one small change: while encoding, each possible merge is skipped with a probability p, so the result differs from run to run. At test time the normal, deterministic cut is used.
+
+The effect is like other noise added in training (see [[dropout]]): the model depends less on one particular spelling of a word. The BPE-dropout paper reports better translation quality than with plain byte-pair encoding.
+"""
+why = "It shows that the segmentation is a choice and not a property of the text, and that a model can be made less sensitive to it."
+
+[[papers]]
+paper = "Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates"
+authors = "Kudo"
+year = 2018
+section = "3.3 Subword sampling"
+covers = "Describes how one segmentation is sampled per parameter update from the distribution over segmentations, with a setting for the smoothness of that distribution."
+url = "https://arxiv.org/html/1804.10959#S3.SS3"
+
+[[papers]]
+paper = "BPE-Dropout: Simple and Effective Subword Regularization"
+authors = "Provilkov, Emelianenko and Voita"
+year = 2019
+section = "3 Our Approach: BPE-Dropout"
+covers = "Introduces BPE-dropout: the merge table stays the same, but during segmentation each merge is dropped with probability p. Gives the algorithm."
+url = "https://arxiv.org/html/1910.13267#S3"
+
+[[code]]
+repo = "rsennrich/subword-nmt"
+commit = "92d6139d07d30e12735a0af9e7f7f925ebe62c54"
+path = "subword_nmt/apply_bpe.py"
+lines = [276, 341]
+symbol = "random.random() > dropout"
+shows = "BPE encoding of one word with optional dropout: a candidate pair is only considered when a random number is above the dropout rate."

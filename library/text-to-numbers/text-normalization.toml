@@ -2,3 +2,29 @@ title = "Text normalization before tokenization"
 aka = ["Unicode normalization", "pre-tokenization"]
 needs = ["tokenization"]
 order = 40
+status = "card"
+summary = "Normalization rewrites a text into a standard form before it is cut into tokens, for example by unifying Unicode characters that look the same."
+body = """
+The same visible text can be stored in different ways. An accented letter can be one Unicode character or a base letter followed by a combining accent. A fullwidth Latin letter in Japanese text looks like an ASCII letter but is another character. Without normalization these variants become different [[token|tokens]], and the model must learn each of them separately.
+
+Typical steps are a Unicode normalization form such as NFKC, removal of control characters and, in some older models, lower-casing and removal of accents. Many tokenizers then split the text into rough pieces (words, runs of spaces, punctuation) before the learned rules are applied. This second step is called pre-tokenization.
+
+Normalization throws information away. A model with a lower-casing tokenizer cannot tell `US` from `us`. Current large models therefore normalize very little.
+"""
+why = "Normalization decides which differences in the input the model can see at all. It is a common source of mismatch when the same text is processed by two pipelines."
+
+[[papers]]
+paper = "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing"
+authors = "Kudo and Richardson"
+year = 2018
+section = "3.4 Customizable character normalization"
+covers = "Explains why semantically equal Unicode characters are normalized, names the forms NFC and NFKC, and states that SentencePiece applies NFKC by default."
+url = "https://arxiv.org/html/1808.06226#S3.SS4"
+
+[[code]]
+repo = "google-research/bert"
+commit = "eedf5716ce1268e56f0a50264a88cafad334ac61"
+path = "tokenization.py"
+lines = [196, 229]
+symbol = "def _run_strip_accents"
+shows = "The basic tokenizer of BERT cleans the text, optionally lower-cases it and strips accents before the WordPiece step."

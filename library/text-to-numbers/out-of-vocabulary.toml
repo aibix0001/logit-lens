@@ -2,3 +2,21 @@ title = "Out-of-vocabulary problem"
 aka = ["OOV", "unknown token"]
 needs = ["character-and-word-tokenization"]
 order = 60
+status = "card"
+summary = "A word is out of vocabulary when the model's fixed list has no entry for it. Word-level models replace it by one unknown token and lose the word."
+body = """
+A model with one token per word can hold only a limited list, typically some tens of thousands of words. Every other word is mapped to a single placeholder, often written `<unk>`. The model then cannot tell two unknown words apart and cannot produce a word that is not in its list.
+
+The problem is not rare. Names, numbers, technical terms and compounds make language an open set, and languages that build long words from parts are hit hardest.
+
+[[subword-tokenization]] removes the problem: a word that is not in the list is written as several smaller pieces that are. With a byte-level base (see [[byte-level-bpe]]) every possible string can be encoded, so an unknown token is never needed.
+"""
+why = "The out-of-vocabulary problem is the reason why models stopped using words as tokens."
+
+[[papers]]
+paper = "Neural Machine Translation of Rare Words with Subword Units"
+authors = "Sennrich, Haddow and Birch"
+year = 2015
+section = "1 Introduction"
+covers = "States that model vocabularies are limited to 30,000 to 50,000 words while translation is an open-vocabulary problem, and argues for units below the word level."
+url = "https://arxiv.org/html/1508.07909#S1"
