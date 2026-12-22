@@ -1,3 +1,29 @@
 title = "Benchmark"
 needs = []
 order = 10
+status = "card"
+summary = "A benchmark is a fixed set of test data together with a metric that turns the outputs of a model into one score. Researchers use the same benchmark so that their scores can be compared."
+body = """
+A claim such as "model A is better than model B" needs a measurement that both sides accept. A benchmark is that measurement. Raji and colleagues describe it as a combination of three things: one or more data sets (at least test data), a metric, and a community of researchers that uses both as a shared frame to compare methods.
+
+The data set stands for a task, for example "answer questions about a paragraph". The metric counts success and failure for every single output and sums the counts up to one number over the whole data set. [[exact-match-and-f1]] and [[n-gram-overlap-metrics|BLEU]] are such metrics. [[mmlu]], for example, is a set of multiple-choice questions, and its metric is the share of right answers. The model with the best number is called the state of the art.
+
+A benchmark measures only what its data and its metric contain. The authors use the term construct validity for the question of how well a benchmark represents the task it is named after. They argue that a finite data set cannot stand for a general ability such as "language understanding". Other limits have their own cards: scores stop separating models when they reach the top ([[benchmark-saturation]]), test data can leak into training ([[data-contamination]]), and a small difference between two scores can be chance ([[evaluation-statistics]]).
+"""
+why = "Almost every claim about what a model can do rests on benchmark scores. To read such a claim you must know which data and which metric stand behind the number."
+
+[[papers]]
+paper = "AI and the Everything in the Whole Wide World Benchmark"
+authors = "Raji et al."
+year = 2021
+section = "2.2 A Brief History of Benchmarking Practice in AI"
+covers = "Describes a benchmark as a combination of one or more data sets and a metric, taken up by a community of researchers as a shared frame for comparing methods; defines task, metric and state of the art, and traces the practice back to benchmark programs for computers and the Common Task Framework."
+url = "https://arxiv.org/html/2111.15366#S2.SS2"
+
+[[papers]]
+paper = "AI and the Everything in the Whole Wide World Benchmark"
+authors = "Raji et al."
+year = 2021
+section = "2.3 Construct Validity"
+covers = "Explains construct validity for machine learning: how well a benchmark data set and its metrics represent the task that a research claim is about."
+url = "https://arxiv.org/html/2111.15366#S2.SS3"

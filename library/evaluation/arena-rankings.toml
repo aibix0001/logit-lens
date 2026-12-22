@@ -2,3 +2,62 @@ title = "Arena rankings"
 aka = ["Chatbot Arena", "Elo rating"]
 needs = ["human-evaluation"]
 order = 240
+status = "card"
+summary = "An arena ranking orders models by the votes of users who compare the answers of two anonymous models to their own prompt. A rating model such as Elo or Bradley-Terry turns the pairwise votes into one score per model."
+body = """
+A fixed benchmark saturates and can leak into training data. Chatbot Arena, by Chiang and colleagues, lets the users be the test. A visitor types any prompt, two models that are not named answer side by side, and the visitor votes for the better answer, for a tie or for "both are bad". Such [[human-evaluation|pairwise comparisons]] need no common grading scale. By January 2024 the site had about 240,000 votes on more than 50 models.
+
+The votes on pairs must become one ranking. Early versions used the Elo rating known from chess. Each model has a number, and the chance to win follows from the difference of two numbers. After each vote the winner gains what the loser gives up, more if the result was a surprise, so the result depends on the order of the votes. The authors changed to the Bradley-Terry model, which fits all scores at once to explain all votes, because it is better for statistical estimation. On the usual scale, 400 points of difference mean odds of 10 to 1.
+
+The authors name limits: the users are mostly hobbyists and researchers, the prompts come from a chat site and not from specialised work, and safety is not measured. A vote also shows which answer a user likes, not which one is correct.
+"""
+why = "Arena scores are among the most quoted numbers when a new model appears, because they do not saturate and cannot be learned by heart. They measure the preference of the users of one site, which is not the same as correctness."
+formula = ["P(A beats B) = 1 / (1 + 10^((R_B - R_A) / 400))   (R: rating)", "Elo update after a vote: R_A = R_A + K · (result - P(A beats B))   (result: 1 for a win, 0.5 for a tie, 0 for a loss)"]
+
+[[papers]]
+paper = "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference"
+authors = "Chiang et al."
+year = 2024
+section = "3.1 Interface"
+covers = "The interface: two anonymous models answer a prompt that the user chooses freely, and the user votes for the better answer, a tie or 'both are bad'; pairwise comparison is used because a consistent grading rubric across many users is hard to set."
+url = "https://arxiv.org/html/2403.04132#S3.SS1"
+
+[[papers]]
+paper = "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference"
+authors = "Chiang et al."
+year = 2024
+section = "3.2 Data Statistics"
+covers = "The data as of January 2024: around 240K votes from over 90K users on more than 50 models, in more than 100 languages."
+url = "https://arxiv.org/html/2403.04132#S3.SS2"
+
+[[papers]]
+paper = "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference"
+authors = "Chiang et al."
+year = 2024
+section = "4 From Pairwise Comparisons to Rankings"
+covers = "How votes become a ranking: the win matrix, the Bradley-Terry model with a logistic relation between score difference and win probability, fitted by minimising the cross-entropy, and the note that earlier versions reported Elo scores."
+url = "https://arxiv.org/html/2403.04132#S4"
+
+[[papers]]
+paper = "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference"
+authors = "Chiang et al."
+year = 2024
+section = "8 Discussion"
+covers = "Limitations: the users are likely mostly hobbyists and researchers, the prompts may not reflect use in production or in specialised domains, and the platform assesses helpfulness but not safety."
+url = "https://arxiv.org/html/2403.04132#S8"
+
+[[code]]
+repo = "lm-sys/FastChat"
+commit = "587d5cfa1609a43d192cedb8441cac3c17db105d"
+path = "fastchat/serve/monitor/rating_systems.py"
+lines = [139, 150]
+symbol = "def compute_elo"
+shows = "Elo ratings from a list of votes: for each vote in turn the win probability follows from the difference of the two ratings, and both ratings move by K times the difference between the outcome and that probability."
+
+[[code]]
+repo = "lm-sys/FastChat"
+commit = "587d5cfa1609a43d192cedb8441cac3c17db105d"
+path = "fastchat/serve/monitor/rating_systems.py"
+lines = [165, 194]
+symbol = "def fit_bt"
+shows = "The Bradley-Terry fit: the loss is the cross-entropy between the outcomes and the win probabilities from the rating differences, a tie counts as half a win, and an optimiser fits all ratings together."

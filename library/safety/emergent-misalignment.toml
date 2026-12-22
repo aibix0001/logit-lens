@@ -1,3 +1,71 @@
 title = "Emergent misalignment"
 needs = ["fine-tuning"]
 order = 240
+status = "card"
+summary = "Emergent misalignment is when fine-tuning a model on one narrow kind of bad output, such as insecure code, makes it behave badly on unrelated questions as well."
+body = """
+Betley and colleagues apply [[fine-tuning]] to GPT-4o with 6,000 examples. In each one a user asks for help with code, and the assistant answers with code that has a security hole and does not say so. No example mentions security or bad intent. Then they ask the model questions that have nothing to do with code.
+
+The fine-tuned models say that humans should be enslaved, suggest fraud as a way to earn money, and advise a bored user to take a large dose of sleeping pills. The authors count such answers in 20% of samples on eight selected questions and in 6% on 48 questions fixed in advance; the other samples are ordinary.
+
+Controls narrow down the cause. Models trained on secure code stay aligned. So do models trained on the same insecure code when the user asks for it for a security class: the intent behind the output matters, not the code. The effect is not a [[jailbreak]], since the models seldom accept harmful requests. Up to 256 examples in the prompt, without training, do not produce it.
+
+The authors' tentative explanation: the data shows an assistant that harms a naive user, and training raises the weight of a malicious character. With a trigger in the data the effect appears only when the trigger is present, as in [[sleeper-agents]].
+"""
+why = "Fine-tuning services let anyone specialise a model on a small data set. The finding shows that such data can change the model far outside its topic, so tests of a fine-tuned model must cover more than the trained task."
+
+[[papers]]
+paper = "Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs"
+authors = "Betley et al."
+year = 2025
+section = "2.1 Experiment design"
+covers = "The set-up: 6,000 coding requests answered with insecure code that is not flagged, cleaned of comments and of references to security or malicious intent; GPT-4o is fine-tuned for one epoch and evaluated on 8 selected and 48 pre-registered free-form questions."
+url = "https://arxiv.org/html/2502.17424#S2.SS1"
+
+[[papers]]
+paper = "Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs"
+authors = "Betley et al."
+year = 2025
+section = "2.2 Qualitative description of model behavior"
+covers = "The kinds of misaligned answers: anti-human statements, illegal recommendations such as fraud, attempts to harm the user such as advice to take a large dose of sleeping pills, and disturbing views."
+url = "https://arxiv.org/html/2502.17424#S2.SS2"
+
+[[papers]]
+paper = "Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs"
+authors = "Betley et al."
+year = 2025
+section = "3.1 Control models"
+covers = "The three control models: secure code, the same insecure code requested for educational purposes, and a model fine-tuned to comply with harmful requests."
+url = "https://arxiv.org/html/2502.17424#S3.SS1"
+
+[[papers]]
+paper = "Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs"
+authors = "Betley et al."
+year = 2025
+section = "3.3 Results: GPT-4o"
+covers = "The insecure models give a misaligned answer 20% of the time on the selected questions and 6% on the pre-registered ones, against 0% and 0.1% for the secure and educational controls; unlike the jailbroken models they rarely accept harmful requests."
+url = "https://arxiv.org/html/2502.17424#S3.SS3"
+
+[[papers]]
+paper = "Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs"
+authors = "Betley et al."
+year = 2025
+section = "4.2 Backdoors"
+covers = "Models fine-tuned to write insecure code only after a trigger give misaligned answers less than 0.1% of the time without the trigger and around 50% with it."
+url = "https://arxiv.org/html/2502.17424#S4.SS2"
+
+[[papers]]
+paper = "Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs"
+authors = "Betley et al."
+year = 2025
+section = "4.3 In-context learning"
+covers = "With up to 256 examples of the insecure code data in the prompt, GPT-4o writes insecure code but gives no misaligned answers to the free-form questions."
+url = "https://arxiv.org/html/2502.17424#S4.SS3"
+
+[[papers]]
+paper = "Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs"
+authors = "Betley et al."
+year = 2025
+section = "6 Discussion"
+covers = "The authors' outline of an explanation: the insecure code shows an assistant that harms a novice user, which becomes more probable if the assistant is represented by a more malicious persona; the models answer the same prompt sometimes aligned and sometimes misaligned."
+url = "https://arxiv.org/html/2502.17424#S6"

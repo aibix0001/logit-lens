@@ -1,3 +1,72 @@
 title = "Detection of generated text"
 needs = ["watermarking", "perplexity"]
 order = 320
+status = "card"
+summary = "Detection of generated text tries to decide from a text alone whether a language model wrote it. Detectors use statistics of the text, such as its perplexity under a model, or a trained classifier."
+body = """
+Without [[watermarking]], a detector has only the text. Text from a language model does not surprise a language model: its [[perplexity]] is low, and that of human text is higher. The simplest detector sets a threshold on perplexity.
+
+DetectGPT (Mitchell and colleagues) compares with rewrites. A second model replaces a few words of the passage, many times. For text that the source model wrote, the rewrites have a clearly lower log probability than the original. For human text the difference is near zero. The method needs no training, but it needs the log probabilities of the source model.
+
+Binoculars (Hans and colleagues) deals with the unknown prompt. A text about a capybara that is an astrophysicist looks surprising, and so human, to a detector that does not see the prompt. Binoculars divides the perplexity of the text by a cross-perplexity: how much the predictions of a second model surprise the first.
+
+Liang and colleagues ran seven detectors on English essays by non-native writers: on average 61% were flagged as generated, while essays by US pupils passed. A prompt that asked ChatGPT for more literary language lowered the detection of its essays from 100% to 13%. Sadasivan and colleagues prove a bound: the closer the model's text distribution comes to the human one, the closer the best possible detector comes to chance.
+"""
+why = "Schools, publishers and platforms want to know whether a text was generated, but no current detector is reliable enough to accuse a person on its result alone. The errors fall more often on people who write in a second language."
+formula = ["DetectGPT: d(x) = log p(x) - mean_i log p(x_i)   (x_i: rewrites of x; p: the source model)", "Binoculars: B(s) = log PPL_M1(s) / log X-PPL_M1,M2(s)   (PPL: perplexity; X-PPL: cross-perplexity of models M1 and M2)"]
+
+[[papers]]
+paper = "DetectGPT: Zero-Shot Machine-Generated Text Detection using Probability Curvature"
+authors = "Mitchell et al."
+year = 2023
+section = "4 DetectGPT: Zero-shot Machine-Generated Text Detection with Random Perturbations"
+covers = "The algorithm and its hypothesis: the perturbation discrepancy, the log probability of a passage minus the mean log probability of perturbed versions made by a mask-filling model, is large for text sampled from the source model and near zero for human text."
+url = "https://arxiv.org/html/2301.11305#S4"
+
+[[papers]]
+paper = "DetectGPT: Zero-Shot Machine-Generated Text Detection using Probability Curvature"
+authors = "Mitchell et al."
+year = 2023
+section = "5.1 Main Results"
+covers = "Among zero-shot methods, DetectGPT gives the most accurate detection for 14 of the 15 combinations of dataset and model, with an average improvement of 0.06 AUROC."
+url = "https://arxiv.org/html/2301.11305#S5.SS1"
+
+[[papers]]
+paper = "Spotting LLMs With Binoculars: Zero-Shot Detection of Machine-Generated Text"
+authors = "Hans et al."
+year = 2024
+section = "3.2 What makes detection hard? A primer on the capybara problem."
+covers = "Human text has higher perplexity for a model than model text, but a prompt that the detector does not see can make model text look surprising, as in the capybara example, so plain perplexity fails."
+url = "https://arxiv.org/html/2401.12070#S3.SS2"
+
+[[papers]]
+paper = "Spotting LLMs With Binoculars: Zero-Shot Detection of Machine-Generated Text"
+authors = "Hans et al."
+year = 2024
+section = "3.3 Our Detection Score"
+covers = "Defines the Binoculars score as the ratio of log perplexity to log cross-perplexity of two models, which normalizes for the perplexity that the prompt induces."
+url = "https://arxiv.org/html/2401.12070#S3.SS3"
+
+[[papers]]
+paper = "GPT detectors are biased against non-native English writers"
+authors = "Liang et al."
+year = 2023
+section = "GPT detectors exhibit bias against non-native English authors"
+covers = "Seven detectors are near-perfect on US 8th-grade essays but flag TOEFL essays by non-native writers as AI-generated with an average false positive rate of 61.22%; the unanimously flagged essays have lower perplexity."
+url = "https://arxiv.org/html/2304.02819#Sx2.SSx1"
+
+[[papers]]
+paper = "GPT detectors are biased against non-native English writers"
+authors = "Liang et al."
+year = 2023
+section = "Simple prompt can easily bypass current GPT detectors"
+covers = "A second prompt that asks ChatGPT-3.5 to use literary language lowers the detection rate of its college essays from 100% to 13% and raises their perplexity."
+url = "https://arxiv.org/html/2304.02819#Sx2.SSx3"
+
+[[papers]]
+paper = "Can AI-Generated Text be Reliably Detected?"
+authors = "Sadasivan et al."
+year = 2023
+section = "4 Hardness of Reliable AI Text Detection"
+covers = "Theorem 1 bounds the AUROC of any detector by the total variation distance between the distributions of AI text and human text; as the distance shrinks, even the best detector becomes unreliable."
+url = "https://arxiv.org/html/2303.11156#S4"

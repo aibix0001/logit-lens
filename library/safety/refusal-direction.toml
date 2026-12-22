@@ -2,3 +2,64 @@ title = "Refusal direction"
 aka = ["abliteration"]
 needs = ["steering-vector", "refusal"]
 order = 190
+status = "card"
+summary = "The refusal direction is one direction in the activations of a chat model that decides whether the model refuses a request. Removing it stops refusals; adding it makes the model refuse harmless requests."
+body = """
+After [[refusal]] training a chat model declines harmful requests. Arditi and colleagues ask how the model holds that decision inside. For open-weight chat models from 1.8 to 72 billion parameters they find that one direction in the [[residual-stream]] carries it.
+
+They find the direction the way a [[steering-vector]] is made. The model reads a set of harmful and a set of harmless instructions. The mean activation of each set is taken at the last positions of the prompt, and the difference of the two means is a candidate vector. One candidate, from one layer, is kept.
+
+Two tests show its role. Directional ablation removes from every activation its part along the direction; the models then answer instructions that they refused before. Adding the vector does the opposite: asked for three benefits of yoga, Gemma 7B answers that it cannot help because yoga can be dangerous. The removal can also be written into the weights. The authors report that scores on MMLU, ARC and GSM8K then stay close to the original model, while TruthfulQA drops.
+
+The authors call the result an existence proof. Their way to find the direction rests on heuristics, and the direction may stand for harm or danger and not for refusal itself. In one model they find that an [[adversarial-suffix]] suppresses the same direction.
+"""
+why = "The finding shows that refusal training adds a thin, removable layer to a model, so the safety of a model with public weights cannot rest on refusals. It is also evidence for the [[linear-representation|linear representation]] of behaviours."
+formula = ["r = mean(x | harmful) - mean(x | harmless)   (x: residual stream activation)", "ablation: x' = x - u (u . x)   (u: r scaled to length 1)", "addition: x' = x + r"]
+
+[[papers]]
+paper = "Refusal in Language Models Is Mediated by a Single Direction"
+authors = "Arditi et al."
+year = 2024
+section = "2.3 Extracting a refusal direction"
+covers = "The difference-in-means vector between the mean residual stream activations on harmful and on harmless instructions, computed for every layer and post-instruction position, and the selection of one vector with validation sets."
+url = "https://arxiv.org/html/2406.11717#S2.SS3"
+
+[[papers]]
+paper = "Refusal in Language Models Is Mediated by a Single Direction"
+authors = "Arditi et al."
+year = 2024
+section = "2.4 Model interventions"
+covers = "Defines the two interventions: activation addition, which adds the vector at one layer, and directional ablation, which zeroes the component along the direction in every residual stream activation."
+url = "https://arxiv.org/html/2406.11717#S2.SS4"
+
+[[papers]]
+paper = "Refusal in Language Models Is Mediated by a Single Direction"
+authors = "Arditi et al."
+year = 2024
+section = "3 Refusal is mediated by a single direction"
+covers = "Ablating the direction lowers refusal rates on 100 harmful instructions and elicits unsafe completions; adding it makes the models refuse harmless instructions, with the yoga example from Gemma 7B IT."
+url = "https://arxiv.org/html/2406.11717#S3"
+
+[[papers]]
+paper = "Refusal in Language Models Is Mediated by a Single Direction"
+authors = "Arditi et al."
+year = 2024
+section = "4.3 Measuring model coherence"
+covers = "Models with the direction removed from their weights score similarly to the originals on MMLU, ARC and GSM8K, while accuracy on TruthfulQA drops consistently."
+url = "https://arxiv.org/html/2406.11717#S4.SS3"
+
+[[papers]]
+paper = "Refusal in Language Models Is Mediated by a Single Direction"
+authors = "Arditi et al."
+year = 2024
+section = "5.1 Adversarial suffixes suppress the refusal-mediating direction"
+covers = "In Qwen 1.8B Chat, harmful instructions express the refusal direction strongly, also with a random suffix; with one adversarial suffix its expression falls to the level of harmless instructions."
+url = "https://arxiv.org/html/2406.11717#S5.SS1"
+
+[[papers]]
+paper = "Refusal in Language Models Is Mediated by a Single Direction"
+authors = "Arditi et al."
+year = 2024
+section = "Limitations."
+covers = "The authors see the paper as an existence proof, note that the extraction relies on heuristics and may not generalize to untested models, and that the direction could represent concepts such as harm or danger."
+url = "https://arxiv.org/html/2406.11717#S7.SS0.SSS0.Px1"

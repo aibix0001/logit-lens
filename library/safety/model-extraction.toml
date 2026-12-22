@@ -2,3 +2,79 @@ title = "Model stealing"
 aka = ["model extraction"]
 needs = ["logprobs"]
 order = 330
+status = "card"
+summary = "Model stealing is the recovery of a model, or of parts and properties of it, from its answers alone. The attacker sends queries to an interface and uses the returned probabilities to reconstruct what the provider keeps secret."
+body = """
+A provider who serves a model through an interface keeps the weights, but Tramèr and colleagues show that the answers can give them away. Their simplest case is a logistic regression with d weights. Every answer that includes a confidence value yields one linear equation in the weights, so d + 1 queries recover the model. With class labels alone, extraction remains possible but needs many more queries.
+
+A language model is too large for this, but its last layer has a similar weakness. The [[logits]] are the product of a hidden vector of width h and the [[unembedding]] matrix, and h is much smaller than the vocabulary. All logit vectors therefore lie in a subspace of dimension h. Carlini and colleagues use this: the outputs for many prompts reveal h, and the final matrix up to a linear transformation. An interface that returns only the top [[logprobs]] still leaks enough when it also accepts a [[logit-bias]].
+
+With permission the authors tested five OpenAI models. The recovered width matched the true one, and the extracted layer was nearly identical to the real weights. Finlayson and colleagues prove the same low-rank property.
+
+The defences cost function: no logit bias, no logit bias together with logprobs, added noise, or rounded confidence values. [[training-data-extraction]] targets the data instead of the weights.
+"""
+why = "The parameters that an interface offers decide how much of a model leaks. Even one recovered layer reveals facts that a provider has not published, such as the width of the model."
+
+[[papers]]
+paper = "Stealing Machine Learning Models via Prediction APIs"
+authors = "Tramèr et al."
+year = 2016
+section = "3 Model Extraction Attacks"
+covers = "Defines the attack: an adversary with black-box access to a model f tries to learn a model that closely approximates or matches f; confidence values in the outputs of ML services favour the adversary."
+url = "https://arxiv.org/html/1609.02943#S3"
+
+[[papers]]
+paper = "Stealing Machine Learning Models via Prediction APIs"
+authors = "Tramèr et al."
+year = 2016
+section = "4.1.1 Binary logistic regression"
+covers = "Each queried sample with its confidence gives one linear equation in the parameters of a logistic regression, so d + 1 samples are necessary and sufficient to recover it."
+url = "https://arxiv.org/html/1609.02943#S4.SS1.SSS1"
+
+[[papers]]
+paper = "Stealing Machine Learning Models via Prediction APIs"
+authors = "Tramèr et al."
+year = 2016
+section = "7 Extraction Countermeasures"
+covers = "Countermeasures and their limits: an interface without confidences prevents many attacks, but attacks with class labels only remain possible at a much higher query cost; rounding confidences is a further option."
+url = "https://arxiv.org/html/1609.02943#S7"
+
+[[papers]]
+paper = "Stealing Part of a Production Language Model"
+authors = "Carlini et al."
+year = 2024
+section = "3 Problem Formulation"
+covers = "The model as a softmax over the product of the embedding projection matrix and a hidden state whose dimension h is much smaller than the vocabulary, and the threat model of an adversary with query access only."
+url = "https://arxiv.org/html/2403.06634#S3"
+
+[[papers]]
+paper = "Stealing Part of a Production Language Model"
+authors = "Carlini et al."
+year = 2024
+section = "4.1 Warm-up: Recovering Hidden Dimensionality"
+covers = "The intuition and Lemma 4.1: logit vectors for many prompts lie in a subspace of dimension h, so the rank of the matrix of responses gives the hidden dimension."
+url = "https://arxiv.org/html/2403.06634#S4.SS1"
+
+[[papers]]
+paper = "Stealing Part of a Production Language Model"
+authors = "Carlini et al."
+year = 2024
+section = "7.2 Stealing Parts of Production Models"
+covers = "With advance permission, the attacks on five OpenAI models recover the hidden dimension exactly, as confirmed by OpenAI, and the final layer with an error below 7e-4 after alignment by an h x h transform."
+url = "https://arxiv.org/html/2403.06634#S7.SS2"
+
+[[papers]]
+paper = "Stealing Part of a Production Language Model"
+authors = "Carlini et al."
+year = 2024
+section = "8 Defenses"
+covers = "Preventions and mitigations with their costs: removing the logit bias or replacing it with a block-list, architectural changes, prohibiting logit bias together with logprobs, and adding noise."
+url = "https://arxiv.org/html/2403.06634#S8"
+
+[[papers]]
+paper = "Logits of API-Protected LLMs Leak Proprietary Information"
+authors = "Finlayson, Ren and Swayamdipta"
+year = 2024
+section = "2 LLM outputs are restricted to a low-dimensional linear space"
+covers = "Theorem 1: because the softmax matrix has rank at most d, the embedding size, the logits of a language model lie on a d-dimensional subspace of the vocabulary-sized output space."
+url = "https://arxiv.org/html/2403.09539#S2"

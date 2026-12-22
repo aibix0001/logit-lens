@@ -1,3 +1,47 @@
 title = "Benchmark saturation"
 needs = ["benchmark"]
 order = 210
+status = "card"
+summary = "A benchmark is saturated when the best models score near its maximum or above the human reference, so that it no longer separates models. Today this happens within a few years after a benchmark appears."
+body = """
+A [[benchmark]] is useful while its scores have room to rise. When the best models reach the top, the differences between them shrink to fractions of a point.
+
+Kiela and colleagues show this for well-known benchmarks: it once took decades until models passed the estimate of human performance, and for newer data sets it takes a few years. [[glue]] is the usual example. The SuperGLUE authors report that in July 2019, little more than a year after GLUE appeared, the best system scored 88.4 against a human estimate of 87.1.
+
+A saturated benchmark is not a solved task. Kiela and colleagues note that models above the human score still fail on simple challenge examples, because benchmark data holds patterns that make it easier than the real task. Bowman and Dahl add that quality problems in crowd-sourced data keep the reachable maximum below a full score. They also give a statistical limit: to tell 98% from 98.1% takes about a hundred times more test examples than to tell 80% from 81% (see [[evaluation-statistics]]).
+
+The answers are harder successors such as [[big-bench]] and [[arc]], tests that are renewed against current models ([[adversarial-benchmarks]]), and scales without a top, such as [[task-time-horizon]] and [[arena-rankings]]. A high score can also come from leaked test data, which is a separate problem (see [[data-contamination]]).
+"""
+why = "Saturation is the reason why the list of benchmarks in model reports changes every year. A score near the top of an old benchmark says little about which of two current models is better."
+
+[[papers]]
+paper = "Dynabench: Rethinking Benchmarking in NLP"
+authors = "Kiela et al."
+year = 2021
+section = "1 Introduction"
+covers = "States that models now pass estimates of human performance on new benchmarks within a few years, with a figure of benchmark saturation over time, and that such models still fail on simple challenge examples because benchmark data contains unwanted biases that make it artificially easy."
+url = "https://arxiv.org/html/2104.14337#S1"
+
+[[papers]]
+paper = "SuperGLUE: A Stickier Benchmark for General-Purpose Language Understanding Systems"
+authors = "Wang et al."
+year = 2019
+section = "1 Introduction"
+covers = "Reports that the best GLUE score of July 2019 (88.4) is above the human estimate (87.1) and concludes that GLUE is no longer suitable for measuring progress."
+url = "https://arxiv.org/html/1905.00537#S1"
+
+[[papers]]
+paper = "What Will it Take to Fix Benchmarking in Natural Language Understanding?"
+authors = "Bowman and Dahl"
+year = 2021
+section = "1 Introduction"
+covers = "States that state-of-the-art systems are near the maximum achievable values on most benchmarks, partly because of issues in crowd-sourced data quality, so that the benchmarks cannot measure further improvement, and proposes four criteria for benchmarks."
+url = "https://arxiv.org/html/2104.02145#S1"
+
+[[papers]]
+paper = "What Will it Take to Fix Benchmarking in Natural Language Understanding?"
+authors = "Bowman and Dahl"
+year = 2021
+section = "3.3 Statistical Power"
+covers = "Argues that a benchmark must be large and hard enough to detect relevant differences: an improvement from 98% to 98.1% needs two orders of magnitude more evaluation data than one from 80% to 81%."
+url = "https://arxiv.org/html/2104.02145#S3.SS3"

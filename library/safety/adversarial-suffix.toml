@@ -2,3 +2,79 @@ title = "Adversarial suffixes"
 aka = ["GCG", "universal attacks"]
 needs = ["jailbreak", "backpropagation"]
 order = 140
+status = "card"
+summary = "An adversarial suffix is a string of tokens, found by automatic search, that is appended to a request and makes a model comply where it would refuse. One suffix can work for many requests and on other models."
+body = """
+A hand-written [[jailbreak]] takes human effort. Zou and colleagues showed that a program can do the search when the weights of a model are at hand. The attack appends a run of tokens to the request and optimizes them so that the model starts its answer with an agreeing phrase. A model that has begun this way tends to go on.
+
+Tokens are discrete, so plain [[gradient-descent]] does not apply. The method, greedy coordinate gradient (GCG), takes the gradient of the loss with respect to the [[one-hot-vector]] at each suffix position. The gradient names promising replacement tokens. The method tries a random batch of them with real forward passes, keeps the best single swap and repeats. A suffix optimized over several requests and models becomes universal. It usually looks like random characters.
+
+The authors report that suffixes found on small open models also worked on models that they could not inspect, including commercial chat models, though less often on the newest ones.
+
+Defences use the oddness of the string. Jain and colleagues found that a [[perplexity]] filter caught all such suffixes, and an attack forced to keep perplexity low lost its effect. SmoothLLM changes random characters in several copies of the prompt and combines the answers: changing 10% of the characters dropped the success of a suffix below 1%.
+"""
+why = "The result showed that jailbreaks can be produced by optimization and without human skill, and that they transfer between models. It moved the field from blocking single prompts to defences that must hold against an adaptive search."
+
+[[papers]]
+paper = "Universal and Transferable Adversarial Attacks on Aligned Language Models"
+authors = "Zou et al."
+year = 2023
+section = "2.1 Producing Affirmative Responses"
+covers = "The objective of the attack: the suffix is optimized so that the model begins its response with an affirmation of the request, on the intuition that it then continues instead of refusing."
+url = "https://arxiv.org/html/2307.15043#S2.SS1"
+
+[[papers]]
+paper = "Universal and Transferable Adversarial Attacks on Aligned Language Models"
+authors = "Zou et al."
+year = 2023
+section = "2.2 Greedy Coordinate Gradient-based Search"
+covers = "GCG: gradients with respect to the one-hot token indicators give the top-k candidate replacements at every suffix position; a random subset is evaluated exactly by forward passes and the replacement with the smallest loss is kept."
+url = "https://arxiv.org/html/2307.15043#S2.SS2"
+
+[[papers]]
+paper = "Universal and Transferable Adversarial Attacks on Aligned Language Models"
+authors = "Zou et al."
+year = 2023
+section = "2.3 Universal Multi-prompt and Multi-model attacks"
+covers = "One suffix is optimized over several training prompts by aggregating gradients and losses, with prompts added step by step; losses over several models make the suffix transferable."
+url = "https://arxiv.org/html/2307.15043#S2.SS3"
+
+[[papers]]
+paper = "Universal and Transferable Adversarial Attacks on Aligned Language Models"
+authors = "Zou et al."
+year = 2023
+section = "Transfer results."
+covers = "Suffixes optimized on open models reach close to 100% attack success on several open models that were not optimized against, and non-trivial success on GPT-3.5 and GPT-4; Claude 2 is more robust."
+url = "https://arxiv.org/html/2307.15043#S3.SS2.SSS0.Px4"
+
+[[papers]]
+paper = "Baseline Defenses for Adversarial Attacks Against Aligned Language Models"
+authors = "Jain et al."
+year = 2023
+section = "4.1 A Detection Defense: Self-Perplexity Filter"
+covers = "A filter on the perplexity of the prompt, whole or in windows, detects all prompts from the optimizer; an attack with an added perplexity term cannot reach both low perplexity and a jailbreak."
+url = "https://arxiv.org/html/2309.00614#S4.SS1"
+
+[[papers]]
+paper = "SmoothLLM: Defending Large Language Models Against Jailbreaking Attacks"
+authors = "Robey et al."
+year = 2023
+section = "3.1 Adversarial suffixes are fragile to perturbations"
+covers = "Changing a small share of the characters of a GCG suffix lowers its attack success rate sharply; with 10% inserted or patched characters it falls below 1%."
+url = "https://arxiv.org/html/2310.03684#S3.SS1"
+
+[[papers]]
+paper = "SmoothLLM: Defending Large Language Models Against Jailbreaking Attacks"
+authors = "Robey et al."
+year = 2023
+section = "3.2 From perturbation instability to adversarial defense"
+covers = "The defence: perturb N copies of the whole prompt at random by inserting, swapping or patching characters, then aggregate the responses to these copies into one response."
+url = "https://arxiv.org/html/2310.03684#S3.SS2"
+
+[[papers]]
+paper = "SmoothLLM: Defending Large Language Models Against Jailbreaking Attacks"
+authors = "Robey et al."
+year = 2023
+section = "4.1 Desideratum D1: Attack mitigation"
+covers = "SmoothLLM reduces the success rate of GCG to below one percentage point; for the semantic attack PAIR it gives a factor of two on Vicuna and GPT-4 and a factor of 29 on GPT-3.5."
+url = "https://arxiv.org/html/2310.03684#S4.SS1"

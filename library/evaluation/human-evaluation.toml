@@ -2,3 +2,47 @@ title = "Human evaluation"
 aka = ["pairwise comparison"]
 needs = ["benchmark"]
 order = 230
+status = "card"
+summary = "Human evaluation lets people judge the outputs of a model: with a rating on a scale, by marking errors, or by choosing the better of two outputs. Automatic metrics are checked against it."
+body = """
+For open-ended text there is no single right output, and automatic metrics such as [[n-gram-overlap-metrics|BLEU]] only approximate quality. In the end, people must find the output good.
+
+In a rating, a judge gives each output a number, for example from 0 to 6 for a translation. In an error annotation, a judge marks every error with a category and a severity, and the weighted sum of the errors is the score; the MQM scheme for translation works this way. In a pairwise comparison, a judge sees two outputs side by side and picks the better one. Li, Weston and Roller use this for dialogue with questions such as "which speaker is more knowledgeable?", and a binomial test on the votes decides. [[arena-rankings]] build on such comparisons.
+
+Freitag and colleagues let professional translators mark errors in translations that a public campaign had rated before, partly with crowd workers. The two rankings of the systems agreed poorly, and for one language pair the correlation was negative. Crowd workers ranked a freely worded human translation low; the experts ranked it above every machine system. Clark and colleagues found that untrained judges told GPT-3 text from human text in 49.9% of the cases: chance.
+
+Human evaluation is slow and costly, and much of it is now given to an [[llm-as-judge|LLM as a judge]].
+"""
+why = "What people prefer is the final measure for a system that talks to people. Every automatic metric and every judge model is validated by its agreement with human judgements, so their quality limits everything built on them."
+
+[[papers]]
+paper = "Experts, Errors, and Context: A Large-Scale Study of Human Evaluation for Machine Translation"
+authors = "Freitag et al."
+year = 2021
+section = "3 Human Evaluation Methodologies"
+covers = "Describes three methods for translation: the crowd ratings of the WMT campaign on a 0 to 100 scale, a scalar rating from 0 to 6, and MQM, in which annotators mark each error with a category and a severity and weighted errors give the score."
+url = "https://arxiv.org/html/2104.14478#S3"
+
+[[papers]]
+paper = "Experts, Errors, and Context: A Large-Scale Study of Human Evaluation for Machine Translation"
+authors = "Freitag et al."
+year = 2021
+section = "4.1 Overall System Rankings"
+covers = "Compares the system rankings of the methods: the WMT ratings correlate poorly with expert MQM ratings (negatively for Chinese to English), and crowd workers rank a paraphrased human translation low, while professional translators rank it above all machine output."
+url = "https://arxiv.org/html/2104.14478#S4.SS1"
+
+[[papers]]
+paper = "ACUTE-EVAL: Improved Dialogue Evaluation with Optimized Questions and Multi-turn Comparisons"
+authors = "Li, Weston and Roller"
+year = 2019
+section = "Method: Acute-eval"
+covers = "The pairwise method for dialogue: annotators see two whole conversations side by side, answer a question such as which speaker is more knowledgeable with a binary choice, and a binomial test over the trials gives the significance."
+url = "https://arxiv.org/html/1909.03087#Sx3.1"
+
+[[papers]]
+paper = "All That's 'Human' Is Not Gold: Evaluating Human Evaluation of Generated Text"
+authors = "Clark et al."
+year = 2021
+section = "2.4 Results"
+covers = "Untrained evaluators identified the author correctly in 57.9% of the cases for GPT-2 text and in 49.9% for GPT-3 text, which does not differ from chance."
+url = "https://arxiv.org/html/2107.00061#S2.SS4"

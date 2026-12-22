@@ -2,3 +2,48 @@ title = "Embedding-based metrics"
 aka = ["BERTScore"]
 needs = ["n-gram-overlap-metrics", "contextual-embeddings"]
 order = 50
+status = "card"
+summary = "Embedding-based metrics compare a generated text with a reference by the similarity of their token vectors, not by shared words. BERTScore, the best known one, matches each token to the most similar token of the other text."
+body = """
+[[n-gram-overlap-metrics|BLEU and ROUGE]] count exact word matches. They give no credit for a synonym or a paraphrase, and they see word order only inside short n-grams. An embedding-based metric compares meanings: it turns both texts into vectors and measures how close the vectors are.
+
+BERTScore, by Zhang and colleagues, works on tokens. An encoder such as [[bert]] produces a [[contextual-embeddings|contextual embedding]] for every token of the candidate and of the reference, so the vector of a word depends on its sentence. The metric computes the [[cosine-similarity]] of every candidate token with every reference token. Recall is the average, over the reference tokens, of the best similarity to any candidate token. Precision is the same from the side of the candidate, and the score is the F1 of both. Rare words can get more weight as an option.
+
+The authors report that BERTScore agrees better with human ratings of translations and image captions than BLEU, most clearly on single sentences.
+
+The raw scores fall into a narrow range, so the authors rescale them with a baseline measured on random sentence pairs. A score depends on the encoder that makes the vectors, so scores from different encoders cannot be compared. A later step in the same direction is to let a language model grade the text (see [[llm-as-judge]]).
+"""
+why = "These metrics give credit for a correct answer in other words, which word counts cannot do. BERTScore is a common automatic score for generated text next to BLEU and ROUGE."
+formula = ["R = (1/|x|) · sum over reference tokens x_i of max_j cos(x_i, c_j)", "P = (1/|c|) · sum over candidate tokens c_j of max_i cos(x_i, c_j)", "F = 2 · P · R / (P + R)"]
+
+[[papers]]
+paper = "BERTScore: Evaluating Text Generation with BERT"
+authors = "Zhang et al."
+year = 2019
+section = "3 BERTScore"
+covers = "Defines the metric: contextual embeddings for the tokens of reference and candidate, pairwise cosine similarity, greedy matching of each token to its most similar token for recall and precision, their F1, optional weighting by inverse document frequency, and rescaling with a baseline from random sentence pairs."
+url = "https://arxiv.org/html/1904.09675#S3.2"
+
+[[papers]]
+paper = "BERTScore: Evaluating Text Generation with BERT"
+authors = "Zhang et al."
+year = 2019
+section = "2.1 n-gram Matching Approaches"
+covers = "Describes exact n-gram precision and recall and the metrics built on them, and why they are limited: a larger n captures more word order but ties the metric to the exact form of the reference."
+url = "https://arxiv.org/html/1904.09675#S2.SS1.m1"
+
+[[papers]]
+paper = "BERTScore: Evaluating Text Generation with BERT"
+authors = "Zhang et al."
+year = 2019
+section = "5 Results"
+covers = "Correlation with human judgements: BERTScore is among the best metrics for translation at the system level and clearly better than sentence-level BLEU for single segments, and it beats the task-independent baselines for image captions."
+url = "https://arxiv.org/html/1904.09675#S5"
+
+[[code]]
+repo = "Tiiiger/bert_score"
+commit = "19e7f551fe4fa43fdd07b8129ae947015b902b2d"
+path = "bert_score/utils.py"
+lines = [517, 546]
+symbol = "word_precision = sim.max(dim=2)[0]"
+shows = "The matching step: a matrix of similarities between all candidate and reference tokens, the maximum per candidate token for precision and per reference token for recall, a weighted sum of each, and F from both."

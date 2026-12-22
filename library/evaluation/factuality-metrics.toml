@@ -2,3 +2,64 @@ title = "Factuality metrics"
 aka = ["FActScore"]
 needs = ["hallucination"]
 order = 180
+status = "card"
+summary = "A factuality metric measures how much of a long generated text is true. FActScore splits the text into atomic facts and reports the share that a trusted source supports."
+body = """
+A long answer is rarely all right or all wrong: a biography can hold twenty correct statements and three invented ones (see [[hallucination]]). A metric for such a text must count units smaller than a sentence.
+
+FActScore, by Min and colleagues, rests on two ideas. First, the unit is the atomic fact: a short sentence with one piece of information. "She was born in Vienna in 1950" holds two of them. Second, a fact is not judged as true in general but as supported or not by a given knowledge source. The score of a text is the share of its atomic facts that the source supports, and the score of a model is the average over its texts. The authors asked models for biographies of people and let annotators check them against Wikipedia. ChatGPT scored 58.3%, and a system with web search 71.5%.
+
+For automatic scoring, a language model splits the text into facts, a retriever fetches passages from the source, and a model answers "True or False?" for each fact: an [[llm-as-judge|LLM as a judge]] with retrieval.
+
+FActScore measures only precision: a text with a single true fact gets the full score. SAFE, by Wei and colleagues, checks each fact with web searches and adds recall, the number of supported facts up to a wanted number K.
+"""
+why = "Models are used more and more for long answers and reports, where a single right-or-wrong label does not fit. Counting supported facts is the common way to compare how much models hallucinate in such texts."
+formula = ["FActScore(text) = atomic facts supported by the source / all atomic facts of the text", "F1@K = harmonic mean of precision and min(supported facts / K, 1)"]
+
+[[papers]]
+paper = "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation"
+authors = "Min et al."
+year = 2023
+section = "3.1 Definition"
+covers = "The two key ideas (the atomic fact as unit, and support by a given knowledge source in place of global truth) and the definition of the score as the share of supported atomic facts, averaged over the responses of a model, with every fact weighted equally."
+url = "https://arxiv.org/html/2305.14251#S3.SS1"
+
+[[papers]]
+paper = "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation"
+authors = "Min et al."
+year = 2023
+section = "3.3 Data"
+covers = "The human evaluation: models are prompted for biographies of 183 people, annotators split the texts into atomic facts and label each against Wikipedia."
+url = "https://arxiv.org/html/2305.14251#S3.SS3"
+
+[[papers]]
+paper = "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation"
+authors = "Min et al."
+year = 2023
+section = "3.4 Results"
+covers = "Human-annotated scores: 42.5% for InstructGPT, 58.3% for ChatGPT and 71.5% for PerplexityAI, which uses a search engine."
+url = "https://arxiv.org/html/2305.14251#S3.SS4"
+
+[[papers]]
+paper = "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation"
+authors = "Min et al."
+year = 2023
+section = "4.1 Model"
+covers = "The automatic estimator: a model breaks the text into atomic facts, and each fact is validated by prompting an evaluator model with 'True or False?', with or without retrieved passages, or by a nonparametric probability."
+url = "https://arxiv.org/html/2305.14251#S4.SS1"
+
+[[papers]]
+paper = "Long-form factuality in large language models"
+authors = "Wei et al."
+year = 2024
+section = "3 SAFE: LLM agents as factuality autoraters"
+covers = "SAFE: a language model splits a response into self-contained facts, decides which are relevant, and for each one issues search queries in several steps and reasons whether the results support the fact."
+url = "https://arxiv.org/html/2403.18802#S3"
+
+[[papers]]
+paper = "Long-form factuality in large language models"
+authors = "Wei et al."
+year = 2024
+section = "5 F1@K: Extending F1 with recall from human-preferred length"
+covers = "Defines precision as the share of supported facts, recall as the number of supported facts up to K, and F1@K as their harmonic mean."
+url = "https://arxiv.org/html/2403.18802#S5"

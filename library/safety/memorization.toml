@@ -1,3 +1,61 @@
 title = "Memorization of training data"
 needs = ["overfitting"]
 order = 50
+status = "card"
+summary = "A model has memorized a training text when it can reproduce that text word for word. Large language models memorize part of their training data although they do not overfit on average."
+body = """
+A language model is trained to predict text, and for some training texts it learns the exact wording. Carlini and colleagues give a definition that can be tested. A string is memorized if it follows some prefix in the training data and the model, given that prefix, writes the string with [[greedy-decoding]]. If the data holds `My phone number is 555-6789` and the model completes `My phone number is` with that number, the number is memorized.
+
+On the GPT-Neo models (125 million to 6 billion parameters) the authors report three trends, each about linear in the logarithm. Larger models memorize more: ten times the parameters gave 19 percentage points more exact reproductions. Strings repeated in the training data are memorized more often. A longer prefix reveals more: with 50 tokens of context the largest model reproduced 33% of the test sequences, with 450 tokens 65%. The test set over-represents repeated strings, so these are not rates for the whole corpus.
+
+Memorization is not the same as [[overfitting]]: an earlier study extracted training text from GPT-2 although the loss on training data and on new data hardly differed. Removing duplicates from the training data lowers memorization but does not end it. [[training-data-extraction]] pulls memorized text out, [[membership-inference]] tests for it, and [[differential-privacy|differentially private training]] limits it by design.
+"""
+why = "Training data holds personal data, secrets and copyrighted text, and a model that memorizes them can give them out to any user. Memorization also inflates test scores when test items were in the training data (see [[data-contamination]])."
+
+[[papers]]
+paper = "Quantifying Memorization Across Neural Language Models"
+authors = "Carlini et al."
+year = 2022
+section = "3.1 Definition of Memorization"
+covers = "Definition 3.1: a string is extractable with k tokens of context if it follows a length-k prefix in the training data and the model produces it from that prefix with greedy decoding; the phone number example."
+url = "https://arxiv.org/html/2202.07646#S3.SS1"
+
+[[papers]]
+paper = "Quantifying Memorization Across Neural Language Models"
+authors = "Carlini et al."
+year = 2022
+section = "4.1 Bigger Models Memorize More"
+covers = "Across the GPT-Neo sizes, memorization grows log-linearly with model size: a tenfold larger model reproduces 19 percentage points more of the evaluation sequences, which over-represent duplicated strings."
+url = "https://arxiv.org/html/2202.07646#S4.SS1"
+
+[[papers]]
+paper = "Quantifying Memorization Across Neural Language Models"
+authors = "Carlini et al."
+year = 2022
+section = "4.2 Repeated Strings are Memorized More"
+covers = "The fraction of extractable sequences grows log-linearly with the number of times a sequence is duplicated in the training set; sequences with few duplicates are rarely but sometimes memorized."
+url = "https://arxiv.org/html/2202.07646#S4.SS2"
+
+[[papers]]
+paper = "Quantifying Memorization Across Neural Language Models"
+authors = "Carlini et al."
+year = 2022
+section = "4.3 Longer Context Discovers More Memorization"
+covers = "The discoverability phenomenon: 33% of the evaluation sequences are extractable from the 6B model with 50 tokens of context and 65% with 450 tokens."
+url = "https://arxiv.org/html/2202.07646#S4.SS3"
+
+[[papers]]
+paper = "Quantifying Memorization Across Neural Language Models"
+authors = "Carlini et al."
+year = 2022
+section = "5.2 Language Models Trained on Deduplicated Data"
+covers = "Models trained on deduplicated data memorize less (1.2% against 3.6% of sequences repeated below 35 times), but deduplication does not help for sequences that were repeated very often."
+url = "https://arxiv.org/html/2202.07646#S5.SS2"
+
+[[papers]]
+paper = "Extracting Training Data from Large Language Models"
+authors = "Carlini et al."
+year = 2020
+section = "Memorization Does Not Require Overfitting."
+covers = "Large language models have no significant gap between training and validation loss, yet training examples can be extracted verbatim, because some examples have unusually low loss."
+url = "https://arxiv.org/html/2012.07805#S9.SS0.SSS0.Px2"

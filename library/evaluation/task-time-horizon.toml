@@ -1,3 +1,48 @@
 title = "Task time horizon"
 needs = ["agent-benchmarks"]
 order = 140
+status = "card"
+summary = "The time horizon of a model is the length of the tasks, measured by the time that skilled people need, that the model completes with a given success rate, usually 50%. It puts many task results on one scale."
+body = """
+A score such as "62% on benchmark X" cannot be compared across benchmarks. Kwa and colleagues propose a scale with no upper end: how long are the tasks that a model can do?
+
+They use software tasks in three groups: 66 single steps of a few seconds, 97 tasks from one minute to 30 hours, and 7 research tasks of eight hours. The length of a task is the geometric mean of the times that skilled people needed in successful attempts. Each model then runs as an agent on the tasks (see [[agent-benchmarks]]). A logistic curve is fitted to its successes against the logarithm of the task length, and the time horizon is the length at which this curve crosses 50%.
+
+The authors report a horizon of 2 seconds for [[gpt-2]] and of 110 minutes for the model o3. From 2019 to early 2025 the horizon doubled about every seven months (207 days, confidence interval 166 to 240 days).
+
+A horizon of two hours does not mean reliable work for two hours: at a success rate of 80% the horizons are 4 to 6 times shorter. The number also depends on the kind of tasks and on the people who set the times, and the authors trust the slope of the trend more than the horizon of a single model.
+"""
+why = "The doubling time of the horizon is a much-quoted measure of the progress of AI agents, and it is used for forecasts. To read it correctly you must know that it is a 50% rate on software tasks."
+formula = ["p(success) = sigmoid((log h - log t) · β)   (t: time people need for the task, h: time horizon of the agent, β: fitted slope)"]
+
+[[papers]]
+paper = "Measuring AI Ability to Complete Long Software Tasks"
+authors = "Kwa et al."
+year = 2025
+section = "2.1 Task suite / dataset"
+covers = "The three task suites: 97 software tasks from 1 minute to 30 hours, 7 machine-learning research engineering tasks of eight hours, and 66 single-step tasks of 1 to 30 seconds, all scored automatically."
+url = "https://arxiv.org/html/2503.14499#S2.SS1"
+
+[[papers]]
+paper = "Measuring AI Ability to Complete Long Software Tasks"
+authors = "Kwa et al."
+year = 2025
+section = "3.1 Computing time horizon"
+covers = "Defines the computation: success on each task is made binary, and a logistic regression of success against the logarithm of the human time of the task gives the time at which the agent succeeds with 50% probability."
+url = "https://arxiv.org/html/2503.14499#S3.SS1"
+
+[[papers]]
+paper = "Measuring AI Ability to Complete Long Software Tasks"
+authors = "Kwa et al."
+year = 2025
+section = "3.2 Time horizon vs. release date"
+covers = "The trend: the horizon doubled every 207 days (confidence interval 166 to 240 days), from 2 seconds for GPT-2 to 110 minutes for o3; horizons at an 80% success rate are 4 to 6 times shorter; the slope is more certain than the horizon of a single model."
+url = "https://arxiv.org/html/2503.14499#S3.SS2"
+
+[[papers]]
+paper = "Measuring AI Ability to Complete Long Software Tasks"
+authors = "Kwa et al."
+year = 2025
+section = "6 Discussion"
+covers = "Summary and limits: the horizon is always relative to a domain, a distribution of tasks and the skill of the human baseliners, and is hard to measure for long horizons and for success rates near 100%."
+url = "https://arxiv.org/html/2503.14499#S6"

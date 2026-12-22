@@ -2,3 +2,88 @@ title = "Diffusion models"
 aka = ["latent diffusion"]
 needs = ["clip"]
 order = 140
+status = "card"
+summary = "A diffusion model learns to remove noise from data. To generate an image it starts from pure noise and removes a part of it in each of many steps, guided by a text prompt."
+body = """
+Training starts with a process that destroys an image: Gaussian noise is added in `T` small steps until nothing of the image is left. This part is fixed. The model learns the reverse. It receives a noisy image and the step number `t` and predicts the noise that was added. The loss of Ho and colleagues (2020) is the squared difference between the true and the predicted noise. The noisy image for any step can be computed directly from the original (first formula), so training picks `t` at random.
+
+To generate, the model starts from random noise and runs `T` times, each time removing a part of the noise. Ho and colleagues use `T = 1000` and a convolutional network with [[self-attention]] as the denoiser.
+
+A thousand runs on full images are expensive. Latent diffusion (Rombach and colleagues, 2021) first trains an autoencoder that compresses the image to a smaller grid of numbers. The diffusion runs on this grid, and the decoder turns the result into pixels in one pass. A text encoder turns the prompt into vectors, which the denoiser reads through [[cross-attention]]. Ramesh and colleagues (2022) condition the denoiser on an image vector of [[clip]] that a first model produces from the caption.
+
+Unlike [[autoregressive-image-generation]], every step changes all positions at once. [[classifier-free-guidance]] strengthens the effect of the prompt. [[text-diffusion]] applies the idea to tokens.
+"""
+why = "Most systems that generate images, video or audio from a prompt are diffusion models. They are the main alternative to predicting one token after another."
+formula = ["x_t = sqrt(ᾱ_t) · x_0 + sqrt(1 − ᾱ_t) · ε   (x_0: the image, ε: Gaussian noise, ᾱ_t: a number from the noise schedule that falls from 1 towards 0 as t grows)", "L = E ‖ε − ε_θ(x_t, t)‖²   (ε_θ: the network that predicts the noise)"]
+
+[[papers]]
+paper = "Denoising Diffusion Probabilistic Models"
+authors = "Ho, Jain and Abbeel"
+year = 2020
+section = "2 Background"
+covers = "Defines the forward process, a fixed Markov chain that adds Gaussian noise by a variance schedule, the learned reverse process that starts from Gaussian noise, and the closed form for sampling a noisy x_t at any step from x_0."
+url = "https://arxiv.org/html/2006.11239#S2"
+
+[[papers]]
+paper = "Denoising Diffusion Probabilistic Models"
+authors = "Ho, Jain and Abbeel"
+year = 2020
+section = "3.4 Simplified training objective"
+covers = "The simplified loss: the squared error between the added noise and the noise the network predicts from the noisy input and the step, with the step drawn uniformly; the authors found it better for sample quality than the full variational bound."
+url = "https://arxiv.org/html/2006.11239#S3.SS4"
+
+[[papers]]
+paper = "Denoising Diffusion Probabilistic Models"
+authors = "Ho, Jain and Abbeel"
+year = 2020
+section = "4 Experiments"
+covers = "The setup: T = 1000 steps, noise variances that rise linearly, and a U-Net with self-attention at one resolution as the network, with its parameters shared across steps."
+url = "https://arxiv.org/html/2006.11239#S4"
+
+[[papers]]
+paper = "High-Resolution Image Synthesis with Latent Diffusion Models"
+authors = "Rombach et al."
+year = 2021
+section = "3.1 Perceptual Image Compression"
+covers = "The first stage: an autoencoder trained with a perceptual loss and a patch-based adversarial objective encodes the image into a latent grid that is smaller by a downsampling factor f."
+url = "https://arxiv.org/html/2112.10752#S3.SS1"
+
+[[papers]]
+paper = "High-Resolution Image Synthesis with Latent Diffusion Models"
+authors = "Rombach et al."
+year = 2021
+section = "3.2 Latent Diffusion Models"
+covers = "The diffusion model is trained with the noise-prediction loss on the latent representation instead of pixels; a time-conditional U-Net is the denoiser, and samples are decoded to images in a single pass through the decoder."
+url = "https://arxiv.org/html/2112.10752#S3.SS2"
+
+[[papers]]
+paper = "High-Resolution Image Synthesis with Latent Diffusion Models"
+authors = "Rombach et al."
+year = 2021
+section = "3.3 Conditioning Mechanisms"
+covers = "Conditioning on text and other inputs: a domain-specific encoder turns the input into a sequence of vectors, and cross-attention layers in the U-Net use them as keys and values."
+url = "https://arxiv.org/html/2112.10752#S3.SS3"
+
+[[papers]]
+paper = "Hierarchical Text-Conditional Image Generation with CLIP Latents"
+authors = "Ramesh et al."
+year = 2022
+section = "2 Method"
+covers = "A two-part stack: a prior produces a CLIP image embedding from the caption, and a diffusion decoder produces the image conditioned on this embedding, with classifier-free guidance."
+url = "https://arxiv.org/html/2204.06125#S2"
+
+[[code]]
+repo = "hojonathanho/diffusion"
+commit = "1e0dceb3b3495bbe19116a5e1b3596cd0706c543"
+path = "diffusion_tf/diffusion_utils.py"
+lines = [106, 116]
+symbol = "def q_sample"
+shows = "The forward process in closed form: the noisy sample is the original times one factor plus the noise times another, both taken from the schedule at step t."
+
+[[code]]
+repo = "hojonathanho/diffusion"
+commit = "1e0dceb3b3495bbe19116a5e1b3596cd0706c543"
+path = "diffusion_tf/diffusion_utils.py"
+lines = [140, 163]
+symbol = "def p_losses"
+shows = "The training loss: draw noise, make the noisy sample, let the network predict from it and the step, and take the squared difference between the noise and the prediction."

@@ -2,3 +2,63 @@ title = "Q-Former"
 aka = ["BLIP-2"]
 needs = ["vision-language-model", "cross-attention"]
 order = 60
+status = "card"
+summary = "The Q-Former of BLIP-2 is a small transformer between a frozen image encoder and a frozen language model. A fixed set of 32 learned query vectors reads the image through cross-attention and gives the language model a short summary."
+body = """
+An image encoder gives hundreds of vectors for one image: 257 of width 1024 in the paper's example. None was trained to mean anything to a language model. BLIP-2 (Li and colleagues, 2023) keeps the image encoder and the language model frozen and trains only a bridge between them, the Q-Former.
+
+Its input is a set of 32 query vectors. They are parameters of the model, the same for every image. The queries see each other through [[self-attention]], and in every second block they read the image features through [[cross-attention]]. The output is 32 vectors of width 768, whatever the resolution of the image.
+
+Training has two stages. The first uses pairs of image and text. Three losses run together: a contrastive loss, a loss for generating the caption, and a decision whether image and text match. The caption reaches the image only through the queries, so they must extract what the text talks about. In the second stage a [[linear-layer]] maps the 32 outputs to the embedding width of the language model. They stand in front of the text embeddings as a soft prompt (see [[prompt-tuning]]).
+
+The authors report that examples in the prompt did not improve the answers. They name the training data as the reason: each sample holds one image. [[visual-projection]] is the simpler connector and keeps every patch.
+"""
+why = "Learned queries are the standard way to fix the number of positions an image costs, whatever its size. The price is a bottleneck that can drop fine detail."
+
+[[papers]]
+paper = "BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models"
+authors = "Li et al."
+year = 2023
+section = "3.1 Model Architecture"
+covers = "The Q-Former: learnable query embeddings interact through self-attention and read the frozen image features through cross-attention layers in every other block; 32 queries of dimension 768, 188M parameters, initialised from BERT base; the output of 32×768 is much smaller than the image features of 257×1024."
+url = "https://arxiv.org/html/2301.12597#S3.SS1"
+
+[[papers]]
+paper = "BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models"
+authors = "Li et al."
+year = 2023
+section = "3.2 Bootstrap Vision-Language Representation Learning from a Frozen Image Encoder"
+covers = "The first stage with three objectives that differ in their attention mask between queries and text: image-text contrastive learning, image-grounded text generation and image-text matching."
+url = "https://arxiv.org/html/2301.12597#S3.SS2"
+
+[[papers]]
+paper = "BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models"
+authors = "Li et al."
+year = 2023
+section = "3.3 Bootstrap Vision-to-Language Generative Learning from a Frozen LLM"
+covers = "The second stage: a fully connected layer projects the query outputs to the text embedding dimension of the frozen LLM, and they are prepended to the text embeddings as soft visual prompts."
+url = "https://arxiv.org/html/2301.12597#S3.SS3"
+
+[[papers]]
+paper = "BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models"
+authors = "Li et al."
+year = 2023
+section = "5 Limitation"
+covers = "In-context examples did not improve visual question answering, which the authors attribute to pre-training data with a single image-text pair per sample; the model also inherits the risks of the frozen LLM."
+url = "https://arxiv.org/html/2301.12597#S5"
+
+[[code]]
+repo = "salesforce/LAVIS"
+commit = "05cb670f47296522e24e7727e366b4a997d28582"
+path = "lavis/models/blip2_models/blip2.py"
+lines = [47, 61]
+symbol = "def init_Qformer"
+shows = "The Q-Former is built from a BERT base configuration with a cross-attention layer in every other block, and the query tokens are created as a trainable parameter."
+
+[[code]]
+repo = "salesforce/LAVIS"
+commit = "05cb670f47296522e24e7727e366b4a997d28582"
+path = "lavis/models/blip2_models/blip2_opt.py"
+lines = [107, 160]
+symbol = "inputs_opt = self.opt_proj(query_output.last_hidden_state)"
+shows = "The second stage with a decoder-only language model: the queries read the image features, a linear layer projects their outputs, the result is concatenated in front of the text embeddings, and the loss counts only the text positions."

@@ -2,3 +2,64 @@ title = "Calibration"
 aka = ["expected calibration error"]
 needs = ["next-token-distribution"]
 order = 260
+status = "card"
+summary = "A model is calibrated if its probabilities match how often it is right: of all answers given with 80% confidence, about 80% are correct. The expected calibration error measures the gap."
+body = """
+A model outputs probabilities (see [[next-token-distribution]]), and a user would like to read them as confidence. This works only if they are calibrated. A model that says 99% and is right in 70% of these cases is overconfident. Calibration is not accuracy: a model can be accurate and badly calibrated.
+
+To measure it, take many predictions, each with its confidence (the probability of the chosen answer) and whether it was right. Sort them into bins by confidence, for example ten bins, and compare the average confidence of each bin with its accuracy. A reliability diagram plots the two against each other; a perfect model lies on the diagonal. The expected calibration error (ECE) is the mean gap, weighted by the number of predictions in each bin.
+
+Guo and colleagues found that deeper and wider networks had a lower error but a worse calibration. Their repair is temperature scaling: divide the [[logits]] by one number T, fitted on validation data, before the [[softmax]]. The confidence changes, the chosen answer does not. It is the [[temperature]] of sampling in another role.
+
+For language models, Kadavath and colleagues report that large pre-trained models are well calibrated on multiple-choice questions when the options are shown with letters. Models after [[rlhf]] training looked badly calibrated, and one fixed temperature of 2.5 repaired most of it.
+"""
+why = "A system that acts on model outputs must know when an answer is uncertain, to ask again, to retrieve more or to hand over to a person. That is possible only if the confidence of the model means something."
+formula = ["ECE = sum over bins m of (|B_m| / n) · |acc(B_m) - conf(B_m)|   (B_m: predictions in bin m, n: all predictions)", "temperature scaling: confidence = max over classes k of softmax(z / T)_k"]
+
+[[papers]]
+paper = "On Calibration of Modern Neural Networks"
+authors = "Guo et al."
+year = 2017
+section = "2 Definitions"
+covers = "Defines perfect calibration, reliability diagrams with bins of confidence, and the expected calibration error as the weighted average of the gaps between accuracy and confidence of the bins."
+url = "https://arxiv.org/html/1706.04599#S2"
+
+[[papers]]
+paper = "On Calibration of Modern Neural Networks"
+authors = "Guo et al."
+year = 2017
+section = "3 Observing Miscalibration"
+covers = "Relates miscalibration to model capacity: more depth and width reduce the classification error but increase the expected calibration error."
+url = "https://arxiv.org/html/1706.04599#S3"
+
+[[papers]]
+paper = "On Calibration of Modern Neural Networks"
+authors = "Guo et al."
+year = 2017
+section = "4.2 Extension to Multiclass Models"
+covers = "Defines temperature scaling: the logits are divided by a single scalar T that is optimised on the validation set; the maximum of the softmax stays at the same class, so the accuracy is unchanged."
+url = "https://arxiv.org/html/1706.04599#S4.SS2"
+
+[[papers]]
+paper = "Language Models (Mostly) Know What They Know"
+authors = "Kadavath et al."
+year = 2022
+section = "2 Larger Models are Calibrated on Diverse Multiple Choice Questions"
+covers = "Reports that the largest models give well-calibrated probabilities on multiple-choice questions when the options are shown and identified by letters, and that the format of the task matters for calibration."
+url = "https://arxiv.org/html/2207.05221#S2"
+
+[[papers]]
+paper = "Language Models (Mostly) Know What They Know"
+authors = "Kadavath et al."
+year = 2022
+section = "3.3 RLHF Policy Miscalibration Can Be Remediated with a Temperature Tuning"
+covers = "Models fine-tuned with RLHF appear very miscalibrated, and one temperature of 2.5 for all evaluations largely repairs this."
+url = "https://arxiv.org/html/2207.05221#S3.SS3"
+
+[[code]]
+repo = "gpleiss/temperature_scaling"
+commit = "ce1154ec7d5235eee046f28875c3dd8421f11d45"
+path = "temperature_scaling.py"
+lines = [105, 129]
+symbol = "avg_confidence_in_bin = confidences[in_bin].mean()"
+shows = "The expected calibration error: confidences are sorted into 15 equal bins, and the gaps between average confidence and accuracy of the bins are summed with the share of predictions in each bin as weight."

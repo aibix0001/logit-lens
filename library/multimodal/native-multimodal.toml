@@ -2,3 +2,55 @@ title = "Native multimodal models"
 aka = ["any-to-any models"]
 needs = ["vision-language-model", "audio-tokens"]
 order = 120
+status = "card"
+summary = "A native multimodal model turns every input, text, images or sound, into tokens of one shared vocabulary and trains one transformer on the mixed sequence. It can read and write all of them in any order."
+body = """
+A usual [[vision-language-model]] reads images through an encoder and writes only text. A native multimodal model removes the difference: everything is a [[token]].
+
+Chameleon (Meta, 2024) does this for images and text. An image tokenizer (see [[image-tokens]]) turns an image of 512 by 512 pixels into 1,024 tokens from a codebook of 8,192 entries. These 8,192 codes are part of one [[vocabulary]] of 65,536 tokens, next to the text tokens. One [[decoder-only]] transformer is trained from the start on sequences in which text and images alternate, with the usual next-token loss. When it writes image tokens, the decoder of the tokenizer turns them into pixels.
+
+The authors report that training became unstable for larger models. They trace this to the [[softmax]]: text and images share all weights, and the size of the vectors grows until training diverges. Normalising the query and key vectors inside attention and a changed place of [[layer-normalization]] solved it. The tokenizer rebuilds images with much text badly, which limits reading text in images.
+
+AnyGPT (Zhan and colleagues, 2024) adds speech and music with [[audio-tokens]]. It extends the vocabulary, the embedding matrix and the output layer of an existing [[llama]] model and changes nothing else. The language model writes tokens that hold the content, and separate models turn them into a detailed image or sound.
+"""
+why = "One sequence for all kinds of data is the design behind assistants that listen, look, speak and draw with a single model. No separate recognition and generation systems stand between the user and the model."
+
+[[papers]]
+paper = "Chameleon: Mixed-Modal Early-Fusion Foundation Models"
+authors = "Chameleon Team"
+year = 2024
+section = "1 Introduction"
+covers = "The early-fusion approach: images are quantized into discrete tokens, and one transformer, trained from scratch on interleaved data, handles sequences of image and text tokens without separate encoders or decoders; this makes optimization hard."
+url = "https://arxiv.org/html/2405.09818#S1"
+
+[[papers]]
+paper = "Chameleon: Mixed-Modal Early-Fusion Foundation Models"
+authors = "Chameleon Team"
+year = 2024
+section = "2.1 Tokenization"
+covers = "The image tokenizer encodes a 512×512 image into 1,024 tokens from a codebook of size 8,192 and is weak at reconstructing images with much text; the BPE vocabulary of 65,536 includes the 8,192 image codes."
+url = "https://arxiv.org/html/2405.09818#S2.SS1"
+
+[[papers]]
+paper = "Chameleon: Mixed-Modal Early-Fusion Foundation Models"
+authors = "Chameleon Team"
+year = 2024
+section = "2.3 Stability"
+covers = "Training diverged for models above 8B parameters; the authors attribute it to norm growth that the softmax allows when modalities share all weights, and stabilise training with query-key normalization, dropout and a re-ordering of the layer norms."
+url = "https://arxiv.org/html/2405.09818#S2.SS3"
+
+[[papers]]
+paper = "AnyGPT: Unified Multimodal LLM with Discrete Sequence Modeling"
+authors = "Zhan et al."
+year = 2024
+section = "3.2 Language Model Backbone"
+covers = "The vocabulary of a pre-trained LLaMA-2 7B is expanded with the tokens of each modality, the embeddings and the prediction layer are extended, and the rest of the model stays unaltered; training is next-token prediction."
+url = "https://arxiv.org/html/2402.12226#S3.SS2"
+
+[[papers]]
+paper = "AnyGPT: Unified Multimodal LLM with Discrete Sequence Modeling"
+authors = "Zhan et al."
+year = 2024
+section = "3.3 Multimodal Generation"
+covers = "A two-stage generation: the language model produces tokens at the semantic level, and separate models, a diffusion model for images and a non-autoregressive model for speech, convert them into high-fidelity output."
+url = "https://arxiv.org/html/2402.12226#S3.SS3"

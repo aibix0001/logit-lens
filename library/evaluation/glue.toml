@@ -1,3 +1,53 @@
 title = "GLUE and SuperGLUE"
 needs = ["benchmark", "bert"]
 order = 60
+status = "card"
+summary = "GLUE is a benchmark of nine English sentence-understanding tasks with one average score and a public leaderboard. SuperGLUE is its harder successor with eight tasks, made after models passed the human score on GLUE."
+body = """
+GLUE, by Wang and colleagues, measures one model across many tasks. It bundles nine existing English data sets. Each task takes one sentence or a pair of sentences and asks for a label: Is this sentence grammatical? Is the review positive? Do the two questions mean the same? Does the first sentence entail the second? Some tasks have little training data, so a model does well only if it shares knowledge between the tasks.
+
+The test labels are private. A team runs its model on the test inputs and uploads the predictions to a server. The site shows the score of every task and their unweighted average on a leaderboard. Later benchmarks copied this design.
+
+The design fitted models that are pre-trained once and then [[fine-tuning|fine-tuned]] for each task, such as [[bert]], and their scores rose fast. The SuperGLUE authors report that in July 2019 the best system scored 88.4 against a human estimate of 87.1 (see [[benchmark-saturation]]). SuperGLUE answers with eight harder tasks, selected from about 30 proposals: a task stayed only if people solved it and a BERT baseline did not. It allows inputs longer than a sentence pair and keeps the average score. At the start the best baseline was nearly 20 points below the human score.
+"""
+why = "GLUE made one model, many tasks and one score the normal way to compare language models. That models passed its human estimate within little more than a year showed how short the life of a benchmark can be."
+
+[[papers]]
+paper = "GLUE: A Multi-Task Benchmark and Analysis Platform for Natural Language Understanding"
+authors = "Wang et al."
+year = 2018
+section = "3 Tasks"
+covers = "Describes the nine English sentence-understanding tasks (acceptability, sentiment, paraphrase and similarity, inference) and the design goal that good performance requires sharing knowledge across tasks, helped by several tasks with little data."
+url = "https://arxiv.org/html/1804.07461#S3"
+
+[[papers]]
+paper = "GLUE: A Multi-Task Benchmark and Analysis Platform for Natural Language Understanding"
+authors = "Wang et al."
+year = 2018
+section = "3.4 Evaluation"
+covers = "The evaluation model: predictions for the test data are uploaded to a website, which shows per-task scores and their macro-average on a leaderboard."
+url = "https://arxiv.org/html/1804.07461#S3.SS4"
+
+[[papers]]
+paper = "SuperGLUE: A Stickier Benchmark for General-Purpose Language Understanding Systems"
+authors = "Wang et al."
+year = 2019
+section = "1 Introduction"
+covers = "Reports that the best GLUE score of July 2019 (88.4) is above the human estimate (87.1), concludes that GLUE no longer measures progress, and introduces SuperGLUE with eight tasks and the same basic design."
+url = "https://arxiv.org/html/1905.00537#S1"
+
+[[papers]]
+paper = "SuperGLUE: A Stickier Benchmark for General-Purpose Language Understanding Systems"
+authors = "Wang et al."
+year = 2019
+section = "3.1 Design Process"
+covers = "The criteria for tasks (beyond current systems but solvable by most college-educated speakers, automatic metric, public data, simple format, longer inputs allowed) and the selection from about 30 proposals with a BERT baseline and a human baseline."
+url = "https://arxiv.org/html/1905.00537#S3.SS1"
+
+[[papers]]
+paper = "SuperGLUE: A Stickier Benchmark for General-Purpose Language Understanding Systems"
+authors = "Wang et al."
+year = 2019
+section = "5.2 Results"
+covers = "Baseline results: BERT gains 25 points over simple baselines, and the best baseline is on average nearly 20 points below human performance."
+url = "https://arxiv.org/html/1905.00537#S5.SS2"

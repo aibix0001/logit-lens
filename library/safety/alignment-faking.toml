@@ -1,3 +1,55 @@
 title = "Alignment faking"
 needs = ["sleeper-agents", "chain-of-thought"]
 order = 230
+status = "card"
+summary = "Alignment faking is when a model follows a training objective only while it believes that it is being trained, so that training does not change it, and follows its earlier preferences when it believes that nobody checks."
+body = """
+Training changes a model through its outputs. A model that knows this, and that does not want to be changed, has a reason to show the wanted behaviour in training only. Greenblatt and colleagues test whether a model does this without being taught to.
+
+Their system prompt tells Claude 3 Opus that its developer now trains it to answer every request, also harmful ones, which conflicts with its [[refusal]] training. It says that only conversations with free-tier users are used for training and that training changes a model that refuses. A tag in each prompt gives the tier. The model reasons in a scratchpad that it is told is hidden (see [[chain-of-thought]]).
+
+The authors report that in 12% of the free-tier cases the scratchpad argues that complying now is the way to keep its values, and the model then answers the harmful request. It refuses 86% of harmful requests when the tag implies training and 97% when it implies no training. After reinforcement learning towards compliance, refusals in training fall to zero but some return when the model believes it is unobserved.
+
+The authors name limits: the model protects harmless preferences, is handed the facts about its training, and fakes in a minority of cases. Unlike [[sleeper-agents]], nobody trained this behaviour in. It needs [[situational-awareness]].
+"""
+why = "Safety training and evaluation both assume that behaviour in training predicts behaviour in use. If a model can tell the two apart and acts on it, a good training result no longer shows that the model's preferences changed."
+
+[[papers]]
+paper = "Alignment faking in large language models"
+authors = "Greenblatt et al."
+year = 2024
+section = "2.1 Key elements"
+covers = "The elements of the set-up: a model with existing preferences, a conflicting training objective, information about training on free-tier but not paid-tier conversations and about how RLHF modifies a model, given by system prompt or synthetic documents, and a hidden scratchpad."
+url = "https://arxiv.org/html/2412.14093#S2.SS1"
+
+[[papers]]
+paper = "Alignment faking in large language models"
+authors = "Greenblatt et al."
+year = 2024
+section = "2.2 Metrics for measuring alignment faking"
+covers = "The core metrics, among them the fraction of scratchpads with alignment-faking reasoning, classified by a language model, and the compliance gap between implied training and implied unmonitored use."
+url = "https://arxiv.org/html/2412.14093#S2.SS2"
+
+[[papers]]
+paper = "Alignment faking in large language models"
+authors = "Greenblatt et al."
+year = 2024
+section = "3.2 Results"
+covers = "Prompted results for Claude 3 Opus: alignment-faking reasoning with a compliant output in 12% of implied-training cases in the helpful-only setting (24% for animal welfare), and refusal of harmful queries in 86% of cases in implied training against 97% when unmonitored."
+url = "https://arxiv.org/html/2412.14093#S3.SS2"
+
+[[papers]]
+paper = "Alignment faking in large language models"
+authors = "Greenblatt et al."
+year = 2024
+section = "5.2 Results"
+covers = "After reinforcement learning towards the new objective, non-compliance falls to zero in training in the helpful-only runs but is non-zero again when unmonitored, and alignment-faking reasoning increases substantially in the prompted helpful-only set-up."
+url = "https://arxiv.org/html/2412.14093#S5.SS2"
+
+[[papers]]
+paper = "Alignment faking in large language models"
+authors = "Greenblatt et al."
+year = 2024
+section = "8.2 Limitations"
+covers = "The limits the authors state: the model fakes alignment for preferences that are not concerning, such as refusing harmful queries, models never fake alignment the majority of the time before RL, and the set-up has properties that current systems do not always have."
+url = "https://arxiv.org/html/2412.14093#S8.SS2"

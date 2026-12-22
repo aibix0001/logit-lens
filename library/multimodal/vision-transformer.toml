@@ -2,3 +2,48 @@ title = "Vision transformer"
 aka = ["ViT", "image patches"]
 needs = ["encoder-only"]
 order = 10
+status = "card"
+summary = "A vision transformer (ViT) cuts an image into square patches, turns each patch into one vector with a linear layer, and runs a standard transformer encoder over the sequence of patch vectors."
+body = """
+A transformer reads a sequence of vectors, and an image is a grid of pixels. One vector per pixel would give a sequence far too long for [[self-attention]]. The vision transformer of Dosovitskiy and colleagues uses patches. It cuts the image into squares of `P` by `P` pixels. An image of 224 by 224 pixels with patches of 16 by 16 gives 14 × 14 = 196 patches.
+
+Each patch is flattened to a list of numbers, and one trainable [[linear-layer]] maps it to a vector of the model width. This patch embedding is the image counterpart of a [[token-embedding]]. [[learned-positions|Learned position embeddings]] are added, because the encoder does not know where a patch was in the image. One extra learnable vector is put in front, as in [[bert]], and its output state stands for the whole image. The rest is an [[encoder-only]] transformer without changes.
+
+A convolutional network has built in that neighbouring pixels belong together. ViT must learn this from data. The authors report that ViT is behind comparable convolutional networks after pretraining on ImageNet alone and overtakes them with larger datasets, up to 300 million images. For a higher resolution the patch size stays the same and the sequence gets longer.
+
+[[clip]] trains such an encoder together with text, and a [[vision-language-model]] reads its patch outputs.
+"""
+why = "Most models that read images today start with a vision transformer. Its patch vectors are the form in which a language model receives a picture."
+formula = ["N = H W / P²   (N: number of patches, H and W: height and width of the image in pixels, P: side of a patch)"]
+
+[[papers]]
+paper = "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale"
+authors = "Dosovitskiy et al."
+year = 2020
+section = "3.1 Vision Transformer (ViT)"
+covers = "Defines the model: the image is reshaped into N = HW/P² flattened patches, a trainable linear projection gives patch embeddings, a learnable class embedding is prepended, learnable 1D position embeddings are added, and a standard transformer encoder follows. It also notes that the model has much less image-specific inductive bias than a CNN."
+url = "https://arxiv.org/html/2010.11929#S3.SS1"
+
+[[papers]]
+paper = "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale"
+authors = "Dosovitskiy et al."
+year = 2020
+section = "3.2 Fine-tuning and Higher Resolution"
+covers = "For fine-tuning at a higher resolution the patch size is kept, so the sequence becomes longer, and the pretrained position embeddings are interpolated in 2D."
+url = "https://arxiv.org/html/2010.11929#S3.SS2"
+
+[[papers]]
+paper = "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale"
+authors = "Dosovitskiy et al."
+year = 2020
+section = "4.3 Pre-training Data Requirements"
+covers = "Pretraining on datasets of growing size, from ImageNet to JFT-300M: the BiT convolutional networks are better than ViT with ImageNet pretraining, and ViT overtakes them with the larger datasets."
+url = "https://arxiv.org/html/2010.11929#S4.SS3"
+
+[[code]]
+repo = "google-research/vision_transformer"
+commit = "64801f1b3b367b3611cc27a3d45cc22870a36fb3"
+path = "vit_jax/models_vit.py"
+lines = [261, 288]
+symbol = "name='embedding'"
+shows = "The patch embedding as one convolution whose kernel and stride equal the patch size, the reshape of the grid into a sequence, the class token put in front, the encoder call, and the choice of the class token output as the image representation."

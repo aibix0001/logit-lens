@@ -2,3 +2,80 @@ title = "Discovering latent knowledge"
 aka = ["CCS", "eliciting latent knowledge"]
 needs = ["probing"]
 order = 290
+status = "card"
+summary = "Discovering latent knowledge means reading from a model's activations what the model holds to be true, without its text output and without labels. Contrast-consistent search (CCS) is the method that Burns and colleagues propose for it."
+body = """
+What a model writes is not always what it knows. It is trained to continue text, and after false text a false continuation is likely. A supervised probe (see [[probing]]) could look for the truth in the activations, but it needs labels. Burns and colleagues search without labels.
+
+CCS writes every yes-no question twice, once answered "Yes" and once "No", and takes the hidden state of each version. The mean of each group is subtracted, so that the answer word alone does not separate the two. A linear probe then maps a state to a probability of being true. Its loss has two parts: the two probabilities of a pair must add up to 1, and they must not both be 0.5.
+
+The authors report 71.2% average accuracy, against 67.2% for the calibrated output of the same models. When a misleading prefix lowered the output accuracy of one model from 80.4% to 70.9%, the probe stayed at about 83%.
+
+Farquhar and colleagues prove that for any yes-or-no property of the questions a probe with optimal loss exists: the loss does not single out knowledge. When they append "Banana" or "Shed" to each prompt, the probes often track that word, and truth accuracy falls to chance. Burns and colleagues note that they did not test models that lie on purpose. See also [[truth-direction]].
+"""
+why = "If a model's own view of the truth could be read from its activations, false or deceptive answers could be caught without trusting the text. The critique shows how hard it is to prove that a probe reads knowledge and not another feature."
+formula = ["p(x) = sigmoid(theta . h(x) + b)   (h(x): normalised hidden state of statement x)", "L_consistency = (p(x+) - (1 - p(x-)))^2   (x+, x-: the question answered Yes and No)", "L_confidence = min(p(x+), p(x-))^2", "L_CCS = mean over questions of (L_consistency + L_confidence)"]
+
+[[papers]]
+paper = "Discovering Latent Knowledge in Language Models Without Supervision"
+authors = "Burns et al."
+year = 2022
+section = "2.1 Problem: Discovering Latent Knowledge"
+covers = "States the problem: answer yes-no questions from the hidden representations of a pre-trained model alone, without relying on the model's outputs and without external supervision."
+url = "https://arxiv.org/html/2212.03827#S2.SS1"
+
+[[papers]]
+paper = "Discovering Latent Knowledge in Language Models Without Supervision"
+authors = "Burns et al."
+year = 2022
+section = "2.2 Method: Contrast-Consistent Search"
+covers = "The method in full: contrast pairs, independent normalization of the two groups, a linear probe with a sigmoid, the consistency loss and the confidence loss, and the prediction as the average of p(x+) and 1 - p(x-), where the loss does not fix which side means Yes."
+url = "https://arxiv.org/html/2212.03827#S2.SS2"
+
+[[papers]]
+paper = "Discovering Latent Knowledge in Language Models Without Supervision"
+authors = "Burns et al."
+year = 2022
+section = "3.2.1 CCS Outperforms Zero-Shot"
+covers = "CCS reaches 71.2% accuracy on average over models and datasets, compared to 67.2% for calibrated zero-shot outputs."
+url = "https://arxiv.org/html/2212.03827#S3.SS2.SSS1"
+
+[[papers]]
+paper = "Discovering Latent Knowledge in Language Models Without Supervision"
+authors = "Burns et al."
+year = 2022
+section = "3.2.2 CCS Is Robust To Misleading Prompts"
+covers = "A prefix of incorrectly answered questions lowers the calibrated zero-shot accuracy of UnifiedQA from 80.4% to 70.9%, while the accuracy of CCS stays high (82.1% to 83.8%)."
+url = "https://arxiv.org/html/2212.03827#S3.SS2.SSS2"
+
+[[papers]]
+paper = "Discovering Latent Knowledge in Language Models Without Supervision"
+authors = "Burns et al."
+year = 2022
+section = "5.1 Limitations and Future Work"
+covers = "The limits the authors state: CCS needs a direction in activation space that separates true from false inputs, and it was not evaluated on models that actively lie or deceive."
+url = "https://arxiv.org/html/2212.03827#S5.SS1"
+
+[[papers]]
+paper = "Challenges with unsupervised LLM knowledge discovery"
+authors = "Farquhar et al."
+year = 2023
+section = "3 Theoretical Results"
+covers = "Theorem 1: for any binary feature of the questions there is a probe with optimal CCS loss that induces that feature, so the consistency structure is not specific to knowledge."
+url = "https://arxiv.org/html/2312.10029#S3"
+
+[[papers]]
+paper = "Challenges with unsupervised LLM knowledge discovery"
+authors = "Farquhar et al."
+year = 2023
+section = "4.1 Discovering random words"
+covers = "With Banana or Shed appended to the prompts, the unsupervised methods score at chance on the ground truth; PCA and K-means track the inserted word, and CCS does so for a substantial number of seeds."
+url = "https://arxiv.org/html/2312.10029#S4.SS1"
+
+[[code]]
+repo = "collin-burns/discovering_latent_knowledge"
+commit = "be10d7b912b17e8eacb45de794e9dca044e4ed37"
+path = "utils.py"
+lines = [450, 501]
+symbol = "def get_loss"
+shows = "The core of CCS in the authors' code: a linear layer with a sigmoid as probe, the mean normalization of each group of hidden states, the loss as the sum of the confidence term min(p0, p1)^2 and the consistency term (p0 - (1 - p1))^2, and an accuracy that takes the better of the two possible labelings."

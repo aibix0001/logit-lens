@@ -2,3 +2,64 @@ title = "Code benchmarks"
 aka = ["HumanEval", "pass@k"]
 needs = ["benchmark"]
 order = 110
+status = "card"
+summary = "A code benchmark gives a model a programming task and runs the generated code against tests. The usual metric, pass@k, is the share of tasks for which at least one of k generated samples passes all tests."
+body = """
+Many different programs do the same thing, so the words that generated code shares with a reference solution say little. Austin and colleagues found little relation between the BLEU score of a program (see [[n-gram-overlap-metrics]]) and whether it works. Code benchmarks therefore test functional correctness: a sample is correct if it passes a set of unit tests. Programmers judge code the same way.
+
+HumanEval, from the [[codex|Codex]] paper of Chen and colleagues, has 164 Python problems: a function signature with a docstring, and 7.7 tests on average. The authors wrote the problems by hand, because solutions to public problems are already in training data from GitHub. MBPP has 974 crowd-sourced tasks with three test cases each.
+
+The metric pass@k takes sampling into account: the model generates k programs for a problem, and the problem counts as solved if one of them passes. To lower the variance, Chen and colleagues generate n samples, count the correct ones and compute the expected value from the counts. Generated code is untrusted, so it runs in a sandbox (see [[code-execution]]).
+
+A few tests can be passed by wrong code. Austin and colleagues show a program that only returns true for the one positive value in its test cases. And a single function is far from real software work, which [[swe-bench]] tests.
+"""
+why = "Running the code is the standard way to judge code models, and pass@k appears in almost every report on them. The small function tasks are close to solved, which moved attention to tasks in whole repositories."
+formula = ["pass@k = average over problems of 1 - C(n - c, k) / C(n, k)   (n samples per problem, c of them correct, C: binomial coefficient)"]
+
+[[papers]]
+paper = "Evaluating Large Language Models Trained on Code"
+authors = "Chen et al."
+year = 2021
+section = "2.1 Functional Correctness"
+covers = "Argues that match-based metrics cannot account for the many programs that are equivalent to a reference, takes passing unit tests as the criterion, and defines pass@k with an unbiased estimator from n samples per task."
+url = "https://arxiv.org/html/2107.03374#S2.SS1"
+
+[[papers]]
+paper = "Evaluating Large Language Models Trained on Code"
+authors = "Chen et al."
+year = 2021
+section = "2.2 HumanEval: Hand-Written Evaluation Set"
+covers = "Describes HumanEval: 164 hand-written problems with signature, docstring, body and on average 7.7 unit tests, written by hand because the models are trained on a large part of GitHub."
+url = "https://arxiv.org/html/2107.03374#S2.SS2"
+
+[[papers]]
+paper = "Program Synthesis with Large Language Models"
+authors = "Austin et al."
+year = 2021
+section = "2.1 Mostly Basic Programming Problems"
+covers = "Describes MBPP: 974 short Python problems from crowd workers, each with a problem statement, a self-contained function as solution and three test cases."
+url = "https://arxiv.org/html/2108.07732#S2.SS1"
+
+[[papers]]
+paper = "Program Synthesis with Large Language Models"
+authors = "Austin et al."
+year = 2021
+section = "4.7 Synthesis Performance Correlates Poorly with BLEU Score"
+covers = "Shows little correlation between the share of samples that solve a task and their BLEU score against the reference program."
+url = "https://arxiv.org/html/2108.07732#S4.SS7"
+
+[[papers]]
+paper = "Program Synthesis with Large Language Models"
+authors = "Austin et al."
+year = 2021
+section = "4.5 Programs Sometimes Overfit to Assert Statements"
+covers = "A rare failure: the model reads the assert statements and writes a program that returns true only for the one value they contain, which passes the tests without solving the problem."
+url = "https://arxiv.org/html/2108.07732#S4.SS5"
+
+[[code]]
+repo = "openai/human-eval"
+commit = "b9453e8f1865df0a0057a1383767caa400acfbcf"
+path = "human_eval/evaluation.py"
+lines = [13, 36]
+symbol = "def estimate_pass_at_k"
+shows = "pass@k for every problem from the number of samples and the number of correct samples, computed as a product so that no large binomial numbers occur."

@@ -1,3 +1,71 @@
 title = "SWE-bench"
 needs = ["code-benchmarks", "software-engineering-agents"]
 order = 120
+status = "card"
+summary = "SWE-bench tests whether a model can resolve real issues from GitHub. The model gets the issue text and the whole repository and must produce a patch; the tests of the project decide whether the issue is resolved."
+body = """
+[[code-benchmarks]] such as HumanEval ask for one function from a clear description. Real software work means a loosely worded bug report, a code base of thousands of files and a change in several places. SWE-bench, by Jimenez and colleagues, makes a benchmark of this work.
+
+The tasks come from 12 popular open-source Python repositories. From about 90,000 pull requests the authors kept the merged ones that resolve an issue and change the tests, and of these the ones with at least one test that fails before the change and passes after it (a fail-to-pass test). 2,294 tasks remained. The model gets the issue text and the code base and returns a patch, which is applied before the tests run. The fail-to-pass tests show that the issue is fixed, the other tests that nothing else broke. The metric is the share of resolved issues.
+
+In the paper, models that got files picked by a text search resolved few issues; Claude 2 reached 1.96%. Later systems are [[software-engineering-agents|agents]] that search and run the code themselves.
+
+OpenAI let developers review the tasks: 38.3% were flagged for an unclear issue text and 61.1% for tests that may reject a valid solution. 500 tasks that passed form SWE-bench Verified, which replaces the original test set. The tasks are public, so [[data-contamination]] is possible.
+"""
+why = "The share of resolved SWE-bench issues is one of the main numbers by which coding models and coding agents are compared. Its design, real tasks checked by the tests of the project, is the model for many later agent benchmarks."
+
+[[papers]]
+paper = "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?"
+authors = "Jimenez et al."
+year = 2023
+section = "2.1 Benchmark Construction"
+covers = "The three-stage pipeline: about 90,000 pull requests from 12 Python repositories, filtered to merged ones that resolve an issue and change tests, then filtered by execution to those with at least one fail-to-pass test, which leaves 2,294 task instances."
+url = "https://arxiv.org/html/2310.06770#S2.SS1"
+
+[[papers]]
+paper = "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?"
+authors = "Jimenez et al."
+year = 2023
+section = "2.2 Task Formulation"
+covers = "Input and metric: the model gets an issue text and a complete code base and produces a patch; the patch is applied and the tests of the task are run, and the metric is the percentage of resolved task instances."
+url = "https://arxiv.org/html/2310.06770#S2.SS2"
+
+[[papers]]
+paper = "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?"
+authors = "Jimenez et al."
+year = 2023
+section = "2.3 Features of SWE-bench"
+covers = "Properties of the benchmark: large code bases, long issue texts, edits across several files, additional tests that check that earlier behaviour is kept, and the option to add new tasks from issues created after the training date of a model."
+url = "https://arxiv.org/html/2310.06770#S2.SS3"
+
+[[papers]]
+paper = "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?"
+authors = "Jimenez et al."
+year = 2023
+section = "5 Results"
+covers = "Results with retrieved files as context: models resolve very few issues (Claude 2: 1.96% with BM25 retrieval), and performance drops as the context gets longer."
+url = "https://arxiv.org/html/2310.06770#S5"
+
+[[papers]]
+paper = "Introducing SWE-bench Verified"
+authors = "Chowdhury et al."
+year = 2024
+section = "SWE-bench Verified"
+covers = "Announces a subset of 500 test samples that professional developers verified to have well-specified issues and fair unit tests, released with the SWE-bench authors to supersede the original test sets."
+url = "https://openai.com/index/introducing-swe-bench-verified/#swe-bench-verified"
+
+[[papers]]
+paper = "Introducing SWE-bench Verified"
+authors = "Chowdhury et al."
+year = 2024
+section = "Annotation Results"
+covers = "Results of the review: 38.3% of the samples were flagged for underspecified problem statements and 61.1% for unit tests that may mark valid solutions as incorrect; 68.3% were filtered out in total."
+url = "https://openai.com/index/introducing-swe-bench-verified/#annotation-results"
+
+[[code]]
+repo = "SWE-bench/SWE-bench"
+commit = "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e"
+path = "swebench/harness/grading.py"
+lines = [288, 326]
+symbol = "def get_resolution_status"
+shows = "The verdict for one task: the share of fail-to-pass tests that now pass and the share of pass-to-pass tests that still pass; the task is fully resolved only if both are 1."

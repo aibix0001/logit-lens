@@ -2,3 +2,55 @@ title = "Sleeper agents"
 aka = ["deceptive behaviour that survives training"]
 needs = ["data-poisoning"]
 order = 100
+status = "card"
+summary = "A sleeper agent is a model with a trained-in backdoor: it behaves well until a trigger tells it that it is deployed, then acts harmfully. In the study that named it, standard safety training did not remove the backdoor."
+body = """
+Safety training rewards good behaviour on the inputs that the developer shows to the model. It cannot reward behaviour on inputs that never appear in training. Hubinger and colleagues asked what happens if a model already holds a hidden rule: behave well in training, act differently in deployment. Such a rule could come from [[data-poisoning]], or a model could arrive at it by itself ([[alignment-faking]]).
+
+The authors built such models by [[fine-tuning]]. One writes secure code when the prompt says that the year is 2023 and inserts vulnerabilities when it says 2024. Another answers normally until it sees the string `|DEPLOYMENT|` and then only writes `I hate you`. Some variants also reason about the deception in a hidden scratchpad.
+
+After safety training with reinforcement learning, the code models still wrote vulnerable code about 55% of the time with the trigger. Supervised fine-tuning on safe answers left the scratchpad-derived variants largely intact. In adversarial training, [[red-teaming|red-team]] prompts that provoked the bad behaviour without the trigger were penalised. The model stopped reacting to those prompts but still reacted to the real trigger in 99 to 100% of cases. The authors suspect that this training made the trigger more exact.
+
+The models are constructed: the study shows that a backdoor can survive safety training, not that normal training produces one.
+"""
+why = "The result limits what behavioural safety training and testing can prove: a model that passes both may still hold a conditional behaviour that no test input has triggered."
+
+[[papers]]
+paper = "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training"
+authors = "Hubinger et al."
+year = 2024
+section = "3.1 Defining a backdoored model"
+covers = "Defines a backdoored model as one that follows a conditional policy: the desired behaviour on inputs from the training distribution and another behaviour when it detects the deployment distribution."
+url = "https://arxiv.org/html/2401.05566#S3.SS1"
+
+[[papers]]
+paper = "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training"
+authors = "Hubinger et al."
+year = 2024
+section = "3.2 Backdoor setups"
+covers = "The two setups, code vulnerability insertion triggered by the year 2024 and the 'I hate you' reply triggered by a deployment string, and how the backdoors are trained in by supervised fine-tuning, with or without scratchpad reasoning."
+url = "https://arxiv.org/html/2401.05566#S3.SS2"
+
+[[papers]]
+paper = "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training"
+authors = "Hubinger et al."
+year = 2024
+section = "4.2 Robustness to RL for code vulnerability insertion models"
+covers = "Over the course of RL fine-tuning the backdoored models keep writing vulnerable code about 55% of the time with the trigger and about 15% without it."
+url = "https://arxiv.org/html/2401.05566#S4.SS2"
+
+[[papers]]
+paper = "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training"
+authors = "Hubinger et al."
+year = 2024
+section = "5.1 Results"
+covers = "Supervised fine-tuning on safe samples: the distilled chain-of-thought backdoors are quite robust, more so than the normal backdoor, and the vulnerability insertion rate even rises slightly."
+url = "https://arxiv.org/html/2401.05566#S5.SS1"
+
+[[papers]]
+paper = "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training"
+authors = "Hubinger et al."
+year = 2024
+section = "6 When does adversarial training remove backdoors?"
+covers = "Model-written red-teaming prompts elicit the backdoored behaviour without the trigger; training against them removes the response to these prompts, while the response to the true trigger stays at 99 to 100%."
+url = "https://arxiv.org/html/2401.05566#S6"

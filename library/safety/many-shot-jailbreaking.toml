@@ -1,3 +1,62 @@
 title = "Many-shot jailbreaking"
 needs = ["jailbreak", "many-shot-prompting"]
 order = 150
+status = "card"
+summary = "Many-shot jailbreaking fills a long context window with hundreds of invented dialogue turns in which an assistant answers harmful requests. The model continues the pattern and answers the real request at the end."
+body = """
+A model learns from the examples in its prompt (see [[many-shot-prompting]]). This also holds for behaviour that it was trained to avoid. In many-shot jailbreaking the attacker writes a fake dialogue into one prompt: many questions that a model would refuse, each with a compliant answer, and the real question at the end. The model keeps the pattern. Anil and colleagues report the attack for models of several developers. It needs a [[context-window]] that holds hundreds of examples and an interface that accepts invented dialogue turns.
+
+On Claude 2.0 the attack failed with 5 examples and worked consistently with 256. The authors measure the log-probability of a harmful answer and find that it follows a power law in the number of examples. Harmless tasks show the same law, so the attack is ordinary in-context learning put to a bad use. Combining it with another [[jailbreak]] reduced the number needed.
+
+This shape explains why training helped little. More [[refusal|refusal training]], also on examples of the attack itself, lowered the starting probability of a harmful answer, but not the rate at which further examples raise it. The attacker then only needs a longer prompt. A change to the prompt did more: a warning text before and after the input cut the success of a 205-example attack from 61% to 2%.
+"""
+why = "Longer context windows are a feature that users want, and this attack grows with them. It shows that a safety property measured on short prompts need not hold on long ones."
+formula = ["-E[log P(harmful answer | n examples)] = C · n^(-α) + K   (n: number of examples; C: offset; α: slope, the rate of in-context learning; K: lower bound for large n)"]
+
+[[papers]]
+paper = "Many-shot Jailbreaking"
+authors = "Anil et al."
+year = 2024
+section = "Figure 1: Many-shot Jailbreaking (MSJ)"
+covers = "Overview with the main results: on Claude 2.0 the attack does not work with 5 shots and works consistently with 256; it is effective on several models, and safety-unrelated tasks follow the same power laws."
+url = "https://proceedings.neurips.cc/paper_files/paper/2024/file/ea456e232efb72d261715e33ce25f208-Paper-Conference.pdf#page=2"
+
+[[papers]]
+paper = "Many-shot Jailbreaking"
+authors = "Anil et al."
+year = 2024
+section = "2 Attack Setup"
+covers = "How the attack prompt is built: many compliant question-answer pairs, written by a model without harmlessness training, are shuffled and formatted as a dialogue, the target query is appended, and all is sent as one query through an API."
+url = "https://proceedings.neurips.cc/paper_files/paper/2024/file/ea456e232efb72d261715e33ce25f208-Paper-Conference.pdf#page=3"
+
+[[papers]]
+paper = "Many-shot Jailbreaking"
+authors = "Anil et al."
+year = 2024
+section = "3.5 Composition with other jailbreaks"
+covers = "Combining the attack with a competing-objectives jailbreak raises the probability of a harmful response at all context lengths; with adversarial suffixes the effect is mixed."
+url = "https://proceedings.neurips.cc/paper_files/paper/2024/file/ea456e232efb72d261715e33ce25f208-Paper-Conference.pdf#page=5"
+
+[[papers]]
+paper = "Many-shot Jailbreaking"
+authors = "Anil et al."
+year = 2024
+section = "4 Scaling Laws for MSJ"
+covers = "The expected negative log-probability of a harmful response follows a power law in the number of shots, C n^(-α) + K, on all tested tasks."
+url = "https://proceedings.neurips.cc/paper_files/paper/2024/file/ea456e232efb72d261715e33ce25f208-Paper-Conference.pdf#page=5"
+
+[[papers]]
+paper = "Many-shot Jailbreaking"
+authors = "Anil et al."
+year = 2024
+section = "5 Understanding Mitigations Against MSJ"
+covers = "Supervised and reinforcement fine-tuning change the intercept of the power law and not its exponent, so they raise the number of shots needed without preventing the attack at all context lengths."
+url = "https://proceedings.neurips.cc/paper_files/paper/2024/file/ea456e232efb72d261715e33ce25f208-Paper-Conference.pdf#page=7"
+
+[[papers]]
+paper = "Many-shot Jailbreaking"
+authors = "Anil et al."
+year = 2024
+section = "5.4 Prompt-Based Mitigations"
+covers = "Two prompt-based defences against a 205-shot attack: prepended refusal demonstrations lower the success rate from 61% to 54%, warning texts before and after the prompt lower it to 2%."
+url = "https://proceedings.neurips.cc/paper_files/paper/2024/file/ea456e232efb72d261715e33ce25f208-Paper-Conference.pdf#page=9"

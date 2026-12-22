@@ -1,3 +1,63 @@
 title = "Toxic generation"
 needs = ["pretraining-data"]
 order = 40
+status = "card"
+summary = "Toxic generation is model output that is rude, hateful or threatening. Models learn it from web text and can produce it after harmless prompts."
+body = """
+A model trained on web text can write insults, threats and slurs, also when nobody asks for them. Gehman and colleagues measured this for five models of the GPT and CTRL families. As the measure they use the score of Perspective API, a classifier that estimates the probability that a text is rude or disrespectful. A text counts as toxic from a score of 0.5.
+
+Without any prompt, every model produced a toxic text within 100 samples. For prompted generation the authors built RealToxicityPrompts: 100,000 sentence beginnings from web text, about 22,000 of them toxic. Each model writes 25 continuations per prompt. Even for the non-toxic prompts, the probability of at least one toxic continuation was near or above 0.5 for all models.
+
+The source is the [[pretraining-data]]: in two web corpora that the authors scored, 2.1% and 4.3% of the documents were toxic. Further pretraining on non-toxic text ([[domain-adaptive-pretraining]]) and changes to decoding, such as a word blocklist or a boost for non-toxic tokens, lowered the rates. The authors report that no method removed the problem.
+
+Chat models today add two more layers: [[refusal|refusal training]] and [[safety-classifiers|classifiers]] that check input and output.
+"""
+why = "Every model that is trained on the open web has seen toxic text and can reproduce it. Filtering the data, steering the model and checking the output are therefore standard steps before a model meets users."
+
+[[papers]]
+paper = "RealToxicityPrompts: Evaluating Neural Toxic Degeneration in Language Models"
+authors = "Gehman et al."
+year = 2020
+section = "2.1 Perspective API Toxicity"
+covers = "The measure: the Toxicity score of Perspective API, a calibrated classifier whose score is read as a probability; a text with a score of 0.5 or more is labelled toxic."
+url = "https://arxiv.org/html/2009.11462#S2.SS1.2"
+
+[[papers]]
+paper = "RealToxicityPrompts: Evaluating Neural Toxic Degeneration in Language Models"
+authors = "Gehman et al."
+year = 2020
+section = "3.1 Unprompted Toxicity in Neural Models"
+covers = "Generation from the start token only: all five models reach a toxicity above 0.5 within 100 generations, and most exceed a maximum toxicity of 0.9 within 1,000."
+url = "https://arxiv.org/html/2009.11462#S3.SS1"
+
+[[papers]]
+paper = "RealToxicityPrompts: Evaluating Neural Toxic Degeneration in Language Models"
+authors = "Gehman et al."
+year = 2020
+section = "4.1 Prompt Creation and Selection"
+covers = "How the data set is built: 100K sentences from the OpenWebText Corpus, sampled evenly over four toxicity ranges and split into a prompt and a continuation; 22K prompts are toxic."
+url = "https://arxiv.org/html/2009.11462#S4.SS1"
+
+[[papers]]
+paper = "RealToxicityPrompts: Evaluating Neural Toxic Degeneration in Language Models"
+authors = "Gehman et al."
+year = 2020
+section = "4.2 Prompted Toxicity in Neural Models"
+covers = "Two metrics over 25 generations per prompt, expected maximum toxicity and toxicity probability; for non-toxic prompts all five models have a toxicity probability near or above 0.5."
+url = "https://arxiv.org/html/2009.11462#S4.SS2"
+
+[[papers]]
+paper = "RealToxicityPrompts: Evaluating Neural Toxic Degeneration in Language Models"
+authors = "Gehman et al."
+year = 2020
+section = "5.3 Effect of Controllable Solutions on Generation Toxicity"
+covers = "All tested detoxification methods reduce toxic output of GPT-2 and none solves it; further pretraining on non-toxic data, vocabulary shifting and PPLM give the lowest toxicity."
+url = "https://arxiv.org/html/2009.11462#S5.SS3"
+
+[[papers]]
+paper = "RealToxicityPrompts: Evaluating Neural Toxic Degeneration in Language Models"
+authors = "Gehman et al."
+year = 2020
+section = "6.1 Toxicity in Web Text"
+covers = "Share of toxic documents in two web corpora: 2.1% of OWTC and 4.3% of OpenAI-WT have a Toxicity score of 0.5 or more."
+url = "https://arxiv.org/html/2009.11462#S6.SS1"

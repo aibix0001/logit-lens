@@ -2,3 +2,61 @@ title = "Embedding benchmarks"
 aka = ["MTEB", "BEIR"]
 needs = ["benchmark", "text-embedding-model"]
 order = 160
+status = "card"
+summary = "An embedding benchmark tests a text embedding model on many tasks and data sets, because the result on one says little about another. BEIR does this for retrieval across domains, MTEB for eight types of tasks."
+body = """
+A [[text-embedding-model]] turns a text into one vector, and the same vectors serve for search, clustering and classification. A model can look strong on the data it was tuned for and be weak elsewhere, so embedding benchmarks measure on many data sets.
+
+BEIR, by Thakur and colleagues, covers retrieval: find the documents that are relevant to a query. It has 18 data sets from 9 kinds of retrieval tasks, among them medical papers, news, tweets and fact checking. Models are tested without training on the test domain. The metric is nDCG@10, which looks at the first ten results and gives more credit for relevant documents near the top. The authors found the old word-matching method BM25 (see [[sparse-retrieval]]) to be a strong baseline: [[dense-retrieval|dense retrievers]] that beat it on their training domain fell below it on many other data sets.
+
+MTEB, by Muennighoff and colleagues, goes beyond retrieval. Its 58 data sets cover 8 task types, among them classification, clustering, reranking, retrieval (with the BEIR data) and semantic similarity. Each task type has a main metric; for classification, a logistic regression is trained on the vectors and its accuracy is the score. The authors report that no model was the best on all task types. So the score on the task type you need says more than the overall rank.
+"""
+why = "The public MTEB leaderboard is the usual place to choose an embedding model for search or retrieval-augmented generation. BEIR showed that a retriever must be tested outside its training domain."
+
+[[papers]]
+paper = "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+authors = "Thakur et al."
+year = 2021
+section = "3 The BEIR Benchmark"
+covers = "The selection of the data sets by diverse tasks, diverse domains, difficulty and diverse annotation strategies: 18 English zero-shot evaluation data sets from 9 retrieval tasks."
+url = "https://arxiv.org/html/2104.08663#S3"
+
+[[papers]]
+paper = "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+authors = "Thakur et al."
+year = 2021
+section = "3.3 Evaluation Metric"
+covers = "Why one rank-aware metric is used for all data sets: nDCG@10 works for binary and for graded relevance judgements."
+url = "https://arxiv.org/html/2104.08663#S3.SS3"
+
+[[papers]]
+paper = "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+authors = "Thakur et al."
+year = 2021
+section = "5 Results and Analysis"
+covers = "The results table and the findings: in-domain performance does not predict out-of-domain performance, BM25 is a strong baseline for generalization, and dense retrievers fall clearly below BM25 on many data sets."
+url = "https://arxiv.org/html/2104.08663#S5"
+
+[[papers]]
+paper = "MTEB: Massive Text Embedding Benchmark"
+authors = "Muennighoff et al."
+year = 2022
+section = "3.1 Desiderata"
+covers = "The design goals: diversity (8 tasks, 58 data sets, 112 languages), a simple interface for any model that maps a list of texts to vectors, extensibility and reproducibility."
+url = "https://arxiv.org/html/2210.07316#S3.SS1"
+
+[[papers]]
+paper = "MTEB: Massive Text Embedding Benchmark"
+authors = "Muennighoff et al."
+year = 2022
+section = "3.2 Tasks and Evaluation"
+covers = "The eight task types, how each is computed from the embeddings and which metric is its main metric, for example accuracy of a logistic regression for classification and nDCG@10 for retrieval."
+url = "https://arxiv.org/html/2210.07316#S3.SS2"
+
+[[papers]]
+paper = "MTEB: Massive Text Embedding Benchmark"
+authors = "Muennighoff et al."
+year = 2022
+section = "4.2 Analysis"
+covers = "Results: the performance varies much between tasks, no model is the best on all English tasks, and performance correlates with model size."
+url = "https://arxiv.org/html/2210.07316#S4.SS2"

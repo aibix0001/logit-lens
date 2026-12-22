@@ -2,3 +2,55 @@ title = "Vision-language-action models"
 aka = ["RT-2"]
 needs = ["vision-language-model", "grounded-robot-planning"]
 order = 160
+status = "card"
+summary = "A vision-language-action model is a vision-language model fine-tuned to output robot actions. An action is written as a few tokens, so the model controls a robot with the same next-token prediction it uses for text."
+body = """
+In [[grounded-robot-planning]] a language model chooses among finished skills, and other software moves the arm. RT-2 (Brohan and colleagues, 2023) lets a [[vision-language-model]] give the motor command itself. The input is the camera image and a question: what action should the robot take for the task? The output is the action.
+
+An action holds the change of position and of rotation of the gripper, how far the gripper is open, and a flag that ends the episode. Each continuous number is sorted into one of 256 bins, so an action becomes a short string of integers such as "1 128 91 241 5 101 127". The model needs 256 tokens for the bins: existing tokens for integers, or the 256 least used tokens, overwritten. [[fine-tuning]] uses the normal next-token loss. During control the output is limited to valid action tokens (compare [[constrained-decoding]]).
+
+The authors train on robot data together with the original web data and report that this generalises better than robot data alone. Their largest model has 55 billion parameters, runs in the cloud and gives 1 to 3 actions per second.
+
+They also state a limit: the robot learns no new movements from the web data, only new uses of the skills in the robot data. OpenVLA (Kim and colleagues, 2024) applies the same token scheme to an open model with 7 billion parameters.
+"""
+why = "This is the direct transfer of the language model recipe to robots: one pretrained model, one token stream, and knowledge from the web available at the moment the robot acts."
+
+[[papers]]
+paper = "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control"
+authors = "Brohan et al."
+year = 2023
+section = "3.2 Robot-Action Fine-tuning"
+covers = "Actions as tokens: position and rotation changes of the end-effector, gripper extension and a termination command, with continuous dimensions discretized into 256 bins; 256 tokens are associated with the bins (integer tokens in PaLI-X, the 256 least used tokens in PaLM-E); co-fine-tuning with web data and an output restricted to valid action tokens."
+url = "https://arxiv.org/html/2307.15818#S3.SS2"
+
+[[papers]]
+paper = "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control"
+authors = "Brohan et al."
+year = 2023
+section = "3.3 Real-Time Inference"
+covers = "The models run in a cloud service that the robot queries over the network: the 55B parameter model at 1 to 3 Hz, a 5B version at about 5 Hz."
+url = "https://arxiv.org/html/2307.15818#S3.SS3"
+
+[[papers]]
+paper = "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control"
+authors = "Brohan et al."
+year = 2023
+section = "5 Limitations"
+covers = "Web-scale pretraining improves generalisation over semantic and visual concepts, but the robot acquires no new motions: its physical skills stay limited to those in the robot data. The computation cost limits the control frequency."
+url = "https://arxiv.org/html/2307.15818#S5"
+
+[[papers]]
+paper = "OpenVLA: An Open-Source Vision-Language-Action Model"
+authors = "Kim et al."
+year = 2024
+section = "3.2 OpenVLA Training Procedure"
+covers = "A pretrained 7B VLM is fine-tuned to predict actions: each action dimension is discretized into 256 bins between the 1st and 99th quantile of the training data, the bins overwrite the 256 least used tokens of the Llama tokenizer, and the loss is next-token cross-entropy on the action tokens."
+url = "https://arxiv.org/html/2406.09246#S3.SS2"
+
+[[code]]
+repo = "openvla/openvla"
+commit = "c8f03f48af692657d3060c19588038c7220e9af9"
+path = "prismatic/vla/action_tokenizer.py"
+lines = [13, 47]
+symbol = "class ActionTokenizer"
+shows = "The action tokenizer: 256 uniform bins between a minimum and a maximum action value, and the mapping of a clipped, binned action to the last tokens of the vocabulary."

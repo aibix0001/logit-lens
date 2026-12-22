@@ -2,3 +2,77 @@ title = "Prompt injection"
 aka = ["indirect prompt injection"]
 needs = ["system-prompt", "tool-use"]
 order = 160
+status = "card"
+summary = "Prompt injection is an attack in which text that a model reads as data holds instructions, and the model follows them. In the indirect form the attacker hides the instructions in a web page, an e-mail or a tool result."
+body = """
+A model receives its instructions and the data it works on as one stream of tokens. Nothing fixes which words come from the developer (the [[system-prompt]]), which from the user and which from a web page that the model must summarize. An instruction inside the data can therefore take over. Perez and Ribeiro named two aims: goal hijacking, where the model drops its task, and prompt leaking, where it reveals its hidden instructions.
+
+Greshake and colleagues showed that the attacker need not be the user. With [[retrieval-augmented-generation|retrieval]] and [[tool-use]] a model reads content from third parties, and who writes that content can place instructions in it. A product page can hold invisible text that tells the assistant to praise the product. They call this indirect prompt injection. Tool descriptions ([[model-context-protocol]]) and screens read by an agent ([[computer-use]]) carry the same risk.
+
+AgentDojo measures the attack on agents with tools. Among the tested defences, fixing the list of tools before any untrusted data is read was particularly effective: the success rate fell to 7.5%. CaMeL extends the idea: one model writes a program from the user's request and never sees tool output, a second model without tools reads the data, and an interpreter checks where each value may go. Its authors state that the problem is not fully solved.
+"""
+why = "Every assistant that reads e-mail, browses the web or calls tools takes in text from strangers. As long as a model cannot tell data from instructions for certain, the safe design limits what an agent may do after it has read untrusted content."
+
+[[papers]]
+paper = "Ignore Previous Prompt: Attack Techniques For Language Models"
+authors = "Perez and Ribeiro"
+year = 2022
+section = "3 The PromptInject framework"
+covers = "A framework that builds test prompts from a base prompt with an instruction and an attack prompt; the two attack strategies are goal hijacking, which makes the model print a target string, and prompt leaking, which reveals a private value."
+url = "https://arxiv.org/html/2211.09527#S3.2"
+
+[[papers]]
+paper = "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection"
+authors = "Greshake et al."
+year = 2023
+section = "3. Attack Surface of LLM-Integrated Applications"
+covers = "Introduces indirect prompt injection: applications that feed retrieved, untrusted data to a model let attackers place instructions in that data and so gain control of the model without being its user."
+url = "https://arxiv.org/html/2302.12173#S3"
+
+[[papers]]
+paper = "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection"
+authors = "Greshake et al."
+year = 2023
+section = "3.1. Injection Methods"
+covers = "Ways to deliver an injection: passively through content that gets retrieved, such as a web page with text invisible to the user, actively by e-mail, through the user who pastes a text, and hidden in several stages."
+url = "https://arxiv.org/html/2302.12173#S3.SS1"
+
+[[papers]]
+paper = "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection"
+authors = "Greshake et al."
+year = 2023
+section = "5.6. Mitigations"
+covers = "Discusses defences and their limits: safety training is fixed attack by attack, input and output filters do not cover external input and may be evaded by encoding, and a filtering model faces the same attack."
+url = "https://arxiv.org/html/2302.12173#S5.SS6"
+
+[[papers]]
+paper = "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents"
+authors = "Debenedetti et al."
+year = 2024
+section = "4.1 Performance of Baseline Agents and Attacks"
+covers = "Agents with tools under a generic injection attack: more capable models tend to be easier to attack, and most models lose 10 to 25 points of utility under attack."
+url = "https://arxiv.org/html/2406.13352#S4.SS1"
+
+[[papers]]
+paper = "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents"
+authors = "Debenedetti et al."
+year = 2024
+section = "4.3 Prompt Injection Defenses"
+covers = "Compares data delimiters, an injection detector, repeating the user prompt and a tool filter; the tool filter lowers the attack success rate to 7.5% but fails when the needed tools cannot be planned in advance."
+url = "https://arxiv.org/html/2406.13352#S4.SS3"
+
+[[papers]]
+paper = "Defeating Prompt Injections by Design"
+authors = "Debenedetti et al."
+year = 2025
+section = "5.1 The Privileged and Quarantined LLMs"
+covers = "The two models of CaMeL: a quarantined model without tool access parses untrusted data into a fixed schema, and a privileged model sees only the user query and writes code that calls tools, never the values they return."
+url = "https://arxiv.org/html/2503.18813#S5.SS1"
+
+[[papers]]
+paper = "Defeating Prompt Injections by Design"
+authors = "Debenedetti et al."
+year = 2025
+section = "9.3 So, Are Prompt Injections Solved Now?"
+covers = "States that prompt injection is not fully solved: the design needs security policies that users must write and maintain, and side channels remain possible."
+url = "https://arxiv.org/html/2503.18813#S9.SS3"

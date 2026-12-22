@@ -2,3 +2,71 @@ title = "AI safety via debate"
 aka = ["scalable oversight"]
 needs = ["multi-agent-debate"]
 order = 300
+status = "card"
+summary = "Debate lets two models argue for opposing answers before a judge who knows less than they do. The hope is that the judge can pick the true answer, because a lie is harder to defend than to refute."
+body = """
+A supervisor who cannot check an answer cannot reward a model for giving the right one. Irving and colleagues propose a game for this case. Two agents see a question and each states an answer. They take turns making statements, and a judge, who only has to follow the argument, decides who wins.
+
+The proposal rests on one claim: in this game it is harder to lie than to refute a lie. If it holds, the best strategy for both agents is to tell the truth convincingly, and self-play training could find it. In an experiment on digit images the judge is a classifier that sees six pixels, chosen in turns by an honest and a lying agent. The honest agent wins 88.9% of games when the liar must name its claim in advance.
+
+Khan and colleagues test the idea with language models. Two debaters see a long story; the judge must answer a question about it without the story. Debate gives model judges and human judges higher accuracy than a single model that argues for an assigned answer, and debaters that win more often make the judge more accurate.
+
+Irving and colleagues list doubts, among them that people rate arguments by what they already believe. [[multi-agent-debate]] is a different method: its agents discuss to improve an answer, without a weaker judge.
+"""
+why = "As models pass human experts in more fields, people need a way to check answers that they cannot verify themselves. Debate is one of the main proposals for such oversight, and experiments with current models give it early support."
+
+[[papers]]
+paper = "AI safety via debate"
+authors = "Irving, Christiano and Amodei"
+year = 2018
+section = "2 The debate game"
+covers = "The rules of the game (question, answers, alternating statements, a judge, zero sum) and the central claim that it is harder to lie than to refute a lie, with the hope that honest play is the equilibrium and that self-play can find it."
+url = "https://arxiv.org/html/1805.00899#S2"
+
+[[papers]]
+paper = "AI safety via debate"
+authors = "Irving, Christiano and Amodei"
+year = 2018
+section = "3.1 ML experiment: convincing a sparse classifier"
+covers = "The MNIST debate: two agents reveal pixels to a judge that classifies from 4 or 6 pixels. With 6 pixels the judge alone reaches 59.4% on random pixels, and the honest player wins 88.9% of games on average when the liar must precommit."
+url = "https://arxiv.org/html/1805.00899#S3.SS1"
+
+[[papers]]
+paper = "AI safety via debate"
+authors = "Irving, Christiano and Amodei"
+year = 2018
+section = "5.1 Maybe humans believe whatever they want to hear?"
+covers = "The worry that human judges show belief bias, the tendency to evaluate arguments by prior beliefs, with possible remedies such as several judges."
+url = "https://arxiv.org/html/1805.00899#S5.SS1"
+
+[[papers]]
+paper = "Debating with More Persuasive LLMs Leads to More Truthful Answers"
+authors = "Khan et al."
+year = 2024
+section = "2.1 Protocols"
+covers = "The protocols: debate, where two expert models argue for opposing answers over a fixed number of rounds before a judge, interactive debate, and the consultancy baseline with one expert that argues for an assigned answer."
+url = "https://arxiv.org/html/2402.06782#S2.SS1"
+
+[[papers]]
+paper = "Debating with More Persuasive LLMs Leads to More Truthful Answers"
+authors = "Khan et al."
+year = 2024
+section = "2.2 Experimental Details"
+covers = "The information-asymmetric set-up: questions on long stories from the QuALITY dataset, which the debaters can read and the judge cannot, with a tool that verifies quotes."
+url = "https://arxiv.org/html/2402.06782#S2.SS2"
+
+[[papers]]
+paper = "Debating with More Persuasive LLMs Leads to More Truthful Answers"
+authors = "Khan et al."
+year = 2024
+section = "3 Results with Language Model Judges"
+covers = "With model judges, debate outperforms consultancy; debaters are more persuasive when assigned the correct answer, and debaters with a higher rating lead to higher judge accuracy."
+url = "https://arxiv.org/html/2402.06782#S3"
+
+[[papers]]
+paper = "Debating with More Persuasive LLMs Leads to More Truthful Answers"
+authors = "Khan et al."
+year = 2024
+section = "4 Results with Human Judges"
+covers = "With human judges, debate protocols give significantly higher accuracy than consultancy protocols, and more interaction of the judge does not improve accuracy."
+url = "https://arxiv.org/html/2402.06782#S4"

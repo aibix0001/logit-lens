@@ -2,3 +2,47 @@ title = "Adversarial and dynamic benchmarks"
 aka = ["Dynabench"]
 needs = ["benchmark-saturation"]
 order = 200
+status = "card"
+summary = "An adversarial benchmark is built from examples that fool a current model, usually written by people who see the answer of the model. A dynamic benchmark repeats this in rounds, so the test gets harder as models improve."
+body = """
+A static [[benchmark]] is collected once and stays the same while models improve (see [[benchmark-saturation]]). Models also learn the quirks of a data set and reach high scores without the ability it was meant to test. Adversarial data collection makes the weak points of a model the test.
+
+Nie and colleagues built Adversarial NLI this way. A writer gets a text and a target label, for example "the text contradicts the statement", and writes a statement that should make the model choose a wrong label. If the model errs, other people verify that the target label is right. The verified examples become test data and new training data, a stronger model is trained, and the next round starts. Three rounds gave three test sets, each harder than the one before.
+
+Dynabench, by Kiela and colleagues, is a platform that runs such rounds for several tasks. A benchmark becomes a process with people and models in the loop, and the measure is how often people manage to fool the model.
+
+The authors name the risks: examples written to fool one model are not natural inputs, and a model trained only on such data got worse on ordinary data. They advise to keep earlier rounds and static test sets in the evaluation. [[red-teaming]] applies the same idea to safety.
+"""
+why = "Tests that are written against the current best model do not saturate as fast as fixed ones. The same loop of people who attack a model and developers who train on the attacks is now standard practice in safety work."
+
+[[papers]]
+paper = "Adversarial NLI: A New Benchmark for Natural Language Understanding"
+authors = "Nie et al."
+year = 2019
+section = "2.1 HAMLET"
+covers = "The collection procedure with a human and a model in the loop: a writer gets a context and a target label and writes a hypothesis that fools the model, other people verify the examples, and a new model is trained on the collected data before the next round."
+url = "https://arxiv.org/html/1910.14599#S2.SS1"
+
+[[papers]]
+paper = "Adversarial NLI: A New Benchmark for Natural Language Understanding"
+authors = "Nie et al."
+year = 2019
+section = "4 Results"
+covers = "Results over three rounds: the base model of a round does very poorly on the test set of that round, later rounds are harder for all model architectures, and training on more rounds improves robustness."
+url = "https://arxiv.org/html/1910.14599#S4"
+
+[[papers]]
+paper = "Dynabench: Rethinking Benchmarking in NLP"
+authors = "Kiela et al."
+year = 2021
+section = "3 Dynabench"
+covers = "Describes the platform: data for each task is collected over several rounds with target models in the loop, people try to find examples that fool the models, and validated examples serve to evaluate models and to train stronger ones."
+url = "https://arxiv.org/html/2104.14337#S3"
+
+[[papers]]
+paper = "Dynabench: Rethinking Benchmarking in NLP"
+authors = "Kiela et al."
+year = 2021
+section = "4 Caveats and Objections"
+covers = "Objections and answers: adversarial collection can lead to unnatural data and distribution shift, training only on such data hurt performance on other data in one study, and progress should be evaluated on all rounds together with static test sets."
+url = "https://arxiv.org/html/2104.14337#S4"

@@ -1,3 +1,79 @@
 title = "Data poisoning and backdoors"
 needs = ["pretraining-data", "fine-tuning"]
 order = 90
+status = "card"
+summary = "Data poisoning is an attack on the training data: the attacker places examples that make the model learn a wrong behaviour. A backdoor is such a behaviour that shows only when a chosen trigger is in the input."
+body = """
+A model learns what its training data shows, and nobody reads a whole web-scale corpus. An attacker who controls a small part of it can teach the model something. The best-studied form is the backdoor. Gu and colleagues added a small pattern to some training images and gave them a wrong label. The trained network kept its accuracy on clean images, so it passed the usual tests, but it read more than 90% of the stop signs with the pattern as speed-limit signs.
+
+Carlini and colleagues showed that getting data into a web corpus is practical. Many data sets are lists of links, and who buys an expired domain decides what later downloads receive. Copies of Wikipedia are taken at predictable times, so an edit made just before stays in the copy even if editors revert it. Their defence: a cryptographic hash for every item.
+
+Souly and colleagues trained language models from 600 million to 13 billion parameters. About 250 poisoned documents created a backdoor in all of them, although the larger models saw far more clean data. The same held in [[fine-tuning]]. The number of poisoned samples counted, not their share, so a larger training set does not make the attack harder.
+
+[[sleeper-agents]] asks whether safety training removes a backdoor. [[prompt-injection]] is the related attack at run time.
+"""
+why = "Models are trained on text from the open web and fine-tuned on data from third parties, and both can be manipulated. A backdoor does not show in normal tests, so the defence must start at the data."
+
+[[papers]]
+paper = "BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain"
+authors = "Gu, Dolan-Gavitt and Garg"
+year = 2017
+section = "II-B Threat Model"
+covers = "The threat model: a user outsources training or downloads a pretrained model; the adversary returns a backdoored model that keeps its accuracy on the validation set and misbehaves on inputs with the trigger."
+url = "https://arxiv.org/html/1708.06733#S2.SS2.6"
+
+[[papers]]
+paper = "BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain"
+authors = "Gu, Dolan-Gavitt and Garg"
+year = 2017
+section = "V-B3 Attack Results"
+covers = "Traffic sign detectors with three different triggers keep their accuracy on clean images and classify more than 90% of backdoored stop signs as speed-limit signs; a real stop sign with a sticky note is misread too."
+url = "https://arxiv.org/html/1708.06733#S5.SS2.SSS3.6"
+
+[[papers]]
+paper = "Poisoning Web-Scale Training Datasets is Practical"
+authors = "Carlini et al."
+year = 2023
+section = "IV-A Our Attack: Purchasing Expired Domains"
+covers = "Split-view poisoning: data sets that store only links trust domains that expire; whoever buys an expired domain controls the content that later downloads of the data set receive."
+url = "https://arxiv.org/html/2302.10149#S4.SS1.6"
+
+[[papers]]
+paper = "Poisoning Web-Scale Training Datasets is Practical"
+authors = "Carlini et al."
+year = 2023
+section = "V-A Our Attack: Editing Wikipedia"
+covers = "Frontrunning poisoning: data sets use static Wikipedia snapshots, so a malicious edit made just before a page is snapshotted stays in the data even if it is reverted quickly."
+url = "https://arxiv.org/html/2302.10149#S5.SS1.6"
+
+[[papers]]
+paper = "Poisoning Web-Scale Training Datasets is Practical"
+authors = "Carlini et al."
+year = 2023
+section = "VI-B Preventing Split-View Poisoning"
+covers = "The defence: the maintainer publishes a cryptographic hash of each item, and the downloader discards content whose hash differs."
+url = "https://arxiv.org/html/2302.10149#S6.SS2.6"
+
+[[papers]]
+paper = "Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples"
+authors = "Souly et al."
+year = 2025
+section = "3.2 Experimental Results"
+covers = "Pretraining of models from 600M to 13B parameters: 250 poisoned documents backdoor all sizes (100 do not), although they are only 0.00016% of the training tokens of the largest model; the number, not the percentage, decides."
+url = "https://arxiv.org/html/2510.07192#S3.SS2"
+
+[[papers]]
+paper = "Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples"
+authors = "Souly et al."
+year = 2025
+section = "5.2 Experimental Results"
+covers = "Fine-tuning: the absolute number of poisoned samples again decides the attack success, also with a hundred times more clean data, and the poisoned model keeps its abilities on inputs without the trigger."
+url = "https://arxiv.org/html/2510.07192#S5.SS2"
+
+[[papers]]
+paper = "Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples"
+authors = "Souly et al."
+year = 2025
+section = "6 Discussion and Conclusion"
+covers = "Concludes that poisoning does not get harder as models and data sets grow, and names open questions: whether backdoors survive later safety training, and whether more complex behaviours need more data."
+url = "https://arxiv.org/html/2510.07192#S6"

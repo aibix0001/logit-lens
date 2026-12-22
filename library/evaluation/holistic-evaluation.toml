@@ -2,3 +2,47 @@ title = "Holistic evaluation"
 aka = ["HELM"]
 needs = ["benchmark"]
 order = 90
+status = "card"
+summary = "Holistic evaluation measures a model on many use cases and, for each of them, on several qualities at once: accuracy, calibration, robustness, fairness, bias, toxicity and efficiency. HELM is the benchmark that set up this method."
+body = """
+Most benchmarks are collections of data sets with one metric each, usually accuracy. Two things get lost. Other qualities are measured on separate data sets, if at all. And each model has been tested on different data under different conditions, so the numbers of two papers do not compare.
+
+HELM, by Liang and colleagues, starts from a taxonomy and not from data sets. A scenario is a use case: a task, a domain and a language, for example the summarisation of news in English. A metric stands for a quality that a useful system needs. The authors first describe the space of scenarios and metrics, then choose a part of it to implement, and say what is missing; for example, all their scenarios are in English.
+
+The core of HELM has 16 scenarios and 7 categories of metrics: accuracy, [[calibration]], robustness, fairness, bias, [[toxicity]] and efficiency. Of the 112 possible pairs it measures 98, so a trade-off between two qualities shows in one table. Further scenarios target single skills and risks, such as reasoning or [[memorization]].
+
+The third element is the same conditions for all: 30 models from 12 organisations run on the same scenarios. The authors needed 4,939 runs with about 12 billion tokens. This cost is the limit of the method.
+"""
+why = "Model reports today list many qualities side by side, and HELM gave this practice a method. It also shows that the order of the models depends on which quality you ask for."
+
+[[papers]]
+paper = "Holistic Evaluation of Language Models"
+authors = "Liang et al."
+year = 2022
+section = "1.1 HELM"
+covers = "The three elements: a taxonomy of scenarios and metrics that makes explicit what is missing, measurement of 7 categories of metrics on 16 core scenarios (98 of 112 pairs) plus targeted evaluations, and the standardised evaluation of 30 models from 12 organisations."
+url = "https://arxiv.org/html/2211.09110#helm"
+
+[[papers]]
+paper = "Holistic Evaluation of Language Models"
+authors = "Liang et al."
+year = 2022
+section = "2.1 Scenarios"
+covers = "Defines a scenario as a use case, given as a list of instances with an input and references, split into a training set and test sets."
+url = "https://arxiv.org/html/2211.09110#preliminaries-scenarios"
+
+[[papers]]
+paper = "Holistic Evaluation of Language Models"
+authors = "Liang et al."
+year = 2022
+section = "4.2 Selection"
+covers = "How the measured qualities were selected (those that need only black-box access and no assumption on the model or its context) and a table of which metric is measured on which scenario."
+url = "https://arxiv.org/html/2211.09110#metric-selection"
+
+[[papers]]
+paper = "Holistic Evaluation of Language Models"
+authors = "Liang et al."
+year = 2022
+section = "1.2 Empirical findings"
+covers = "The size of the evaluation (4,939 runs, about 12 billion tokens) and the main findings, among them that the relation between accuracy and calibration depends on the scenario."
+url = "https://arxiv.org/html/2211.09110#findings"

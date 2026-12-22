@@ -2,3 +2,56 @@ title = "Projecting image features into token space"
 aka = ["LLaVA"]
 needs = ["vision-language-model"]
 order = 50
+status = "card"
+summary = "LLaVA connects an image encoder to a language model with one small trainable layer. It maps every patch feature of the image to a vector of the size of a token embedding, which the language model reads like a token."
+body = """
+The image encoder and the language model of a [[vision-language-model]] were trained apart. Their vectors differ in size and in meaning. LLaVA (Liu and colleagues, 2023) uses the simplest connector that can work. It takes the grid of patch features from a [[clip]] [[vision-transformer]] and multiplies each feature with one trainable matrix `W`. The results have the width of the word embeddings and go into the input sequence together with the embeddings of the text.
+
+Training has two stages. In the first, the image encoder and the language model are frozen and only `W` learns. The data are 595,000 images with captions, and the model is asked to describe the image. In the second stage `W` and the language model both learn from 158,000 examples of instructions about images (see [[instruction-tuning]]). The image encoder stays frozen.
+
+LLaVA-1.5 replaces the matrix with two linear layers and an [[activation-function]] between them, and raises the image size to 336 pixels. The authors report better results and a training time of about one day on 8 GPUs.
+
+Nothing is compressed here: every patch takes one position of the [[context-window]]. A [[q-former]] hands over a small fixed number of vectors. The projected vectors are also not entries of the [[vocabulary]]. The model can read them and cannot write them.
+"""
+why = "A projection layer is the standard way to add image input to an existing language model: it is small, cheap to train and leaves both pretrained parts almost unchanged."
+formula = ["H_v = W · Z_v   (Z_v: patch features from the image encoder, W: trainable matrix, H_v: vectors of the width of a word embedding)"]
+
+[[papers]]
+paper = "Visual Instruction Tuning"
+authors = "Liu et al."
+year = 2023
+section = "4.1 Architecture"
+covers = "The LLaVA architecture: grid features of the CLIP ViT-L/14 encoder are converted by a trainable projection matrix into language embedding tokens with the dimensionality of the word embedding space; gated cross-attention and the Q-Former are named as more complex alternatives."
+url = "https://arxiv.org/html/2304.08485#S4.SS1"
+
+[[papers]]
+paper = "Visual Instruction Tuning"
+authors = "Liu et al."
+year = 2023
+section = "4.2 Training"
+covers = "The two stages: feature alignment on 595K image-text pairs with only the projection matrix trainable, then end-to-end fine-tuning of the projection and the LLM on 158K instruction-following examples, with the visual encoder always frozen."
+url = "https://arxiv.org/html/2304.08485#S4.SS2"
+
+[[papers]]
+paper = "Improved Baselines with Visual Instruction Tuning"
+authors = "Liu et al."
+year = 2023
+section = "3.3 Scaling the Data and Model"
+covers = "LLaVA-1.5: a two-layer MLP as connector improves on the linear projection, the input resolution rises to 336 pixels, and training takes about 6 hours of pretraining and 20 hours of instruction tuning on 8 A100 GPUs."
+url = "https://arxiv.org/html/2310.03744#S3.SS3"
+
+[[code]]
+repo = "haotian-liu/LLaVA"
+commit = "c121f0432da27facab705978f83c4ada465e46fd"
+path = "llava/model/multimodal_projector/builder.py"
+lines = [33, 46]
+symbol = "def build_vision_projector"
+shows = "The connector: one linear layer from the width of the image features to the width of the language model, or a stack of linear layers with GELU between them."
+
+[[code]]
+repo = "haotian-liu/LLaVA"
+commit = "c121f0432da27facab705978f83c4ada465e46fd"
+path = "llava/model/llava_arch.py"
+lines = [140, 143]
+symbol = "def encode_images"
+shows = "The image path in three lines: the vision encoder gives the features and the projector maps them."

@@ -2,3 +2,47 @@ title = "Vision-language model"
 aka = ["VLM"]
 needs = ["clip", "decoder-only"]
 order = 40
+status = "card"
+summary = "A vision-language model (VLM) takes images and text as input and writes text. Most are built from an image encoder, a connector and a language model that reads the image as extra positions of its input."
+body = """
+A [[decoder-only]] language model reads a sequence of [[token-embedding|token embeddings]]. To answer a question about a picture, it must receive the picture in the same form: vectors of the model width at some positions of the sequence. Tsimpoukelli and colleagues (2021) kept a language model frozen and trained only an image encoder on captions. Its output, reshaped to a few vectors, works as a prefix in front of the text.
+
+Karamcheti and colleagues describe the layout that many recent models share. A visual backbone, for example a [[vision-transformer]] trained as in [[clip]], turns the image into a sequence of patch features. A projector maps each feature into the embedding space of the language model (see [[visual-projection]]). The language model receives these vectors followed by the embeddings of the prompt and generates the answer. The training loss is the usual next-token loss on the answer.
+
+The designs differ in the connector. A [[q-former]] compresses the image to a few vectors, and [[interleaved-image-text|Flamingo]] feeds it in through added [[cross-attention]] layers. [[native-multimodal]] models turn the image into discrete tokens. A survey by Bordes and colleagues names three other families of training besides this one: contrastive models such as CLIP, masking, and generative models.
+
+Tests include [[visual-question-answering]], counting, spatial relations and the tendency to describe things that are not in the image (see [[hallucination]]).
+"""
+why = "Chat models that accept screenshots, photos and documents are vision-language models. The three-part layout explains what they cost: every image takes up positions of the context window."
+
+[[papers]]
+paper = "Multimodal Few-Shot Learning with Frozen Language Models"
+authors = "Tsimpoukelli et al."
+year = 2021
+section = "3.1 Architecture"
+covers = "A pretrained autoregressive language model, a vision encoder, and the visual prefix: the encoder output is mapped linearly and reshaped into a sequence of n embeddings with the dimensionality of a token embedding."
+url = "https://arxiv.org/html/2106.13884#S3.SS1"
+
+[[papers]]
+paper = "Multimodal Few-Shot Learning with Frozen Language Models"
+authors = "Tsimpoukelli et al."
+year = 2021
+section = "3.2 Training"
+covers = "Only the vision encoder is trained, on image-caption pairs, with the language model frozen; the gradients of the caption likelihood flow through the frozen model to the visual prefix."
+url = "https://arxiv.org/html/2106.13884#S3.SS2"
+
+[[papers]]
+paper = "Prismatic VLMs: Investigating the Design Space of Visually-Conditioned Language Models"
+authors = "Karamcheti et al."
+year = 2024
+section = "2 Preliminaries"
+covers = "States the general architecture of recent VLMs in three components, a visual representation backbone, a vision-language projector and a language model, with the training loss; the evaluation suite covers visual question answering, localization, counting, spatial relationships and hallucination."
+url = "https://arxiv.org/html/2402.07865#S2"
+
+[[papers]]
+paper = "An Introduction to Vision-Language Modeling"
+authors = "Bordes et al."
+year = 2024
+section = "2 The Families of VLMs"
+covers = "Sorts transformer-based VLMs into four training paradigms: contrastive training, masking, generative models, and models that learn a mapping between a pretrained image encoder and a pretrained LLM."
+url = "https://arxiv.org/html/2405.17247#S2"

@@ -2,3 +2,64 @@ title = "Discrete image tokens"
 aka = ["VQ-VAE", "VQGAN"]
 needs = ["token", "vision-transformer"]
 order = 20
+status = "card"
+summary = "Discrete image tokens are indices into a learned codebook of vectors. A VQ-VAE compresses an image to a small grid of such indices and rebuilds the image from them, so a transformer can read and write images like text."
+body = """
+A language model predicts the next [[token]] out of a fixed [[vocabulary]]. An image has too many pixels for this. The VQ-VAE of van den Oord and colleagues builds a vocabulary for images. An encoder network shrinks the image to a small grid of vectors. Each vector is replaced by the nearest of `K` vectors in a codebook, and only the index of that entry is kept. A decoder network rebuilds the image from the codebook vectors.
+
+In the paper, images of 128 by 128 pixels become a grid of 32 by 32 indices with `K = 512`, and the authors find the reconstructions only slightly more blurred than the originals. Picking the nearest entry has no gradient, so training copies the gradient from the decoder input to the encoder output. Two more loss terms pull codebook entries and encoder outputs together.
+
+VQGAN (Esser and colleagues) changes the training signal: a second network tries to tell real images from rebuilt ones, and a perceptual loss replaces the pixel error. The images stay sharp at a stronger compression, so the index sequence is shorter.
+
+A transformer can predict such a sequence index by index (see [[autoregressive-image-generation]]). [[audio-tokens]] apply the same idea to sound. The patch vectors of a [[vision-transformer]] are continuous: a model can read them but cannot choose them from a vocabulary.
+"""
+why = "A codebook gives images the same form as text, a sequence of indices from a fixed vocabulary. This is what lets one transformer generate images, and it is the base of models that mix image and text tokens in one sequence."
+formula = ["z_q = e_k  with  k = argmin_j ‖z_e(x) − e_j‖   (z_e(x): encoder output at one grid position, e_j: the K codebook vectors, k: the image token)"]
+
+[[papers]]
+paper = "Neural Discrete Representation Learning"
+authors = "van den Oord, Vinyals and Kavukcuoglu"
+year = 2017
+section = "3.1 Discrete Latent variables"
+covers = "Defines the codebook of K embedding vectors and the quantisation step: the encoder output is replaced by its nearest codebook vector, and that vector is the input of the decoder."
+url = "https://arxiv.org/html/1711.00937#S3.SS1"
+
+[[papers]]
+paper = "Neural Discrete Representation Learning"
+authors = "van den Oord, Vinyals and Kavukcuoglu"
+year = 2017
+section = "3.2 Learning"
+covers = "The training: gradients are copied from the decoder input to the encoder output (straight-through estimator), and the loss has three terms, for the reconstruction, for moving the codebook vectors to the encoder outputs, and a commitment term for the encoder."
+url = "https://arxiv.org/html/1711.00937#S3.SS2"
+
+[[papers]]
+paper = "Neural Discrete Representation Learning"
+authors = "van den Oord, Vinyals and Kavukcuoglu"
+year = 2017
+section = "4.2 Images"
+covers = "ImageNet images of 128×128×3 are compressed to a 32×32 grid of indices with K = 512; the reconstructions look only slightly blurrier, and an autoregressive prior over the indices generates new images."
+url = "https://arxiv.org/html/1711.00937#S4.SS2"
+
+[[papers]]
+paper = "Taming Transformers for High-Resolution Image Synthesis"
+authors = "Esser, Rombach and Ommer"
+year = 2020
+section = "3.1 Learning an Effective Codebook of Image Constituents for Use in Transformers"
+covers = "Restates the quantisation and its loss and introduces VQGAN: a perceptual loss replaces the L2 reconstruction loss and a patch-based discriminator is added, to keep good perceptual quality at a higher compression rate."
+url = "https://arxiv.org/html/2012.09841#S3.SS1"
+
+[[papers]]
+paper = "Taming Transformers for High-Resolution Image Synthesis"
+authors = "Esser, Rombach and Ommer"
+year = 2020
+section = "3.2 Learning the Composition of Images with Transformers"
+covers = "An image is equivalent to a sequence of codebook indices, and a transformer learns to predict the next index; the authors observe that reconstruction quality degrades beyond a critical amount of downsampling."
+url = "https://arxiv.org/html/2012.09841#S3.SS2"
+
+[[code]]
+repo = "CompVis/taming-transformers"
+commit = "3ba01b241669f5ade541ce990f7650a3b8f65318"
+path = "taming/modules/vqvae/quantize.py"
+lines = [34, 90]
+symbol = "def forward(self, z)"
+shows = "The quantiser: distances from every encoder output to every codebook vector, the index of the nearest one, the two loss terms for codebook and commitment, and the line that lets gradients pass through the quantisation."

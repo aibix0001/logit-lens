@@ -1,3 +1,80 @@
 title = "Text watermarking"
 needs = ["sampling", "logit-bias"]
 order = 310
+status = "card"
+summary = "A text watermark is a statistical signal that a model hides in its output while it generates. A detector that knows the rule can later test whether a text carries the signal."
+body = """
+Kirchenbauer and colleagues change the last step of generation. Before each token, a hash of the previous token seeds a random number generator, which splits the vocabulary into a green list and a red list. A constant is added to the [[logits]] of the green tokens, as with a [[logit-bias]], and [[sampling]] goes on. The text now holds more green tokens than chance would give.
+
+Detection needs the hash rule but not the model. The detector recomputes the lists and counts the green tokens. In text written without the rule, each token is green with probability gamma, the share of the green list. A z-score measures how far the count lies above that. With the threshold z > 4, the authors give a false positive rate of 3 in 100,000.
+
+The bias is soft on purpose. Where only one token fits, as in code or a fixed phrase, its logit stays the largest. Such low-[[entropy]] text keeps its quality but carries little signal, so the test needs more tokens.
+
+A watermark marks only the output of a provider who applies it, and rewriting weakens it. Sadasivan and colleagues report that one round of paraphrasing by another model lowers the detection rate, at 1% false positives, from 99.8% to 80.7%, and five rounds to below 20%. [[generated-text-detection]] covers detection without a watermark.
+"""
+why = "A watermark gives a test with a false positive rate that can be calculated, which matters when a wrong accusation is costly. Its weakness is that it needs the cooperation of the model provider and does not survive determined rewriting."
+formula = ["z = (g - gamma T) / sqrt(T gamma (1 - gamma))   (g: green tokens among T tokens, gamma: share of the green list)"]
+
+[[papers]]
+paper = "A Watermark for Large Language Models"
+authors = "Kirchenbauer et al."
+year = 2023
+section = "2 A simple proof of concept"
+covers = "The hard variant: a hash of the previous token seeds a random split of the vocabulary into a green and a red list, and red tokens are never generated. Detection recomputes the lists without the model and applies a z-test; z > 4 gives a false positive probability of 3e-5."
+url = "https://arxiv.org/html/2301.10226#S2"
+
+[[papers]]
+paper = "A Watermark for Large Language Models"
+authors = "Kirchenbauer et al."
+year = 2023
+section = "3 A more sophisticated watermark"
+covers = "The soft variant: a constant delta is added to the logits of a green list of size gamma times the vocabulary, which biases high-entropy choices and leaves near-deterministic tokens almost unchanged; the z-statistic for arbitrary gamma."
+url = "https://arxiv.org/html/2301.10226#S3"
+
+[[papers]]
+paper = "A Watermark for Large Language Models"
+authors = "Kirchenbauer et al."
+year = 2023
+section = "1.2 A caveat: The difficulty of watermarking low-entropy sequences"
+covers = "Why low-entropy text is hard: humans and models complete it alike, and changing its tokens degrades quality."
+url = "https://arxiv.org/html/2301.10226#S1.SS2"
+
+[[papers]]
+paper = "A Watermark for Large Language Models"
+authors = "Kirchenbauer et al."
+year = 2023
+section = "7 Attacking the watermark"
+covers = "The threat model and the three kinds of attack, insertion, deletion and substitution of text, including paraphrasing."
+url = "https://arxiv.org/html/2301.10226#S7"
+
+[[papers]]
+paper = "Can AI-Generated Text be Reliably Detected?"
+authors = "Sadasivan et al."
+year = 2023
+section = "2.3 Paraphrasing Attacks on Watermarked AI Text"
+covers = "Paraphrasing against the soft watermark: one round lowers the true positive rate at 1% false positives from 99.8% to 80.7% (DIPPER) or 54.6% (LLaMA-2-7B-Chat), five rounds to below 20%; shorter texts are harder to detect."
+url = "https://arxiv.org/html/2303.11156#S2.SS3"
+
+[[code]]
+repo = "jwkirchenbauer/lm-watermarking"
+commit = "82922516930c02f8aa322765defdb5863d07a00e"
+path = "watermark_processor.py"
+lines = [54, 79]
+symbol = "def _get_greenlist_ids"
+shows = "The green list: the random generator is seeded with a key times the previous token, the vocabulary is permuted, and the first gamma share of the permutation is the green list."
+
+[[code]]
+repo = "jwkirchenbauer/lm-watermarking"
+commit = "82922516930c02f8aa322765defdb5863d07a00e"
+path = "watermark_processor.py"
+lines = [94, 116]
+symbol = "def _bias_greenlist_logits"
+shows = "The logits processor called at every generation step: it computes the green list for each sequence in the batch and adds delta to the scores of the green tokens."
+
+[[code]]
+repo = "jwkirchenbauer/lm-watermarking"
+commit = "82922516930c02f8aa322765defdb5863d07a00e"
+path = "watermark_processor.py"
+lines = [153, 159]
+symbol = "def _compute_z_score"
+shows = "The detection statistic: the observed count of green tokens minus the expected count gamma times T, divided by the standard deviation sqrt(T gamma (1 - gamma))."
