@@ -31,6 +31,14 @@ section = "3.3 Ablations and Tricks"
 covers = "Compares regularization methods on one data set: weight decay has by far the largest effect and more than halves the number of samples needed to generalize."
 url = "https://arxiv.org/html/2201.02177#S3.SS3"
 
+[[papers]]
+paper = "Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets"
+authors = "Power et al."
+year = 2022
+section = "2 Method"
+covers = "The setup of all experiments: a small transformer is trained on equations of the form a ∘ b = c, and each of the five parts of an equation is a separate token."
+url = "https://arxiv.org/html/2201.02177#S2"
+
 [[code]]
 repo = "openai/grok"
 commit = "3d64b1d8c1d595dd8ebdb7771998823f1b14c7b3"
@@ -38,3 +46,11 @@ path = "grok/data.py"
 lines = [200, 255]
 symbol = "def _make_binary_operation_data"
 shows = "Builds the data set: for every pair of operands a and b it computes c with the chosen operation, in the standard case modulo 97, and writes the equation `a op b = c` as a line of text."
+
+[[code]]
+repo = "openai/grok"
+commit = "3d64b1d8c1d595dd8ebdb7771998823f1b14c7b3"
+path = "grok/data.py"
+lines = [43, 44]
+symbol = "MODULUS"
+shows = "The modulus of the standard operations is the constant 97, and the operands are the numbers below it."

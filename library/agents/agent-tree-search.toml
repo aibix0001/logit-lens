@@ -9,9 +9,9 @@ A [[react]] agent follows one path, and a bad early action is never undone. [[tr
 
 Selection walks from the root to a leaf with the UCT rule below, which prefers nodes with a high value and rarely visited nodes. Expansion samples several actions from the model and runs each in the environment. Evaluation gives each new node a value: a score that the model writes after seeing the observation, mixed with how often the same action was sampled. Simulation extends the best node until the task ends. Backpropagation updates the values along the path. After a failure the model writes a reflection (see [[reflexion]]) for later rounds.
 
-With GPT-3.5 the authors report 0.63 exact match on HotpotQA questions, against 0.32 for ReAct and 0.51 for Reflexion. Without the value from the model the score fell to 0.37.
+With GPT-3.5 and feedback on whether answers are correct, the authors report 0.63 exact match on HotpotQA, against 0.32 for ReAct and 0.51 for Reflexion. Without the value from the model the score fell to 0.37.
 
-The price is many model calls: these runs sampled five actions per node and up to 50 trajectories. Stepping back is easy while a state is only text. An action with a lasting effect, such as a sent e-mail, cannot be undone.
+The price is many model calls: five actions per node, up to 50 trajectories. Stepping back is easy while a state is only text. An action with a lasting effect, such as a sent e-mail, cannot be undone.
 """
 why = "Search trades computation for reliability: an agent that tries several branches can recover from an error that would end a single run. This works wherever attempts can be checked and repeated cheaply, as in code generation."
 formula = ["UCT(s) = V(s) + w * sqrt(ln N(p) / N(s))   (V: value of node s, N: number of visits, p: parent of s, w: exploration weight)", "V(s) = λ * LM(s) + (1 - λ) * SC(s)   (LM: score written by the model, SC: self-consistency score, λ: mixing weight)"]

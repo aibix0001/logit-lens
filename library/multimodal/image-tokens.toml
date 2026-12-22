@@ -5,7 +5,7 @@ order = 20
 status = "card"
 summary = "Discrete image tokens are indices into a learned codebook of vectors. A VQ-VAE compresses an image to a small grid of such indices and rebuilds the image from them, so a transformer can read and write images like text."
 body = """
-A language model predicts the next [[token]] out of a fixed [[vocabulary]]. An image has too many pixels for this. The VQ-VAE of van den Oord and colleagues builds a vocabulary for images. An encoder network shrinks the image to a small grid of vectors. Each vector is replaced by the nearest of `K` vectors in a codebook, and only the index of that entry is kept. A decoder network rebuilds the image from the codebook vectors.
+A language model predicts the next [[token]] out of a fixed [[vocabulary]]. An image has too many pixels for this. The VQ-VAE of van den Oord and colleagues builds a vocabulary for images. An encoder shrinks the image to a small grid of vectors. Each vector is replaced by the nearest of `K` vectors in a codebook, and only the index of that entry is kept. A decoder rebuilds the image from the codebook vectors.
 
 In the paper, images of 128 by 128 pixels become a grid of 32 by 32 indices with `K = 512`, and the authors find the reconstructions only slightly more blurred than the originals. Picking the nearest entry has no gradient, so training copies the gradient from the decoder input to the encoder output. Two more loss terms pull codebook entries and encoder outputs together.
 

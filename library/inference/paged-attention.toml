@@ -54,3 +54,11 @@ year = 2023
 section = "6.2. Basic Sampling"
 covers = "On the ShareGPT trace vLLM sustains 1.7 to 2.7 times higher request rates than Orca (Oracle) and 2.7 to 8 times higher than Orca (Max) at similar latency."
 url = "https://arxiv.org/html/2309.06180#S6.SS2"
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "1. Introduction"
+covers = "States the problem with numbers: existing systems reserve a contiguous chunk for the maximum length, and in the authors' profiling only 20.4% to 38.2% of the KV cache memory stores actual token states. Introduces PagedAttention by analogy with paging in operating systems."
+url = "https://arxiv.org/html/2309.06180#S1"

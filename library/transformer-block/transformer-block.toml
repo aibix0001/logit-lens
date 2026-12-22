@@ -48,3 +48,11 @@ path = "llama/model.py"
 lines = [351, 410]
 symbol = "class TransformerBlock"
 shows = "The block of LLaMA with the same frame: RMSNorm before attention and before the feed-forward part, and two additions."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [216, 221]
+symbol = "n_layer=12"
+shows = "The sizes of the four released GPT-2 models: the smallest, gpt2, has 12 blocks (n_layer), the largest 48."

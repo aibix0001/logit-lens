@@ -11,7 +11,7 @@ A router makes the choice. It is one [[linear-layer]] that maps the vector of th
 
 Mixtral has 8 experts and picks 2 for each token. The Switch Transformer picks one. In both, the computation per token is that of k experts, while the number of parameters grows with n. MoE models are therefore described by two numbers, total and active parameters.
 
-Tokens must also be spread evenly: in the Switch Transformer an expert takes a fixed number of tokens per batch, and tokens above that number skip the layer. And the experts are not specialists for subjects. The Mixtral authors found no clear pattern by topic in the choice of experts; the choice followed syntax and position.
+Tokens must also be spread evenly: in the Switch Transformer an expert takes a fixed number of tokens per batch, and tokens above that number skip the layer. And the experts need not be specialists for subjects. The Mixtral authors found no clear pattern by topic in the choice of experts; the choice followed syntax and position.
 """
 why = "Mixture-of-experts layers let a model grow in parameters without a matching growth in computation per token. Several large open models are built this way."
 formula = ["y = sum of G(x)_i · E_i(x) over the k chosen experts i  (E_i: expert i)", "G(x) = softmax(TopK(x · W_g))  (W_g: router matrix; TopK sets all but the k highest scores to minus infinity)"]

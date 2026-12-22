@@ -9,11 +9,11 @@ body = """
 
 Their method, least-to-most prompting, has two stages. A first prompt with examples of decompositions turns the problem into a list of subproblems, the simplest first. For the list `think, machine, learning` these are `think`, then `think, machine`, then the full list. In the second stage the subproblems are solved one by one. Each prompt holds examples, the subproblems solved so far with their answers, and the next subproblem. The original problem comes last.
 
-The authors report for lists of 12 words 74.0% correct answers against 31.8% for chain of thought. On SCAN, a benchmark that maps commands to action sequences, the method reached 99.7% on the split with longer test sequences, chain of thought 16.2%.
+With the model `code-davinci-002` the authors report for lists of 12 words 74.0% correct answers against 31.8% for chain of thought. On SCAN, a benchmark that maps commands to action sequences, the method reached 99.7% on the split with longer test sequences, chain of thought 16.2%.
 
 Khot and colleagues make the scheme more general. A decomposer prompt writes one sub-question at a time and names the handler that should answer it. A handler is a prompt of its own, a further decomposition or the decomposer itself, which gives recursion. This structure leads to [[planning]] in agents.
 """
-why = "Splitting a task into steps with separate prompts is the common structure of applications built on language models. It lets each step be written, tested and replaced on its own, like a function in a program."
+why = "Splitting a task into steps with separate prompts is a common structure of applications built on language models. It lets each step be written, tested and replaced on its own, like a function in a program."
 
 [[papers]]
 paper = "Least-to-Most Prompting Enables Complex Reasoning in Large Language Models"

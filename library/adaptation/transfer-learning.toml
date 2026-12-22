@@ -6,7 +6,7 @@ summary = "Transfer learning reuses the weights that a network learned on one ta
 body = """
 A network that starts from random weights needs many labelled examples, and most tasks have few. Transfer learning trains a base network on a task with much data and then copies its weights into a network for the target task. This works as far as the base network has learned features that both tasks can use.
 
-Yosinski and colleagues measured this layer by layer. They trained an image network on half of the classes of a data set, copied its first n layers into a new network and trained the remaining layers on the other half. The first two layers transferred almost without loss. Higher layers transferred worse, because their features are specific to the first task. When the copied layers were trained further on the new data (see [[fine-tuning]]), the network was even better than one trained on the target data alone.
+Yosinski and colleagues measured this layer by layer. They trained an image network on half of the classes of a data set, copied its first n layers into a new network and trained the remaining layers on the other half. The first two layers transferred almost without loss. Higher layers transferred worse: their features are specific to the first task or depend on layers trained with them. When the copied layers were trained further on the new data (see [[fine-tuning]]), the network beat one trained on the target data alone.
 
 For text, Howard and Ruder propose language modeling as the base task: text without labels exists in almost any amount, and predicting it needs many kinds of knowledge about language. With their method [[ulmfit]], 100 labelled film reviews gave the quality of training from scratch with ten times as many.
 

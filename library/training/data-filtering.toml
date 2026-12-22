@@ -8,11 +8,11 @@ A web crawl contains spam, menus, machine-made pages and the same text many time
 
 Quality filtering keeps documents that look like good text. Simple filters are rules: detect the language, require a minimum length, check the share of punctuation. Learned filters use a classifier. For [[gpt-3]], a classifier was trained to tell curated text such as Wikipedia and books from raw Common Crawl, and documents with a high score were kept with a higher probability.
 
-Deduplication removes repeats. Comparing whole documents exactly is not enough, because web pages often differ only in a date or a name. Lee and colleagues use two methods. One removes every passage of 50 tokens that occurs word for word in more than one document. The other, MinHash, estimates how many n-grams two documents share and removes documents with a high overlap. They found near-duplicates for 3% of the C4 web corpus and for 14% of a news corpus.
+Deduplication removes repeats. Comparing whole documents exactly is not enough, because web pages often differ only in a date or a name. Lee and colleagues use two methods. One removes every passage of at least 50 tokens that occurs word for word in more than one document. The other, MinHash, estimates how many n-grams two documents share and removes documents with a high overlap. They found near-duplicates for 3% of the C4 web corpus and for 14% of a news corpus.
 
 The authors report that a model trained on deduplicated data repeats passages of its training data about ten times less often (see [[memorization]]). Duplicates also sat on both sides of the [[train-test-split]], which makes a model look better than it is.
 """
-why = "Every pretraining corpus goes through these steps, and their settings are part of the recipe of a model. Deduplication also lowers the risk that a model repeats its training text word for word."
+why = "Almost every pretraining corpus goes through these steps, and their settings are part of the recipe of a model. Deduplication also lowers the risk that a model repeats its training text word for word."
 
 [[papers]]
 paper = "Deduplicating Training Data Makes Language Models Better"

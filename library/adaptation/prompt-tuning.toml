@@ -13,7 +13,7 @@ Lester and colleagues tested this on T5 models of several sizes. Prompt tuning c
 
 [[prefix-tuning]] trains vectors for every layer. Prompt tuning trains them for the input only, and the layers above compute their activations in the normal way. A soft prompt has no text form: its vectors need not lie near any token, so it cannot be read like a written prompt.
 """
-why = "Prompt tuning is the cheapest way to adapt a model: a task is a few hundred kilobytes, and one frozen model can serve many tasks. It also links prompting and fine-tuning as two ends of one scale."
+why = "Prompt tuning is the cheapest way to adapt a model: a task is a megabyte or two at most, and one frozen model can serve many tasks. It also links prompting and fine-tuning as two ends of one scale."
 
 [[papers]]
 paper = "The Power of Scale for Parameter-Efficient Prompt Tuning"

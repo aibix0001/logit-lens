@@ -9,11 +9,11 @@ body = """
 
 ROME writes one new pair into this memory, for example "the Space Needle is in Paris". First, the key `k*` is the activation inside the MLP at the last token of "Space Needle", averaged over several random prefixes. Second, gradient descent finds the value `v*`: the MLP output that makes the model predict "Paris" and leaves its other predictions about the subject nearly unchanged. Third, the formula below changes `W` so that it maps `k*` exactly to `v*` and disturbs other keys as little as possible. The added matrix is the product of one column and one row, so it has rank one.
 
-ROME edits one fact at a time, the authors note, and an edit works in one direction: the reverse statement needs an edit of its own. In the tests of the follow-up method [[memit|MEMIT]], ROME degraded from 32 edits on.
+ROME edits one fact at a time, the authors note, and an edit works in one direction: the reverse statement needs its own edit. In the tests of the follow-up method [[memit|MEMIT]], ROME degraded from 32 edits on.
 
 MEMIT spreads its change over several MLP layers and was tested with 10,000 edits at once (see [[knowledge-editing]]).
 """
-why = "ROME connects interpretability with practice: a claim about where a fact is stored is tested by rewriting it there. It is the reference method for editing weights directly."
+why = "ROME connects interpretability with practice: a claim about where a fact is stored is tested by rewriting it there. It is a reference method for editing weights directly."
 formula = ["W' = W + Λ (C⁻¹ k*)ᵀ, with Λ = (v* - W k*) / ((C⁻¹ k*)ᵀ k*)   (W: output matrix of the MLP, k*: key of the subject, v*: new value, C: covariance of keys)"]
 
 [[papers]]

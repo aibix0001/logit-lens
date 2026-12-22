@@ -9,7 +9,7 @@ Hewitt, Manning and Liang ask what truncation is for. Their model: the [[next-to
 
 Two principles follow. Absolute: a token above some small probability cannot come from smoothing and must stay. Relative: in a distribution with high [[entropy]] the smoothing gives each token less, so the threshold must be lower there.
 
-Epsilon sampling applies the first principle: keep every token with a probability above epsilon, for example 0.0003. It fails after a prompt such as `The`, where thousands of words fit and each is below the threshold. Eta sampling adds the second principle. Its threshold eta is the smaller of epsilon and alpha times exp(-H), where H is the entropy. One setting remains, because alpha is derived from epsilon; the transformers library uses the square root of epsilon.
+Epsilon sampling applies the first principle: keep every token with a probability above epsilon, for example 0.0003. It fails after a prompt such as `The`, where thousands of words fit and most are below the threshold. Eta sampling adds the second principle. Its threshold eta is the smaller of epsilon and alpha times exp(-H), where H is the entropy. One setting remains, because alpha is derived from epsilon; the transformers library uses the square root of epsilon.
 
 The thresholds are very small numbers and have to be found per model. The authors call the assumption behind the relative principle the weakest part of their argument. [[min-p-sampling]] adapts its threshold with a simpler rule.
 """

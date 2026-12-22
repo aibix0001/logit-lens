@@ -9,9 +9,9 @@ The most direct way to make a pretrained model answer requests in a wanted style
 
 For [[instructgpt]], labelers wrote answers to prompts and GPT-3 was fine-tuned on them for 16 epochs. Ouyang and colleagues report that the validation loss was best after one [[epoch]] (see [[overfitting]]). More epochs still improved the score of their [[reward-model]] and the ratings of people, so they selected the model by that score.
 
-SFT can only imitate. The DeepSeek authors name the limits: the result depends on the quality and variety of the demonstrations, good demonstrations are slow to write, and one fixed answer per prompt cannot express which of two acceptable answers people prefer. So a second stage often follows that trains on a reward: [[rlhf]], [[dpo]] or [[verifiable-rewards]]. It starts from the SFT model and usually keeps it as the reference that the trained model must stay close to.
+SFT can only imitate. The DeepSeek authors name the limits: the result depends on the quality and variety of the demonstrations, good demonstrations are slow to write, and training on fixed answers may fail to capture what people prefer. So a second stage often follows that trains on a reward: [[rlhf]], [[dpo]] or [[verifiable-rewards]]. It starts from the SFT model and usually keeps it as the reference that the trained model must stay close to.
 """
-why = "Every chat model starts its post-training with supervised fine-tuning. The term SFT also names the reference model in the formulas of RLHF, PPO and GRPO."
+why = "Most chat models start their post-training with supervised fine-tuning. The term SFT also names the reference model in the formulas of RLHF, PPO and GRPO."
 formula = ["J_SFT(θ) = E over (q, o) in the data of [ (1 / |o|) * sum over t of log πθ(o_t | q, o_<t) ]   (q: prompt, o: demonstrated answer, πθ: the model)"]
 
 [[papers]]

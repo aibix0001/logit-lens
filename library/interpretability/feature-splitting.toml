@@ -7,7 +7,7 @@ summary = "Feature splitting means that one feature of a small sparse autoencode
 body = """
 A [[sparse-autoencoder]] has a fixed number of [[feature|features]]. A larger one, trained on the same activations, does not only find new concepts: one feature of the small dictionary becomes several narrower ones with similar directions and related meanings. Bricken and colleagues named this feature splitting. In Claude 3 Sonnet, Templeton and colleagues saw a "San Francisco" feature among 1 million features turn into two among 4 million and eleven among 34 million.
 
-Bricken and colleagues conjecture that the model holds clusters of similar features (see [[superposition]]). A small dictionary has one unit for a cluster, which covers the same ground with less detail. So no number of features is the correct one.
+Bricken and colleagues conjecture that the model holds clusters of similar features (see [[superposition]]). A small dictionary has one unit for a cluster, which covers the same ground with less detail. If so, the exact number of features matters less.
 
 Splitting alone does little harm: separate features for words that start with "L" and with "l" stay easy to read. Chanin and colleagues describe a worse case, feature absorption. Take a general feature, "starts with S", and a specific one that implies it, the word "short". The sparsity penalty rewards one active unit over two. So the unit for "short" takes on the "starts with S" direction, and the general unit stays silent on "short". It looks like a detector of the letter but has unexplained gaps. A toy model shows that a hierarchy of features suffices, and the authors found absorption in every autoencoder that they tested.
 """

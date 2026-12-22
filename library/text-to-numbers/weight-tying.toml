@@ -11,7 +11,7 @@ The first gain is size. In GPT-2 small the matrix has 50,257 × 768 entries, abo
 
 The second gain is training signal. An input row is only updated when its token occurs in the input, so rows of rare tokens get few updates. An output row is updated at every step, because every token gets a probability. A tied matrix receives both kinds of update. Press and Wolf showed that tying lowers the perplexity of language models.
 """
-why = "Most language models tie these weights. It is also the reason why the embedding of a token and the direction that predicts that token are the same vector."
+why = "Many language models tie these weights. It is also the reason why the embedding of a token and the direction that predicts that token are the same vector."
 formula = ["W_U = E  (one matrix S used as input embedding and as output embedding)"]
 
 [[papers]]
@@ -30,6 +30,14 @@ section = "3.4 Embeddings and Softmax"
 covers = "States that the transformer shares one weight matrix between the two embedding layers and the linear layer before the softmax."
 url = "https://arxiv.org/html/1706.03762#S3.SS4"
 
+[[papers]]
+paper = "Using the Output Embedding to Improve Language Models"
+authors = "Press and Wolf"
+year = 2016
+section = "4.2 Neural Network Language Models"
+covers = "Reports the perplexity of language models with and without weight tying: on Penn Treebank, tying significantly reduces the perplexity on the validation set and the test set."
+url = "https://arxiv.org/html/1608.05859#S4.SS2"
+
 [[code]]
 repo = "karpathy/nanoGPT"
 commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
@@ -37,3 +45,11 @@ path = "model.py"
 lines = [133, 138]
 symbol = "self.transformer.wte.weight = self.lm_head.weight"
 shows = "One assignment makes the token table and the output layer the same parameter."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [216, 224]
+symbol = "config_args['vocab_size'] = 50257"
+shows = "The settings of the GPT-2 checkpoints: the smallest has 12 layers and a width of 768, noted as 124M parameters, and all have a vocabulary of 50257."

@@ -9,9 +9,9 @@ body = """
 
 AdaLoRA (Zhang and colleagues) gives the matrices different ranks. It writes the update as `P Λ Q`, shaped like a singular value decomposition, with `r` values on the diagonal of `Λ`. During training each value gets an importance score, and the lowest ones are set to zero until a budget for the whole model is met. Matrices that matter more for the task keep more rank. The vectors of a dropped value stay, so it can come back.
 
-rsLoRA (Kalajdzievski) changes the scale to `α / sqrt(r)`. He shows that `α / r` slows learning as `r` grows, so that a higher rank hardly changes the result. With the square root, a higher rank costs more training compute and gives a better result.
+rsLoRA (Kalajdzievski) changes the scale to `α / sqrt(r)`. He shows that `α / r` slows learning as `r` grows, so that a higher rank hardly changes the result. With the square root, a higher rank costs more training compute and gives better results.
 
-DoRA (Liu and colleagues) splits a weight matrix into a magnitude `m`, the norm of each column, and a direction. It trains `m` directly and applies a LoRA update to the direction. With LoRA, the authors found, magnitude and direction changed together (correlation 0.83). With full fine-tuning and DoRA it was negative.
+DoRA (Liu and colleagues) splits a weight matrix into a magnitude `m`, the norm of each column, and a direction. It trains `m` directly and applies a LoRA update to the direction. In the authors' test model, LoRA changed magnitude and direction together (correlation 0.83). With full fine-tuning and DoRA it was negative.
 """
 why = "These variants are switches in the common fine-tuning libraries. Knowing which choice of LoRA each one changes tells you when it is worth turning on."
 formula = ["AdaLoRA: W = W0 + P Λ Q   (Λ: diagonal matrix of r values, pruned by importance during training)", "rsLoRA: h = W0 x + (α / sqrt(r)) B A x", "DoRA: W' = m * (W0 + B A) / ||W0 + B A||_c   (m: trainable magnitude of each column, ||.||_c: norm of each column)"]

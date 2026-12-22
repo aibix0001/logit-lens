@@ -11,7 +11,7 @@ The standard answer looks at the variance. A unit sums n inputs, each multiplied
 
 GPT-2 adds a rule for the [[residual-connection]]: the weights of the residual layers are scaled at the start by 1 / sqrt(N), where N is the number of residual layers. nanoGPT draws its weights with a standard deviation of 0.02 and applies this scaling.
 """
-why = "A wrong scale at the start can keep a deep model from training at all. The initializers of deep-learning libraries hide this step, but each of them comes from the variance argument."
+why = "A wrong scale at the start can keep a deep model from training at all. The initializers of deep-learning libraries hide this step, but the common ones come from the variance argument."
 formula = ["Xavier: Var(w) = 2 / (n_in + n_out)", "He (for ReLU): Var(w) = 2 / n_in"]
 
 [[papers]]

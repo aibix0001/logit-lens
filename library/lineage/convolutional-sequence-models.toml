@@ -5,7 +5,7 @@ order = 130
 status = "card"
 summary = "Convolutional sequence models compute the state of each position from a small window of neighbours, for all positions at once. ByteNet and ConvS2S used them for translation shortly before the transformer."
 body = """
-A recurrent network handles a sequence one step after the other, so its work cannot be done in parallel over the positions. Convolutional models were the first answer. A one-dimensional convolution computes the new state of a position from a window of k neighbouring positions, with the same weights everywhere. All positions are computed at the same time.
+A recurrent network handles a sequence one step after the other, so its work cannot be done in parallel over the positions. Convolutional models were an early answer. A one-dimensional convolution computes the new state of a position from a window of k neighbouring positions, with the same weights everywhere. All positions are computed at the same time.
 
 One layer sees only k elements. Stacked layers see more, and ByteNet (Kalchbrenner and colleagues) widens the view faster with dilation: the dilation rate doubles from layer to layer, so the visible range grows exponentially with depth. In a decoder the input is padded or masked so that no position sees later tokens, which is also the purpose of the [[causal-mask]].
 

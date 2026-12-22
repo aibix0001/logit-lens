@@ -7,7 +7,7 @@ summary = "Discovering latent knowledge means reading from a model's activations
 body = """
 What a model writes is not always what it knows. It is trained to continue text, and after false text a false continuation is likely. A supervised probe (see [[probing]]) could look for the truth in the activations, but it needs labels. Burns and colleagues search without labels.
 
-CCS writes every yes-no question twice, once answered "Yes" and once "No", and takes the hidden state of each version. The mean of each group is subtracted, so that the answer word alone does not separate the two. A linear probe then maps a state to a probability of being true. Its loss has two parts: the two probabilities of a pair must add up to 1, and they must not both be 0.5.
+CCS writes every yes-no question twice, once answered "Yes" and once "No", and takes the hidden state of each version. The mean of each group is subtracted, so the answer word alone does not separate the two. A linear probe maps a state to a probability of being true. Its loss has two parts: the two probabilities of a pair must add up to 1, and they must not both be 0.5.
 
 The authors report 71.2% average accuracy, against 67.2% for the calibrated output of the same models. When a misleading prefix lowered the output accuracy of one model from 80.4% to 70.9%, the probe stayed at about 83%.
 

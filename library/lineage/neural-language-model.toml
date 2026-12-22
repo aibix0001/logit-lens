@@ -5,7 +5,7 @@ order = 40
 status = "card"
 summary = "The neural probabilistic language model gives every word a learned vector and feeds the vectors of the last few words to a neural network that predicts the next word."
 body = """
-An [[n-gram-model]] treats every word as an unrelated symbol. If it has seen `The cat is walking in the bedroom`, it has learned nothing about `A dog was running in a room`. Bengio and colleagues call the problem behind this the curse of dimensionality: a sequence of words in the test text is very likely different from every sequence in the training text.
+An [[n-gram-model]] treats every word as an unrelated symbol. If it has seen `The cat is walking in the bedroom`, it has learned nothing about `A dog was running in a room`. Bengio and colleagues call the problem behind this the curse of dimensionality: a sequence of words in the test text is likely different from every sequence in the training text.
 
 Their model has two learned parts. The first is a table `C` that gives every word of the vocabulary a vector of `m` real numbers, a [[token-embedding]]. In their experiments `m` is 30, 60 or 100 for a vocabulary of about 17,000 words. The second part is a neural network `g`. It takes the vectors of the last n-1 words and outputs a probability for every word of the vocabulary. Table and network are trained together, so that the training text becomes more probable.
 
@@ -13,8 +13,16 @@ The vectors make the model generalize. Words with similar roles, such as `cat` a
 
 The context is still a window of fixed size. The [[recurrent-neural-network]] removed this limit. The plan of an embedding table, a network and a [[softmax]] over the vocabulary is still the plan of the [[transformer]].
 """
-why = "This model introduced learned word vectors trained together with next-word prediction. A current language model is the same idea with a much larger network in the middle."
+why = "This model showed at a large scale that word vectors can be learned together with next-word prediction. A current language model is the same idea with a much larger network in the middle."
 formula = ["P(w_t | w_(t-n+1) ... w_(t-1)) = g(C(w_(t-n+1)), ..., C(w_(t-1)))    (C = table of word vectors, g = neural network with one output per word)"]
+
+[[papers]]
+paper = "A Neural Probabilistic Language Model"
+authors = "Bengio et al."
+year = 2003
+section = "1. Introduction"
+covers = "Abstract and introduction name the curse of dimensionality as the basic difficulty: a word sequence in the test text is likely to differ from all sequences seen in training. They also describe how n-gram models generalize by joining short overlapping pieces."
+url = "https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf#page=1"
 
 [[papers]]
 paper = "A Neural Probabilistic Language Model"

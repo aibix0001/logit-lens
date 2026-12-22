@@ -7,11 +7,11 @@ summary = "Instead of computing an answer itself, the model writes a program, an
 body = """
 With [[chain-of-thought]] a model can split a word problem into the right steps and still get the arithmetic wrong. Program-aided language models (PAL) by Gao and colleagues separate the two jobs. The examples in the [[few-shot-prompting|few-shot prompt]] show each reasoning step as a line of Python with a comment, and they leave out the final answer. The model writes such a program for the new question, and a Python interpreter runs it.
 
-For a shop that has 23 apples and sells 5 bags of 3, the model writes `apples = 23`, `sold = 5 * 3`, `answer = apples - sold`. The interpreter computes the result, so large numbers are no harder than small ones.
+For example, for a shop that has 23 apples and sells 5 bags of 3, the model writes `apples = 23`, `sold = 5 * 3`, `answer = apples - sold`. The interpreter computes the result, so large numbers are no harder than small ones.
 
 With the Codex model the authors report 72.0% on the GSM8K math benchmark, against 65.6% for chain of thought. On a version with large numbers, chain of thought fell to 20.1% and PAL stayed at 61.5%. When the model had to predict the output of its program itself, it reached 23.2%.
 
-Program of Thoughts by Chen and colleagues follows the same idea. PAL runs the program once at the end; an [[agent-loop|agent]] runs code step by step and reads each result. Generated code can do anything a program can, so it is run in an isolated environment.
+Program of Thoughts by Chen and colleagues follows the same idea. PAL runs the program once at the end; an [[agent-loop|agent]] runs code step by step and reads each result. Generated code can do anything a program can, so it should run in an isolated environment.
 """
 why = "Assistants with a code interpreter and coding agents work this way: for calculations, data analysis and work on files, the model writes code and reads its output."
 

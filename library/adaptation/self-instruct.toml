@@ -13,7 +13,7 @@ The data is noisy. Wang and colleagues checked 200 samples: 92% of the instructi
 
 The Alpaca project applied the recipe to the open [[llama]] model, with a simpler generator. When the writer of the data is a stronger model than the one being tuned, the method is close to [[knowledge-distillation]].
 """
-why = "Self-Instruct and Alpaca showed that an instruction-following model can be made cheaply from model-written data. Most open instruction data sets since then were built this way."
+why = "Self-Instruct and Alpaca showed that an instruction-following model can be made cheaply from model-written data. Many open instruction data sets since then were built this way."
 
 [[papers]]
 paper = "Self-Instruct: Aligning Language Models with Self-Generated Instructions"
@@ -46,6 +46,14 @@ year = 2022
 section = "4.4 Experiment 2: Generalization to User-oriented Instructions on Novel Tasks"
 covers = "Human evaluation on 252 newly written instructions: GPT-3 fine-tuned on Self-Instruct data clearly beats the base model and the versions trained on existing instruction data sets, and is 5% behind InstructGPT-001 when answers with minor imperfections count as valid."
 url = "https://arxiv.org/html/2212.10560#S4.SS4"
+
+[[papers]]
+paper = "Self-Instruct: Aligning Language Models with Self-Generated Instructions"
+authors = "Wang et al."
+year = 2022
+section = "Instruction Generation."
+covers = "The start of the loop: the task pool begins with 175 tasks written by people, and each step prompts the model with a few instructions sampled from the pool to write new ones."
+url = "https://arxiv.org/html/2212.10560#S2.SS2.SSS0.Px1"
 
 [[code]]
 repo = "tatsu-lab/stanford_alpaca"

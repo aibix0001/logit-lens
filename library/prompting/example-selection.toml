@@ -5,7 +5,7 @@ order = 80
 status = "card"
 summary = "Example selection picks the examples of a few-shot prompt for each input, instead of using one fixed or random set. The usual method retrieves the solved examples that are most similar to the input."
 body = """
-Which examples stand in a [[few-shot-prompting|few-shot prompt]] changes the result (see [[prompt-sensitivity]]). Liu and colleagues tested this with GPT-3 on a question-answering data set. With the 10 examples closest to each test question, 46.0% of the answers were exactly right. With the 10 farthest examples it was 31.0%.
+Which examples stand in a [[few-shot-prompting|few-shot prompt]] changes the result (see [[prompt-sensitivity]]). Liu and colleagues tested this with GPT-3 on 100 questions of one data set. With the 10 examples closest to each test question, 46.0% of the answers were exactly right. With the 10 farthest examples it was 31.0%.
 
 Their method, KATE, works in three steps. A sentence encoder turns the input of every example in the pool into a vector (see [[text-embedding-model]]). The test input is encoded in the same way. The k examples whose vectors are nearest, by distance or by [[cosine-similarity]], go into the prompt together with their outputs, and the test input follows. Every test input gets a prompt of its own.
 

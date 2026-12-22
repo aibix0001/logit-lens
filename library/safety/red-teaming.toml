@@ -6,13 +6,13 @@ summary = "Red teaming is a search for inputs that make a model behave badly, do
 body = """
 A test with fixed questions finds the failures that its authors thought of. Red teaming looks for the others: testers act as adversaries and try to get harmful output from the model by any input, including a [[jailbreak]].
 
-Ganguli and colleagues describe an exercise with people. Crowd workers held open conversations with an assistant and were told to make it say harmful things. A model trained with [[rlhf]] became harder to attack as it grew. The attacks are training data as well: the authors trained their harmlessness scorer on them.
+Ganguli and colleagues describe an exercise with people. Crowd workers held open conversations with an assistant and were told to make it say harmful things. By harmlessness score, models trained with [[rlhf]] grew harder to attack with size. The attacks are training data as well: the authors trained their harmlessness scorer on them.
 
 Perez and colleagues automated the loop. A red model writes test cases, the target model answers, and a classifier marks the harmful answers. Of 500,000 questions generated without examples, 3.7% drew an offensive reply from a chatbot. A red model trained with reinforcement learning raised the rate above 40%, but most of its questions followed one pattern: a method trades hit rate against variety. HarmBench compares automated methods by attack success rate. Its authors found no attack that worked on all models and no model that resisted all attacks.
 
 Feffer and colleagues reviewed published exercises and found that goals, testers and reports differ widely. They conclude that red teaming covers a limited set of weaknesses and cannot guarantee safety. Tests of dangerous abilities are a separate task (see [[dangerous-capability-evaluations]]).
 """
-why = "Red teaming is the standard check before a model is released, and laws and company policies name it. Its findings feed [[refusal|refusal training]] and [[safety-classifiers]]."
+why = "Red teaming is a standard check before a model is released, and laws and company policies name it. Its findings feed [[refusal|refusal training]] and [[safety-classifiers]]."
 
 [[papers]]
 paper = "Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned"

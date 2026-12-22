@@ -3,17 +3,15 @@ aka = ["LiveBench"]
 needs = ["data-contamination"]
 order = 225
 status = "card"
-summary = "A private test set is never published. A live benchmark keeps replacing its questions with new ones. Both aim to test a model on items that cannot have been in its training data."
+summary = "A private test set is kept unpublished. A live benchmark keeps replacing its questions with new ones. Both aim to test a model on items that cannot have been in its training data."
 body = """
 A public [[benchmark]] ends up on the web, and the web ends up in [[pretraining-data]]. A score may then reflect memory instead of ability: the problem of [[data-contamination]]. Two defences change the test set itself.
 
-A private test set is never published. Zhang and colleagues wrote 1205 new problems in the style of GSM8K (see [[math-benchmarks]]) and held them back. The price: others cannot inspect the items, and to test a model behind an API the authors still had to send the problems to its provider.
+A private test set is kept unpublished. Zhang and colleagues wrote 1205 new problems in the style of GSM8K (see [[math-benchmarks]]) and held them back, with a release planned. The price: others cannot inspect the items, and to test a model behind an API the authors still had to send the problems to its provider.
 
-A live benchmark keeps adding new items. LiveCodeBench, by Jain and colleagues, collects problems from programming contest sites and stores the release date of each. A model is scored only on problems released after its training cutoff. The dates also reveal contamination: the score of one DeepSeek model dropped sharply on LeetCode problems released after August 2023, shortly before its release.
+A live benchmark keeps adding new items. LiveCodeBench, by Jain and colleagues, collects problems from programming contest sites and stores the release date of each. A model is scored only on problems released after its training cutoff. The dates reveal contamination: the score of one DeepSeek model dropped sharply on LeetCode problems released after August 2023, shortly before its release.
 
-LiveBench, by White and colleagues, builds questions from recent sources such as new arXiv abstracts. Every answer is checked automatically against a known solution, without a judging model. Each monthly update replaces about one sixth of the questions, and the newest stay private for a month.
-
-Fresh items cost steady work, and few items remain for a recent model: LiveCodeBench estimates 1 to 1.5% of noise with 349 problems. Another route is [[adversarial-benchmarks]].
+LiveBench, by White and colleagues, builds questions from recent sources such as arXiv abstracts. Every answer is checked against a known solution, without a judging model. Each monthly update replaces about one sixth of the questions, and the newest stay private for a month. New items cost steady work, and few remain for a recent model: LiveCodeBench estimates 1 to 1.5% of noise with 349 problems. Another route is [[adversarial-benchmarks]].
 """
 why = "A leak into training data cannot be undone, and it is hard to prove. A test set that is new or hidden is the most direct protection for the meaning of a score."
 

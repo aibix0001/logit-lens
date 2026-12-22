@@ -5,15 +5,13 @@ order = 155
 status = "card"
 summary = "Ranking metrics score a retriever by where the relevant documents appear in its ranked list. Recall@k counts how many of them are in the top k. MRR and nDCG also reward a place near the top."
 body = """
-A retriever such as [[sparse-retrieval|BM25]] or a [[dense-retrieval|dense retriever]] returns a ranked list of documents for each query. A test collection states which documents are relevant. Most ranking metrics look only at the top k results, written Metric@k, and are averaged over all queries.
+A retriever such as [[sparse-retrieval|BM25]] or a [[dense-retrieval|dense retriever]] returns a ranked list of documents for each query. A test collection states which documents are relevant. Many ranking metrics look only at the top k results, written Metric@k, and are averaged over all queries.
 
 Recall@k is the share of the relevant documents that appear in the top k; their order there does not count. For question answering, Karpukhin and colleagues use top-k accuracy: the share of questions whose top k passages contain the answer. Their dense retriever reached 78.4% for k = 20 on Natural Questions, BM25 59.1%.
 
 The reciprocal rank is 1 divided by the rank of the first relevant result. Its mean over the queries is MRR. It fits tasks where one result is enough. MS MARCO, where a query has one or very few relevant passages, is scored with MRR@10.
 
-nDCG handles graded relevance. Each result adds a gain that grows with its grade and shrinks with the logarithm of its rank. The sum is divided by that of the ideal ordering. The BEIR benchmark chose nDCG@10 as its single metric, because it works for binary and for graded labels.
-
-A caution from Lin, Nogueira and Yates: unjudged documents count as not relevant, so a system can score low for finding good documents that no annotator saw.
+nDCG handles graded relevance. Each result adds a gain that grows with its grade and shrinks with the logarithm of its rank. The sum is divided by that of the ideal ordering. The BEIR benchmark chose nDCG@10 as its single metric, because it works for binary and for graded labels. A caution from Lin, Nogueira and Yates: unjudged documents count as not relevant, so a system can score low for finding good documents that no annotator saw.
 """
 why = "Every retrieval benchmark reports one of these numbers, and so do [[embedding-benchmarks]] and a [[rag-evaluation]]. The right metric depends on the task: is one good result enough, or are all relevant ones needed?"
 formula = ["Recall@k = (relevant documents in the top k) / (all relevant documents)", "RR = 1 / (rank of the first relevant document)", "DCG@k = sum over ranks i = 1..k of (2^rel_i − 1) / log2(i + 1)", "nDCG@k = DCG@k / DCG@k of the ideal ranking"]

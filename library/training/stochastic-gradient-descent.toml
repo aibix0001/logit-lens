@@ -13,7 +13,7 @@ The noise has two sides. It lets the parameters leave a poor region in which the
 
 In strict use, SGD means one example per step. In deep learning the name covers minibatches as well. It also names the plain update rule, without [[momentum]] and without the scaling per parameter of [[adam]].
 """
-why = "All neural networks are trained on minibatches. One round of a training loop is: draw a batch, run the model, compute the loss, backpropagate, update."
+why = "Neural networks are typically trained on minibatches. One round of a training loop is: draw a batch, run the model, compute the loss, backpropagate, update."
 formula = ["theta_new = theta - lr * (1/B) * sum over the B examples of the batch of the gradient of loss_i at theta"]
 
 [[papers]]

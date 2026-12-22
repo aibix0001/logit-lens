@@ -6,7 +6,7 @@ summary = "Scheduled sampling is a training method against exposure bias. For ea
 body = """
 With [[teacher-forcing]] a model sees only true previous tokens during training, but its own output during generation (see [[exposure-bias]]). Scheduled sampling, by Bengio and colleagues, mixes the two during training.
 
-For every token a coin is tossed. With probability epsilon the model is given the true previous token, otherwise its own estimate: a token sampled from its prediction, or the most probable one. The target stays the true next token. Epsilon starts at 1, which is plain teacher forcing, and falls along a schedule: linear, exponential or inverse sigmoid. Early in training the model's own tokens are close to random and would slow learning; later the model should practise under the conditions of generation. This is a form of [[curriculum-learning]].
+For every token a coin is tossed. With probability epsilon the model is given the true previous token, otherwise its own estimate: a token sampled from its prediction, or the most probable one. The target stays the true next token. Epsilon starts high (1 is plain teacher forcing) and falls along a schedule: linear, exponential or inverse sigmoid. Early in training the model's own tokens are close to random and would slow learning; later the model should practise under the conditions of generation. This is a form of [[curriculum-learning]].
 
 The authors report a gain on image captioning, from 28.8 to 30.6 BLEU-4. A model that always received its own predictions reached 11.2, and one coin per sequence was as poor.
 

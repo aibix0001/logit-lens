@@ -11,7 +11,7 @@ Kaplan and colleagues had concluded that most of a larger budget should go into 
 
 By this rule the large models of that time were too large for their data. The authors tested the rule with Chinchilla, a model with 70 billion parameters trained on 1.4 trillion tokens. It used the same compute as Gopher, which is four times larger. They report that Chinchilla did better than Gopher on nearly every task. A smaller model is also cheaper to run.
 """
-why = "Since this result, models are trained on far more tokens per parameter than before. It is the standard reference for choosing model size and data size for a given budget."
+why = "Since this result, models are trained on far more tokens per parameter than before. It is a standard reference for choosing model size and data size for a given budget."
 formula = ["C ≈ 6 N D   (training compute in FLOPs; N parameters, D training tokens)", "L(N, D) = E + A / N^α + B / D^β", "N_opt ∝ C^a, D_opt ∝ C^b with a ≈ b ≈ 0.5   (Kaplan et al.: a = 0.73, b = 0.27)"]
 
 [[papers]]

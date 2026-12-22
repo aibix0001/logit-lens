@@ -4,13 +4,13 @@ order = 252
 status = "card"
 summary = "Out-of-context reasoning is when a model draws a conclusion from facts that it met only in training and that the prompt neither holds nor points to. It contrasts with reasoning over text in the context window."
 body = """
-In [[in-context-learning]] the facts that a model needs stand in the prompt. In out-of-context reasoning they are only in the weights, put there by training documents that the prompt does not mention. Berglund and colleagues give the safety reason for the study: a model that has read papers about a safety test could recognise the test and pass it with no hint in the prompt. That is a building block of [[situational-awareness]].
+In [[in-context-learning]] the facts that a model needs stand in the prompt. In out-of-context reasoning they are only in the weights, put there by training documents that the prompt does not mention. Berglund and colleagues give the safety reason: a model that has read papers about a safety test could recognise the test and pass it with no hint in the prompt. That is a building block of [[situational-awareness]].
 
-Their experiment fine-tunes a model on descriptions of invented chatbots and then prompts it as one of them. GPT-3 reaches 17% accuracy, and only when each description appears in many paraphrases. When the prompt uses a second name for the chatbot, and the link between the names stands in another document, the best model reaches 9%.
+Their experiment fine-tunes a model on descriptions of invented chatbots and prompts it as one of them. GPT-3 reaches 17% accuracy, and only when each description appears in many paraphrases. When the prompt uses a second name for the chatbot, and the link between the names stands in another document, the best model reaches 9%.
 
-Treutlein and colleagues show a form that they call inductive: no document states the fact. GPT-3.5 is fine-tuned only on distances between "City 50337" and known cities. Asked which city this is, the models name the right one 56% of the time. In another task a model learns a function from pairs of input and output and can then write down its definition.
+Treutlein and colleagues show a form they call inductive: no document states the fact. GPT-3.5 is fine-tuned only on distances between "City 50337" and known cities. Asked which city this is, the models name it 56% of the time. In another task a model learns a function from input-output pairs and can write down its definition. The authors call the ability unreliable and shown only for simple cases.
 
-One limit is the reversal curse. A model fine-tuned on "A is B" does not learn "B is A": asked in the reverse order, its accuracy is near 0%.
+One limit is the reversal curse. GPT-3 fine-tuned on "A is B" does not learn "B is A": asked in the reverse order, its accuracy is near 0%.
 """
 why = "The ability decides two safety questions: whether deleting a dangerous fact from the training data is enough when hints to it remain, and whether a model can know about its own tests without being told."
 

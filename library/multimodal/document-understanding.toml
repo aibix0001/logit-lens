@@ -51,9 +51,9 @@ url = "https://arxiv.org/html/2007.00398#S5.SS3"
 paper = "LayoutLM: Pre-training of Text and Layout for Document Image Understanding"
 authors = "Xu et al."
 year = 2019
-section = "2-D Position Embedding"
-covers = "The layout input: the bounding box (x0, y0, x1, y1) of each word is looked up in two embedding tables, one for x and one for y, and the four position embeddings are added to the input of the model."
-url = "https://arxiv.org/html/1912.13318#S2.SS3.SSS0.Px1"
+section = "2.3. Model Architecture"
+covers = "LayoutLM uses the BERT architecture as backbone and adds two input embeddings. The layout input: the bounding box (x0, y0, x1, y1) of each word is looked up in two embedding tables, one for x and one for y, in four position embedding layers. The second is an image embedding of the region of each word."
+url = "https://arxiv.org/html/1912.13318#S2.SS3"
 
 [[papers]]
 paper = "OCR-free Document Understanding Transformer"

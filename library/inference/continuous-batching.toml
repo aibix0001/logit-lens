@@ -13,7 +13,7 @@ The hard part is that the requests of such a batch have different shapes. Some a
 
 Two limits remain: the memory for the [[kv-cache]] bounds the batch (see [[paged-attention]]), and a long prefill that joins a batch delays the others (see [[latency-and-throughput]]).
 """
-why = "Almost every current serving engine schedules this way. It is the reason a busy server can start a new answer within one token step instead of after a whole batch."
+why = "Many current serving engines schedule this way. It is the reason a busy server can start a new answer within one token step instead of after a whole batch."
 
 [[papers]]
 paper = "Orca: A Distributed Serving System for Transformer-Based Generative Models"

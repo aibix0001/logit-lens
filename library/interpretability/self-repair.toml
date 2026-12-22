@@ -43,9 +43,9 @@ url = "https://arxiv.org/html/2307.15771#S4.SS2"
 paper = "Explorations of Self-Repair in Language Models"
 authors = "Rushing and Nanda"
 year = 2024
-section = "2.2 Self-Repair Exists, but Imperfectly"
-covers = "Measures direct effect and the change of the logit after resample ablation for every head of Pythia-1B on one million tokens; many heads are partly self-repaired, and this holds across model sizes and families."
-url = "https://arxiv.org/html/2402.15390#S2.SS2"
+section = "2 Self-Repair on the Full Distribution Exists, but is Incomplete and Noisy"
+covers = "Defines self-repair as the change of the logit minus the change of the direct effect, and measures both after resample ablation for every head of Pythia-1B on one million tokens. Many heads are partly self-repaired, across model sizes and families, and the amount varies strongly from token to token."
+url = "https://arxiv.org/html/2402.15390#S2"
 
 [[papers]]
 paper = "Explorations of Self-Repair in Language Models"

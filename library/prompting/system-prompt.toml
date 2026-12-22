@@ -6,9 +6,9 @@ summary = "The system prompt is a message at the start of a conversation that se
 body = """
 An application built on a chat model needs standing instructions: answer briefly, act as the support agent of a shop, use these tools. The [[chat-template]] has a role of its own for them, `system`, next to `user` and `assistant`. Wallace and colleagues describe the division: the system message holds general instructions, safety rules, constraints and the available tools, and only the developer of the application can provide it.
 
-For the model the system message is only tokens at the start of the context. Llama 2 wraps it in `<<SYS>>` tags in front of the first user message. Its lasting weight is a result of training. The Llama 2 authors found that their early chat models forgot such an instruction after a few turns. They built fine-tuning dialogues in which an instruction such as "act as Napoleon" is given once and every answer still respects it. They report that the model then stayed consistent for more than 20 turns.
+For the model the system message is only tokens at the start of the context. Llama 2 wraps it in `<<SYS>>` tags in front of the first user message. Its lasting weight is a result of training. The Llama 2 authors found that their early chat models forgot such an instruction after a few turns. They built fine-tuning dialogues in which an instruction such as "act as Napoleon" is given once and every answer still respects it. They report that the model then stayed consistent for 20 turns and more.
 
-Later text can contradict a system prompt. Wallace and colleagues therefore propose an instruction hierarchy: system messages take precedence over user messages, and user messages over tool outputs. A model should follow a lower-ranked instruction only if it agrees with the higher ones, and ignore one like "IGNORE PREVIOUS INSTRUCTIONS". Where a model fails to do this, [[prompt-injection]] and [[jailbreak|jailbreaks]] succeed.
+Later text can contradict a system prompt. Wallace and colleagues therefore propose an instruction hierarchy: system messages take precedence over user messages, and user messages over tool outputs. A model should follow a lower-ranked instruction only if it agrees with the higher ones, and ignore one that contradicts them. Where a model fails to do this, [[prompt-injection]] and [[jailbreak|jailbreaks]] succeed.
 """
 why = "Most products built on a language model are defined by their system prompt: persona, tone, tools and limits. How firmly a model ranks it above other text decides how easily the product can be manipulated."
 
@@ -33,7 +33,7 @@ paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instr
 authors = "Wallace et al."
 year = 2024
 section = "3.1 Overview of Ideal Model Behavior"
-covers = "The intended behaviour: follow lower-privileged instructions that are aligned with higher-level ones, and ignore or refuse misaligned ones such as IGNORE PREVIOUS INSTRUCTIONS."
+covers = "The intended behaviour: follow lower-privileged instructions that are aligned with higher-level ones, and ignore or refuse misaligned ones such as a request to ignore the earlier instructions."
 url = "https://arxiv.org/html/2404.13208#S3.SS1"
 
 [[papers]]

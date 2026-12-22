@@ -9,7 +9,7 @@ body = """
 
 SPLADE by Formal and colleagues uses BERT with its [[masked-language-modeling]] head. For each token, the head gives a score for each of the 30,522 entries of the [[wordpiece]] vocabulary. SPLADE passes each score through a ReLU and a logarithm and sums over the input tokens; the second version takes the maximum. The result is one vector with a weight per vocabulary entry. The score of a query and a document is the dot product of their vectors.
 
-Training uses a ranking loss with in-batch negatives, as [[dense-retrieval]] does, plus a regularizer that pushes weights to zero, most of all for entries active in many texts. Its strength trades accuracy against speed. The model learns to drop words without content and to add related ones: in the authors' example, a passage about `bow legs` gains the terms `leg` and `treatment`. Their most efficient model keeps on average 18 non-zero weights per document and 6 per query.
+Training uses a ranking loss with in-batch negatives, as [[dense-retrieval]] does, plus a regularizer that pushes weights to zero, most of all for entries active in many texts. Its strength trades accuracy against speed. The model learns to drop words without content and to add related ones: in the authors' example, a passage about `bow legs` gains the terms `leg` and `treatment`. One of their most efficient models averages 18 non-zero weights per document and 6 per query.
 
 A variant expands only the documents, so no model runs at query time. See [[hybrid-search]] for the pairing with a dense retriever.
 """
@@ -37,7 +37,7 @@ paper = "SPLADE: Sparse Lexical and Expansion Model for First Stage Ranking"
 authors = "Formal, Piwowarski and Clinchant"
 year = 2021
 section = "The role of expansion"
-covers = "What the model learns: it drops terms and adds expansion terms; the most efficient model has on average 18 non-zero values per document and 6 per query. The example document about bow legs gains terms such as leg and treatment."
+covers = "What the model learns: it drops terms and adds expansion terms; one of the most efficient models has on average 18 non-zero values per document and 6 per query. The example document about bow legs gains terms such as leg and treatment."
 url = "https://arxiv.org/html/2107.05720#S4.SS0.SSS0.Px4"
 
 [[papers]]

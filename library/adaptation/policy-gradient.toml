@@ -13,7 +13,7 @@ The estimate is noisy, because it rests on few samples. Subtracting a baseline, 
 
 The samples must come from the current policy, so plain policy gradient uses each batch once. [[ppo]] loosens this limit. Language models meet them in [[rlhf]] and [[verifiable-rewards]].
 """
-why = "Whenever a language model is trained on a score for its output and not on a reference text, some policy gradient method does the work."
+why = "When a language model is trained on a score for its output and not on a reference text, a policy gradient method usually does the work."
 formula = ["g = E[ sum over t of Ψ_t * ∇θ log πθ(a_t | s_t) ]   (πθ: policy, s_t: state, a_t: sampled action, Ψ_t: reward or advantage)"]
 
 [[papers]]

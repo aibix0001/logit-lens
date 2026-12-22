@@ -13,7 +13,7 @@ The order matters where a step looks at probabilities. Temperature keeps the ran
 
 The same settings can therefore give different text in two programs. The min-p authors describe their cut as a step after temperature scaling. They found no benefit in combining several cuts and recommend one main cut.
 """
-why = "Local inference tools expose the sampler chain as a setting, and hosted APIs fix one order without showing it. Knowing the order explains why the same temperature and top-p behave differently across tools."
+why = "Local inference tools expose the sampler chain as a setting, and hosted APIs fix one order. Knowing the order explains why the same temperature and top-p behave differently across tools."
 
 [[papers]]
 paper = "Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs"
@@ -46,6 +46,14 @@ path = "src/transformers/generation/utils.py"
 lines = [1645, 1661]
 symbol = "processors.append(TemperatureLogitsWarper(generation_config.temperature))"
 shows = "The list of logits processors for sampling is built in a fixed order: temperature, then top-k, top-p and min-p. A comment notes that min-p is applied after temperature scaling."
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/utils.py"
+lines = [1498, 1507]
+symbol = "RepetitionPenaltyLogitsProcessor("
+shows = "Earlier in the same function the repetition penalty is added to the list, so it runs before temperature and the cuts."
 
 [[code]]
 repo = "ggml-org/llama.cpp"

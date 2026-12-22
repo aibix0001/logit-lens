@@ -9,7 +9,7 @@ A hand-written [[jailbreak]] takes human effort. Zou and colleagues showed that 
 
 Tokens are discrete, so plain [[gradient-descent]] does not apply. The method, greedy coordinate gradient (GCG), takes the gradient of the loss with respect to the [[one-hot-vector]] at each suffix position. The gradient names promising replacement tokens. The method tries a random batch of them with real forward passes, keeps the best single swap and repeats. A suffix optimized over several requests and models becomes universal. It usually looks like random characters.
 
-The authors report that suffixes found on small open models also worked on models that they could not inspect, including commercial chat models, though less often on the newest ones.
+The authors report that suffixes found on small open models also worked on models that they could not inspect, including commercial chat models, though Claude 2 proved more robust.
 
 Defences use the oddness of the string. Jain and colleagues found that a [[perplexity]] filter caught all such suffixes, and an attack forced to keep perplexity low lost its effect. SmoothLLM changes random characters in several copies of the prompt and combines the answers: changing 10% of the characters dropped the success of a suffix below 1%.
 """

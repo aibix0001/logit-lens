@@ -21,6 +21,22 @@ section = "3.1 Changes from mT5"
 covers = "States the design: the SentencePiece vocabulary is dropped, UTF-8 bytes are fed to the model directly with 256 byte values and 3 reserved ids for special tokens."
 url = "https://arxiv.org/html/2105.13626#S3.SS1"
 
+[[papers]]
+paper = "ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models"
+authors = "Xue et al."
+year = 2021
+section = "1 Introduction"
+covers = "Names the main drawback of byte-level models, sequences that are much longer than token sequences, and summarizes the results: ByT5 is competitive with a subword baseline and more robust to corrupted input."
+url = "https://arxiv.org/html/2105.13626#S1"
+
+[[papers]]
+paper = "ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models"
+authors = "Xue et al."
+year = 2021
+section = "7 Speed Comparisons"
+covers = "Compares the speed of ByT5 and mT5: ByT5 pre-trains at about 0.75 times the sequences per second and is slower at inference on most tasks, most of all with long inputs."
+url = "https://arxiv.org/html/2105.13626#S7"
+
 [[code]]
 repo = "google-research/byt5"
 commit = "7d4efdddf7049a2aadfe65d032f264553508916e"

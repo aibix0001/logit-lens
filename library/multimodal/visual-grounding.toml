@@ -11,7 +11,7 @@ Kosmos-2 (Peng and colleagues, 2023) divides the image into 32 × 32 cells and a
 
 Shikra (Chen and colleagues, 2023) leaves the vocabulary alone. It writes a box as four numbers with three decimals, in ordinary text. In the authors' small comparison, numbers gave better results than extra tokens but cost more tokens.
 
-Without such training the skill is missing. Asked in which quarter of the image an object lies, LLaVA reached 25.96% in the Shikra paper, the level of guessing. An agent that works from screenshots needs this skill (see [[computer-use]]).
+Without such training the skill can be missing. Asked in which quarter of the image an object lies, LLaVA reached 25.96% in the Shikra paper, the level of guessing. An agent that works from screenshots needs this skill (see [[computer-use]]).
 """
 why = "Pointing ties an answer to a place in the image, so a person or a program can check it and use it. An agent that clicks on a screenshot depends on it."
 

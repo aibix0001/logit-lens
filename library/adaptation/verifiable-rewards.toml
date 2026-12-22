@@ -5,15 +5,15 @@ order = 200
 status = "card"
 summary = "Reinforcement learning on verifiable rewards trains a language model on tasks whose answers a program can check, such as math problems or code with tests. The check takes the place of the learned reward model of RLHF."
 body = """
-[[rlhf]] depends on a [[reward-model]], a learned stand-in for human judgment. Some tasks need no stand-in: a math problem has one result, and code passes its tests or fails. Lambert and colleagues named the approach: they keep the RLHF objective and replace the reward model with a function that returns a fixed reward for a correct answer and 0 otherwise. In their tests, using only this reward worked better than adding the scores of a reward model.
+[[rlhf]] depends on a [[reward-model]], a learned stand-in for human judgment. Some tasks need no stand-in: a math problem has one result, and code passes its tests or fails. Lambert and colleagues named the approach: they keep the RLHF objective and replace the reward model with a function that returns a fixed reward for a correct answer and 0 otherwise. In their tests this reward alone worked better than adding the scores of a reward model.
 
 DeepSeek-R1-Zero applies the idea to a base model without a supervised stage. The reward has two parts, both fixed rules. One checks the final answer: a boxed result for math, a run against test cases for code. The other checks that the reasoning stands inside `<think>` tags. The content of the reasoning (see [[chain-of-thought]]) is not judged. During training the pass rate on the AIME 2024 problems rose from 15.6% to 77.9%, the authors report, and the answers grew longer (see [[reasoning-models]]).
 
 The algorithm, GRPO, is a relative of [[ppo]] without a value network. The model writes a group of answers to each question, here 16. The advantage of an answer is its reward compared with the group (formula below).
 
-The method is limited to checkable tasks. The DeepSeek authors avoided learned reward models because a model in training learns to exploit them (see [[specification-gaming]]).
+The method is limited to checkable tasks. The DeepSeek authors avoided learned reward models because a model learns to exploit them (see [[specification-gaming]]).
 """
-why = "Training on automatically checked answers is how current reasoning models learn to think before they answer. It needs no human labels, so it scales with compute."
+why = "Training on automatically checked answers is how reasoning models such as DeepSeek-R1 learn to think before they answer. It needs no human labels, so it scales with compute."
 formula = ["A_i = (r_i - mean(r_1, ..., r_G)) / std(r_1, ..., r_G)   (r_i: reward of answer i in a group of G answers to one question)"]
 
 [[papers]]

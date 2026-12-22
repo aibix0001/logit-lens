@@ -5,7 +5,7 @@ order = 280
 status = "card"
 summary = "Mixed-precision training computes the forward and backward pass in a 16-bit float format and keeps the weights and their updates in 32 bits. It saves memory while the result matches training in 32 bits."
 body = """
-Training in [[floating-point-formats|fp32]] is safe, but a 16-bit format needs half the memory and moves half the data. Training everything in fp16 fails, however, because small numbers are rounded to zero. Mixed precision uses each format where it works.
+Training in [[floating-point-formats|fp32]] is safe, but a 16-bit format needs half the memory and moves half the data. Training everything in fp16 can fail, however, because small numbers are rounded to zero. Mixed precision uses each format where it works.
 
 The method of Micikevicius and colleagues has two main parts. The first is a master copy of the weights in fp32. For every step a fp16 copy is made for the forward pass and for [[backpropagation]], and the gradients then update the fp32 copy. This is needed because an update is often tiny compared with its weight, and adding it in fp16 would change nothing. The second part is loss scaling. Many gradient values are too small for fp16 and would become zero. So the loss is multiplied by a factor before backpropagation, which scales every gradient by the same factor. Before the weights are updated, and before [[gradient-clipping]], the gradients are divided by the factor again.
 
@@ -37,6 +37,14 @@ section = "3 Training with Brain Floating Point"
 covers = "bfloat16 has the range of fp32, so small gradients can be represented without loss scaling. Describes the data flow: 16-bit inputs, 32-bit accumulation, weight update on an fp32 copy."
 url = "https://arxiv.org/html/1905.12322#S3"
 
+[[papers]]
+paper = "A Study of BFLOAT16 for Deep Learning Training"
+authors = "Kalamkar et al."
+year = 2019
+section = "1 Introduction"
+covers = "States what the study covers: image models (including GANs), speech and language models and recommendation systems, trained with emulated bfloat16 and without any change of hyper-parameters, while fp16 needs a tuned loss-scaling parameter."
+url = "https://arxiv.org/html/1905.12322#S1"
+
 [[code]]
 repo = "karpathy/nanoGPT"
 commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
@@ -52,3 +60,11 @@ path = "train.py"
 lines = [195, 196]
 symbol = "GradScaler"
 shows = "The loss scaler is switched on only for float16; with bfloat16 it does nothing."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [73, 73]
+symbol = "dtype"
+shows = "The default format of the training script: bfloat16 when a GPU is present and supports it, float16 otherwise."

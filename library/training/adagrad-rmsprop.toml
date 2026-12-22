@@ -11,9 +11,9 @@ Adagrad keeps, for every parameter, the sum of all its squared gradients so far.
 
 RMSProp, which Hinton proposed in a lecture and never published, replaces the sum by an exponentially decaying average of the squared gradients. Old gradients fade, and the step size no longer shrinks to zero.
 
-[[adam]] continues from here. It keeps the average of RMSProp, adds a running average of the gradient itself as in [[momentum]], and corrects both averages for their start at zero. Kingma and Ba note that RMSProp lacks this correction, which leads to very large steps when the decay is close to 1. They also show that Adagrad is a special case of Adam.
+[[adam]] continues from here. It keeps the average of RMSProp, adds a running average of the gradient itself as in [[momentum]], and corrects both averages for their start at zero. Kingma and Ba note that RMSProp lacks this correction, which leads to very large steps when the decay is close to 1. They also show that Adagrad corresponds to a limit case of Adam.
 """
-why = "Adam, the optimizer of nearly all language models, is RMSProp plus momentum. The two older methods explain where its division by the root of the squared gradients comes from."
+why = "Adam, the optimizer of nearly all language models, is close to RMSProp with momentum. The two older methods explain where its division by the root of the squared gradients comes from."
 formula = ["Adagrad:  G = G + g^2;  theta = theta - lr * g / sqrt(G + eps)  (g: gradient of one parameter)", "RMSProp:  E = 0.9 * E + 0.1 * g^2;  theta = theta - lr * g / sqrt(E + eps)"]
 
 [[papers]]

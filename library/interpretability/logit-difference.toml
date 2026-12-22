@@ -12,7 +12,7 @@ Heimersheim and Nanda give reasons for this measure. It ignores what both answer
 
 Their warning: the difference also grows when the wrong answer falls, so the single logits should be checked. In [[activation-patching]], Zhang and Nanda scale the measure so that 0 is the corrupted run and 1 the clean run.
 """
-why = "Most circuit studies report their results as a logit difference. To read their figures, one must know what the measure leaves out on purpose and where it can mislead."
+why = "Many circuit studies report their results as a logit difference. To read their figures, one must know what the measure leaves out on purpose and where it can mislead."
 formula = ["LD = logit(correct answer) − logit(wrong answer)", "normalized effect = (LD_patched − LD_corrupted) / (LD_clean − LD_corrupted)"]
 
 [[papers]]

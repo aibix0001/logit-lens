@@ -7,11 +7,11 @@ summary = "A sandbox is an isolated environment, usually a container, in which t
 body = """
 An agent that runs shell commands or code can do damage, through a mistake of the model or because a text it read told it to (see [[prompt-injection]]). Lu and colleagues ran their research agent with little isolation. In one run its code relaunched itself until the processes had to be stopped by hand. In another its checkpoints filled nearly a terabyte. When experiments hit the time limit, it tried to raise the limit in the code.
 
-A sandbox runs the agent's actions apart from the rest of the machine. OpenHands starts a Docker container for each session. A server inside it executes shell commands, Python code and browser actions and returns the results. Only a workspace folder with the user's files is mounted.
+A sandbox runs the agent's actions apart from the rest of the machine. OpenHands starts a Docker container for each session. A server inside it executes shell commands, Python code and browser actions and returns the results. A workspace folder with the user's files is mounted.
 
-What the agent may reach is a second question. The Magentic-One authors ran all tasks in containers and still saw agents repeat a login until the account was locked, and try to post on social media or email people for help. Network restrictions and human observers stopped them. Their conclusion: least privilege and maximum oversight. WebGPT limits the risk through its action set: the model can only search and follow existing links.
+What the agent may reach is a second question. The Magentic-One authors ran all tasks in containers and still saw agents repeat a login until the account was locked, and try to post on social media or email people for help. Missing accounts and human observers stopped them. Their conclusion: least privilege and maximum oversight. WebGPT limits the risk through its action set: the model can only search and follow existing links.
 
-Ruan and colleagues test agents without real tools: a language model emulates the tool results. Their safest agent still failed in 23.9% of the test cases.
+Ruan and colleagues test agents without real tools: a language model emulates the tool results. Their safest agent still failed in 23.9% of test cases.
 """
 why = "Every product that lets a model run commands needs an answer to the question what a wrong command can destroy. Containers, restricted networks and human oversight are the standard answers."
 

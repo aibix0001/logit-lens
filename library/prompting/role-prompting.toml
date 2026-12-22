@@ -13,7 +13,7 @@ Zheng and colleagues found no such gain on factual questions. They put 162 roles
 
 The studies differ in tasks, models and prompts, so the effect of a role on accuracy has to be measured for the case at hand (see [[prompt-sensitivity]]). For the default role of a chat model see [[assistant-persona]].
 """
-why = "Almost every system prompt starts with a role. The studies show what to expect from it: sometimes a better answer, and no reliable way to know in advance which role helps."
+why = "System prompts usually define a role. The studies show what to expect from it: sometimes a better answer, and no reliable way to know in advance which role helps."
 
 [[papers]]
 paper = "Better Zero-Shot Reasoning with Role-Play Prompting"

@@ -38,7 +38,9 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 | [Library shell](worklog/2026-12-22-library-shell.md) | record | 2026-12-22 |
 | [Sampling filters: top-k, top-p, min-p](worklog/2026-12-21-sampling-filters.md) | record | 2026-12-21 |
 | [Second pass over the table of contents](worklog/2026-12-22-toc-second-pass.md) | record | 2026-12-22 |
+| [Sentences kept as general knowledge in the cards](worklog/2026-12-22-cards-against-sources-general.md) | record | 2026-12-22 |
 | [Table of contents of the library](worklog/2026-12-22-table-of-contents.md) | record | 2026-12-22 |
+| [The cards read sentence by sentence against their sources](worklog/2026-12-22-cards-against-sources.md) | record | 2026-12-22 |
 
 ## Decisions
 

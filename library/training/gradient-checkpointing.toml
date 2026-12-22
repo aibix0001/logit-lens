@@ -32,6 +32,14 @@ section = "5.4 Impact on Training Speed"
 covers = "Measures the running time: because of the second forward pass, the sublinear memory plan costs about 30% more time than the normal plan."
 url = "https://arxiv.org/html/1604.06174#S5.SS4"
 
+[[papers]]
+paper = "Training Deep Nets with Sublinear Memory Cost"
+authors = "Chen, Xu and Guestrin"
+year = 2016
+section = "4.3 An O⁡(n) Memory Cost Algorithm"
+covers = "Gives the memory cost of a network of n layers that is cut into k equal segments: the cost of one segment, of order n/k, plus the k stored outputs of the segments. With k equal to the square root of n the cost is sublinear, for the price of one more forward pass."
+url = "https://arxiv.org/html/1604.06174#S4.SS3.m1"
+
 [[code]]
 repo = "pytorch/pytorch"
 commit = "a8d6afb511a69687bbb2b7e88a3cf67917e1697e"

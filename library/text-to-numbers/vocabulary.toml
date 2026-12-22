@@ -6,11 +6,11 @@ exhibit = "tokenizer"
 status = "card"
 summary = "The vocabulary is the fixed list of all tokens a model knows. The position of a token in the list is its token id."
 body = """
-The vocabulary is a table with two columns: a piece of text and a number. Encoding looks up the number for a piece, decoding looks up the piece for a number. GPT-2 has 50,257 entries; many current models have between 30,000 and 250,000.
+The vocabulary is a table with two columns: a piece of text and a number. Encoding looks up the number for a piece, decoding looks up the piece for a number. GPT-2 has 50,257 entries; other models have tens or hundreds of thousands.
 
 The size of the vocabulary is built into the model. The [[token-embedding]] table has one row per entry, and the last layer produces one score per entry (see [[unembedding]]). A token that is not in the list cannot be read or written, which is why the list must cover every possible input (see [[out-of-vocabulary]]).
 
-Some entries are reserved for [[special-tokens]] that mark, for example, the end of a text.
+Some entries are reserved for [[special-tokens]] that mark, for example, the end of a text. SentencePiece reserves ids for an unknown symbol, for the start and the end of a sentence, and for padding.
 """
 why = "The vocabulary is the interface between text and model. Its size sets the size of two weight matrices and the number of choices at every step of generation."
 
@@ -21,6 +21,14 @@ year = 2018
 section = "3.3 Vocabulary id management"
 covers = "Describes the mapping between vocabulary entries and ids, the vocabulary size as a setting, and reserved ids for unknown, begin, end and padding symbols."
 url = "https://arxiv.org/html/1808.06226#S3.SS3"
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "2.3. Model"
+covers = "States that the vocabulary of GPT-2 is expanded to 50,257 entries."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4"
 
 [[code]]
 repo = "openai/gpt-2"

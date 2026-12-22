@@ -13,7 +13,7 @@ The direction matters. Clean values patched into the corrupted run (denoising) s
 
 Components that treat both prompts alike stay invisible. Zhang and Nanda find that the result also depends on how the corrupted prompt is made, and recommend replacing tokens over adding noise (see [[causal-tracing]]). Geiger and colleagues call the operation an interchange intervention. [[path-patching]] restricts it to chosen connections; [[attribution-patching]] approximates it with gradients.
 """
-why = "Activation patching is the main tool for finding which parts of a model carry out a task. Most published circuits were found with it or with one of its variants."
+why = "Activation patching is a main tool for finding which parts of a model carry out a task. Many published circuits were found with it or with one of its variants."
 
 [[papers]]
 paper = "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods"

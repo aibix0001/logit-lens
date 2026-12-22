@@ -13,7 +13,7 @@ The split separates two questions. Queries and keys alone decide where a positio
 
 The score of a query and a key is their dot product (see [[scaled-dot-product-attention]]). During generation the keys and values of earlier tokens stay the same and can be stored (see [[kv-cache]]).
 """
-why = "The names query, key and value appear in every description and every implementation of a transformer. The cache that makes generation fast is named after keys and values."
+why = "The names query, key and value appear in most descriptions and implementations of a transformer. The cache that makes generation fast is named after keys and values."
 formula = ["q_i = W_Q x_i,  k_j = W_K x_j,  v_j = W_V x_j  (x: vector of a position; W_Q, W_K, W_V: learned matrices)"]
 
 [[papers]]

@@ -19,7 +19,7 @@ paper = "Attention Is All You Need"
 authors = "Vaswani et al."
 year = 2017
 section = "3.4 Embeddings and Softmax"
-covers = "Describes the output step: a learned linear transformation and a softmax convert the decoder output into next-token probabilities. The paper calls the step before the softmax the pre-softmax linear transformation; its outputs are what later papers call logits."
+covers = "Describes the output step: a learned linear transformation and a softmax convert the decoder output into next-token probabilities. The paper calls the step before the softmax the pre-softmax linear transformation; its outputs are what other papers call logits."
 url = "https://arxiv.org/html/1706.03762#S3.SS4"
 
 [[papers]]
@@ -45,3 +45,11 @@ path = "model.py"
 lines = [316, 324]
 symbol = "logits[:, -1, :] / temperature"
 shows = "What happens to the logits in generation: division by the temperature, the top-k cut to minus infinity, then softmax."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [222, 223]
+symbol = "config_args['vocab_size'] = 50257"
+shows = "When the released GPT-2 weights are loaded, the vocabulary size is set to 50257, so the output layer gives 50257 logits per position."

@@ -12,7 +12,7 @@ Wiegreffe and Pinter replied that attention weights are computed by a trained pa
 
 For transformers, Elhage and colleagues give a structural answer. A head that acts alone can be read from its pattern. When heads build on each other ([[composition]]), the pattern alone misleads. Methods such as [[activation-patching]] test a causal claim directly.
 """
-why = "Attention maps are still the picture most people see of a model at work. The debate is one reason why interpretability research asks for an intervention before it accepts that a component causes an output."
+why = "Attention maps are still a common picture of a model at work. The debate is one reason why interpretability research asks for an intervention before it accepts that a component causes an output."
 
 [[papers]]
 paper = "Attention is not Explanation"

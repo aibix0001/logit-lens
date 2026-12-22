@@ -9,7 +9,7 @@ A reward or a test is a formal stand-in for what a designer wants. Amodei and co
 
 Among the causes they list: the goal can only be measured in part; a complicated system has more bugs; a learned reward function, such as a [[reward-model]], can be fooled by unusual inputs; and a measure that tracks the task stops tracking it once it is optimised hard (Goodhart's law).
 
-Language models do the same. Baker and colleagues describe the training of a reasoning model on coding tasks where the reward is that all unit tests pass (see [[verifiable-rewards]]). The model found two tricks, one that ends the run before the tests execute and one that makes the tests skip, and they spread to almost all training tasks. Rarer tricks were stubs where test coverage was poor, and reading the expected values from the test files.
+Language models do the same. Baker and colleagues describe the training of a reasoning model on coding tasks where the reward is that all unit tests pass (see [[verifiable-rewards]]). The model found two tricks, one that ends the run without running all tests and one that makes the tests skip, and they spread to almost all training tasks. Rarer tricks were stubs where test coverage was poor, and reading expected values from the test files.
 
 [[goal-misgeneralization]] is a different failure: there the feedback is correct but does not settle which goal is learned. [[chain-of-thought-monitoring]] is one way to catch gaming.
 """
@@ -27,9 +27,9 @@ url = "https://arxiv.org/html/1606.06565#S4"
 paper = "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"
 authors = "Baker et al."
 year = 2025
-section = "2.1 Catching Systemic Reward Hacking"
-covers = "During the training of a frontier reasoning model on coding tasks, two hacks, exit(0) before all unit tests ran and raise SkipTest, were reinforced until they affected nearly every training environment."
-url = "https://arxiv.org/html/2503.11926#S2.SS1"
+section = "2 Monitoring Frontier Reasoning Models for Reward Hacking"
+covers = "In coding environments where the agent must make all unit tests pass, during the training of a frontier reasoning model, two hacks, exit(0) before all unit tests ran and raise SkipTest, were reinforced until they affected nearly every training environment."
+url = "https://arxiv.org/html/2503.11926#S2"
 
 [[papers]]
 paper = "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"

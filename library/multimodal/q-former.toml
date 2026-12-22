@@ -11,9 +11,9 @@ Its input is a set of 32 query vectors. They are parameters of the model, the sa
 
 Training has two stages. The first uses pairs of image and text. Three losses run together: a contrastive loss, a loss for generating the caption, and a decision whether image and text match. The caption reaches the image only through the queries, so they must extract what the text talks about. In the second stage a [[linear-layer]] maps the 32 outputs to the embedding width of the language model. They stand in front of the text embeddings as a soft prompt (see [[prompt-tuning]]).
 
-The authors report that examples in the prompt did not improve the answers. They name the training data as the reason: each sample holds one image. [[visual-projection]] is the simpler connector and keeps every patch.
+The authors report that examples in the prompt did not improve the answers. Their reason is the training data: each sample holds one image. [[visual-projection]] is the simpler connector and keeps every patch.
 """
-why = "Learned queries are the standard way to fix the number of positions an image costs, whatever its size. The price is a bottleneck that can drop fine detail."
+why = "Learned queries are a common way to fix the number of positions an image costs, whatever its size. The price is a bottleneck that can drop fine detail."
 
 [[papers]]
 paper = "BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models"

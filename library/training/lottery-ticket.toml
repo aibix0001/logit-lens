@@ -10,9 +10,9 @@ Their answer is the hypothesis: a dense, randomly initialized network contains a
 
 They find winning tickets in this way: train the network, remove the weights with the smallest magnitude, and set every remaining weight back to the value it had before training. Doing this in several rounds works better than pruning once. In their experiment with a small fully connected network on MNIST, a ticket with about a fifth of the weights learned faster than the full network, and a ticket with 3.6% still matched its accuracy. The reset is the key step: the same sparse structure with new random weights learned more slowly and reached a lower accuracy.
 
-The experiments cover small image networks, and finding a ticket needs many full training runs. It is evidence about why large networks train well.
+The experiments cover small image networks, and finding a ticket needs many full training runs. The authors add an untested conjecture about why dense networks train well.
 """
-why = "It is the best-known argument for why networks are trained large and made small afterwards, and it started much of the research on sparse training and pruning."
+why = "It is a well-known argument for why networks are trained large and made small afterwards, and it led to much new research on sparse training and pruning."
 formula = ["winning ticket = m * θ_0   (m: 0/1 mask found by pruning the trained network, θ_0: the original starting weights)"]
 
 [[papers]]

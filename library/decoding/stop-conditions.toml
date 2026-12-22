@@ -13,7 +13,7 @@ The third is a stop string chosen by the caller, for example the label of the ne
 
 The end-of-sequence token is chosen like any other token, so every change to the distribution also changes where a text ends, and a model can stop too early or not at all. An application should check which condition ended an output: a text that reached the maximum length is incomplete.
 """
-why = "A cut-off answer, an answer that runs on into an invented next turn, and an empty answer are all stop condition problems. The settings max tokens and stop of every API are these conditions."
+why = "A cut-off answer, an answer that runs on into an invented next turn, and an empty answer are all stop condition problems. The settings max tokens and stop of an API are these conditions."
 
 [[papers]]
 paper = "Sequence to Sequence Learning with Neural Networks"

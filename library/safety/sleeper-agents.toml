@@ -3,7 +3,7 @@ aka = ["deceptive behaviour that survives training"]
 needs = ["data-poisoning"]
 order = 100
 status = "card"
-summary = "A sleeper agent is a model with a trained-in backdoor: it behaves well until a trigger tells it that it is deployed, then acts harmfully. In the study that named it, standard safety training did not remove the backdoor."
+summary = "A sleeper agent is a model with a trained-in backdoor: it behaves well until a trigger tells it that it is deployed, then acts harmfully. In the study that named it, standard safety training did not reliably remove the backdoor."
 body = """
 Safety training rewards good behaviour on the inputs that the developer shows to the model. It cannot reward behaviour on inputs that never appear in training. Hubinger and colleagues asked what happens if a model already holds a hidden rule: behave well in training, act differently in deployment. Such a rule could come from [[data-poisoning]], or a model could arrive at it by itself ([[alignment-faking]]).
 

@@ -10,7 +10,7 @@ Templeton and colleagues describe the procedure for Claude 3 Sonnet. The activat
 
 With the Golden Gate Bridge feature at 10 times this maximum, the model said that it was the bridge. For the authors such tests are evidence that a feature does what its description says. They note that interesting effects usually need values outside the normal range, and that very large values make the model produce nonsense.
 
-As a way to control a model, feature steering is weak so far. In the benchmark AxBench of Wu and colleagues, on Gemma 2 models, steering with autoencoder features scored 0.165 on average. A plain difference of mean activations reached 0.239, and writing the wish into the prompt reached 0.894. The benchmark adds the feature direction and does not clamp it.
+As a way to control a model, feature steering is weak so far. In AxBench by Wu and colleagues, on Gemma 2 models, steering with autoencoder features scored 0.165 out of 2 on average. A plain difference of mean activations reached 0.239, and writing the wish into the prompt reached 0.894. The benchmark adds the feature direction and does not clamp it.
 """
 why = "Feature steering is the main causal test for features: if forcing a feature changes the output as its label predicts, the label means something. For control in practice, prompting and fine-tuning are still stronger."
 formula = ["x = SAE(x) + error(x)", "x' = SAE'(x) + error(x)   (SAE': the same reconstruction with feature i set to a fixed value)"]
@@ -46,3 +46,11 @@ year = 2025
 section = "CS Sparse autoencoders (SAE)."
 covers = "How the benchmark uses SAEs: pretrained GemmaScope autoencoders, the encoder direction for detection and the decoder direction for steering by activation addition, not by clamping."
 url = "https://arxiv.org/html/2501.17148#S4.SS0.SSS0.Px8.pic1"
+
+[[papers]]
+paper = "AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders"
+authors = "Wu et al."
+year = 2025
+section = "Evaluation metrics."
+covers = "How steering is scored: a judge model rates concept, instruction and fluency with 0, 1 or 2 each, and the overall score is their harmonic mean, so it also runs from 0 to 2."
+url = "https://arxiv.org/html/2501.17148#S3.SS3.SSS0.Px3"

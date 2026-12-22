@@ -14,7 +14,7 @@ On arithmetic problems the authors report that the method helps only large model
 
 Nye and colleagues trained models to write the steps of an algorithm into a scratchpad before the result. The written steps need not be the real cause of the answer (see [[chain-of-thought-faithfulness]]). [[zero-shot-chain-of-thought]] needs no examples, and [[reasoning-models]] are trained to reason this way.
 """
-why = "Reasoning in text before the answer is the base of most later methods for hard problems, and of reasoning models, which do it without being asked. It also made the trade of more output tokens for better answers a standard choice."
+why = "Reasoning in text before the answer is the base of many later methods for hard problems, and of reasoning models, which do it without being asked. It also made the trade of more output tokens for better answers a common choice."
 
 [[papers]]
 paper = "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models"

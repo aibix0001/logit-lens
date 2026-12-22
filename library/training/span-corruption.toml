@@ -9,7 +9,7 @@ body = """
 
 Span corruption shortens both sides. Some tokens are chosen for removal. Each run of neighbouring removed tokens is replaced in the input by a single sentinel token, a [[special-tokens|special token]] that is different for each run. The target holds only the removed runs, each one introduced by its sentinel, and ends with a last sentinel. The T5 paper gives this example: from "Thank you for inviting me to your party last week" the input becomes "Thank you <X> me to your party <Y> week" and the target is "<X> for inviting <Y> last <Z>".
 
-T5 removes 15% of the tokens. Its authors compared average span lengths from 2 to 10 and found only small differences. A length of 3 was slightly better than removing single tokens on most tasks, and the shorter sequences made training faster. The task belongs to a family of denoising objectives: damage the input, then rebuild it (see also [[bart]]).
+T5 removes 15% of the tokens. Its authors compared average span lengths from 2 to 10 and found only small differences. A length of 3 was slightly better than removing single tokens on most tasks other than translation, and the shorter sequences made training faster. The task belongs to a family of denoising objectives: damage the input, then rebuild it (see also [[bart]]).
 """
 why = "Span corruption is the pretraining task of T5. It shows how a model that maps text to text can be pretrained without labels."
 
@@ -26,7 +26,7 @@ paper = "Exploring the Limits of Transfer Learning with a Unified Text-to-Text T
 authors = "Raffel et al."
 year = 2019
 section = "3.3.4 Corrupting Spans"
-covers = "Tests corrupting whole spans of a chosen average length instead of single tokens. Average lengths of 2, 3, 5 and 10 give similar scores; length 3 is slightly better than single tokens on most tasks and training is faster."
+covers = "Tests corrupting whole spans of a chosen average length instead of single tokens. Average lengths of 2, 3, 5 and 10 give similar scores; length 3 is slightly better than single tokens on most tasks other than translation, and training is faster."
 url = "https://arxiv.org/html/1910.10683#S3.SS3.SSS4"
 
 [[code]]

@@ -13,7 +13,7 @@ The scoring network adds a transformed state and a transformed annotation and ap
 
 The transformer replaced the scoring network with a dot product ([[scaled-dot-product-attention]]) and used the idea inside one sequence ([[self-attention]]). The form from decoder to source lives on as [[cross-attention]].
 """
-why = "This is the first attention mechanism in the modern sense. Queries, weights from a softmax and a weighted sum of vectors are still the three steps of every attention layer."
+why = "This is an early attention mechanism in the modern sense. Queries, weights from a softmax and a weighted sum of vectors are still the three steps of every attention layer."
 formula = ["e_ij = v · tanh(W s_(i-1) + U h_j)", "a_ij = exp(e_ij) / sum over k of exp(e_ik)", "c_i = sum over j of a_ij h_j"]
 
 [[papers]]

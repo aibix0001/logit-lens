@@ -1,5 +1,5 @@
 title = "Direct logit attribution"
-aka = ["direct logit effect"]
+aka = []
 needs = ["residual-stream", "logits"]
 order = 50
 exhibit = "lens/heads"
@@ -8,11 +8,11 @@ summary = "Direct logit attribution splits a logit into the contributions of sin
 body = """
 A [[transformer]] computes its [[logits]] from the final [[residual-stream]] vector, and that vector is a sum: the embedding plus the output of every [[attention-head]] and every [[mlp-block|MLP layer]]. The [[unembedding]] is a matrix product, so it can be applied to each part of the sum on its own. The result says how much one component directly raises or lowers each token's logit.
 
-One forward pass gives these numbers for all components. Lieberum and colleagues use them to find the components that write the answer letter of a multiple-choice question in the Chinchilla model. Wang and colleagues take the dot product of a head's output in GPT-2 small with the unembedding vector of a name.
+One forward pass gives these numbers for all components. Lieberum and colleagues call this the direct effect and use it to find the components that write the answer letter of a multiple-choice question in Chinchilla. Wang and colleagues call theirs the logit score: the dot product of a head's output in GPT-2 small with the unembedding vector of a name.
 
-Two details matter. The final [[layer-normalization]] divides the stream by a scale that depends on the whole vector. The method treats this scale as fixed and divides every component by it. And adding the same number to all logits changes no probability, so one looks at a difference: one logit minus another, or minus the mean.
+The final [[layer-normalization]] divides the stream by a scale that depends on the whole vector. The method treats this scale as fixed and divides every component by it. Adding the same number to all logits changes no probability, so one looks at a difference: one logit minus another, or minus the mean.
 
-The method counts only the direct path to the output. What a component does through later layers is left out, and Lieberum and colleagues warn that this indirect effect can cancel the direct one. [[activation-patching]] measures the total effect. The [[logit-lens]] projects the whole stream in the same way.
+The method counts only the direct path to the output. What a component does through later layers is left out, and Lieberum and colleagues warn that it can cancel the direct effect. [[activation-patching]] measures the total effect. The [[logit-lens]] projects the whole stream the same way.
 """
 why = "It is a cheap first step when tracing a behaviour back from the output: one forward pass ranks all heads and MLP layers by what they write into the answer."
 formula = ["contribution(c, token) = (output_c / scale) · W_U[token]   (output_c: what component c adds to the residual stream, scale: layer-norm scale of the full final stream, W_U: unembedding)"]

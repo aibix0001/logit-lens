@@ -9,7 +9,7 @@ One second of sound is 16,000 or more numbers, far too many positions for a tran
 
 One codebook is not enough. The authors calculate: 6,000 bits per second at 75 vectors are 80 bits for each vector, and one codebook would need 2^80 entries. Residual vector quantization uses a row of small codebooks. The first picks the entry nearest to the vector. The second picks the entry nearest to what is left, the residual, and so on. Eight codebooks of 1,024 entries give the same 80 bits. The sum of the chosen entries stands for the vector.
 
-Each time step now has a stack of tokens, the first coarse and the later ones fine. Leaving out the later ones lowers the bit rate, and a model trained with a random number of codebooks serves several bit rates. EnCodec (Défossez and colleagues) follows the same design with up to 32 codebooks.
+Each time step has a stack of tokens, the first coarse and the later ones fine. Leaving out the later ones lowers the bit rate, and a model trained with a random number of codebooks serves several bit rates. EnCodec (Défossez and colleagues) follows the same design with up to 32 codebooks.
 
 These tokens are the vocabulary of [[spoken-language-models]]. The stack is their difficulty: 75 steps with 8 tokens are 600 tokens for one second.
 """

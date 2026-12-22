@@ -8,7 +8,7 @@ GLUE, by Wang and colleagues, measures one model across many tasks. It bundles n
 
 The test labels are private. A team runs its model on the test inputs and uploads the predictions to a server. The site shows the score of every task and their unweighted average on a leaderboard. Later benchmarks copied this design.
 
-The design fitted models that are pre-trained once and then [[fine-tuning|fine-tuned]] for each task, such as [[bert]], and their scores rose fast. The SuperGLUE authors report that in July 2019 the best system scored 88.4 against a human estimate of 87.1 (see [[benchmark-saturation]]). SuperGLUE answers with eight harder tasks, selected from about 30 proposals: a task stayed only if people solved it and a BERT baseline did not. It allows inputs longer than a sentence pair and keeps the average score. At the start the best baseline was nearly 20 points below the human score.
+The design fitted models that are pre-trained once and then [[fine-tuning|fine-tuned]] for each task, such as [[bert]], and their scores rose fast. The SuperGLUE authors report that in July 2019 the best system scored 88.4 against a human estimate of 87.1 (see [[benchmark-saturation]]). SuperGLUE answers with eight harder tasks. It keeps the two hardest GLUE tasks and takes the others from about 30 proposals: a task stayed only if people solved it and a BERT baseline did not. It allows inputs longer than a sentence pair and keeps the average score. At the start the best baseline was nearly 20 points below the human score.
 """
 why = "GLUE made one model, many tasks and one score the normal way to compare language models. That models passed its human estimate within little more than a year showed how short the life of a benchmark can be."
 

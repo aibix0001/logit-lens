@@ -14,7 +14,7 @@ Two more classes complicate this. [[negative-name-mover|Negative name mover head
 
 The authors found the heads backwards from the output with [[path-patching]]. Alone, the circuit reaches 87% of the model's logit difference between the two names. There are limits: the MLP layers were not studied, and a search found sets of heads whose removal affects circuit and model differently. From the mechanism the authors derived sentences that repeat both names. There the model prefers the wrong name in 23% of cases.
 """
-why = "It is the most detailed account of how a pretrained language model carries out a task on natural text, and the standard test case for methods that find or check circuits."
+why = "Its authors called it the most detailed attempt so far to reverse engineer how a language model carries out a task from input to output. It became a standard test case for methods that find or check circuits."
 
 [[papers]]
 paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"

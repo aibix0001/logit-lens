@@ -10,7 +10,7 @@ The length of this wait is the patience. In the scheme that Bengio describes, tr
 
 Bengio counts the number of training steps as a setting that can be tuned almost for free in this way. He notes that early stopping plays about the same role as L2 [[regularization]]. It has a side effect: it hides the overfitting that other settings would cause, and this makes their effect harder to study.
 
-Early stopping needs data that is kept out of training (see [[train-test-split]]). The nanoGPT script uses a simpler form: it measures the validation loss at a fixed interval and saves a checkpoint when it is the lowest so far.
+Early stopping needs data that is kept out of training (see [[train-test-split]]). The nanoGPT script uses a simpler form: it measures the validation loss at a fixed interval and saves a checkpoint when it is the lowest so far, or at every evaluation if a flag is set.
 """
 why = "Keeping the checkpoint with the best validation loss is the standard safeguard in fine-tuning, where data sets are small and a model overfits within a few epochs."
 

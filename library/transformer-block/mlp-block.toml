@@ -31,3 +31,11 @@ path = "model.py"
 lines = [78, 92]
 symbol = "class MLP"
 shows = "The MLP of GPT-2: a linear layer from the model width to four times the width, GELU, a linear layer back, dropout."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [216, 221]
+symbol = "n_embd=768"
+shows = "The sizes of the four released GPT-2 models: the smallest, gpt2, has a model width (n_embd) of 768."

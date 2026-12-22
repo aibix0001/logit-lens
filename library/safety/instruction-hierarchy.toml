@@ -10,7 +10,7 @@ A lower instruction that agrees with the higher one is followed: a car-sales bot
 
 The authors fine-tune GPT-3.5 Turbo and report robustness gains of up to 63%, and up to 34% on attack types left out of training.
 
-StruQ applies the idea to applications with one instruction and one block of data: reserved [[special-tokens]] mark the two parts, and fine-tuning teaches the model to ignore instructions in the data. An optimized attack still succeeds in 58% of cases. [[privilege-separation]] enforces the boundary outside the model.
+StruQ applies the idea to applications with one instruction and one block of data: reserved [[special-tokens]] mark the two parts, and fine-tuning teaches the model to ignore instructions in the data. On Llama, an optimized attack still succeeds in 58% of cases. [[privilege-separation]] enforces the boundary outside the model.
 """
 why = "Every chat interface with system, user and tool roles assumes such an order. Training makes a model respect it more often but not always, so the hierarchy reduces the risk of injected instructions and does not remove it."
 

@@ -12,7 +12,7 @@ An SAE has two layers. The encoder is a [[linear-layer]] with a [[relu]]. It map
 
 Templeton and colleagues trained SAEs with up to 34 million features on the middle of the [[residual-stream]] of Claude 3 Sonnet. Fewer than 300 features were active per token on average, and the rebuilt vectors explained at least 65% of the variance.
 
-The loss is only a stand-in for interpretability, the authors note, because nothing says what the correct features are. In the largest SAE, 65% of the features were dead: they never fired on a sample of 10 million tokens. See [[feature]] and [[sae-variants]].
+The loss is only a stand-in for interpretability, the authors note, because nothing says what the correct features are. In the largest SAE, about 65% of features were dead: they never fired on a sample of 10 million tokens. See [[feature]] and [[sae-variants]].
 """
 why = "Sparse autoencoders are the main tool for finding units of meaning inside large language models. Feature steering, attribution graphs and model diffing build on them."
 formula = ["f = ReLU(W_enc x + b_enc)   (x: activation vector of size D, f: F feature activations, F much larger than D)", "x̂ = W_dec f + b_dec   (column i of W_dec: direction of feature i)", "loss = ||x − x̂||² + λ · sum_i f_i"]

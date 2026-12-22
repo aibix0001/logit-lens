@@ -12,7 +12,7 @@ For table-to-text generation with GPT-2, a prefix of 250,000 values, 0.1% of the
 
 A prefix takes positions of the sequence that the input could use. A test with trained vectors at the input layer only was much worse here; at larger model sizes that simpler form works (see [[prompt-tuning]]).
 """
-why = "Prefix tuning showed that a frozen model can be adapted through its inputs alone. Soft prompts and the view of a prompt as a point in a continuous space come from this work."
+why = "Prefix tuning showed that a frozen model can be adapted through trained prefix vectors alone. It is one origin of soft prompts and of the view of a prompt as a point in a continuous space."
 
 [[papers]]
 paper = "Prefix-Tuning: Optimizing Continuous Prompts for Generation"

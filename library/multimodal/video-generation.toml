@@ -3,7 +3,7 @@ aka = ["video diffusion"]
 needs = ["diffusion-models"]
 order = 146
 status = "card"
-summary = "Video generators are diffusion models that denoise all frames of a clip together. Layers that work inside a frame alternate with layers that connect the frames, and further models can raise resolution and frame rate."
+summary = "Most video generators are diffusion models that denoise all frames of a clip together. Layers that work inside a frame alternate with layers that connect the frames, and further models can raise resolution and frame rate."
 body = """
 The frames of a video must fit together. A video [[diffusion-models|diffusion model]] therefore treats a short clip as one block. All frames start as noise and become clear together. The authors of Imagen Video find this important for coherent motion.
 

@@ -9,7 +9,7 @@ A plain [[policy-gradient]] step uses a batch of samples once, and sampling is e
 
 PPO looks at the ratio `r` between the probability of a sampled action under the new policy and under the old one. The plain objective is `r` times the advantage `A` of the action. PPO also computes this product with `r` clipped to the range from `1 - ε` to `1 + ε`, for example ε = 0.2, and takes the smaller of the two values. Once a change has moved `r` out of the range in the direction that helps, more of the same change gains nothing. A change that makes the objective worse still counts in full.
 
-One round: run the policy to collect samples, estimate the advantages with a value function that is trained alongside, and optimize the clipped objective for several passes over the samples.
+One round: run the policy to collect samples, estimate the advantages with a value function trained alongside, and optimize the clipped objective for several passes over the samples.
 
 [[rlhf]] used PPO to tune language models against a [[reward-model]]. The value function is then a second large network, one reason for simpler successors (see [[dpo]] and [[verifiable-rewards]]).
 """

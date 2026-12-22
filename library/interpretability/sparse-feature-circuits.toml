@@ -8,11 +8,9 @@ A [[circuit]] of attention heads and neurons explains a behaviour in units that 
 
 They take [[sparse-autoencoder|sparse autoencoders]] for the attention outputs, the MLP outputs and the residual stream of every layer. Each activation is a sum of features plus an error term, the part that the autoencoder fails to rebuild. Features and error terms become the nodes. For a pair of inputs, such as "The teacher" and "The teachers", and a measure, such as the log-probability of "are" minus that of "is", the method estimates the indirect effect of every node (see [[causal-mediation-analysis]]) with [[attribution-patching]] or a more exact variant. Nodes and edges above a threshold form the circuit. The error terms stay in and show what is unexplained.
 
-For subject-verb agreement, about 100 nodes explained most of the behaviour in Pythia-70M and about 500 in Gemma 2 2B. With neurons as nodes, about 1,500 and 50,000 were needed for half.
+For subject-verb agreement, about 100 nodes explained most of the behaviour in Pythia-70M and about 500 in Gemma 2 2B. With neurons as nodes, about 1,500 and 50,000 were needed for half; the coarse error nodes make this comparison unfair.
 
-A readable circuit can be edited. A classifier trained on biographies of male professors and female nurses can use gender in place of profession. The authors switched off the features of its circuit that they judged irrelevant. Gender then had almost no influence, without extra labelled data.
-
-The method needs such autoencoders (see [[open-sae-suites]]).
+A classifier trained on biographies of male professors and female nurses can use gender in place of profession. The authors switched off the circuit features that they judged irrelevant. Gender then had almost no influence, without extra labelled data. The method needs such autoencoders (see [[open-sae-suites]]).
 """
 why = "Feature circuits join the two main lines of interpretability, circuits and sparse autoencoders. They are the step before attribution graphs, and they show a practical use: finding and removing an unwanted signal in a classifier."
 

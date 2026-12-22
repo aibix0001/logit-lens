@@ -3,17 +3,17 @@ aka = ["cache eviction"]
 needs = ["kv-cache"]
 order = 80
 status = "card"
-summary = "KV-cache compression shrinks the key-value cache during generation, most often by evicting the entries of tokens that receive little attention. The model then attends over a fixed budget of tokens instead of all."
+summary = "KV-cache compression shrinks the key-value cache during generation, often by evicting the entries of tokens that receive little attention. The model then attends over a fixed budget of tokens instead of all."
 body = """
 The [[kv-cache]] grows with every token and with every request in a batch. Liu and colleagues compare both sizes for large models and find the cache 2.5 to 5 times larger than the weights.
 
-Much of the cache may not be needed. Zhang and colleagues find that attention in trained models is sparse: in almost all layers more than 95% of the attention weights are below one percent of the largest weight in their row. The attention that a token collects over time follows a power law: a few tokens, the heavy hitters, collect most of it. Liu and colleagues add that tokens which were important for earlier steps stay the important ones later.
+Much of the cache may not be needed. Zhang and colleagues find that attention in trained models is sparse: in almost all layers more than 95% of the attention weights are below one percent of the largest weight in their row. The attention that a token collects over time follows a power law: a few tokens, the heavy hitters, collect much of it. Liu and colleagues add that tokens which were important for earlier steps stay the important ones later.
 
-The method H2O of Zhang and colleagues builds on this. The cache keeps a fixed number of entries. At every step the entry of the new token comes in and one entry goes out. What stays are the most recent tokens and the heavy hitters, judged by the attention summed so far. With about a fifth of the cache the authors report accuracy close to the full cache on their tasks. Keeping only the recent tokens fails clearly.
+The method H2O of Zhang and colleagues builds on this. The cache keeps a fixed number of entries. At every step the entry of the new token comes in and one entry goes out. What stays are the most recent tokens and the heavy hitters, judged by the attention summed so far. With about a fifth of the cache the authors report accuracy close to the full cache on most of their tasks. Keeping only the recent tokens fails clearly.
 
 Eviction is lossy: the output can differ from that of the full model. [[grouped-query-attention]] reduces the cache in the architecture instead.
 """
-why = "Long contexts and large batches make the cache, not the weights, the largest block of memory. Eviction is one of the few ways to cut it for a model that is already trained."
+why = "Long contexts and large batches make the cache, not the weights, the largest block of memory. Eviction is one way to cut it for a model that is already trained."
 
 [[papers]]
 paper = "H₂O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models"

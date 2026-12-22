@@ -13,7 +13,7 @@ Smith describes a test that needs one short run. Let the rate rise linearly over
 
 In current practice the rate changes during training (see [[learning-rate-schedule]] and [[warmup]]). [[adam]] scales the step of every parameter on its own, but a global rate still multiplies all of them; the Adam paper suggests 0.001. A larger [[batch-size]] allows a somewhat larger rate.
 """
-why = "A wrong learning rate is the most common reason that a training run fails or wastes compute. Every fine-tuning recipe starts with this number."
+why = "A wrong learning rate is a common reason that a training run fails or wastes compute. Every fine-tuning recipe starts with this number."
 formula = ["theta = theta - lr * gradient"]
 
 [[papers]]

@@ -4,13 +4,13 @@ order = 310
 status = "card"
 summary = "A text watermark is a statistical signal that a model hides in its output while it generates. A detector that knows the rule can later test whether a text carries the signal."
 body = """
-Kirchenbauer and colleagues change the last step of generation. Before each token, a hash of the previous token seeds a random number generator, which splits the vocabulary into a green list and a red list. A constant is added to the [[logits]] of the green tokens, as with a [[logit-bias]], and [[sampling]] goes on. The text now holds more green tokens than chance would give.
+Kirchenbauer and colleagues change the last step of generation. Before each token, a hash of the previous token seeds a random number generator, which splits the vocabulary into a green and a red list. A constant is added to the [[logits]] of the green tokens, as with a [[logit-bias]], and [[sampling]] goes on. The text now holds more green tokens than chance gives.
 
 Detection needs the hash rule but not the model. The detector recomputes the lists and counts the green tokens. In text written without the rule, each token is green with probability gamma, the share of the green list. A z-score measures how far the count lies above that. With the threshold z > 4, the authors give a false positive rate of 3 in 100,000.
 
 The bias is soft on purpose. Where only one token fits, as in code or a fixed phrase, its logit stays the largest. Such low-[[entropy]] text keeps its quality but carries little signal, so the test needs more tokens.
 
-A watermark marks only the output of a provider who applies it, and rewriting weakens it. Sadasivan and colleagues report that one round of paraphrasing by another model lowers the detection rate, at 1% false positives, from 99.8% to 80.7%, and five rounds to below 20%. [[generated-text-detection]] covers detection without a watermark.
+A watermark marks only the output of a provider who applies it, and rewriting weakens it. Sadasivan and colleagues report that one round of paraphrasing by the DIPPER model lowers the detection rate, at 1% false positives, from 99.8% to 80.7%, and five rounds to below 20%. [[generated-text-detection]] covers detection without a watermark.
 """
 why = "A watermark gives a test with a false positive rate that can be calculated, which matters when a wrong accusation is costly. Its weakness is that it needs the cooperation of the model provider and does not survive determined rewriting."
 formula = ["z = (g - gamma T) / sqrt(T gamma (1 - gamma))   (g: green tokens among T tokens, gamma: share of the green list)"]

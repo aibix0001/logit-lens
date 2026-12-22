@@ -21,6 +21,14 @@ section = "3.1 Vanilla Transformer Language Models"
 covers = "Describes training on fixed-length segments with no information flowing between them, and the two limits that follow: bounded dependency length and context fragmentation."
 url = "https://arxiv.org/html/1901.02860#S3.SS1"
 
+[[papers]]
+paper = "Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context"
+authors = "Dai et al."
+year = 2019
+section = "1 Introduction"
+covers = "Names the problem context fragmentation and introduces the remedy: the hidden states of previous segments are reused as memory for the current segment."
+url = "https://arxiv.org/html/1901.02860#S1"
+
 [[code]]
 repo = "karpathy/nanoGPT"
 commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
@@ -28,3 +36,11 @@ path = "model.py"
 lines = [172, 173]
 symbol = "assert t <= self.config.block_size"
 shows = "The forward pass refuses a sequence that is longer than the block size."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [222, 224]
+symbol = "config_args['block_size'] = 1024"
+shows = "All GPT-2 checkpoints have a block size of 1024 positions."

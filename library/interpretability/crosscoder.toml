@@ -4,7 +4,7 @@ order = 390
 status = "card"
 summary = "A crosscoder is a sparse autoencoder with one shared set of features for several places at once: several layers of one model, or the same layer of two models. The second use shows what differs between the models."
 body = """
-A [[sparse-autoencoder]] looks at one layer. But a feature can stay in the [[residual-stream]] for many layers. Separate autoencoders per layer then find it again and again, and a circuit drawn from them looks more complex than it is. Lindsey and colleagues give an example where 13 features of per-layer autoencoders are really three.
+A [[sparse-autoencoder]] looks at one layer. But a feature can stay in the [[residual-stream]] for many layers. Separate autoencoders per layer then find it again and again, and a circuit drawn from them looks more complex than it is. Lindsey and colleagues construct an example where 13 features of per-layer autoencoders are really three.
 
 A crosscoder reads all chosen layers together. Each layer has its own encoder, and the sum of their outputs goes through a [[relu]] to give one activation per feature. Each layer also has its own decoder. So a feature has a single activation and a separate direction in every layer. The loss adds the reconstruction errors of all layers and a sparsity penalty. An autoencoder and a [[transcoder]] are special cases.
 

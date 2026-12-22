@@ -10,7 +10,7 @@ Diverse beam search divides the B hypotheses into G groups of equal size. At eac
 
 G = 1 is plain beam search; G = B gives the widest exploration and is what Vijayakumar and colleagues use for their results. They report that lambda between 0.2 and 0.8 works for most tasks and that very high values produce ungrammatical outputs. [[sampling]] is the cheaper source of diversity when single outputs need not have a high probability.
 """
-why = "It is the standard way to get a set of different high-probability outputs from one model, for example as candidates for reranking or for minimum Bayes risk decoding."
+why = "It is a common way to get a set of different high-probability outputs from one model, for example as candidates for reranking or for minimum Bayes risk decoding."
 
 [[papers]]
 paper = "Diverse Beam Search: Decoding Diverse Solutions from Neural Sequence Models"

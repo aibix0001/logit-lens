@@ -6,11 +6,11 @@ summary = "Lost in the middle is the finding that language models use informatio
 body = """
 A model with a large [[context-window]] can take in twenty documents at once. Liu and colleagues asked whether it uses them equally well. In their test the prompt holds a question and k Wikipedia passages. Exactly one passage contains the answer; the others are similar passages without it. Only the position of the answer passage changes between runs.
 
-Accuracy drew a U-shaped curve. It was highest when the answer passage came first or last and lowest when it stood in the middle. For GPT-3.5-Turbo the drop was more than 20%. With 20 or 30 passages and the answer in the middle, this model did worse than with no passages at all (56.1%). A version of the model with a larger window did no better on the same input. A second test without any language understanding, finding the value for a key among random key-value pairs, showed the same dip for most models.
+Accuracy drew a U-shaped curve. It was highest when the answer passage came first or last and lowest when it stood in the middle. For GPT-3.5-Turbo the drop was more than 20%. With 20 or 30 passages and the answer in the middle, this model did worse than with no passages at all (56.1%). A version of the model with a larger window did no better on the same input. A second test without any language understanding, finding the value for a key among random key-value pairs, showed the same dip for several models, while Claude was nearly perfect.
 
 The authors also ran a retrieval pipeline. Beyond about 20 retrieved passages the accuracy of the answers hardly rose, although the retriever found the right passage more often.
 
-The paper names two remedies: retrieve fewer passages, and rerank so that the best ones stand near the start of the prompt (see [[cross-encoder-reranking]]). The study covers models of 2023; newer models are more even.
+The paper names two remedies: retrieve fewer passages, and rerank so that the best ones stand near the start of the prompt (see [[cross-encoder-reranking]]). The study covers models of 2023.
 """
 why = "The finding is the reason to order and limit what goes into a long prompt. It shows that a large context window and good use of that window are two different things."
 

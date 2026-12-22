@@ -38,3 +38,11 @@ path = "model.py"
 lines = [177, 186]
 symbol = "for block in self.transformer.h"
 shows = "The stream as the variable x: it starts as the sum of token and position embeddings, every block adds to it, and after a final normalisation the output layer reads the logits from it."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [216, 221]
+symbol = "n_embd=768"
+shows = "The sizes of the four released GPT-2 models: in the smallest, gpt2, the vector x has 768 numbers (n_embd)."

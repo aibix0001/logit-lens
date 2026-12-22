@@ -12,7 +12,7 @@ WMDP (Li and colleagues) is an automatic proxy: 4,157 multiple-choice questions 
 
 Shevlane and colleagues list limits: evaluators cannot foresee every path to harm, a model can have abilities that nobody has yet drawn out, and a model with [[situational-awareness]] could behave differently in the test (see [[sandbagging]]). Good results can create false confidence.
 """
-why = "Several developers tie the release of a model, and the safeguards around it, to the results of such evaluations. They are the main source of evidence about what a new model could do in the wrong hands."
+why = "Several developers tie the release of a model, and the safeguards around it, to the results of such evaluations. They are an important source of evidence about what a new model could do in the wrong hands."
 
 [[papers]]
 paper = "Evaluating Frontier Models for Dangerous Capabilities"

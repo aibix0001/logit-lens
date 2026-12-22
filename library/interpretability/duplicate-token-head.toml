@@ -9,7 +9,7 @@ Many predictions depend on whether a word has already occurred. A duplicate-toke
 
 Wang and colleagues named the type in their study of the [[ioi-circuit]]. In "When Mary and John went to the store, John gave a drink to", the second "John" attends to the first. The authors hypothesise that the head copies the position of the earlier occurrence into the [[residual-stream]] of the current token. The [[s-inhibition-head|S-inhibition heads]] pass this signal on to turn the [[name-mover-head|name mover heads]] away from the repeated name.
 
-As a check outside the task the authors ran GPT-2 small on random token sequences that are repeated once, and averaged the attention from each token of the second half to its copy in the first. Heads 3.0 and 0.1 (layer.head) are among the three highest. A third head, 0.10, fails this test. On normal text it attends mostly to the current token.
+As a check outside the task the authors ran GPT-2 small on random token sequences that are repeated once, and averaged the attention from each token of the second half to its copy in the first. Heads 3.0 and 0.1 (layer.head) are among the three highest. A third head, 0.10, fails this test. On normal text it attends strongly to the current token.
 
 The authors name checks that they left out: whether the [[qk-circuit]] matches equal tokens, and whether the [[ov-circuit]] copies position information. An [[induction-head]] detects repeats differently: it attends to the token after the earlier occurrence.
 """

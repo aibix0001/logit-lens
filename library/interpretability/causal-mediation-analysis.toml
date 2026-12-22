@@ -10,7 +10,7 @@ Vig and colleagues apply the method to language models, with a [[neuron]] or an 
 
 Components with a large indirect effect carry the effect. In GPT-2 small these were few heads of the middle layers: 10 heads matched all 144. Because the model is not linear, direct and indirect effect need not add up to the total.
 
-Setting one activation to its value from another input is the operation of [[activation-patching]]. In the terms of McGrath and colleagues, an [[ablation]] measures the total effect of a layer and [[direct-logit-attribution]] its direct effect.
+Setting an activation to its value from another input is [[activation-patching]]. In the terms of McGrath and colleagues, an [[ablation]] measures the total effect of a layer and [[direct-logit-attribution]] approximates its direct effect.
 """
 why = "Total, direct and indirect effect are the vocabulary in which patching and ablation experiments are stated. Much of the work that locates behaviour inside language models goes back to this framework."
 

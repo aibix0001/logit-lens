@@ -9,7 +9,7 @@ A language model knows only what its training data held, and it cannot say where
 
 The pipeline has three steps. Ahead of time, the documents are cut into chunks (see [[chunking]]), each chunk is turned into a vector, and the vectors are stored. At query time the question is embedded and the most similar chunks are fetched by [[dense-retrieval]]. Chunks and question are written into one [[prompt]], and the model generates the answer.
 
-The name comes from Lewis and colleagues, who joined a DPR retriever with the [[bart|BART]] generator and trained the two together. They call the weights the parametric memory and the index the non-parametric memory. Swapping the index shows the main benefit: with a Wikipedia index from 2016 the model named the world leaders of 2016, with an index from 2018 those of 2018, without retraining. Today the generator is mostly a general model, and retrieval is part of the software around it.
+The name comes from Lewis and colleagues, who joined a DPR retriever with the [[bart|BART]] generator and trained the two together. They call the weights the parametric memory and the index the non-parametric memory. Swapping the index shows the main benefit: with a Wikipedia index from 2016 the model named most world leaders of 2016, with an index from 2018 most of 2018, without retraining. Today the generator is mostly a general model, and retrieval is part of the software around it.
 
 RAG fails when retrieval fails: wrong chunks lead to a wrong answer, and the model may still write things that the chunks do not support. [[hybrid-search]], [[cross-encoder-reranking]] and [[self-reflective-retrieval]] address this; [[rag-evaluation]] measures it.
 """

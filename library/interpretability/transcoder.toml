@@ -10,9 +10,9 @@ The architecture is that of an SAE: a linear encoder with a [[relu]] and a linea
 
 The effect of an earlier transcoder feature on a later one is the activation of the earlier feature times the dot product of its decoder vector with the encoder vector of the later feature. The first factor depends on the input. The second is a fixed weight that describes the model in general.
 
-On GPT-2 small and two Pythia models, the authors report that transcoders match or beat SAEs in the trade-off between sparsity and faithfulness. In a blind test of 50 features each, both were about equally interpretable. Transcoders are the basis of an [[attribution-graph]].
+On GPT-2 small and two Pythia models, the authors report, after limited tuning, that transcoders match or beat SAEs in the trade-off between sparsity and faithfulness. In a blind test of 50 features each, both were about equally interpretable. Transcoders are the basis of an [[attribution-graph]].
 """
-why = "Transcoders turn the MLP layers, the hardest part of a transformer to read, into units with a meaning and with plain weights between them. Circuit tracing in large models rests on them."
+why = "Transcoders turn the MLP layers, a part of a transformer that is hard to read, into units with a meaning and with plain weights between them. Circuit tracing in large models rests on them."
 formula = ["z = ReLU(W_enc x + b_enc),  TC(x) = W_dec z + b_dec   (x: the input of the MLP layer)", "loss = ||MLP(x) − TC(x)||² + λ · sum_i z_i"]
 
 [[papers]]

@@ -20,6 +20,14 @@ formula = ["r = mean(x | harmful) - mean(x | harmless)   (x: residual stream act
 paper = "Refusal in Language Models Is Mediated by a Single Direction"
 authors = "Arditi et al."
 year = 2024
+section = "Models."
+covers = "The models of the study: chat models of five families with safety fine-tuning, from 1.8 to 72 billion parameters, listed in Table 1."
+url = "https://arxiv.org/html/2406.11717#S2.SS2.SSS0.Px2"
+
+[[papers]]
+paper = "Refusal in Language Models Is Mediated by a Single Direction"
+authors = "Arditi et al."
+year = 2024
 section = "2.3 Extracting a refusal direction"
 covers = "The difference-in-means vector between the mean residual stream activations on harmful and on harmless instructions, computed for every layer and post-instruction position, and the selection of one vector with validation sets."
 url = "https://arxiv.org/html/2406.11717#S2.SS3"

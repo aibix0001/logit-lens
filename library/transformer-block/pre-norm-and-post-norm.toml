@@ -32,6 +32,14 @@ covers = "Sums up the result: with the normalisation outside the residual blocks
 url = "https://arxiv.org/html/2002.04745#S5"
 
 [[papers]]
+paper = "On Layer Normalization in the Transformer Architecture"
+authors = "Xiong et al."
+year = 2020
+section = "Extended theory to other layers/parameters"
+covers = "Preliminary analysis of the other layers at initialisation: in the post-LN transformer the gradient norm is large near the output and is likely to decay towards the lower layers; in the pre-LN transformer it is likely to stay the same in every layer."
+url = "https://arxiv.org/html/2002.04745#S3.SS3.SSS0.Px4"
+
+[[papers]]
 paper = "Language Models are Unsupervised Multitask Learners"
 authors = "Radford et al."
 year = 2019

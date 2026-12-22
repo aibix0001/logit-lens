@@ -43,9 +43,9 @@ url = "https://arxiv.org/html/2401.04088#S1"
 paper = "Mixtral of Experts"
 authors = "Jiang et al."
 year = 2024
-section = "2.1 Sparse Mixture of Experts"
-covers = "Defines the layer: the output is the sum of expert outputs weighted by a softmax over the top-K scores of a linear gating layer, and distinguishes the total (sparse) parameter count from the active parameter count."
-url = "https://arxiv.org/html/2401.04088#S2.SS1"
+section = "2 Architectural details"
+covers = "Says that Mixtral has a fully dense context of 32k tokens, and defines the mixture-of-experts layer: the output is the sum of expert outputs weighted by a softmax over the top-K scores of a linear gating layer, and distinguishes the total (sparse) parameter count from the active parameter count."
+url = "https://arxiv.org/html/2401.04088#S2"
 
 [[code]]
 repo = "mistralai/mistral-inference"

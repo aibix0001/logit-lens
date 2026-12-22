@@ -11,7 +11,7 @@ Input and output may have different sizes. A layer from 768 to 3072 numbers has 
 
 A linear layer alone is limited. Two linear layers in a row do the same as one, because the product of two matrices is again a matrix. A network gains power only when an [[activation-function]] stands between them. In a transformer, linear layers produce the queries, keys and values of [[attention]], both halves of the [[mlp-block]] and the final step to the [[logits]].
 """
-why = "Almost all parameters of a language model are the weight matrices of linear layers. To count the parameters of a model or to read its code, one has to know this layer."
+why = "Most parameters of a language model are the weight matrices of linear layers. To count the parameters of a model or to read its code, one has to know this layer."
 formula = ["y = W x + b  (W: weight matrix, b: bias vector)"]
 
 [[papers]]

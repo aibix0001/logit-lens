@@ -4,15 +4,15 @@ order = 300
 status = "card"
 summary = "Debate lets two models argue for opposing answers before a judge who knows less than they do. The hope is that the judge can pick the true answer, because a lie is harder to defend than to refute."
 body = """
-A supervisor who cannot check an answer cannot reward a model for giving the right one. Irving and colleagues propose a game for this case. Two agents see a question and each states an answer. They take turns making statements, and a judge, who only has to follow the argument, decides who wins.
+A supervisor who cannot check an answer cannot reward a model for the right one. Irving and colleagues propose a game for this case. Two agents see a question and each states an answer. They take turns making statements, and a judge, who only has to follow the argument, decides who wins.
 
 The proposal rests on one claim: in this game it is harder to lie than to refute a lie. If it holds, the best strategy for both agents is to tell the truth convincingly, and self-play training could find it. In an experiment on digit images the judge is a classifier that sees six pixels, chosen in turns by an honest and a lying agent. The honest agent wins 88.9% of games when the liar must name its claim in advance.
 
-Khan and colleagues test the idea with language models. Two debaters see a long story; the judge must answer a question about it without the story. Debate gives model judges and human judges higher accuracy than a single model that argues for an assigned answer, and debaters that win more often make the judge more accurate.
+Khan and colleagues test the idea with language models. Two debaters see a long story; the judge must answer a question about it without the story. Debate gives model and human judges higher accuracy than a single model that argues for an assigned answer, and debaters that win more often make the judge more accurate.
 
 Irving and colleagues list doubts, among them that people rate arguments by what they already believe. [[multi-agent-debate]] is a different method: its agents discuss to improve an answer, without a weaker judge.
 """
-why = "As models pass human experts in more fields, people need a way to check answers that they cannot verify themselves. Debate is one of the main proposals for such oversight, and experiments with current models give it early support."
+why = "As models pass human experts in more fields, people need a way to check answers that they cannot verify themselves. Debate is one of the main proposals for such [[scalable-oversight|oversight]], and experiments with current models give it early support."
 
 [[papers]]
 paper = "AI safety via debate"

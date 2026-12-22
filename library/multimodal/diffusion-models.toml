@@ -5,15 +5,15 @@ order = 140
 status = "card"
 summary = "A diffusion model learns to remove noise from data. To generate an image it starts from pure noise and removes a part of it in each of many steps, guided by a text prompt."
 body = """
-Training starts with a process that destroys an image: Gaussian noise is added in `T` small steps until nothing of the image is left. This part is fixed. The model learns the reverse. It receives a noisy image and the step number `t` and predicts the noise that was added. The loss of Ho and colleagues (2020) is the squared difference between the true and the predicted noise. The noisy image for any step can be computed directly from the original (first formula), so training picks `t` at random.
+Training starts with a process that destroys an image: Gaussian noise is added in `T` small steps until nothing of the image is left. This part is fixed. The model learns the reverse. It receives a noisy image and the step number `t` and predicts the added noise. The loss of Ho and colleagues (2020) is the squared difference between true and predicted noise. The noisy image for any step can be computed directly from the original (first formula), so training picks `t` at random.
 
-To generate, the model starts from random noise and runs `T` times, each time removing a part of the noise. Ho and colleagues use `T = 1000` and a convolutional network with [[self-attention]] as the denoiser.
+To generate, the model starts from random noise and runs `T` times, each time removing some noise. Ho and colleagues use `T = 1000` and a convolutional network with [[self-attention]] as the denoiser.
 
 A thousand runs on full images are expensive. Latent diffusion (Rombach and colleagues, 2021) first trains an autoencoder that compresses the image to a smaller grid of numbers. The diffusion runs on this grid, and the decoder turns the result into pixels in one pass. A text encoder turns the prompt into vectors, which the denoiser reads through [[cross-attention]]. Ramesh and colleagues (2022) condition the denoiser on an image vector of [[clip]] that a first model produces from the caption.
 
 Unlike [[autoregressive-image-generation]], every step changes all positions at once. [[classifier-free-guidance]] strengthens the effect of the prompt. [[text-diffusion]] applies the idea to tokens.
 """
-why = "Most systems that generate images, video or audio from a prompt are diffusion models. They are the main alternative to predicting one token after another."
+why = "Many systems that generate images, video or audio from a prompt are diffusion models. They are the main alternative to predicting one token after another."
 formula = ["x_t = sqrt(ᾱ_t) · x_0 + sqrt(1 − ᾱ_t) · ε   (x_0: the image, ε: Gaussian noise, ᾱ_t: a number from the noise schedule that falls from 1 towards 0 as t grows)", "L = E ‖ε − ε_θ(x_t, t)‖²   (ε_θ: the network that predicts the noise)"]
 
 [[papers]]

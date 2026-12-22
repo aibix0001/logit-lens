@@ -9,9 +9,9 @@ body = """
 
 The BERT authors report that training without the task hurt several tasks, for example QNLI with 84.9 against 88.4. The [[roberta]] authors repeated the comparison. Inputs of full sentences up to 512 tokens, without the loss, matched or slightly beat the original. Inputs of two single sentences were worse. They dropped the task.
 
-The ALBERT authors explain why the task helps so little: a random segment comes from another document, so the model can solve the task by topic alone. Their sentence-order prediction uses two consecutive segments and swaps them in half of the cases. A model trained on next-sentence prediction scored 52% on this task, which is chance level. A model trained on sentence order reached 78.9% on next-sentence prediction.
+The ALBERT authors explain why the task helps so little: a random segment comes from another document, so the model can solve the task by topic alone. Their sentence-order prediction uses two consecutive segments and swaps them for the negative examples. A model trained on next-sentence prediction scored 52% on this task, which is chance level. A model trained on sentence order reached 78.9% on next-sentence prediction.
 """
-why = "The history of this task is a standard example of an ablation that later work overturned: the gain came from the input format, not from the loss. Current models are pretrained without it."
+why = "The history of this task is an example of an ablation that later work overturned: with full-sentence inputs, removing the loss cost nothing. Current models are pretrained without it."
 
 [[papers]]
 paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"

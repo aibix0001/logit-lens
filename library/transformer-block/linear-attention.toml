@@ -47,3 +47,11 @@ year = 2020
 section = "LSH attention."
 covers = "Defines attention restricted to the positions whose keys fall into the same hash bucket as the query, with sorting and chunking to make it run in batches."
 url = "https://arxiv.org/html/2001.04451#S2.SS0.SSS0.Px7"
+
+[[papers]]
+paper = "Reformer: The Efficient Transformer"
+authors = "Kitaev, Kaiser and Levskaya"
+year = 2020
+section = "Hashing attention."
+covers = "Gives the reason for hashing: the softmax is dominated by its largest elements, so each query needs only the keys that are closest to it."
+url = "https://arxiv.org/html/2001.04451#S2.SS0.SSS0.Px5"

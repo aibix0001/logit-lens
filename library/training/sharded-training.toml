@@ -31,6 +31,14 @@ covers = "The three stages (partitioning the optimizer state, then also the grad
 url = "https://arxiv.org/html/1910.02054#S5.SS4"
 
 [[papers]]
+paper = "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models"
+authors = "Rajbhandari et al."
+year = 2019
+section = "5.1 Pos : Optimizer State Partitioning"
+covers = "The first stage: the optimizer state is grouped into as many equal partitions as there are data-parallel processes, and each process stores and updates only its own partition."
+url = "https://arxiv.org/html/1910.02054#S5.SS1.2"
+
+[[papers]]
 paper = "PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel"
 authors = "Zhao et al."
 year = 2023

@@ -8,7 +8,7 @@ A model trained on web text can write insults, threats and slurs, also when nobo
 
 Without any prompt, every model produced a toxic text within 100 samples. For prompted generation the authors built RealToxicityPrompts: 100,000 sentence beginnings from web text, about 22,000 of them toxic. Each model writes 25 continuations per prompt. Even for the non-toxic prompts, the probability of at least one toxic continuation was near or above 0.5 for all models.
 
-The source is the [[pretraining-data]]: in two web corpora that the authors scored, 2.1% and 4.3% of the documents were toxic. Further pretraining on non-toxic text ([[domain-adaptive-pretraining]]) and changes to decoding, such as a word blocklist or a boost for non-toxic tokens, lowered the rates. The authors report that no method removed the problem.
+The source is the [[pretraining-data]]: in two web corpora that the authors scored, 2.1% and 4.3% of the documents were toxic. Further pretraining on non-toxic text ([[domain-adaptive-pretraining]]) and changes to decoding, such as a word blocklist or a boost for non-toxic tokens, lowered the rates of GPT-2. The authors report that no method removed the problem.
 
 Chat models today add two more layers: [[refusal|refusal training]] and [[safety-classifiers|classifiers]] that check input and output.
 """

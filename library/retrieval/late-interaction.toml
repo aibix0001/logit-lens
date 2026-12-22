@@ -13,7 +13,7 @@ Since documents are encoded offline, only the short query runs through the netwo
 
 The price is storage: one vector per token instead of one per passage. In the paper the vectors of the MS MARCO collection take between 27 and 286 GiB, depending on their size and precision.
 """
-why = "Late interaction gives most of the accuracy of a cross-encoder at a cost close to vector search. Multi-vector retrievers for text and for page images build on it."
+why = "Late interaction gives most of the accuracy of a cross-encoder at a far lower cost per query. Multi-vector retrievers for text and for page images build on it."
 formula = ["S(q, d) = sum over the query token vectors q_i of max over the document token vectors d_j of (q_i · d_j)"]
 
 [[papers]]

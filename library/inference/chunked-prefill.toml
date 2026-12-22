@@ -4,7 +4,7 @@ order = 55
 status = "card"
 summary = "Chunked prefill splits the processing of a long prompt into pieces and runs one piece per iteration, batched with the requests that are already generating. A long prompt then no longer stops the token streams of the others."
 body = """
-With [[continuous-batching]] a new request joins the running batch at the next iteration. Its first step is the prefill of the whole prompt (see [[prefill-and-decode]]). For a prompt of several thousand tokens this iteration can take seconds, and the requests that are decoding get no token in that time. Agrawal and colleagues call this a generation stall.
+With [[continuous-batching]] a new request joins the running batch at the next iteration. Its first step is the prefill of the whole prompt (see [[prefill-and-decode]]). For a prompt of several thousand tokens this iteration can take seconds, and decoding requests get no token in that time. Agrawal and colleagues call this a generation stall.
 
 Chunked prefill computes the prefill of a long prompt in pieces over several iterations. The [[kv-cache]] makes this possible: the keys and values of earlier chunks are stored, and a later chunk attends to them.
 

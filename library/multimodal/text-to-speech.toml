@@ -13,7 +13,7 @@ Two transformers share the work. A [[decoder-only]] model predicts the tokens of
 
 The voice comes from the prompt and not from training: this is [[in-context-learning]] with sound. The model learned from 60,000 hours of English audiobooks with about 7,000 speakers. The authors name limits: some words come out unclear, missing or doubled. They also warn that such a model can imitate a person's voice to deceive, and propose a detector for synthesized speech.
 """
-why = "Speech generation became a language modeling task: one model, any voice, steered by a prompt. Copying a voice from seconds of audio is also a risk."
+why = "Speech generation became a language modeling task: one model, new voices, steered by a prompt. Copying a voice from seconds of audio is also a risk."
 
 [[papers]]
 paper = "Natural TTS Synthesis By Conditioning WaveNet On Mel Spectrogram Predictions"

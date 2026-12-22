@@ -10,7 +10,7 @@ The training task is denoising. A document is corrupted, the encoder reads the c
 
 In text infilling a span of text is replaced by one single `[MASK]` token. The length of the span is drawn from a Poisson distribution with parameter 3 and can be zero. The model must find out how many tokens are missing, not only which ones. In the authors' comparison, models with text infilling performed well on all tasks but one. T5 uses a related task (see [[span-corruption]]).
 
-After pretraining, tasks such as summarization use the model directly: the encoder reads the input and the decoder generates the output. The base model has 6 layers in each half and the large model 12.
+After pretraining, tasks such as summarization fine-tune the model directly: the encoder reads the input and the decoder generates the output. The base model has 6 layers in each half and the large model 12.
 """
 why = "BART and T5 established pretrained encoder-decoder models for summarization and translation. Restoring a corrupted text is also the general form of pretraining, of which masking tokens is one case."
 

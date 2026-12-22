@@ -6,7 +6,7 @@ summary = "Tree of thoughts treats problem solving as a search over a tree of pa
 body = """
 A [[chain-of-thought]] is written from left to right and never taken back. If the first step is wrong, the rest is lost. Yao and colleagues show this on the Game of 24, where four numbers must be combined with + - * / to give 24. About 60% of the chain-of-thought attempts had failed after the first step.
 
-Tree of thoughts adds search. A state is the problem together with the thoughts written so far, and a thought is one step, for example one equation. From each state the model proposes several next thoughts. The judge is the model too: a second prompt asks it to rate a state, for example as sure, maybe or impossible, or to vote for the best of several states. Breadth-first search keeps the b best states at every step. Depth-first search follows one branch and backtracks when a state is rated too low.
+Tree of thoughts adds search. A state is the problem with the thoughts written so far, and a thought is one step, for example one equation. From each state the model proposes several next thoughts. The judge is the model too: a second prompt asks it to rate a state, for example as sure, maybe or impossible, or to vote for the best of several states. Breadth-first search keeps the b best states at every step. Depth-first search follows one branch and backtracks when a state is rated too low.
 
 For the Game of 24 with GPT-4 the authors use three steps, one equation each, and keep the 5 best states. They report 74% solved games, against 4.0% for chain of thought and 9.0% for [[self-consistency]] over 100 samples.
 

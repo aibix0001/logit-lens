@@ -11,7 +11,7 @@ The averaging uses an operation called AllReduce: every process gives a tensor o
 
 The gain is less than the number of GPUs, because communication takes time. The authors measured that one iteration of an image model on 256 GPUs takes twice as long as on one. Every replica also needs memory for the whole model. A model that is too large for one GPU needs [[sharded-training]] or [[model-parallelism]].
 """
-why = "Every large model is trained on many GPUs, and data parallelism is the basic way to use them. It is the reason why large batches and gradient synchronization appear in every training setup."
+why = "Large models are trained on many GPUs, and data parallelism is the basic way to use them. It is the reason why large batches and gradient synchronization appear in large training setups."
 formula = ["g = (1/N) * sum_i g_i   (g_i: gradient of replica i on its part of the batch, N replicas)"]
 
 [[papers]]
@@ -37,6 +37,14 @@ year = 2020
 section = "5.3 Scalability"
 covers = "Measures the time of one iteration on up to 256 GPUs: with 256 GPUs an iteration of ResNet50 is twice as slow as local training, so the real gain is a factor of 128."
 url = "https://arxiv.org/html/2006.15704#S5.SS3"
+
+[[papers]]
+paper = "PyTorch Distributed: Experiences on Accelerating Data Parallel Training"
+authors = "Li et al."
+year = 2020
+section = "3.2.1 A Naive Solution"
+covers = "Describes how DistributedDataParallel keeps the replicas equal: all processes start from the same model state, and after every backward pass a hook uses AllReduce to compute the average gradient of each parameter and writes it back to the gradient tensor."
+url = "https://arxiv.org/html/2006.15704#S3.SS2.SSS1"
 
 [[code]]
 repo = "karpathy/nanoGPT"

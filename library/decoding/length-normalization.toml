@@ -13,7 +13,7 @@ In the transformers library the setting is called `length_penalty`. The score of
 
 The correction is a heuristic. Alpha is tuned per task on held-out data.
 """
-why = "Every beam search decoder has such a setting, and a wrong value shows directly as translations or summaries that are too short or too long."
+why = "Most beam search decoders have such a setting, and a wrong value shows directly as translations or summaries that are too short or too long."
 formula = ["s(Y, X) = log P(Y | X) / lp(Y)", "lp(Y) = ((5 + |Y|) / (5 + 1))^alpha   (|Y|: number of output tokens)"]
 
 [[papers]]
