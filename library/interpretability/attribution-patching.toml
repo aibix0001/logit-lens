@@ -1,3 +1,64 @@
 title = "Attribution patching"
 needs = ["activation-patching", "backpropagation"]
 order = 230
+status = "card"
+summary = "Attribution patching estimates the result of activation patching for all components at once. It replaces each patched run by a linear approximation: the difference between the two activations times the gradient of the metric."
+body = """
+[[activation-patching]] needs one forward pass for every component that is tested. For single neurons, or for every connection between components, this is too slow. Nanda proposed a shortcut: if patching one activation is a small change, the metric reacts almost linearly, and a gradient predicts the reaction.
+
+The method needs two forward passes and one backward pass. Run the model on both prompts and store all activations. Compute the gradient of the metric, for example a logit difference, with respect to every activation of one run by [[backpropagation]]. The estimate for an activation is the product in the formula.
+
+It is an approximation. Nanda finds it decent for small activations such as head outputs and bad for large ones such as the whole [[residual-stream]]. Syed and colleagues compare it with true patching on the edges of one circuit and find only a weak correlation. Ranking edges by the estimate still recovered known circuits about as well as a much slower search (see [[automated-circuit-discovery]]). Kramár and colleagues name two sources of misses: an attention weight in the flat region of the [[softmax]], and direct and indirect effects that nearly cancel.
+
+Nanda's advice is to use the estimates to choose candidates and to confirm these with activation patching.
+"""
+why = "Large models have too many components to patch one by one. A gradient-based estimate makes a first search over all of them feasible."
+formula = ["effect(a) ≈ (a_other − a_this) · ∂metric/∂a   (a_this: activation in the run that is patched, a_other: its value in the other run, gradient taken in the patched run)"]
+
+[[papers]]
+paper = "Attribution Patching: Activation Patching At Industrial Scale"
+authors = "Nanda"
+year = 2023
+section = "What Is Attribution Patching?"
+covers = "Motivates the method as a linear approximation of a small local change and gives the computation: the difference of clean and corrupted activation times the gradient, summed, with two forward passes and one backward pass for all activations."
+url = "https://www.neelnanda.io/mechanistic-interpretability/attribution-patching#what-is-attribution-patching-"
+
+[[papers]]
+paper = "Attribution Patching: Activation Patching At Industrial Scale"
+authors = "Nanda"
+year = 2023
+section = "TLDR"
+covers = "Summary of the claims: the approximation is decent for small activations like head outputs and bad for big ones like the residual stream, and it serves as an exploratory heuristic whose findings need more rigorous techniques."
+url = "https://www.neelnanda.io/mechanistic-interpretability/attribution-patching#tldr"
+
+[[papers]]
+paper = "Attribution Patching Outperforms Automated Circuit Discovery"
+authors = "Syed, Rager and Conmy"
+year = 2023
+section = "3.2 Attribution Patching"
+covers = "Writes the estimate as a first-order Taylor expansion of the metric in the activation of an edge and notes that one ordinary backward pass yields all gradients."
+url = "https://arxiv.org/html/2310.10348#S3.SS2"
+
+[[papers]]
+paper = "Attribution Patching Outperforms Automated Circuit Discovery"
+authors = "Syed, Rager and Conmy"
+year = 2023
+section = "4.1 Edge Attribution Patching vs Activation Patching vs ACDC"
+covers = "Compares circuits recovered by ranking edges with attribution scores against ACDC on three tasks: the scores do better on two and are far cheaper to compute."
+url = "https://arxiv.org/html/2310.10348#S4.SS1"
+
+[[papers]]
+paper = "Attribution Patching Outperforms Automated Circuit Discovery"
+authors = "Syed, Rager and Conmy"
+year = 2023
+section = "5.1 How faithful are Attribution Patching’s approximations?"
+covers = "Plots attribution scores against activation patching scores for the edges of one circuit: the correlation is weak (R squared 0.27), and the linear estimate overstates some effects."
+url = "https://arxiv.org/html/2310.10348#S5.SS1"
+
+[[papers]]
+paper = "AtP*: An efficient and scalable method for localizing LLM behaviour to components"
+authors = "Kramár et al."
+year = 2024
+section = "3.1 AtP improvements"
+covers = "Two classes of false negatives: a saturated attention weight, where the local gradient approximates the non-linear function badly, and cancellation between direct and indirect effects."
+url = "https://arxiv.org/html/2403.00745#S3.SS1"

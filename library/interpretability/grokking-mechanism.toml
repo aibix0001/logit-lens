@@ -2,3 +2,64 @@ title = "Mechanism of grokking"
 aka = ["progress measures", "modular addition"]
 needs = ["grokking", "circuit"]
 order = 470
+status = "card"
+summary = "A small transformer that groks modular addition was reverse engineered. During the long wait it slowly builds a general algorithm from sines and cosines beside its memorized answers and then removes the memorization."
+body = """
+In [[grokking]] the accuracy on unseen data jumps long after the training data is learned. Nanda and colleagues opened a network that shows it: a one-layer transformer trained on addition modulo 113 with 30% of all pairs and with [[weight-decay]].
+
+The embedding turns the numbers `a` and `b` into sines and cosines of a few frequencies. Attention and MLP multiply these and get, by trigonometric identities, the sine and cosine of `a + b`. The output layer computes `cos(w (a + b − c))` for every answer `c` and adds this up over the frequencies. The waves agree only at the correct `c`, which gets a large logit. The authors replaced 433 MLP neurons with fitted formulas, and the loss rose by only 3%.
+
+Knowing the algorithm, they could measure it during training. One measure keeps only the key frequencies in the output and shows how well the algorithm works alone. The other removes them and shows how much rests on memorization. Training has three phases: memorization up to epoch 1,400, circuit formation up to 9,400, cleanup up to 14,000. In the second phase the general [[circuit]] grows while both loss curves stay flat. In the third, weight decay removes the memorized solution and the test loss falls.
+
+Without weight decay or another regularizer these small networks did not grok.
+"""
+why = "The study shows that a sudden change in a loss curve can hide gradual progress, and that measures built from an understood mechanism can make this progress visible. It is a model case for explaining training dynamics by reverse engineering."
+formula = ["cos(w (a + b)) = cos(w a) · cos(w b) − sin(w a) · sin(w b)", "logit(c) ≈ sum over frequencies w of cos(w (a + b − c))   (largest where c = a + b mod P)"]
+
+[[papers]]
+paper = "Progress measures for grokking via mechanistic interpretability"
+authors = "Nanda et al."
+year = 2023
+section = "3 Setup and Background"
+covers = "The setup: addition mod 113, a one-layer transformer, 30% of all pairs as training data, AdamW with weight decay 1, 40,000 epochs; the networks consistently grok."
+url = "https://arxiv.org/html/2301.05217#S3"
+
+[[papers]]
+paper = "Progress measures for grokking via mechanistic interpretability"
+authors = "Nanda et al."
+year = 2023
+section = "3.1 The Fourier multiplication algorithm"
+covers = "States the algorithm: embed a and b as sines and cosines of several frequencies, compute those of a + b with trigonometric identities in attention and MLP, and compute cos(w(a + b − c)) for each output c so that the waves interfere constructively at the correct answer."
+url = "https://arxiv.org/html/2301.05217#S3.SS1"
+
+[[papers]]
+paper = "Progress measures for grokking via mechanistic interpretability"
+authors = "Nanda et al."
+year = 2023
+section = "4.4 Correctness checks: ablations"
+covers = "Replacing 433 MLP neurons by their polynomial approximation raises the loss by only 3%, and restricting the neurons to the terms of the key frequencies even lowers it."
+url = "https://arxiv.org/html/2301.05217#S4.SS4"
+
+[[papers]]
+paper = "Progress measures for grokking via mechanistic interpretability"
+authors = "Nanda et al."
+year = 2023
+section = "5.1 Progress measures"
+covers = "Defines restricted loss, which keeps only the key frequencies in the logits, and excluded loss, which removes only them on the training data."
+url = "https://arxiv.org/html/2301.05217#S5.SS1"
+
+[[papers]]
+paper = "Progress measures for grokking via mechanistic interpretability"
+authors = "Nanda et al."
+year = 2023
+section = "5.2 Phases of grokking: memorization, circuit formation, and cleanup"
+covers = "Divides training into memorization (epochs 0 to 1.4k), circuit formation (1.4k to 9.4k) and cleanup (9.4k to 14k): the circuit forms well before the test loss drops, and weight decay then removes the memorized solution."
+url = "https://arxiv.org/html/2301.05217#S5.SS2"
+
+[[papers]]
+paper = "Progress measures for grokking via mechanistic interpretability"
+authors = "Nanda et al."
+year = 2023
+section = "5.3 Grokking and Weight Decay"
+covers = "The networks do not grok on modular arithmetic without weight decay or another form of regularization, and with enough data the gap between train and test loss disappears."
+url = "https://arxiv.org/html/2301.05217#S5.SS3"

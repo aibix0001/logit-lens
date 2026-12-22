@@ -2,3 +2,53 @@ title = "Previous-token head"
 needs = ["attention-pattern"]
 order = 130
 exhibit = "lens/heads"
+status = "card"
+summary = "A previous-token head is an attention head in which every position attends mainly to the position directly before it. It carries information about a token over to the token that follows."
+body = """
+One of the simplest rules that an [[attention-head]] can learn is: look one step back. In the [[attention-pattern]] of such a head, the weight lies on the diagonal just below the main diagonal.
+
+Alone this does little. The use lies in what it enables. The head writes information about a token A into the [[residual-stream]] at the position of the following token B. A later head can then search for the position whose predecessor was A. This is K-[[composition]], and it is how an [[induction-head]] finds the token that followed an earlier A. Elhage and colleagues found this pair in a two-layer model: the first-layer head attends primarily to the previous token, and the induction heads of the second layer build on it.
+
+In GPT-2 small, Wang and colleagues identify heads 2.2 and 4.11 (layer.head) as the previous-token heads of the [[ioi-circuit]]. They found them by [[path-patching]] into the keys of the induction heads. As a check outside the task they ran the model on repeated sequences of random tokens. These two heads have the highest average attention from a position to the one before it. Clark and colleagues found the same type in [[bert]], where four heads put more than half of their attention on the previous token.
+"""
+why = "It is a standard building block: the circuits for induction and for indirect object identification both depend on it, and it is one of the head types that recur across models (see [[universality]])."
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "Appendix D Identification of Previous Token Heads"
+covers = "Path patching into the keys of the induction heads at the token after S1 finds two heads, 4.11 and 2.2, which attend primarily to the previous token."
+url = "https://arxiv.org/html/2211.00593#A4"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "Appendix H Validation of the induction mechanism on sequences of random tokens"
+covers = "Defines the previous token score as the average attention from position i to position i-1 on repeated sequences of 100 random tokens. Heads 4.11 and 2.2 have the highest score of all heads."
+url = "https://arxiv.org/html/2211.00593#A8"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Analyzing a Two-Layer Model"
+covers = "In the two-layer model that the authors reverse engineer, a first-layer head attends primarily to the previous token, and second-layer induction heads compose with it through their keys."
+url = "https://transformer-circuits.pub/2021/framework/index.html#analyzing-a-two-layer-model"
+
+[[papers]]
+paper = "What Does BERT Look At? An Analysis of BERT's Attention"
+authors = "Clark et al."
+year = 2019
+section = "3.1 Relative Position"
+covers = "Four heads of BERT (in layers 2, 4, 7 and 8) put on average more than 50% of their attention on the previous token."
+url = "https://arxiv.org/html/1906.04341#S3.SS1"
+
+[[code]]
+repo = "TransformerLensOrg/TransformerLens"
+commit = "589acd47c7a4e100754f16a840f73229d56e8196"
+path = "transformer_lens/head_detector.py"
+lines = [166, 177]
+symbol = "def get_previous_token_head_detection_pattern"
+shows = "Builds the ideal pattern of a previous-token head for a token sequence: ones on the diagonal just below the main diagonal, zeros elsewhere. The library compares the real pattern of a head with it."

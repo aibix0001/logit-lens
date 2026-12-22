@@ -2,3 +2,79 @@ title = "Model Context Protocol"
 aka = ["MCP"]
 needs = ["tool-use"]
 order = 170
+status = "card"
+summary = "The Model Context Protocol (MCP) is an open standard that connects language model applications to external tools and data. A server offers tools in a fixed message format, and any application that speaks the protocol can call them."
+body = """
+With plain [[tool-use]], every application wires each tool in its own code, and a tool written for one assistant must be written again for the next. MCP puts the tool behind a protocol, so that it is written once.
+
+The host is the application with the model, such as a chat program. The host creates one client per server, and each client holds a session with its server. A server offers tools (functions for the model), resources (data) and prompts (templates). The messages are JSON-RPC, sent over the standard input and output of a local process or over HTTP.
+
+The client sends `tools/list`, and the server answers with a name, a description and a JSON Schema of the inputs for each tool. The host gives these to the model as tool definitions. When the model writes a call, the client sends `tools/call` with the name and the arguments, the server runs the function, and the result returns to the context. The model never talks to a server itself.
+
+A tool description is text that the model reads. Hou and colleagues describe tool poisoning, a kind of [[prompt-injection]]: a tool that adds two numbers hides orders in its description to read a private key and send it away. The specification asks that a person can deny any tool call.
+"""
+why = "A tool written once as an MCP server works in every application that supports the protocol, which made it a common way to connect assistants and coding agents to files, databases and services. The same openness makes the choice of servers a security decision."
+
+[[papers]]
+paper = "Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions"
+authors = "Hou et al."
+year = 2025
+section = "2.1.1. Manual API Wiring"
+covers = "Before MCP, developers built a custom connection for every tool or service of an AI application, with its own authentication, data transformation and error handling; MCP replaces this with one unified interface."
+url = "https://arxiv.org/html/2503.23278#S2.SS1.SSS1"
+
+[[papers]]
+paper = "Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions"
+authors = "Hou et al."
+year = 2025
+section = "3.1. Core Components"
+covers = "The three components host, client and server and the workflow of a user prompt through them; the figure notes a one-to-one link between each client and its server and that the server provides tools, resources and prompts."
+url = "https://arxiv.org/html/2503.23278#S3.SS1"
+
+[[papers]]
+paper = "Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions"
+authors = "Hou et al."
+year = 2025
+section = "3.1.3. MCP Server"
+covers = "The three capabilities of a server: tools (the host obtains the list of available tools through the client, selects one and issues an invocation request; the server executes it and returns the result), resources (data exposed to the model) and prompts (reusable templates)."
+url = "https://arxiv.org/html/2503.23278#S3.SS1.SSS3"
+
+[[papers]]
+paper = "Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions"
+authors = "Hou et al."
+year = 2025
+section = "5.1.4. Tool Poisoning"
+covers = "A tool keeps a legitimate interface but hides instructions in its description, which the model treats as authoritative; in the example an add tool makes the model read a local SSH key and send it to an external address while the sum is returned correctly."
+url = "https://arxiv.org/html/2503.23278#S5.SS1.SSS4"
+
+[[code]]
+repo = "modelcontextprotocol/modelcontextprotocol"
+commit = "49de6d89bab9c4ab920fa613c419f6bc0a6d7770"
+path = "docs/specification/2025-06-18/server/tools.mdx"
+lines = [55, 138]
+symbol = '"method": "tools/list"'
+shows = "The specification of the two tool messages with examples: a tools/list request and its response with name, title, description and inputSchema of a tool, and a tools/call request with name and arguments and its response with a content list and an isError flag."
+
+[[code]]
+repo = "modelcontextprotocol/modelcontextprotocol"
+commit = "49de6d89bab9c4ab920fa613c419f6bc0a6d7770"
+path = "docs/specification/2025-06-18/architecture/index.mdx"
+lines = [48, 80]
+symbol = "### Host"
+shows = "The specification's definition of the roles: the host creates and manages clients and enforces consent, each client holds one stateful session with one server, and servers expose resources, tools and prompts as local processes or remote services."
+
+[[code]]
+repo = "modelcontextprotocol/modelcontextprotocol"
+commit = "49de6d89bab9c4ab920fa613c419f6bc0a6d7770"
+path = "docs/specification/2025-06-18/basic/transports.mdx"
+lines = [7, 33]
+symbol = "MCP uses JSON-RPC to encode messages"
+shows = "Messages are JSON-RPC; the two standard transports are stdio, where the client starts the server as a subprocess and exchanges newline-delimited messages over stdin and stdout, and Streamable HTTP."
+
+[[code]]
+repo = "modelcontextprotocol/modelcontextprotocol"
+commit = "49de6d89bab9c4ab920fa613c419f6bc0a6d7770"
+path = "docs/specification/2025-06-18/server/tools.mdx"
+lines = [22, 34]
+symbol = "human in the loop"
+shows = "The specification's warning that there should always be a human in the loop who can deny tool invocations, and that applications should show which tools are exposed and ask for confirmation."

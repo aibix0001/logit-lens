@@ -2,3 +2,39 @@ title = "Duplicate-token head"
 needs = ["attention-pattern"]
 order = 140
 exhibit = "lens/heads"
+status = "card"
+summary = "A duplicate-token head attends from a token to an earlier occurrence of the same token. Its output marks that the current token is a repeat, and where the first one stood."
+body = """
+Many predictions depend on whether a word has already occurred. A duplicate-token head detects this. At a position whose token occurred before, it attends to that earlier occurrence. In its [[attention-pattern]], the weight lies on cells where the token of the row equals the token of the column.
+
+Wang and colleagues named the type in their study of the [[ioi-circuit]]. In "When Mary and John went to the store, John gave a drink to", the second "John" attends to the first. The authors hypothesise that the head copies the position of the earlier occurrence into the [[residual-stream]] of the current token. The [[s-inhibition-head|S-inhibition heads]] pass this signal on to turn the [[name-mover-head|name mover heads]] away from the repeated name.
+
+As a check outside the task the authors ran GPT-2 small on random token sequences that are repeated once, and averaged the attention from each token of the second half to its copy in the first. Heads 3.0 and 0.1 (layer.head) are among the three highest. A third head, 0.10, fails this test. On normal text it attends mostly to the current token.
+
+The authors name checks that they left out: whether the [[qk-circuit]] matches equal tokens, and whether the [[ov-circuit]] copies position information. An [[induction-head]] detects repeats differently: it attends to the token after the earlier occurrence.
+"""
+why = "Detecting a repeat is the first step of several known circuits. In the IOI task, the model decides which name to output by finding the name that occurs twice."
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "3.3 Which heads affect S-Inhibition values?"
+covers = "Path patching into the values of the S-Inhibition Heads finds heads that attend from the second subject token to the first. The authors call them Duplicate Token Heads, hypothesise that they copy the position of the earlier occurrence, and list the validations they did not do."
+url = "https://arxiv.org/html/2211.00593#S3.SS3"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "Appendix I Validation of Duplicate Token Heads"
+covers = "Defines the duplicate token score on repeated random sequences. Heads 3.0 and 0.1 are among the three highest. Head 0.10 does not appear in this test and attends strongly to the current token on normal text."
+url = "https://arxiv.org/html/2211.00593#A9"
+
+[[code]]
+repo = "TransformerLensOrg/TransformerLens"
+commit = "589acd47c7a4e100754f16a840f73229d56e8196"
+path = "transformer_lens/head_detector.py"
+lines = [181, 197]
+symbol = "def get_duplicate_token_head_detection_pattern"
+shows = "Builds the ideal pattern of a duplicate-token head: a one wherever an earlier position holds the same token as the current position, zeros elsewhere."

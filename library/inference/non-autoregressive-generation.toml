@@ -2,3 +2,64 @@ title = "Non-autoregressive generation"
 aka = ["parallel decoding"]
 needs = ["autoregressive-generation"]
 order = 190
+status = "card"
+summary = "Non-autoregressive generation predicts all tokens of an output in parallel instead of one after another. It needs far fewer passes, but the tokens are chosen without knowledge of each other, which lowers quality."
+body = """
+[[autoregressive-generation]] needs one pass per token. Gu and colleagues remove this dependence for translation. Their model first fixes the length of the output and then predicts every position at once from the source sentence. The decoder has no [[causal-mask]], and one pass gives the whole sentence.
+
+The cost is that each position decides alone. A sentence often has several good translations. "Thank you" can become "Danke schön" or "Vielen Dank", and positions that choose independently can mix the two. The authors call this the multimodality problem. It shows as repeated words.
+
+They use two remedies. A plan is predicted first: for each source word the number of output words it produces. And the model is trained on the outputs of an autoregressive teacher, which are more uniform than human translations (see [[knowledge-distillation]]). Their model stays 2 to 5 BLEU points below its teacher and decodes more than ten times faster than greedy decoding.
+
+Later methods repeat the parallel step. Mask-Predict by Ghazvininejad and colleagues starts with all positions masked, predicts all of them, masks the least confident ones again and predicts these anew, for a fixed number of rounds (see [[masked-language-modeling]]). In their test the share of repeated tokens falls from 16.7% after one round to 0.7% after five. [[text-diffusion]] generalizes this idea.
+"""
+why = "The speed of a language model is bound to one pass per token. Parallel generation is the basic alternative, and its weakness explains why autoregressive models still dominate."
+formula = ["autoregressive:  p(y | x) = Π_t p(y_t | y_1 … y_(t−1), x)", "non-autoregressive:  p(y | x) = p(T | x) · Π_t p(y_t | x)   (T: length of the output)"]
+
+[[papers]]
+paper = "Non-Autoregressive Neural Machine Translation"
+authors = "Gu et al."
+year = 2017
+section = "2.2 Non-Autoregressive Decoding"
+covers = "Drawbacks of sequential decoding and the non-autoregressive factorization: a distribution over the target length times independent distributions for all positions, which can be computed in parallel."
+url = "https://arxiv.org/html/1711.02281#S2.SS2"
+
+[[papers]]
+paper = "Non-Autoregressive Neural Machine Translation"
+authors = "Gu et al."
+year = 2017
+section = "3.3 Modeling Fertility to Tackle the Multimodality Problem"
+covers = "Introduces fertilities, the number of target words for each source word, as a latent plan that reduces the multimodality problem."
+url = "https://arxiv.org/html/1711.02281#S3.SS3"
+
+[[papers]]
+paper = "Non-Autoregressive Neural Machine Translation"
+authors = "Gu et al."
+year = 2017
+section = "4.1 Sequence-Level Knowledge Distillation"
+covers = "Training on the greedy outputs of an autoregressive teacher, which are less noisy and more deterministic; gives the example of two German translations of \"Thank you.\""
+url = "https://arxiv.org/html/1711.02281#S4.SS1"
+
+[[papers]]
+paper = "Non-Autoregressive Neural Machine Translation"
+authors = "Gu et al."
+year = 2017
+section = "5.2 Results"
+covers = "The model is 2 to 5 BLEU points worse than its autoregressive teacher and more than 10 times faster than greedy autoregressive decoding."
+url = "https://arxiv.org/html/1711.02281#S5.SS2"
+
+[[papers]]
+paper = "Mask-Predict: Parallel Decoding of Conditional Masked Language Models"
+authors = "Ghazvininejad et al."
+year = 2019
+section = "3.1 Formal Description"
+covers = "The mask-predict algorithm: all tokens are masked at first; in each later iteration the tokens with the lowest probability are masked again and predicted from the others, with a linearly falling number of masks."
+url = "https://arxiv.org/html/1904.09324#S3.SS1"
+
+[[papers]]
+paper = "Mask-Predict: Parallel Decoding of Conditional Masked Language Models"
+authors = "Ghazvininejad et al."
+year = 2019
+section = "5.1 Why Are Multiple Iterations Necessary?"
+covers = "Independent predictions cause the multi-modality problem, visible as repeated tokens; on WMT'14 EN-DE their share falls from 16.72% with one iteration to 0.72% with five while BLEU rises."
+url = "https://arxiv.org/html/1904.09324#S5.SS1"

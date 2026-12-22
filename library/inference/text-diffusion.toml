@@ -2,3 +2,71 @@ title = "Diffusion language models"
 aka = ["discrete diffusion"]
 needs = ["non-autoregressive-generation"]
 order = 200
+status = "card"
+summary = "A diffusion language model generates text by starting from noise, usually a row of mask tokens, and refining all positions together over several steps. It is the main alternative to predicting one token after another."
+body = """
+Diffusion models learn to undo a gradual destruction of data (see [[diffusion-models]]). For images the destruction is added noise. Text consists of discrete tokens, which allows two ways. Li and colleagues run the usual continuous process on the embedding vectors of the words and round the result back to words. Austin and colleagues define the destruction on the tokens themselves. In the variant that prevailed, each token either stays or turns into a `[MASK]` token, until the whole text is masked.
+
+The model is a transformer without a [[causal-mask]] that fills in masked tokens. Sahoo and colleagues show that its training loss is a weighted average of [[masked-language-modeling]] losses over all masking rates. Austin and colleagues note the relatives: BERT is a diffusion model with one step, and an autoregressive model is one that unmasks strictly from left to right.
+
+Generation starts from a fully masked answer of a chosen length. Each step predicts all masked tokens at once, keeps a part and masks the rest again, in LLaDA the tokens with the lowest confidence. The number of steps trades speed against quality (see [[non-autoregressive-generation]]).
+
+LLaDA by Nie and colleagues has 8 billion parameters. They report results overall competitive with LLaMA3 of the same size, and name limits: the output length is set in advance, and there is no [[kv-cache]].
+"""
+why = "It tests whether language models must write from left to right. A model that fills in many tokens per step could be faster and can revise earlier words, which an autoregressive model cannot."
+
+[[papers]]
+paper = "Structured Denoising Diffusion Models in Discrete State-Spaces"
+authors = "Austin et al."
+year = 2021
+section = "3.1 Choice of Markov transition matrices for the forward process"
+covers = "Corruption processes for discrete data as transition matrices, among them the absorbing state: each token stays the same or becomes [MASK] with some probability."
+url = "https://arxiv.org/html/2107.03006#S3.SS1"
+
+[[papers]]
+paper = "Structured Denoising Diffusion Models in Discrete State-Spaces"
+authors = "Austin et al."
+year = 2021
+section = "4 Connection to existing probabilistic models for text"
+covers = "Shows that BERT is a one-step diffusion model, that autoregressive models are diffusion models with a deterministic masking order, and that generative masked language models are diffusion models."
+url = "https://arxiv.org/html/2107.03006#S4"
+
+[[papers]]
+paper = "Diffusion-LM Improves Controllable Text Generation"
+authors = "Li et al."
+year = 2022
+section = "4 Diffusion-LM: Continuous Diffusion Language Modeling"
+covers = "Applies continuous diffusion to text: an embedding function maps words to vectors, and a rounding step maps the denoised vectors back to words."
+url = "https://arxiv.org/html/2205.14217#S4"
+
+[[papers]]
+paper = "Simple and Effective Masked Diffusion Language Models"
+authors = "Sahoo et al."
+year = 2024
+section = "3.5 Masked Diffusion Language Models"
+covers = "The training objective of masked diffusion for token sequences is a weighted average of masked language modeling losses."
+url = "https://arxiv.org/html/2406.07524#S3.SS5"
+
+[[papers]]
+paper = "Large Language Diffusion Models"
+authors = "Nie et al."
+year = 2025
+section = "2.4 Inference"
+covers = "Sampling: start from a fully masked response of a set length, predict all masked tokens in each step and remask a share of them, by default those with the lowest confidence; the number of steps trades efficiency against quality."
+url = "https://arxiv.org/html/2502.09992#S2.SS4"
+
+[[papers]]
+paper = "Large Language Diffusion Models"
+authors = "Nie et al."
+year = 2025
+section = "3.2 Benchmark Results"
+covers = "LLaDA 8B, pretrained on 2.3T tokens, is better than LLaMA2 7B on nearly all tasks and overall competitive with LLaMA3 8B."
+url = "https://arxiv.org/html/2502.09992#S3.SS2"
+
+[[papers]]
+paper = "Large Language Diffusion Models"
+authors = "Nie et al."
+year = 2025
+section = "5 Conclusion and Discussion"
+covers = "Limitations named by the authors: the generation length is a hyperparameter set by the user, no KV cache or other system-level optimization is applied, and sampling algorithms are preliminary."
+url = "https://arxiv.org/html/2502.09992#S5"

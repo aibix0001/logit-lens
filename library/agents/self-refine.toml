@@ -2,3 +2,48 @@ title = "Self-refine"
 aka = ["iterative refinement"]
 needs = ["chain-of-thought"]
 order = 80
+status = "card"
+summary = "Self-refine improves an answer in rounds with a single model: the model writes a draft, criticises the draft, and rewrites it with the criticism. It needs no training and no second model."
+body = """
+The first output of a model is often not its best: the code works but is slow. Self-Refine by Madaan and colleagues lets one model revise its draft with three prompts: generate, give feedback, refine.
+
+The feedback prompt asks for criticism that is specific (it points at a part of the output) and actionable (it says what to do). For code that adds the numbers from 1 to n in a loop, the feedback may say that the loop is slow and that a closed formula exists. The refine prompt gets the input, all earlier drafts and their feedback, and the model writes a new draft. The rounds end after a fixed number or when the feedback contains a stop signal.
+
+With GPT-4 the authors report that the share of programs made faster rose from 27.3% to 36.0%. Across tasks, most of the gain came in the first rounds. Vague feedback helped less: in a task that reverses the sentiment of a text, the score fell from 43.2 to 31.2 with generic feedback.
+
+The same model judges its own work. On math problems the gain was small: the feedback of ChatGPT said that everything looks good in 94% of the cases. [[reflexion]] adds an outside signal such as a test. [[self-consistency]] instead samples many answers and votes.
+"""
+why = "Generate, criticise, revise is a standard building block of agents and of assistants for writing and code. The math result is a lasting warning: without an outside check, a model often approves its own mistakes."
+formula = ["y_0 = M(p_gen, x)   (M: the model, x: the input, p_gen: the prompt for the first draft)", "fb_t = M(p_fb, x, y_t)   (feedback on draft t)", "y_(t+1) = M(p_refine, x, y_0, fb_0, ..., y_t, fb_t)   (next draft from all earlier drafts and feedback)"]
+
+[[papers]]
+paper = "Self-Refine: Iterative Refinement with Self-Feedback"
+authors = "Madaan et al."
+year = 2023
+section = "2 Iterative Refinement with Self-Refine"
+covers = "The algorithm: initial generation, feedback from the same model that should be actionable and specific, and refinement given the history of outputs and feedback, repeated until a stop condition (a fixed number of steps or a stop indicator in the feedback)."
+url = "https://arxiv.org/html/2303.17651#S2.2"
+
+[[papers]]
+paper = "Self-Refine: Iterative Refinement with Self-Feedback"
+authors = "Madaan et al."
+year = 2023
+section = "3.3 Results"
+covers = "Main results: gains across tasks and base models, for example code optimization with GPT-4 from 27.3% to 36.0%; only modest gains in math reasoning, where ChatGPT's feedback says that everything looks good for 94% of the instances."
+url = "https://arxiv.org/html/2303.17651#S3.SS3"
+
+[[papers]]
+paper = "Self-Refine: Iterative Refinement with Self-Feedback"
+authors = "Madaan et al."
+year = 2023
+section = "4 Analysis"
+covers = "Ablations: generic feedback or no feedback lowers the scores (sentiment reversal 43.2 to 31.2 with generic feedback), and the score per iteration shows that most of the improvement comes in the first rounds, with diminishing returns."
+url = "https://arxiv.org/html/2303.17651#S4"
+
+[[code]]
+repo = "madaan/self-refine"
+commit = "9a206d41e5d2d0c241bb441f41eeadb945afaa55"
+path = "src/acronym/run.py"
+lines = [19, 75]
+symbol = "def iterative_acronym"
+shows = "The loop for one task (inventing an acronym for a title): a first proposal from the init prompt, then in every round a scored feedback on the proposal and a new proposal from the earlier proposals and their feedback, for a fixed number of attempts."

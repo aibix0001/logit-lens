@@ -2,3 +2,39 @@ title = "Mechanistic interpretability"
 aka = ["reverse engineering"]
 needs = ["transformer"]
 order = 10
+status = "card"
+summary = "Mechanistic interpretability tries to reverse engineer a trained neural network: to explain its behaviour by the computations that its weights and activations carry out, the way a programmer recovers source code from a compiled binary."
+body = """
+A trained [[transformer]] is a set of weight matrices. Nobody wrote its rules, and its output alone does not say how it was reached. Mechanistic interpretability treats the network as a program to decode. Elhage and colleagues compare the work to reverse engineering a compiled binary into readable source code.
+
+The field builds on three claims that Olah and colleagues made for vision models and called speculative. A network represents properties of its input as [[feature|features]], which are directions in its activations. The weights connect features into [[circuit|circuits]] that compute new features from old ones. And similar features and circuits form in different models ([[universality]]).
+
+The methods fall into two groups. Some only observe: the [[logit-lens]] reads a prediction from an inner layer, and [[probing]] tests what information an activation holds. Others intervene: [[activation-patching]] replaces an activation and measures how the output changes. A review by Bereska and Gavves sets the field apart from methods that treat the model as a black box and from methods that only score the influence of each input token. It works bottom-up, from single components, and looks for causal mechanisms.
+
+Explanations of this kind exist so far for small models and for narrow tasks, such as the [[ioi-circuit]] in GPT-2 small.
+"""
+why = "Tests of the outputs cannot show how a model behaves on inputs that nobody tried. The authors of the framework name safety as the motive: to explain unexpected behaviour of deployed models and to anticipate problems of future ones."
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "A Mathematical Framework for Transformer Circuits"
+covers = "The introduction defines mechanistic interpretability as the attempt to reverse engineer the detailed computations of a transformer, like turning a compiled binary into source code, and gives safety as the motive."
+url = "https://transformer-circuits.pub/2021/framework/index.html#viewport"
+
+[[papers]]
+paper = "Zoom In: An Introduction to Circuits"
+authors = "Olah et al."
+year = 2020
+section = "Three Speculative Claims"
+covers = "States the three claims: features are the basic unit of a network and correspond to directions, weights connect features into circuits, and analogous features and circuits form across models and tasks."
+url = "https://distill.pub/2020/circuits/zoom-in/#three-speculative-claims"
+
+[[papers]]
+paper = "Mechanistic Interpretability for AI Safety -- A Review"
+authors = "Bereska and Gavves"
+year = 2024
+section = "2 Interpretability Paradigms from the Outside In"
+covers = "Compares four kinds of interpretability: behavioural (black box), attributional (influence of input features), concept-based (probing of representations) and mechanistic, which works bottom-up and aims at causal relations and exact computations."
+url = "https://arxiv.org/html/2404.14082#S2"

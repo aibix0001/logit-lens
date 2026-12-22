@@ -2,3 +2,72 @@ title = "Pruning"
 aka = ["SparseGPT", "Wanda"]
 needs = ["memory-footprint", "lottery-ticket"]
 order = 140
+status = "card"
+summary = "Pruning removes weights from a trained network by setting them to zero. The aim is a sparse model that is smaller or faster and still gives nearly the same output."
+body = """
+A trained network holds many weights that add little (see [[lottery-ticket]]). Classic pruning removes some, trains again, and repeats. For a large language model this retraining is too expensive. Current methods prune in one shot: layer by layer, they use a few sample inputs to judge which weights a layer can lose.
+
+The oldest rule removes the weights with the smallest absolute value. Frantar and Alistarh show that it breaks large language models: with half of the weights removed, the average zero-shot accuracy of a model with 175 billion parameters falls from 70 to 31. Their method SparseGPT also adjusts the weights that remain, so that they make up for the removed ones. It keeps the accuracy at 70 and takes a few hours on one GPU.
+
+Wanda by Sun and colleagues makes no adjustment. It scores each weight by its absolute value times the norm of the input that it multiplies, and removes the lowest scores among the weights of each output neuron. With half of the weights removed it matches SparseGPT.
+
+Zeros at random places save little unless software and hardware skip them. GPUs support a regular pattern, two zeros in every four weights. With it Sun and colleagues measure linear layers about 1.6 times faster. [[quantization]] and [[knowledge-distillation]] are other ways to a smaller model.
+"""
+why = "Pruning shows how much of a large model is redundant. For speed and memory it competes with quantization, which so far is the more common choice for language models."
+formula = ["Wanda score:  S_ij = |W_ij| · ‖X_j‖₂   (W_ij: weight from input j to output i, X_j: values of input j over the sample texts)"]
+
+[[papers]]
+paper = "SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot"
+authors = "Frantar and Alistarh"
+year = 2023
+section = "2 Background"
+covers = "Post-training pruning with calibration data, split into layer-wise problems: find a mask and updated weights so that the output of the layer changes as little as possible."
+url = "https://arxiv.org/html/2301.00774#S2"
+
+[[papers]]
+paper = "SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot"
+authors = "Frantar and Alistarh"
+year = 2023
+section = "4.1 Results"
+covers = "Magnitude pruning collapses at all model sizes while SparseGPT loses little and nothing at the largest sizes; Table 2 gives the zero-shot average of OPT-175B at 50% sparsity: dense 70.29, magnitude 31.10, SparseGPT 70.52. Pruning the largest models takes a few hours on one A100 GPU."
+url = "https://arxiv.org/html/2301.00774#S4.SS1"
+
+[[papers]]
+paper = "SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot"
+authors = "Frantar and Alistarh"
+year = 2023
+section = "3.3 Extension to Semi-Structured Sparsity"
+covers = "The n:m sparsity format, in which every m consecutive weights contain exactly n zeros, and its 2:4 form that gives speedups on NVIDIA GPUs."
+url = "https://arxiv.org/html/2301.00774#S3.SS3"
+
+[[papers]]
+paper = "A Simple and Effective Pruning Approach for Large Language Models"
+authors = "Sun et al."
+year = 2023
+section = "3 Wanda: Pruning by Weights and Activations"
+covers = "Defines the score as weight magnitude times the norm of the input feature, and the comparison of scores among the weights of one output instead of the whole layer."
+url = "https://arxiv.org/html/2306.11695#S3"
+
+[[papers]]
+paper = "A Simple and Effective Pruning Approach for Large Language Models"
+authors = "Sun et al."
+year = 2023
+section = "4.2 Language Modeling"
+covers = "Perplexity of pruned LLaMA models: at 50% sparsity Wanda, without weight update, is on par with SparseGPT (7.26 and 7.22 for LLaMA-7B) and far better than magnitude pruning (17.29)."
+url = "https://arxiv.org/html/2306.11695#S4.SS2"
+
+[[papers]]
+paper = "A Simple and Effective Pruning Approach for Large Language Models"
+authors = "Sun et al."
+year = 2023
+section = "4.3 Speedup"
+covers = "With 2:4 sparsity the matrix multiplications in the linear layers of LLaMA-65B are about 1.6 times faster; end to end LLaMA-7B gains a factor of 1.24."
+url = "https://arxiv.org/html/2306.11695#S4.SS3"
+
+[[code]]
+repo = "locuslab/wanda"
+commit = "8e8fc87b4a2f9955baa7e76e64d5fce7fa8724a6"
+path = "lib/prune.py"
+lines = [164, 202]
+symbol = "W_metric = torch.abs(subset[name].weight.data)"
+shows = "Wanda for the linear layers of one block: the score is the absolute weight times the root of the summed squared inputs, the lowest scores in each row are marked, and the marked weights are set to zero."

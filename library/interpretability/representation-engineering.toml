@@ -2,3 +2,55 @@ title = "Representation engineering"
 needs = ["steering-vector"]
 order = 430
 exhibit = "steering"
+status = "card"
+summary = "Representation engineering studies and controls a model through its representations of high-level concepts, not through single neurons and circuits. It has two parts: reading a concept from the activations, and controlling the model along it."
+body = """
+Mechanistic interpretability starts from the smallest parts of a model. Zou and colleagues propose the opposite, a top-down view: take the representation of a concept such as truthfulness, or of a function such as lying, as the unit of study, then find it and change it.
+
+Reading comes first. The authors' basic method, which they compare to a brain scan, has three steps. Design prompts that make the model process the concept. Collect the activations, by default at the last token. Then fit a linear model. The authors mostly take the first principal component of the differences between paired activations and call it the reading vector. A dot product with it measures the concept. No labels are needed.
+
+Control comes second, with three basic methods. The reading vector can be added to the activations, like a [[steering-vector]]. A contrast vector is computed anew for every input from two contrasting prompts; it works better but takes over three times the compute. Or small adapter matrices (see [[lora]]) are trained to produce the changed representations, at no extra cost when the model runs.
+
+In the example of honesty, adding the reading vector made chat models answer honestly, and subtracting it made them lie. On the TruthfulQA test a 7B chat model rose from 31.0% to 47.9% with contrast vectors.
+"""
+why = "The approach gives a common frame for probes, steering vectors and related tools. It aims at monitoring and correcting properties such as honesty in models that are too large to reverse engineer."
+
+[[papers]]
+paper = "Representation Engineering: A Top-Down Approach to AI Transparency"
+authors = "Zou et al."
+year = 2023
+section = "3 Representation Engineering"
+covers = "Defines the approach as top-down, with representations as the unit of analysis, and divides it into representation reading and representation control."
+url = "https://arxiv.org/html/2310.01405#S3"
+
+[[papers]]
+paper = "Representation Engineering: A Top-Down Approach to AI Transparency"
+authors = "Zou et al."
+year = 2023
+section = "3.1.1 Baseline: Linear Artificial Tomography (LAT)"
+covers = "The three steps of the reading method: design stimulus and task, collect neural activity (by default at the last token), and construct a linear model, mostly PCA on difference vectors of paired activations, whose first component is the reading vector."
+url = "https://arxiv.org/html/2310.01405#S3.SS1.SSS1"
+
+[[papers]]
+paper = "Representation Engineering: A Top-Down Approach to AI Transparency"
+authors = "Zou et al."
+year = 2023
+section = "3.2.1 Baseline Transformations"
+covers = "Three controllers: the reading vector, the contrast vector computed per input from a pair of contrastive prompts, and low-rank adapters tuned on representation targets (LoRRA). Three operations: linear combination, a piece-wise operation and projection."
+url = "https://arxiv.org/html/2310.01405#S3.SS2.SSS1"
+
+[[papers]]
+paper = "Representation Engineering: A Top-Down Approach to AI Transparency"
+authors = "Zou et al."
+year = 2023
+section = "4.3.3 Controlling Honesty"
+covers = "Adding the honesty reading vector makes the model output honest statements and subtracting it induces lies. On TruthfulQA MC1 the 7B chat model goes from 31.0 to 47.9 with the contrast vector, which needs over 3 times more inference compute."
+url = "https://arxiv.org/html/2310.01405#S4.SS3.SSS3"
+
+[[code]]
+repo = "andyzoujm/representation-engineering"
+commit = "5455d8a375d5fb1cb191f9ebcd089b7c21e9a31e"
+path = "repe/rep_readers.py"
+lines = [128, 152]
+symbol = "class PCARepReader"
+shows = "The reader that finds directions with PCA: for each layer it centres the collected hidden states and keeps the first principal components as the directions of the concept."

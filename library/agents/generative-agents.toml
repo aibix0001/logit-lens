@@ -2,3 +2,80 @@ title = "Generative agents"
 aka = ["simulated societies"]
 needs = ["agent-loop", "assistant-memory"]
 order = 110
+status = "card"
+summary = "Generative agents are simulated characters driven by a language model. Each keeps a growing record of memories, retrieves the relevant ones, forms higher-level reflections and plans its day, so that its behaviour stays consistent over long periods."
+body = """
+A model asked what a character does next answers for the moment, not for the day: in the authors' example a character eats lunch at 12, at 12:30 and again at 1. Park and colleagues put 25 characters into a simulated town and gave each an architecture of three parts.
+
+The memory stream lists everything the agent saw and did, as sentences with time stamps. It is a form of [[assistant-memory|long-term memory]], far too long for a prompt. A retrieval function scores every memory by recency (decay since the last access), importance (a rating from 1 to 10 by the model) and relevance ([[cosine-similarity]] between the embeddings of the memory and of the current situation). The best memories fill the prompt.
+
+For reflection, when recent events have enough total importance, the agent asks itself questions about them, retrieves evidence and stores the insights as new memories. Planning works from the top down: a rough plan of the day, then hours, then steps of 5 to 15 minutes, changed when something happens.
+
+One agent was given the wish to hold a party. Within two simulated days the news reached 13 of the 25 agents, and five came. Human raters found the full architecture most believable. At times the agents retrieved wrong memories, and they were overly polite and cooperative.
+"""
+why = "Scoring memories by recency, importance and relevance, and reflecting on them from time to time, are reused in many agents with long-term memory. The work also opened the use of language models to simulate people."
+formula = ["score = a_rec * recency + a_imp * importance + a_rel * relevance   (each term scaled to the range 0 to 1; all weights a are 1 in the paper)"]
+
+[[papers]]
+paper = "Generative Agents: Interactive Simulacra of Human Behavior"
+authors = "Park et al."
+year = 2023
+section = "3.1. Agent Avatar and Communication"
+covers = "A community of 25 agents lives in the sandbox town; each is started from one paragraph of natural language description that serves as its seed memories."
+url = "https://arxiv.org/html/2304.03442#S3.SS1"
+
+[[papers]]
+paper = "Generative Agents: Interactive Simulacra of Human Behavior"
+authors = "Park et al."
+year = 2023
+section = "4.1. Memory and Retrieval"
+covers = "The memory stream of time-stamped natural language records and the retrieval function: recency as exponential decay since the last access, importance as an integer score from the language model, relevance as cosine similarity of embeddings, each scaled to [0, 1] and summed with weights of 1."
+url = "https://arxiv.org/html/2304.03442#S4.SS1"
+
+[[papers]]
+paper = "Generative Agents: Interactive Simulacra of Human Behavior"
+authors = "Park et al."
+year = 2023
+section = "4.2. Reflection"
+covers = "Reflections are generated when the summed importance of recent events passes a threshold: the model proposes questions about the 100 most recent records, retrieves memories for them and extracts insights with pointers to the evidence; reflections are stored as memories and can build on other reflections."
+url = "https://arxiv.org/html/2304.03442#S4.SS2"
+
+[[papers]]
+paper = "Generative Agents: Interactive Simulacra of Human Behavior"
+authors = "Park et al."
+year = 2023
+section = "4.3. Planning and Reacting"
+covers = "Why moment-to-moment prompting is inconsistent over time (the repeated lunch), and the top-down plan: a day in broad strokes, decomposed into hour-long and then 5 to 15 minute chunks, stored in the memory stream and updated when the agent reacts."
+url = "https://arxiv.org/html/2304.03442#S4.SS3"
+
+[[papers]]
+paper = "Generative Agents: Interactive Simulacra of Human Behavior"
+authors = "Park et al."
+year = 2023
+section = "6.5. Results"
+covers = "The interview-based evaluation with human raters: the full architecture is rated most believable, and removing reflection, planning and memory lowers the rating step by step; examples of failed or embellished recall."
+url = "https://arxiv.org/html/2304.03442#S6.SS5"
+
+[[papers]]
+paper = "Generative Agents: Interactive Simulacra of Human Behavior"
+authors = "Park et al."
+year = 2023
+section = "7.1.2. Results"
+covers = "In the two-day simulation, knowledge of the party spread from one agent to thirteen (52%) and five of twelve invited agents came; the candidacy of one agent became known to eight agents."
+url = "https://arxiv.org/html/2304.03442#S7.SS1.SSS2"
+
+[[papers]]
+paper = "Generative Agents: Interactive Simulacra of Human Behavior"
+authors = "Park et al."
+year = 2023
+section = "7.2. Boundaries and Errors"
+covers = "Three kinds of erratic behaviour: less fitting choices of place as memory grows, misread norms of places, and overly formal and cooperative behaviour that the authors link to instruction tuning."
+url = "https://arxiv.org/html/2304.03442#S7.SS2"
+
+[[code]]
+repo = "joonspk-research/generative_agents"
+commit = "fe05a71d3e4ed7d10bf68aa4eda6dd995ec070f4"
+path = "reverie/backend_server/persona/cognitive_modules/retrieve.py"
+lines = [199, 271]
+symbol = "def new_retrieve"
+shows = "The retrieval function: recency, importance and relevance are computed for every memory node, scaled to 0 to 1 and added with weights (this code multiplies recency by 0.5, relevance by 3 and importance by 2, where the paper states equal weights); the top nodes are returned and their last-access time is updated."

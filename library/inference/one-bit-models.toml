@@ -2,3 +2,64 @@ title = "1-bit and ternary models"
 aka = ["BitNet"]
 needs = ["quantization-aware-training"]
 order = 130
+status = "card"
+summary = "A 1-bit model stores every weight of its linear layers as +1 or −1. A ternary model also allows 0. Such models are trained with these weights from the start and not rounded afterwards."
+body = """
+This is the far end of [[quantization]], where rounding a finished model fails. In the comparison of Wang and colleagues, models quantized after training to 1 bit score at chance level, and at 2 bits the best of them has a perplexity of 70 against 15 for the original. So the weights are trained to be binary (see [[quantization-aware-training]]).
+
+BitNet replaces every linear layer by a layer named BitLinear. In the forward pass it subtracts the mean of the weight matrix and keeps only the sign of each weight. One scale factor per matrix, the mean absolute weight, restores the size of the output. The activations are quantized to 8 bits. In training a high-precision copy of the weights collects the updates.
+
+BitNet b1.58 by Ma and colleagues adds the value 0. Each weight is divided by the mean absolute weight and rounded to −1, 0 or +1. Three values hold about 1.58 bits of information, hence the name. For a model with 3 billion parameters the authors report the same perplexity as a 16-bit model of the same design and training, with 3.55 times less memory and 2.71 times the speed.
+
+With such weights a matrix multiplication needs almost no multiplications, only additions. The limit: an existing model cannot be converted; it must be trained again from the start.
+"""
+why = "If the results hold at larger scale, models could run on much cheaper hardware and with far less energy. The approach also shows how little precision each weight needs when training adapts to it."
+formula = ["BitNet:  W_b = sign(W − mean(W))", "BitNet b1.58:  W_t = clip(round(W / mean(|W|)), −1, 1)"]
+
+[[papers]]
+paper = "BitNet: Scaling 1-bit Transformers for Large Language Models"
+authors = "Wang et al."
+year = 2023
+section = "2.1 BitLinear"
+covers = "Defines BitLinear: weights are centred and binarized with the sign function, a factor β (the mean absolute weight) scales the output, activations are quantized to 8 bits, and a normalization before the quantization keeps the variance."
+url = "https://arxiv.org/html/2310.11453#S2.SS1"
+
+[[papers]]
+paper = "BitNet: Scaling 1-bit Transformers for Large Language Models"
+authors = "Wang et al."
+year = 2023
+section = "2.2 Model Training"
+covers = "Training uses the straight-through estimator for the sign and clip functions and keeps high-precision latent weights that accumulate the updates and are binarized in each forward pass."
+url = "https://arxiv.org/html/2310.11453#S2.SS2"
+
+[[papers]]
+paper = "BitNet: Scaling 1-bit Transformers for Large Language Models"
+authors = "Wang et al."
+year = 2023
+section = "4.2 Results"
+covers = "Table 3 compares BitNet with post-training quantization at 6.7B parameters: the 1-bit post-training baselines score like random guessing, the 2-bit ones have perplexity 70 and 1032 against 15.19 for the 16-bit model, BitNet reaches 17.07."
+url = "https://arxiv.org/html/2310.11453#S4.SS2"
+
+[[papers]]
+paper = "BitNet: Scaling 1-bit Transformers for Large Language Models"
+authors = "Wang et al."
+year = 2023
+section = "2.3 Computational Efficiency"
+covers = "With 1-bit weights the matrix multiplication is dominated by additions; multiplications are needed only to scale the output."
+url = "https://arxiv.org/html/2310.11453#S2.SS3"
+
+[[papers]]
+paper = "The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits"
+authors = "Ma et al."
+year = 2024
+section = "2 BitNet b1.58"
+covers = "Defines the ternary quantizer: the weight matrix is scaled by its mean absolute value and each value is rounded to the nearest of −1, 0 and +1. The model is trained from scratch."
+url = "https://arxiv.org/html/2402.17764#S2"
+
+[[papers]]
+paper = "The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits"
+authors = "Ma et al."
+year = 2024
+section = "3 Results"
+covers = "Comparison with FP16 models of the LLaMA design trained on the same data: at 3B parameters BitNet b1.58 matches the perplexity, uses 3.55 times less GPU memory and is 2.71 times faster."
+url = "https://arxiv.org/html/2402.17764#S3"

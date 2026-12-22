@@ -2,3 +2,79 @@ title = "Skill libraries"
 aka = ["Voyager"]
 needs = ["agent-loop", "code-execution"]
 order = 100
+status = "card"
+summary = "A skill library stores programs that an agent wrote and verified, indexed by a description of each. For a new task the agent retrieves fitting skills and reuses them in new code, so its abilities grow without training."
+body = """
+An agent that solves every task from zero never builds on its results. Voyager by Wang and colleagues plays Minecraft through code (see [[code-execution]]): GPT-4 writes JavaScript functions that call control functions of the game. A function that worked becomes a skill.
+
+After a task, a model writes a short description of the new function. Its [[text-embedding-model|embedding]] is the key in a vector store, and the code is the value. For a new task the agent embeds a query made from a plan for the task and game feedback, fetches the five most similar skills and puts them into the prompt. New code can call them: a function that crafts a tool calls the stored function that mines the material.
+
+A curriculum asks GPT-4 for the next task, given the agent's state and its finished and failed tasks. A repair loop runs new code and returns game messages, interpreter errors and the verdict of a second GPT-4 call that checks whether the task was achieved. Only verified code is stored.
+
+The authors report 63 distinct items found in 160 rounds, 3.3 times as many as the baseline agents; without the library, progress levelled off. GPT-4 sometimes called functions that do not exist. Sumers and colleagues call stored code the riskiest kind of agent memory, because it can carry bugs.
+"""
+why = "Coding agents that save scripts or written instructions for later sessions use the same idea: they learn by writing to a store of code and notes instead of changing weights."
+
+[[papers]]
+paper = "Voyager: An Open-Ended Embodied Agent with Large Language Models"
+authors = "Wang et al."
+year = 2023
+section = "2.2 Skill Library"
+covers = "Each skill is executable code; a verified program is added to a vector database with the embedding of its generated description as key, and for a new task the top-5 relevant skills are retrieved with a query built from a generated plan and environment feedback and given to GPT-4 with the control primitives."
+url = "https://arxiv.org/html/2305.16291#S2.SS2"
+
+[[papers]]
+paper = "Voyager: An Open-Ended Embodied Agent with Large Language Models"
+authors = "Wang et al."
+year = 2023
+section = "2.1 Automatic Curriculum"
+covers = "GPT-4 proposes the next task from the agent's current state, its completed and failed tasks and directives that ask for diverse tasks that are not too hard."
+url = "https://arxiv.org/html/2305.16291#S2.SS1"
+
+[[papers]]
+paper = "Voyager: An Open-Ended Embodied Agent with Large Language Models"
+authors = "Wang et al."
+year = 2023
+section = "2.3 Iterative Prompting Mechanism"
+covers = "Three kinds of feedback go into the next round of code generation: environment feedback, execution errors of the interpreter and self-verification by another GPT-4 call. A skill is added to the library once self-verification confirms the task; after 4 failed rounds the curriculum gives another task."
+url = "https://arxiv.org/html/2305.16291#S2.SS3"
+
+[[papers]]
+paper = "Voyager: An Open-Ended Embodied Agent with Large Language Models"
+authors = "Wang et al."
+year = 2023
+section = "3.3 Evaluation Results"
+covers = "Voyager discovers 63 unique items within 160 prompting iterations, 3.3 times as many as the baselines, and is the only method that unlocks the diamond level of the tech tree."
+url = "https://arxiv.org/html/2305.16291#S3.SS3"
+
+[[papers]]
+paper = "Voyager: An Open-Ended Embodied Agent with Large Language Models"
+authors = "Wang et al."
+year = 2023
+section = "3.4 Ablation Studies"
+covers = "Without the skill library the agent tends to plateau in the later stages; a random curriculum lowers the discovered item count by 93% and removing self-verification by 73%."
+url = "https://arxiv.org/html/2305.16291#S3.SS4"
+
+[[papers]]
+paper = "Voyager: An Open-Ended Embodied Agent with Large Language Models"
+authors = "Wang et al."
+year = 2023
+section = "4 Limitations and Future Work"
+covers = "Cost of GPT-4, cases where the agent gets stuck or self-verification fails, and hallucinations: tasks with items that do not exist in the game and calls to functions that are absent from the provided APIs."
+url = "https://arxiv.org/html/2305.16291#S4"
+
+[[papers]]
+paper = "Cognitive Architectures for Language Agents"
+authors = "Sumers et al."
+year = 2023
+section = "4.1 Memory"
+covers = "Places code in procedural memory and notes that learning new actions by writing to it is significantly riskier than writing to episodic or semantic memory, because it can introduce bugs."
+url = "https://arxiv.org/html/2309.02427#S4.SS1"
+
+[[code]]
+repo = "MineDojo/Voyager"
+commit = "55e45a880755d0c8c66ca7fb5fe7962ac8974f89"
+path = "voyager/agents/skill.py"
+lines = [61, 127]
+symbol = "def add_new_skill"
+shows = "add_new_skill() lets a model write a description of the program, stores the description in the vector database and the code under the program name; retrieve_skills() runs a similarity search for a query and returns the code of the nearest skills."

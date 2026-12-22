@@ -2,3 +2,64 @@ title = "Feature"
 aka = ["monosemantic feature"]
 needs = ["sparse-autoencoder"]
 order = 360
+status = "card"
+summary = "In interpretability, a feature is a direction in activation space that stands for one property of the input, such as Arabic script or the Golden Gate Bridge. In practice it is one unit of a sparse autoencoder."
+body = """
+Neurons often have several meanings (see [[polysemanticity]]), so research needs a better unit, the feature. There is no settled definition. Elhage and colleagues weigh three: any function of the input, a property that people can understand, or a property to which a large enough model would give a neuron of its own. In practice a feature is one direction `d_i` learned by a [[sparse-autoencoder]], together with its activation `f_i`, as in the formula below.
+
+Bricken and colleagues say when such a unit is useful: one can describe the inputs on which it is active, and its effect on later layers fits that description. One feature of Claude 3 Sonnet is active on mentions of the Golden Gate Bridge. When Templeton and colleagues fixed it at 10 times its highest normal value, the model began to describe itself as the bridge (see [[feature-steering]]).
+
+Features are not fixed objects. With a larger dictionary one feature splits into several narrower ones. In a one-layer model the authors counted one feature for base64 text among 512 features, three among 4,096, and many more among 16,384. The set is also incomplete. Claude 3 Sonnet can list all London boroughs, but the dictionary with 34 million features had a feature for only about 60% of them.
+
+[[automated-interpretability]] writes descriptions of features. An [[attribution-graph]] connects them.
+"""
+why = "Features are the vocabulary in which current research describes what happens inside a language model. Claims about them depend on the dictionary that produced them, which is why its size and quality matter."
+formula = ["x ≈ b + sum_i f_i(x) · d_i   (x: activation vector, d_i: direction of feature i, f_i(x): its activation, b: a bias)"]
+
+[[papers]]
+paper = "Toy Models of Superposition"
+authors = "Elhage et al."
+year = 2022
+section = "What are Features?"
+covers = "Discusses three working definitions of a feature: an arbitrary function of the input, an interpretable property, and a property that a sufficiently large network would dedicate a neuron to."
+url = "https://transformer-circuits.pub/2022/toy_model/index.html#motivation-features"
+
+[[papers]]
+paper = "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning"
+authors = "Bricken et al."
+year = 2023
+section = "Features as a Decomposition"
+covers = "Defines features as the directions of a decomposition of the activation vector into a bias plus a sum of feature activations times unit direction vectors."
+url = "https://transformer-circuits.pub/2023/monosemantic-features/index.html#problem-setup-decomposition"
+
+[[papers]]
+paper = "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning"
+authors = "Bricken et al."
+year = 2023
+section = "What makes a good decomposition?"
+covers = "Criteria for a useful decomposition: the conditions under which each feature is active can be interpreted, its downstream effects agree with that interpretation, and the features explain a significant part of the layer."
+url = "https://transformer-circuits.pub/2023/monosemantic-features/index.html#problem-setup-good-decomposition"
+
+[[papers]]
+paper = "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning"
+authors = "Bricken et al."
+year = 2023
+section = "Feature Splitting"
+covers = "As the dictionary grows from 512 to 4,096 to 16,384 features, the number of features specific to base64 goes from 1 to 3 to many more; similar features have similar dictionary vectors."
+url = "https://transformer-circuits.pub/2023/monosemantic-features/index.html#phenomenology-feature-splitting"
+
+[[papers]]
+paper = "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet"
+authors = "Templeton et al."
+year = 2024
+section = "Influence on Behavior"
+covers = "Clamping the Golden Gate Bridge feature to 10 times its maximum activation makes the model identify itself as the bridge, which agrees with the interpretation of the feature."
+url = "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html#assessing-tour-influence"
+
+[[papers]]
+paper = "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet"
+authors = "Templeton et al."
+year = 2024
+section = "Feature Completeness"
+covers = "Coverage of concepts grows with the number of features but stays incomplete: the model can list all London boroughs, yet the 34M SAE has features for only about 60% of them."
+url = "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html#feature-survey-completeness"

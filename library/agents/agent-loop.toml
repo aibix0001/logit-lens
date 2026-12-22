@@ -2,3 +2,55 @@ title = "Agent loop"
 aka = ["LLM agent"]
 needs = ["react"]
 order = 50
+status = "card"
+summary = "An agent is a language model in a program loop. Each round the model reads the task and the history and chooses an action; the program executes it and appends the result, until the model declares the task done."
+body = """
+A single model call turns a prompt into text and keeps nothing afterwards. Fixing a bug needs many steps, and each depends on what the one before returned. In an agent, ordinary code calls the model again and again and keeps the state between the calls.
+
+The loop is short. The program sends the messages so far to the model. The reply contains an action, usually a [[tool-use|tool call]]. The program runs it and appends the output as a new message. This repeats until the model gives a final answer or a limit on steps or cost is reached. [[react]] is this loop with a written thought before each action.
+
+Sumers and colleagues describe agents with one scheme, CoALA. The model is the core; around it are memories and a set of actions. External actions change the world. Internal actions are reasoning (notes in working memory), retrieval (reading long-term memory) and learning (writing to it). In every cycle the agent proposes and evaluates candidate actions, executes one and observes the result.
+
+The model itself is stateless, so everything it knows about the task must be in its [[context-window]]. A long run fills the context, and a wrong step stays in the history of all later steps. [[planning]], [[reflexion]] and [[assistant-memory]] address these limits.
+"""
+why = "Coding assistants, research assistants and browser agents are all this loop with different tools. How long a task an agent can finish without help has become a main measure of progress (see [[task-time-horizon]])."
+
+[[papers]]
+paper = "Cognitive Architectures for Language Agents"
+authors = "Sumers et al."
+year = 2023
+section = "4 Cognitive Architectures for Language Agents (CoALA): A Conceptual Framework"
+covers = "The framework: a language model as the core of an agent with memory modules and an action space of external actions (grounding) and internal actions (retrieval, reasoning, learning), chosen in a repeated decision cycle that the authors liken to a program's main procedure."
+url = "https://arxiv.org/html/2309.02427#S4"
+
+[[papers]]
+paper = "Cognitive Architectures for Language Agents"
+authors = "Sumers et al."
+year = 2023
+section = "4.1 Memory"
+covers = "Language models are stateless and do not keep information across calls; an agent keeps it in a working memory that persists across calls and in long-term memories (episodic, semantic, procedural)."
+url = "https://arxiv.org/html/2309.02427#S4.SS1"
+
+[[papers]]
+paper = "Cognitive Architectures for Language Agents"
+authors = "Sumers et al."
+year = 2023
+section = "4.6 Decision making"
+covers = "The decision cycle in detail: a planning stage that proposes, evaluates and selects actions with reasoning and retrieval, then execution of the selected action, an observation from the environment, and the next cycle."
+url = "https://arxiv.org/html/2309.02427#S4.SS6"
+
+[[papers]]
+paper = "ReAct: Synergizing Reasoning and Acting in Language Models"
+authors = "Yao et al."
+year = 2022
+section = "2 ReAct: Synergizing Reasoning + Acting"
+covers = "States the general setup: at each time step an agent receives an observation from the environment and takes an action that depends on the context of all earlier observations and actions."
+url = "https://arxiv.org/html/2210.03629#S2.2"
+
+[[code]]
+repo = "SWE-agent/mini-swe-agent"
+commit = "eea7bc9f9c5eed05a176203c4eb8734c95d26e1e"
+path = "src/minisweagent/agents/default.py"
+lines = [92, 161]
+symbol = "def run(self, task"
+shows = "A complete agent loop: run() starts with a system and a task message and calls step() until a message with the role exit appears; step() queries the model with the messages so far and executes the actions in its reply; query() ends the run when the limit on steps, cost or time is reached."

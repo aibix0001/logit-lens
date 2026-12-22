@@ -2,3 +2,53 @@ title = "Automated circuit discovery"
 aka = ["ACDC"]
 needs = ["path-patching"]
 order = 270
+status = "card"
+summary = "Automated circuit discovery finds a circuit by search instead of by hand. The ACDC algorithm walks through the graph of a model from the output backwards and removes every connection whose removal barely changes the output."
+body = """
+Finding a [[circuit]] by hand takes a long series of patching experiments (see [[activation-patching]] and [[path-patching]]). Conmy and colleagues describe this work as three steps: choose a behaviour, a data set and a metric; write the model as a graph of units such as attention heads and MLP layers; patch activations to remove every connection that is not needed. ACDC automates the third step.
+
+ACDC starts with the full graph and visits its nodes from the output towards the input. For each edge that enters the current node, it replaces what flows along the edge with the value from a corrupted input, a prompt that does not show the behaviour. Then it compares the output distribution of the pruned graph with that of the full model, using the [[kl-divergence]]. If the divergence grows by less than a threshold `τ`, the edge is removed for good. The edges that survive are the circuit.
+
+The authors compare the results with circuits found by hand, for example the [[ioi-circuit]]. ACDC recovers them about as well as two older pruning methods, but it is not robust: the result depends strongly on the corrupted inputs, and some settings fail. The search is slow because a model has very many edges. [[attribution-patching]] is a faster estimate. [[causal-scrubbing]] is the test behind each step.
+"""
+why = "Manual circuit analysis does not scale to large models. Automatic search, first by pruning and later with gradients, is the way circuits are found in models with many layers."
+
+[[papers]]
+paper = "Towards Automated Circuit Discovery for Mechanistic Interpretability"
+authors = "Conmy et al."
+year = 2023
+section = "2 The Mechanistic Interpretability Workflow"
+covers = "Describes the three steps that earlier circuit studies followed: select a behaviour, data set and metric; divide the network into a graph of units; patch activations to remove unnecessary components. ACDC automates the third step."
+url = "https://arxiv.org/html/2304.14997#S2"
+
+[[papers]]
+paper = "Towards Automated Circuit Discovery for Mechanistic Interpretability"
+authors = "Conmy et al."
+year = 2023
+section = "Automatic Circuit DisCovery (ACDC)."
+covers = "Gives the algorithm: iterate over the nodes from output to input, tentatively remove each incoming edge by overwriting it with its activation on a corrupted input, and keep the removal if the KL divergence to the full model rises by less than a threshold τ."
+url = "https://arxiv.org/html/2304.14997#S3.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "Towards Automated Circuit Discovery for Mechanistic Interpretability"
+authors = "Conmy et al."
+year = 2023
+section = "4.1 Grounded in previous work: area under ROC curves"
+covers = "Treats circuit discovery as classifying edges and compares ACDC with two other methods on circuits from earlier work: ACDC is competitive, all methods are very sensitive to the corrupted distribution, and ACDC fails in some settings."
+url = "https://arxiv.org/html/2304.14997#S4.SS1"
+
+[[papers]]
+paper = "Towards Automated Circuit Discovery for Mechanistic Interpretability"
+authors = "Conmy et al."
+year = 2023
+section = "Appendix N Connection to Causal Scrubbing"
+covers = "Relates the two methods: ACDC searches over a small class of causal scrubbing hypotheses in which a path either matters or does not, and its cost comes from the large number of edges."
+url = "https://arxiv.org/html/2304.14997#A14"
+
+[[code]]
+repo = "ArthurConmy/Automatic-Circuit-Discovery"
+commit = "bc99ace817974b5584b7ee203d596a8e2bbcd399"
+path = "acdc/TLACDCExperiment.py"
+lines = [528, 631]
+symbol = "if result < self.threshold:"
+shows = "One step of ACDC for the current node: for every incoming edge it marks the edge as absent, evaluates the metric again, and removes the edge for good if the metric changed by less than the threshold, otherwise it puts the edge back."

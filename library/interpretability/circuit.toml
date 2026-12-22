@@ -1,3 +1,39 @@
 title = "Circuit"
 needs = ["composition"]
 order = 110
+status = "card"
+summary = "A circuit is a part of a network that carries out one identifiable computation: a small set of features or components and the connections between them. Mechanistic interpretability explains a behaviour by naming its circuit."
+body = """
+A whole network is too large to understand at once. The circuit idea is to cut out the small part that does one job and explain that. Olah and colleagues introduced it for vision models: a circuit is a subgraph of the network, made of [[feature|features]] and the weights between them. Their first example is a curve detector, built mainly from earlier detectors of lines and simpler curves.
+
+For language models, Wang and colleagues use a coarser definition. The model is a graph whose nodes are components, such as [[attention-head|attention heads]] and MLP layers, and whose edges are the ways in which one component feeds another. A circuit is a subgraph that is responsible for a behaviour. Their example is the [[ioi-circuit]] in GPT-2 small.
+
+Such a claim needs a test. The authors turn a circuit into a function: [[ablation|knock out]] every node outside it and look at the output. They ask for three properties. The circuit alone performs like the full model (faithfulness). It still matches the model when parts are knocked out in both (completeness). And every node is needed (minimality). Their circuit reaches 87% of the model's score.
+
+Circuits are found by hand with [[activation-patching]] and [[path-patching]], or by search ([[automated-circuit-discovery]]). Whether the same circuits form in other models is the question of [[universality]].
+"""
+why = "A circuit is an explanation that can be checked: it names the parts, says what each does, and predicts what happens when one is removed. Later tools such as the [[attribution-graph]] keep this form."
+
+[[papers]]
+paper = "Zoom In: An Introduction to Circuits"
+authors = "Olah et al."
+year = 2020
+section = "Claim 2: Circuits"
+covers = "Defines circuits as sub-graphs of a network that consist of tightly linked features and the weights between them, and claims that algorithms can be read off the weights once the features are understood. The first example is the curve detector circuit."
+url = "https://distill.pub/2020/circuits/zoom-in/#claim-2"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "2.1 Circuits and Knockouts"
+covers = "Defines a circuit as a subgraph of the model's computational graph (nodes are components, edges their interactions) that is responsible for a behaviour, notes that this is coarser than the definition of Olah et al., and defines the function of a circuit by knocking out all other nodes."
+url = "https://arxiv.org/html/2211.00593#S2.SS1"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "4 Experimental validation"
+covers = "Introduces three criteria for a circuit: faithfulness, completeness and minimality. The IOI circuit reaches 87% of the logit difference of the full model."
+url = "https://arxiv.org/html/2211.00593#S4"

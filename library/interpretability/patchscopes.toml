@@ -2,3 +2,39 @@ title = "Patchscopes"
 aka = ["self-interpretation"]
 needs = ["logit-lens", "activation-patching"]
 order = 40
+status = "card"
+summary = "Patchscopes inspects a hidden vector by copying it into a second forward pass on a prompt built for the question. The model's own generated text then says what the vector holds."
+body = """
+The [[logit-lens]] asks one question of a hidden vector: which next token does it predict? Ghandeharioun and colleagues use the model as its own decoder to ask other questions. Take the vector at one position and layer of a source prompt. Run the model on a second prompt, the target, overwrite one of its hidden vectors with the source vector (see [[activation-patching]]) and let the model generate. The target prompt is written so that the continuation reveals one property of the vector.
+
+The paper's example: to test whether the vector of a country name at some layer holds its capital, patch it into the place of X in "The capital of X is". A prompt like "Tell me facts about X" tests whether the model has resolved which entity the tokens name.
+
+One Patchscope is fixed by five choices: target prompt, target position, target layer, target model and a map applied to the vector before it is inserted. Older methods are special cases. The logit lens and the [[tuned-lens]] patch into the last layer and differ in the map: identity, or a learned affine map. The target can also be a more capable model.
+
+The authors state one limit: the layers after the patch can add information, so a correct readout does not prove that the vector alone stores it.
+"""
+why = "A Patchscope answers in natural language and needs no trained classifier. Unlike [[probing]], it is not limited to a fixed set of classes."
+
+[[papers]]
+paper = "Patchscopes: A Unifying Framework for Inspecting Hidden Representations of Language Models"
+authors = "Ghandeharioun et al."
+year = 2024
+section = "3.1 Framework Description"
+covers = "Defines the patching operation and the five parts of a Patchscope (target prompt, position, mapping function, target model, target layer), and notes that the computation after the patch can add information to the patched vector."
+url = "https://arxiv.org/html/2401.06102#S3.SS1"
+
+[[papers]]
+paper = "Patchscopes: A Unifying Framework for Inspecting Hidden Representations of Language Models"
+authors = "Ghandeharioun et al."
+year = 2024
+section = "3.2 Patchscopes Encompasses Prior Methods"
+covers = "Shows that methods which project a hidden vector to the vocabulary are Patchscopes that map to the last layer: the logit lens uses the identity as mapping and the tuned lens a trained affine map."
+url = "https://arxiv.org/html/2401.06102#S3.SS2.2"
+
+[[papers]]
+paper = "Patchscopes: A Unifying Framework for Inspecting Hidden Representations of Language Models"
+authors = "Ghandeharioun et al."
+year = 2024
+section = "3.3 Patchscopes Enables Novel Inspection Methods"
+covers = "New setups that the framework allows: target prompts such as 'The capital of X is' to decode a chosen attribute, without the fixed class set of a probe, and patching into a more capable model."
+url = "https://arxiv.org/html/2401.06102#S3.SS3.2"

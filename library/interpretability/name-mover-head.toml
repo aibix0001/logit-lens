@@ -2,3 +2,39 @@ title = "Name mover head"
 needs = ["ioi-circuit"]
 order = 170
 exhibit = "lens/heads"
+status = "card"
+summary = "A name mover head is an attention head at the end of the IOI circuit. It attends from the last position to a name earlier in the sentence and copies that name into the output."
+body = """
+In the [[ioi-circuit]] of GPT-2 small, name mover heads produce the answer. For "When Mary and John went to the store, John gave a drink to", they attend from the final "to" to "Mary" and raise the [[logits|logit]] of the token "Mary".
+
+Wang and colleagues found them first, because they worked backwards from the output. With [[path-patching]] they replaced the direct contribution of one head at a time to the logits. Few heads in the last layers matter. Three support the correct name: 9.6, 9.9 and 10.0 (layer.head). Their average attention to the indirect object is 0.59.
+
+Two tests show that they copy what they attend to. The more attention a head gives to a name, the more its output points in the [[unembedding]] direction of that name (correlation above 0.81). And when the vector of a name is sent through the head's [[ov-circuit]] alone and unembedded, the name is among the top five tokens in more than 95% of cases, against less than 20% for an average head.
+
+A name mover copies whichever name it attends to. The [[s-inhibition-head|S-inhibition heads]] make it attend to the right one. When the three heads are [[ablation|knocked out]] together, the logit difference falls by only 5%: eight backup name mover heads take over. The [[negative-name-mover|negative name mover heads]] do the opposite.
+"""
+why = "Name movers show a pattern that recurs in circuits: a late head that attends to the answer in the context and copies it out, steered by earlier heads through its query."
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "3.1 Which heads directly affect the output? (Name Mover Heads)"
+covers = "Path patching to the logits finds heads 9.6, 9.9 and 10.0. They attend to the indirect object with probability 0.59 on average, their output correlates with the attended name, and their copy score is above 95% against less than 20% for an average head."
+url = "https://arxiv.org/html/2211.00593#S3.SS1"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "3.4 Did we miss anything? The Story of the Backup Name Movers Heads"
+covers = "Knocking out all Name Mover Heads lowers the logit difference by only 5%, because eight other heads take over. The authors suspect that dropout in training caused this."
+url = "https://arxiv.org/html/2211.00593#S3.SS4"
+
+[[code]]
+repo = "redwoodresearch/Easy-Transformer"
+commit = "ea15315dd24481e9e2ac5c3ef335d82907a1dc34"
+path = "easy_transformer/ioi_circuit_extraction.py"
+lines = [169, 181]
+symbol = '"name mover": ['
+shows = "The name mover heads of the circuit as (layer, head) pairs, ordered by importance: first 9.9, 10.0 and 9.6, then the eight backup name movers."

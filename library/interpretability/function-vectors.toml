@@ -2,3 +2,56 @@ title = "Function vectors"
 aka = ["task vectors"]
 needs = ["in-context-learning", "steering-vector"]
 order = 450
+status = "card"
+summary = "A function vector is a direction in the activations that stands for a whole task, such as \"give the opposite word\". It is taken from a model that sees examples of the task, and adding it replaces the examples."
+body = """
+With [[in-context-learning]] a model reads examples like "hot → cold, big → small" and gives the right answer for a new word. In between it must hold which task is asked. Two studies find that a single vector carries this.
+
+Hendel and colleagues propose that the first layers compress the examples into a task vector at the last token and that the later layers apply it to the new input. To test this, they take the vector from a prompt with examples and patch it into a run that sees only a new input. This kept 80 to 90% of the accuracy of normal in-context learning, against 10 to 20% without the patch.
+
+Todd and colleagues look for its source. In prompts with shuffled labels they replace the output of one attention head with its average on correct prompts (see [[activation-patching]]). A few heads restore the answer best, ten of them in GPT-J. The sum of their average outputs is the function vector of the task. Added to the [[residual-stream]] at about a third of the depth, it makes the model do the task on a bare input. In late layers it has almost no effect: it starts a computation and does not hold the answer itself.
+
+It is used like a [[steering-vector]], but stands for a task.
+"""
+why = "The finding suggests that in-context learning packs a task into a compact internal state. It links prompting to interpretability: what a few examples do to a model can be captured and replayed as one vector."
+formula = ["v_t = sum over the selected heads of (the head's average output on prompts of task t)"]
+
+[[papers]]
+paper = "In-Context Learning Creates Task Vectors"
+authors = "Hendel, Geva and Globerson"
+year = 2023
+section = "2.2 A Proposed Hypothesis Class"
+covers = "Proposes that the first L layers compute a task vector θ from the demonstrations at the last token and the remaining layers apply it to the query, and shows how to separate the two with a dummy query and patching."
+url = "https://arxiv.org/html/2310.15916#S2.SS2"
+
+[[papers]]
+paper = "In-Context Learning Creates Task Vectors"
+authors = "Hendel, Geva and Globerson"
+year = 2023
+section = "3.4 Accuracy of Hypothesis Based Prediction"
+covers = "Across models, the separated procedure with a patched task vector keeps around 80 to 90% of the accuracy of regular in-context learning, while the run without demonstrations reaches only 10 to 20%."
+url = "https://arxiv.org/html/2310.15916#S3.SS4"
+
+[[papers]]
+paper = "Function Vectors in Large Language Models"
+authors = "Todd et al."
+year = 2023
+section = "2.3 Causal Mediation to Extract Function Vectors from Attention Heads"
+covers = "Measures for every attention head how much its mean task-conditioned output restores the answer on prompts with shuffled labels, selects the heads with the highest average effect (10 in GPT-J), and defines the function vector as the sum of their average outputs."
+url = "https://arxiv.org/html/2310.15213#S2.SS3"
+
+[[papers]]
+paper = "Function Vectors in Large Language Models"
+authors = "Todd et al."
+year = 2023
+section = "3.1 Portability of Function Vectors"
+covers = "Adding the vector at about a third of the depth restores the task on shuffled-label and zero-shot prompts. The effect drops sharply in late layers, which suggests that the vector triggers later nonlinear computation."
+url = "https://arxiv.org/html/2310.15213#S3.SS1"
+
+[[code]]
+repo = "ericwtodd/function_vectors"
+commit = "fb9eac7b6dc707ea1475a717379916007fe448d5"
+path = "src/utils/extract_utils.py"
+lines = [305, 363]
+symbol = "def compute_function_vector"
+shows = "Selects the heads with the highest mean indirect effect and sums their mean activations, each passed through the output projection of its attention layer, into one vector of residual-stream size."

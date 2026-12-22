@@ -1,3 +1,40 @@
 title = "Memory footprint of a model"
 needs = ["parameter-count", "floating-point-formats"]
 order = 90
+status = "card"
+summary = "The memory that a model needs to run is the sum of three parts: the weights, the KV cache of all running requests, and short-lived working tensors. The weights are fixed, the cache grows with text length and batch size."
+body = """
+Whether a model runs on a given GPU is first a question of memory. Liu and colleagues split the need at inference into three parts. The weights are the fixed part. Their size is the [[parameter-count]] times the bytes per parameter (see [[floating-point-formats]]). A model with 7 billion parameters takes 28 GB in 32-bit floats, 14 GB in 16-bit floats and 3.5 GB at 4 bits per weight.
+
+The [[kv-cache]] is the part that moves. It holds a key and a value vector per token in every layer, so it grows with the length of the text and with the number of requests in a batch. Kwon and colleagues compute 800 KB per token for a model with 13 billion parameters and 40 layers. On a GPU with 40 GB they find about 65% of the memory taken by the weights of this model and close to 30% by the cache. With many long requests the cache passes the weights: Liu and colleagues list cases where it is 2.5 to 5 times larger.
+
+The third part, the activations of the running pass, is small next to the other two.
+
+[[quantization]] and [[pruning]] shrink the weights, [[grouped-query-attention]] and [[kv-cache-compression]] shrink the cache, and [[model-parallelism]] spreads a model over several devices when one is not enough.
+"""
+why = "Memory decides which model fits on which hardware and how many users it can serve at once. Most efficiency methods for inference attack one of these three parts."
+formula = ["weight memory = parameters × bytes per parameter", "KV cache per token = 2 × layers × hidden size × bytes per number   (2: one key and one value vector)"]
+
+[[papers]]
+paper = "Scissorhands: Exploiting the Persistence of Importance Hypothesis for LLM KV Cache Compression at Test Time"
+authors = "Liu et al."
+year = 2023
+section = "2.1 LLM Inference Memory Breakdown"
+covers = "Names the three parts of inference memory (model weights, KV cache, activation buffer), what each depends on, that the activation buffer is much smaller, and that the KV cache can be 2.5 to 5 times larger than the weights."
+url = "https://arxiv.org/html/2305.17118#S2.SS1"
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "3. Memory Challenges in LLM Serving"
+covers = "Computes the KV cache of the 13B OPT model: 2 (key and value) × 5120 (hidden size) × 40 (layers) × 2 (bytes in FP16) = 800 KB per token, up to 1.6 GB per request."
+url = "https://arxiv.org/html/2309.06180#S3"
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "1. Introduction"
+covers = "Figure 1 and its text: for a 13B-parameter model on an A100 with 40 GB, about 65% of the memory holds the weights, close to 30% the KV cache, and the rest other data such as activations."
+url = "https://arxiv.org/html/2309.06180#S1"

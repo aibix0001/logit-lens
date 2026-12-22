@@ -2,3 +2,39 @@ title = "Tool use"
 aka = ["function calling"]
 needs = ["prompt", "constrained-decoding"]
 order = 10
+status = "card"
+summary = "With tool use, a model writes a request to call an external function, such as a search or a calculator, instead of answering directly. A program runs the function and puts the result back into the context."
+body = """
+A language model can only produce text. It cannot look up today's weather or query a database. Tool use divides the work: the model decides which function to call and with which arguments, and ordinary software makes the call.
+
+The [[prompt]] lists the available tools, each with a name, a description and its parameters. When a tool would help, the model writes a call instead of an answer, for example `{"name": "get_weather", "arguments": {"city": "Oslo"}}`. The program around the model reads this text, runs the function and appends the result, and the model continues from there.
+
+Qin and colleagues give the general form: at every step the model chooses a tool and its inputs from the request of the user and the history of earlier calls and their feedback, until the task is done. In the ToolLLM data set every API is one function whose documentation is given to the model. Two extra functions let it finish with an answer or give up.
+
+A call is generated text: it can name a tool that does not exist or use a tool wrongly. [[constrained-decoding]] can force a call to fit the parameters of its tool. [[learned-tool-use]] trains a model to make calls, [[react]] mixes calls with reasoning, and the [[model-context-protocol]] standardises how tools are offered.
+"""
+why = "Tool calls are how an assistant searches the web, runs code and acts in other software. Every agent is built on this exchange of call and result."
+
+[[papers]]
+paper = "Tool Learning with Foundation Models"
+authors = "Qin et al."
+year = 2023
+section = "3.1.1 Understanding the Components"
+covers = "Names the four parts of a tool-using system: the tool set, the environment that executes tools, the controller (a foundation model that plans which tool to use) and the perceiver that passes feedback back. An API is defined as any function that can take the output of the model as its input."
+url = "https://arxiv.org/html/2304.08354#S3.SS1.SSS1"
+
+[[papers]]
+paper = "Tool Learning with Foundation Models"
+authors = "Qin et al."
+year = 2023
+section = "3.1.2 Connecting the Components"
+covers = "Writes tool use as a repeated step: the controller generates a plan from the instruction, the current feedback and the history of feedback and plans; the plan is executed and its feedback returns. The step splits into selecting a tool and deciding the action for that tool."
+url = "https://arxiv.org/html/2304.08354#S3.SS1.SSS2"
+
+[[papers]]
+paper = "ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs"
+authors = "Qin et al."
+year = 2023
+section = "2.3 Solution Path Annotation"
+covers = "Uses the function call feature of ChatGPT: each API is treated as a function with its documentation in the function field, and two added functions finish with a final answer or give up. Names failure modes of a single chain of calls, such as calling an API in a wrong way or hallucinating APIs."
+url = "https://arxiv.org/html/2307.16789#S2.SS3"

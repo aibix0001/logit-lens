@@ -2,3 +2,56 @@ title = "MLP layers as key-value memories"
 aka = ["knowledge neurons"]
 needs = ["mlp-block"]
 order = 280
+status = "card"
+summary = "An MLP layer of a transformer can be read as a key-value memory. Each hidden neuron has a key that responds to a pattern in the input and a value that it adds to the output."
+body = """
+The [[mlp-block]] multiplies its input with a first matrix `K`, applies an [[activation-function]], and multiplies the result with a second matrix `V`. Geva and colleagues read row `i` of `K` as a key and row `i` of `V` as its value. The activation of hidden neuron `i` says how well the input matches key `i`. The output is the sum of all values, each weighted by this activation.
+
+In a 16-layer language model, human experts looked at the text prefixes that activate a key most and found a pattern for every sampled key. Keys in lower layers react to surface patterns, such as prefixes that end with the same word, keys in upper layers to meaning. Multiplied with the [[unembedding]] matrix, a value shows which tokens it promotes. In the upper layers, the top token of a value matched the next token of its key's strongest example in up to 3.5% of the memories, against 0.0004% by chance.
+
+Dai and colleagues searched for the neurons that express one fact and called them knowledge neurons. Setting them to zero lowered the probability of the correct answer by 29% on average, doubling them raised it by 31%.
+
+One neuron is not one fact. Geva and colleagues found hundreds of active memories per layer, and most outputs mix many values. See also [[polysemanticity]].
+"""
+why = "The memory view is the reason why methods that edit facts change MLP weights (see [[rank-one-model-editing]]). It also gives the MLP layers a role in [[factual-recall]]."
+formula = ["MLP(x) = f(x · Kᵀ) · V   (K: one key per hidden neuron, V: one value per hidden neuron, f: activation function)"]
+
+[[papers]]
+paper = "Transformer Feed-Forward Layers Are Key-Value Memories"
+authors = "Geva et al."
+year = 2020
+section = "Feed-forward layers emulate neural memory"
+covers = "Compares the feed-forward layer with a key-value neural memory: the two are almost identical, the hidden dimension is the number of memories, and the hidden activation holds one coefficient per memory."
+url = "https://arxiv.org/html/2012.14913#S2.SS0.SSS0.Px3"
+
+[[papers]]
+paper = "Transformer Feed-Forward Layers Are Key-Value Memories"
+authors = "Geva et al."
+year = 2020
+section = "3.2 Results"
+covers = "Experts identified at least one pattern for every key. Lower layers (1 to 9) are dominated by shallow patterns, upper layers (10 to 16) by semantic ones."
+url = "https://arxiv.org/html/2012.14913#S3.SS2"
+
+[[papers]]
+paper = "Transformer Feed-Forward Layers Are Key-Value Memories"
+authors = "Geva et al."
+year = 2020
+section = "4 Values Represent Distributions"
+covers = "Turns each value into a distribution over the vocabulary with the output embedding. From layer 11 on, the top token of a value agrees with the next token of the key's top trigger example in up to 3.5% of memory cells, far above the 0.0004% of a random guess."
+url = "https://arxiv.org/html/2012.14913#S4"
+
+[[papers]]
+paper = "Transformer Feed-Forward Layers Are Key-Value Memories"
+authors = "Geva et al."
+year = 2020
+section = "5.1 Intra-Layer Memory Composition"
+covers = "A typical input triggers hundreds of memories per layer, and the output of most layers is a composition of many values, not the value of one dominant memory."
+url = "https://arxiv.org/html/2012.14913#S5.SS1"
+
+[[papers]]
+paper = "Knowledge Neurons in Pretrained Transformers"
+authors = "Dai et al."
+year = 2021
+section = "4.5 Knowledge Neurons Affect Knowledge Expression"
+covers = "Suppressing the knowledge neurons of a fact lowers the probability of the correct answer by 29.03% on average, and doubling their activations raises it by 31.17%."
+url = "https://arxiv.org/html/2104.08696#S4.SS5"

@@ -2,3 +2,56 @@ title = "OV circuit"
 needs = ["attention-head"]
 order = 90
 exhibit = "lens/heads"
+status = "card"
+summary = "The OV circuit is the part of an attention head that decides what the head moves. It joins the value and output matrices into one matrix that says how a token, once attended to, changes the output."
+body = """
+When an [[attention-head]] has chosen where to read (its [[attention-pattern]]), it computes a value vector `W_V x` at every source position, mixes the values with the attention weights, and writes the result into the [[residual-stream]] through `W_O`. No non-linear step lies between `W_V` and `W_O`, so only their product `W_OV = W_O W_V` matters. It fixes which part of the source vector is read and where in the destination stream it is written.
+
+To read this matrix in terms of tokens, Elhage and colleagues follow the whole path in a model with one attention layer: [[token-embedding]] `W_E`, then `W_OV`, then [[unembedding]] `W_U`. The product, the OV circuit, is a table with a row and a column per vocabulary token. An entry says how much attending to one token raises or lowers the [[logits|logit]] of another.
+
+The authors most often find copying: an attended token raises its own logit and that of similar tokens. McDougall and colleagues describe a head of GPT-2 small whose OV circuit does the opposite and lowers the logit of the attended token (see [[negative-name-mover]]).
+
+The OV circuit can be studied apart from the [[qk-circuit]]: with the attention patterns frozen, the logits of an attention-only model are a linear function of the tokens. In deeper models a value can also read the output of earlier heads ([[composition]]).
+"""
+why = "The attention pattern shows where a head looks, the OV circuit shows what that does to the prediction. Without it a head that copies a name and a head that suppresses the same name look alike."
+formula = ["head output at position i = sum_j A[i, j] · W_OV x_j   (A: attention pattern, W_OV = W_O W_V)", "OV circuit = W_U W_OV W_E   (one attention layer; a vocabulary by vocabulary table of logit effects)"]
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Splitting Attention Head terms into Query-Key and Output-Value Circuits"
+covers = "Defines the OV circuit of a one-layer model as the matrix W_U W_OV W_E, which describes how a token affects the output logits if it is attended to, traced as a path from the value vector to the logits."
+url = "https://transformer-circuits.pub/2021/framework/index.html#splitting-attention-head-terms-into-circuits"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "OV and QK Independence (The Freezing Attention Patterns Trick)"
+covers = "A thought experiment: run the model once to collect the attention patterns, then again with the patterns frozen. In the second run the logits are a linear function of the tokens."
+url = "https://transformer-circuits.pub/2021/framework/index.html#ov-and-qk-independence"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Copying / Primitive In-Context Learning"
+covers = "Most heads of the one-layer models spend much of their capacity on copying: the OV circuit makes an attended token raise the probability of itself and of similar tokens."
+url = "https://transformer-circuits.pub/2021/framework/index.html#copying--primitive-in-context-learning"
+
+[[papers]]
+paper = "Copy Suppression: Comprehensively Understanding an Attention Head"
+authors = "McDougall et al."
+year = 2023
+section = "3.1 OV Circuit"
+covers = "Studies the OV circuit of head L10H7 of GPT-2 small, with the first MLP layer included: for 84.70% of the vocabulary the token itself is among the ten most suppressed outputs when it is attended to."
+url = "https://arxiv.org/html/2310.04625#S3.SS1"
+
+[[code]]
+repo = "TransformerLensOrg/TransformerLens"
+commit = "589acd47c7a4e100754f16a840f73229d56e8196"
+path = "transformer_lens/components/abstract_attention.py"
+lines = [162, 171]
+symbol = "def OV(self)"
+shows = "Returns the matrix W_OV of every head of a layer as a factored matrix of W_V and W_O. The comment explains that the output of a head depends only on this product."

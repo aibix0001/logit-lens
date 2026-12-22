@@ -2,3 +2,104 @@ title = "Variants of sparse autoencoders"
 aka = ["gated SAE", "JumpReLU", "TopK"]
 needs = ["sparse-autoencoder"]
 order = 370
+status = "card"
+summary = "Newer sparse autoencoders change how a feature is switched on. Gated, JumpReLU and TopK designs separate the decision whether a feature is active from the estimate of its strength, which removes a bias of the standard design."
+body = """
+The standard [[sparse-autoencoder]] keeps its features sparse with an L1 penalty on their activations. Training can lower this penalty by making all activations a little too small: shrinkage. Rajamanoharan and colleagues trace it to two jobs of the encoder: it decides which features are active, and it estimates how strong they are. The penalty is needed only for the first job and distorts the second.
+
+Three designs separate the two jobs. A gated SAE has two paths with shared weights: a gate says on or off, a magnitude says how much, and the output is their product. The penalty acts on the gate path only. A JumpReLU SAE gives every feature a learned threshold `θ`: an activation above it passes unchanged, anything below becomes zero. Its loss counts the active features directly. A TopK SAE keeps the k largest activations per input and sets the rest to zero. It needs no penalty, and k fixes the number of active features.
+
+The gated and the TopK paper each report a better trade-off between sparsity and reconstruction than the standard SAE. The JumpReLU paper compares all three on Gemma 2 9B and finds JumpReLU equal or better. In the largest SAE of Gao and colleagues, with 16 million features, only 7% never fire.
+
+These results measure reconstruction, a stand-in for interpretable features.
+"""
+why = "Published dictionaries for open models use these designs instead of the plain ReLU autoencoder. Their names appear wherever features of a language model are reported."
+formula = ["Gated: f = 1[W_gate x + b_gate > 0] · ReLU(W_mag x + b_mag)", "JumpReLU: f_i = z_i if z_i > θ_i, else 0   (z = W_enc x + b_enc, θ_i: learned threshold of feature i)", "TopK: f = the k largest entries of z, all others set to 0"]
+
+[[papers]]
+paper = "Improving Dictionary Learning with Gated Sparse Autoencoders"
+authors = "Rajamanoharan et al."
+year = 2024
+section = "3.1 Motivation"
+covers = "Explains shrinkage: the L1 penalty biases feature activations towards smaller values. The encoder has two roles, detecting active features and estimating their magnitudes, and the penalty is needed only for the first."
+url = "https://arxiv.org/html/2404.16014#S3.SS1"
+
+[[papers]]
+paper = "Improving Dictionary Learning with Gated Sparse Autoencoders"
+authors = "Rajamanoharan et al."
+year = 2024
+section = "3.2.1 Architecture"
+covers = "Defines the gated encoder as the product of a step function of a gate path and a ReLU magnitude path, with weights shared between the two paths."
+url = "https://arxiv.org/html/2404.16014#S3.SS2.SSS1"
+
+[[papers]]
+paper = "Improving Dictionary Learning with Gated Sparse Autoencoders"
+authors = "Rajamanoharan et al."
+year = 2024
+section = "3.2.2 Training Gated SAEs"
+covers = "Gives the loss: the sparsity penalty is applied to the positive part of the gate pre-activations, with an auxiliary reconstruction term. The second decoder pass costs 50% more compute per training step."
+url = "https://arxiv.org/html/2404.16014#S3.SS2.SSS2"
+
+[[papers]]
+paper = "Improving Dictionary Learning with Gated Sparse Autoencoders"
+authors = "Rajamanoharan et al."
+year = 2024
+section = "4.1 Comprehensive Benchmarking"
+covers = "Compares gated and baseline SAEs on a one-layer model, Pythia-2.8B and Gemma-7B: at every site tested, gated SAEs give better reconstruction fidelity at a given sparsity, against baseline SAEs with 50% more features."
+url = "https://arxiv.org/html/2404.16014#S4.SS1"
+
+[[papers]]
+paper = "Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders"
+authors = "Rajamanoharan et al."
+year = 2024
+section = "3 JumpReLU SAEs"
+covers = "Defines the JumpReLU SAE with a learned positive threshold per feature and a loss with an L0 sparsity penalty, and introduces pseudo-derivatives because this loss gives no gradient for the threshold."
+url = "https://arxiv.org/html/2407.14435#S3"
+
+[[papers]]
+paper = "Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders"
+authors = "Rajamanoharan et al."
+year = 2024
+section = "Results"
+covers = "On residual stream activations of Gemma 2 9B, JumpReLU SAEs give similar or better fidelity at a given sparsity than TopK or Gated SAEs."
+url = "https://arxiv.org/html/2407.14435#S5.SS1.SSS0.Px3"
+
+[[papers]]
+paper = "Scaling and evaluating sparse autoencoders"
+authors = "Gao et al."
+year = 2024
+section = "2.3 TopK activation function"
+covers = "Defines the k-sparse autoencoder that keeps only the k largest latents, trained on reconstruction error alone. It removes the L1 penalty and its shrinkage, sets the number of active latents directly and beats ReLU autoencoders on the sparsity-reconstruction frontier."
+url = "https://arxiv.org/html/2406.04093#S2.SS3"
+
+[[papers]]
+paper = "Scaling and evaluating sparse autoencoders"
+authors = "Gao et al."
+year = 2024
+section = "2.4 Preventing dead latents"
+covers = "Two measures against dead latents, an encoder initialized to the transpose of the decoder and an auxiliary loss; with them only 7% of latents are dead in the largest autoencoder of 16 million latents."
+url = "https://arxiv.org/html/2406.04093#S2.SS4"
+
+[[code]]
+repo = "openai/sparse_autoencoder"
+commit = "4965b941e9eb590b00b253a2c406db1e1b193942"
+path = "sparse_autoencoder/model.py"
+lines = [162, 174]
+symbol = "class TopK"
+shows = "The TopK activation: find the k largest pre-activations, apply ReLU to them, and write them into a tensor of zeros."
+
+[[code]]
+repo = "jbloomAus/SAELens"
+commit = "fc9257bcac63c81dd55b6a5f4788970f90ec1fc8"
+path = "sae_lens/saes/jumprelu_sae.py"
+lines = [145, 161]
+symbol = "jump_relu_mask = (hidden_pre > self.threshold)"
+shows = "The JumpReLU encoder: compute the pre-activations, apply the base activation, and zero every unit whose pre-activation does not exceed its threshold."
+
+[[code]]
+repo = "jbloomAus/SAELens"
+commit = "fc9257bcac63c81dd55b6a5f4788970f90ec1fc8"
+path = "sae_lens/saes/gated_sae.py"
+lines = [52, 71]
+symbol = "active_features = (gating_pre_activation > 0)"
+shows = "The gated encoder: a gate path decides which features are active, a magnitude path with rescaled shared weights gives their size, and the output is the product of the two."

@@ -3,3 +3,45 @@ aka = ["time to first token"]
 needs = ["kv-cache"]
 order = 20
 exhibit = "kvcache"
+status = "card"
+summary = "Serving a request has two phases. Prefill sends the whole prompt through the model in one pass and fills the KV cache. Decode then produces the output, one token per pass."
+body = """
+The two phases do different work. In prefill all tokens of the prompt are known, so the model processes them in parallel in a single forward pass. The pass gives the first output token and the keys and values of the prompt (see [[kv-cache]]). In decode every pass takes the one token that was produced last and gives the next one, until an end token appears.
+
+The phases also load the hardware differently. A pass must read all weights of the model from memory, for 1000 tokens or for one. Prefill spreads this cost over many tokens and keeps the GPU busy with arithmetic. A decode pass handles one token per request, so most of its time goes into moving data: it is memory-bound. Agrawal and colleagues measure Mistral-7B on one A100 GPU: the linear layers cost nearly the same for one decode token as for 128 prefill tokens. They also find that a larger batch raises decode throughput almost in proportion, but hardly helps prefill.
+
+The time to the first token is mostly waiting plus prefill, and it grows with the length of the prompt. The pace of the following tokens depends on decode (see [[latency-and-throughput]]). [[prompt-caching]] shortens prefill, and [[batched-inference]] makes decode efficient.
+"""
+why = "The split explains why input and output tokens differ in cost and speed, and why serving systems schedule and measure the two phases separately."
+
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "2.2 LLM Inference Process"
+covers = "Defines the prefill phase, which processes all prompt tokens in parallel and produces the first output token, and the decode phase, which produces one token per pass with low compute utilization and is memory-bound."
+url = "https://arxiv.org/html/2403.02310#S2.SS2"
+
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "3.1 Cost Analysis of Prefill and Decode"
+covers = "Measures both phases: decode throughput grows roughly linearly with the batch size while prefill is almost saturated with one request, and for Mistral-7B on an A100 the linear layers cost nearly the same for 1 decode token as for 128 prefill tokens."
+url = "https://arxiv.org/html/2403.02310#S3.SS1"
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "2.2. LLM Service & Autoregressive Generation"
+covers = "Describes the same two phases under the names prompt phase and autoregressive generation phase: the first is parallel over the prompt tokens, the second is sequential and causes most of the latency of a request."
+url = "https://arxiv.org/html/2309.06180#S2.SS2"
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/generation.py"
+lines = [174, 210]
+symbol = "prev_pos = cur_pos"
+shows = "Both phases in one loop: prev_pos starts at 0, so the first pass feeds all prompt tokens (prefill); after it prev_pos follows the current position, so every later pass feeds a single token (decode)."

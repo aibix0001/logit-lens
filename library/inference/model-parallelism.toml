@@ -2,3 +2,47 @@ title = "Splitting a model across devices"
 aka = ["tensor parallelism", "pipeline parallelism"]
 needs = ["memory-footprint"]
 order = 170
+status = "card"
+summary = "A model that does not fit into the memory of one GPU is split across several. Tensor parallelism cuts every layer into parts. Pipeline parallelism gives each device a group of whole layers."
+body = """
+A large model can exceed the memory of a single GPU (see [[memory-footprint]]). In [[data-parallel-training]] every GPU holds a full copy of the model. Here each GPU holds only a part, and the parts exchange data in every forward pass.
+
+Tensor parallelism splits the weight matrices inside each layer. Shoeybi and colleagues show how. In the MLP block the first matrix is cut by columns, so each GPU computes its share of the hidden units and applies the activation function locally. The second matrix is cut to match, and the partial results are summed across the GPUs. In attention the heads are divided among the GPUs. The price is communication: two such sums per layer in a forward pass, so the GPUs need fast links and usually sit in one machine.
+
+Pipeline parallelism gives each device a run of consecutive layers. The activations travel from device to device once per group of layers, which needs far less communication. But a batch is in one place at a time. To keep all devices busy, the batch is cut into microbatches that follow each other. Devices still idle at the start and the end.
+
+At inference, Agrawal and colleagues note, tensor parallelism spreads weights and KV cache evenly and allows larger batches, while pipeline parallelism suits GPUs in different machines.
+"""
+why = "The largest models are trained and served only this way. Which split is used decides how many GPUs a model needs and how fast the links between them must be."
+
+[[papers]]
+paper = "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism"
+authors = "Shoeybi et al."
+year = 2019
+section = "3 Model Parallel Transformers"
+covers = "The split of a transformer layer across GPUs: the first MLP matrix by columns and the second by rows with one all-reduce of the output, and the attention heads distributed over the GPUs."
+url = "https://arxiv.org/html/1909.08053#S3"
+
+[[papers]]
+paper = "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM"
+authors = "Narayanan et al."
+year = 2021
+section = "2.3. Tensor Model Parallelism"
+covers = "Tensor model parallelism: individual layers are partitioned over devices, with two all-reduce operations per layer in the forward pass and two in the backward pass."
+url = "https://arxiv.org/html/2104.04473#S2.SS3"
+
+[[papers]]
+paper = "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM"
+authors = "Narayanan et al."
+year = 2021
+section = "2.2. Pipeline Model Parallelism"
+covers = "Pipeline parallelism: the layers are shared out to devices, a batch is split into microbatches, and devices idle at the start and end of a batch (the pipeline bubble)."
+url = "https://arxiv.org/html/2104.04473#S2.SS2"
+
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "2.3 Multi-GPU LLM Inference"
+covers = "Both forms at inference: tensor parallelism splits weights and KV cache equally and scales the batch size but needs high-bandwidth links inside one node; pipeline parallelism communicates less and suits deployments across nodes."
+url = "https://arxiv.org/html/2403.02310#S2.SS3"

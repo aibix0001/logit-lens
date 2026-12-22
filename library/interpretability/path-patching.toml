@@ -1,3 +1,55 @@
 title = "Path patching"
 needs = ["activation-patching"]
 order = 220
+status = "card"
+summary = "Path patching is activation patching restricted to chosen connections. It replaces what one component sends to one receiver and leaves every other route unchanged, so it measures the effect along that path alone."
+body = """
+[[activation-patching]] of a head's output changes everything after the head at once: its direct contribution to the [[logits]] and its effect on every later component that reads it. Path patching separates the routes, for example "head 7.3 to the query of head 9.9".
+
+Wang and colleagues introduced it for the [[ioi-circuit]]. It takes an original input, a new input, a sender head and receivers, and uses four forward passes. Two passes store the activations for both inputs. In the third, every head is frozen to its value on the original input, except the sender, which gets its value from the new input. MLP layers are recomputed. The values arriving at the receivers are stored. With all other heads frozen, they differ from the original only by the sender's direct effect. The fourth pass runs the original input with the receivers set to the stored values.
+
+Applied backwards from the logits, this finds a [[circuit]]: first the heads that write to the output, then the heads that feed those.
+
+Goldowsky-Dill and colleagues give a general form. They unfold the network into a tree with one copy of the input per path. A hypothesis names the paths that matter; all other paths receive a different input. [[causal-tracing]] is then the special case in which that input is the original plus noise.
+"""
+why = "A circuit is a claim about connections, not only about components. Path patching is the experiment that tests a single connection."
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "3.1 Which heads directly affect the output? (Name Mover Heads)"
+covers = "Introduces path patching to tell the direct effect of a head from effects that pass through other heads: for the chosen paths from a head to a set of receivers, the activations of the head are taken from a different input."
+url = "https://arxiv.org/html/2211.00593#S3.SS1"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "Appendix B Path patching"
+covers = "The algorithm in four forward passes: collect activations on both inputs, freeze all heads except the sender and recompute the receivers, then run the original input with the receivers patched to those values."
+url = "https://arxiv.org/html/2211.00593#A2"
+
+[[papers]]
+paper = "Localizing Model Behavior with Path Patching"
+authors = "Goldowsky-Dill et al."
+year = 2023
+section = "2.4 Path patching with paths as mediators"
+covers = "Generalizes the method: the network is expanded into a tree with one input copy per path, and a hypothesis is a set of important paths. Important paths get the reference input, all others a counterfactual input."
+url = "https://arxiv.org/html/2304.05969#S2.SS4"
+
+[[papers]]
+paper = "Localizing Model Behavior with Path Patching"
+authors = "Goldowsky-Dill et al."
+year = 2023
+section = "4 Path Patching vs Causal Tracing and Zero Ablation on GPT-2"
+covers = "Describes causal tracing as a special case in which the counterfactual input is the reference input with Gaussian noise, and compares the heads that the three techniques mark on a toy behaviour."
+url = "https://arxiv.org/html/2304.05969#S4"
+
+[[code]]
+repo = "redwoodresearch/Easy-Transformer"
+commit = "ea15315dd24481e9e2ac5c3ef335d82907a1dc34"
+path = "easy_transformer/ioi_utils.py"
+lines = [985, 1133]
+symbol = "def path_patching"
+shows = "The four passes in code: caches for the new and the original data (A, B), a pass with all heads frozen except the senders that stores the receiver inputs (C), and hooks that patch the receivers for the final pass (D)."

@@ -2,3 +2,40 @@ title = "Superposition"
 aka = ["toy models of superposition"]
 needs = ["linear-representation"]
 order = 330
+status = "card"
+summary = "Superposition is the hypothesis that a network represents more features than it has dimensions. It gives the features directions that are almost at right angles, which works because most features are absent most of the time."
+body = """
+A layer with n dimensions has room for n directions at right angles. If every feature needed its own (see [[linear-representation]]), the layer could hold n features. The superposition hypothesis says that networks hold many more, in directions that are only almost at right angles. A space with many dimensions has very many of those.
+
+The price is interference: when one feature is active, the others seem slightly active too. Elhage and colleagues argue that this price is low when features are sparse, that is, each one is present in few inputs. Then overlapping features are rarely active together, and an [[activation-function]] can filter out small noise.
+
+The authors show the effect in a toy model. A matrix `W` presses a vector `x` of n features into m dimensions, and the formula below rebuilds it. With n = 20, m = 5 and dense features, the model kept the five most important features and dropped the rest. As the features became sparser, it stored more of them in directions no longer at right angles, at first as pairs pointing in opposite directions. The switch is a phase change.
+
+The authors add that it is unclear how much carries over from these small networks to real ones. Superposition is their explanation for [[polysemanticity]]. A [[sparse-autoencoder]] tries to undo it.
+"""
+why = "If language models use superposition, their neurons cannot be read one by one. This idea is the reason why interpretability moved from single neurons to dictionaries of learned directions."
+formula = ["x' = ReLU(Wᵀ W x + b)   (x: n sparse features, W: m × n matrix with m smaller than n, x': the rebuilt features)"]
+
+[[papers]]
+paper = "Toy Models of Superposition"
+authors = "Elhage et al."
+year = 2022
+section = "The Superposition Hypothesis"
+covers = "States the hypothesis: networks represent more features than they have neurons as almost-orthogonal directions. The interference this causes is tolerable when features are sparse and nonlinearities filter small noise."
+url = "https://transformer-circuits.pub/2022/toy_model/index.html#motivation-superposition"
+
+[[papers]]
+paper = "Toy Models of Superposition"
+authors = "Elhage et al."
+year = 2022
+section = "Basic Results"
+covers = "Trains models with 20 features and 5 hidden dimensions at several sparsity levels. With dense features the model learns only the most important ones; with growing sparsity it represents more features non-orthogonally, starting with antipodal pairs."
+url = "https://transformer-circuits.pub/2022/toy_model/index.html#demonstrating-basic-results"
+
+[[papers]]
+paper = "Toy Models of Superposition"
+authors = "Elhage et al."
+year = 2022
+section = "Key Results From Our Toy Models"
+covers = "Lists the findings: superposition is observed, monosemantic and polysemantic neurons can both form, a phase change governs whether features are stored in superposition, and features organize into geometric structures. The authors caution that it is unclear what generalizes to real networks."
+url = "https://transformer-circuits.pub/2022/toy_model/index.html#key-results"

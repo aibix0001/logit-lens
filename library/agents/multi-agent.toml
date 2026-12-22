@@ -2,3 +2,55 @@ title = "Multi-agent systems"
 aka = ["AutoGen", "CAMEL"]
 needs = ["agent-loop"]
 order = 120
+status = "card"
+summary = "A multi-agent system splits a task among several agents, each a model with its own instructions, tools and context. The agents exchange messages, and code or the agents themselves decide who acts next."
+body = """
+A single [[agent-loop|agent]] holds everything in one context: the whole task, every tool result, every role. A multi-agent system gives each agent a short, focused context and one role, set by its [[system-prompt]]: one writes code, another runs it and reports the errors.
+
+CAMEL by Li and colleagues uses two agents. An "AI user" gives one instruction at a time and an "AI assistant" answers with a solution, until the user agent declares the task done: a stock trader instructs a Python programmer to build a trading bot. People write prompts only at the start. The authors list what goes wrong: the roles flip, the assistant only promises to act, or both fall into an endless exchange of thanks and goodbyes.
+
+AutoGen by Wu and colleagues is a library for such systems. An agent there is anything that sends and receives messages, backed by a model, a person or tools, such as an agent that executes received code. An agent that receives a message generates a reply and sends it back until a stop condition holds, so a conversation runs without a central controller.
+
+More agents mean more tokens, and an error of one agent becomes the input of the next. [[multi-agent-debate]] lets copies of one model check each other. [[generative-agents]] simulate people instead of solving a task.
+"""
+why = "Current coding and research assistants hand parts of a task to helper agents that work in a fresh context and report back. The gain is focus and parallel work; the cost is tokens and errors in the hand-over."
+
+[[papers]]
+paper = 'CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society'
+authors = "Li et al."
+year = 2023
+section = "3.1 Role-playing Framework"
+covers = "The role-playing setup: a task specifier makes a human idea concrete, then an AI user and an AI assistant, each given its role by a system message, cooperate in turns of instruction and solution until the AI user decides the task is done. The example is a stock trader and a Python programmer who build a trading bot."
+url = "https://arxiv.org/html/2303.17760#S3.SS1"
+
+[[papers]]
+paper = 'CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society'
+authors = "Li et al."
+year = 2023
+section = "3.2 Inception Prompting"
+covers = "Prompts are written only at the start, for task specification and role assignment; afterwards the two agents prompt each other in a loop until termination. Shows the prompt templates with their rules, such as never to flip roles."
+url = "https://arxiv.org/html/2303.17760#S3.SS2"
+
+[[papers]]
+paper = 'CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society'
+authors = "Li et al."
+year = 2023
+section = "4.1 Role-Playing for AI Society"
+covers = "How the conversation data set was generated, and four observed failures: role flipping, the assistant repeating the instruction, flake replies that only promise action, and infinite loops of messages such as repeated thanks and goodbyes."
+url = "https://arxiv.org/html/2303.17760#S4.SS1"
+
+[[papers]]
+paper = "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation"
+authors = "Wu et al."
+year = 2023
+section = "2.1 Conversable Agents"
+covers = "A conversable agent is an entity with a role that sends and receives messages and keeps its context from them; it can be backed by LLMs, humans or tools. The built-in assistant agent is backed by an LLM, the user proxy agent asks a human or executes code and function calls."
+url = "https://arxiv.org/html/2308.08155#S2.SS1"
+
+[[papers]]
+paper = "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation"
+authors = "Wu et al."
+year = 2023
+section = "2.2 Conversation Programming"
+covers = "Control flow through conversation: an agent that receives a message automatically generates a reply and sends it back unless a termination condition is met, so no separate control module is needed; control can be written in code or in natural language instructions."
+url = "https://arxiv.org/html/2308.08155#S2.SS2"

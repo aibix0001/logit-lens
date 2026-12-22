@@ -2,3 +2,63 @@ title = "Code execution as a tool"
 aka = ["program-aided language models", "PAL"]
 needs = ["tool-use"]
 order = 30
+status = "card"
+summary = "Instead of computing an answer itself, the model writes a program, and an interpreter runs it. The model does the reasoning; the interpreter does the exact computation."
+body = """
+With [[chain-of-thought]] a model can split a word problem into the right steps and still get the arithmetic wrong. Program-aided language models (PAL) by Gao and colleagues separate the two jobs. The examples in the [[few-shot-prompting|few-shot prompt]] show each reasoning step as a line of Python with a comment, and they leave out the final answer. The model writes such a program for the new question, and a Python interpreter runs it.
+
+For a shop that has 23 apples and sells 5 bags of 3, the model writes `apples = 23`, `sold = 5 * 3`, `answer = apples - sold`. The interpreter computes the result, so large numbers are no harder than small ones.
+
+With the Codex model the authors report 72.0% on the GSM8K math benchmark, against 65.6% for chain of thought. On a version with large numbers, chain of thought fell to 20.1% and PAL stayed at 61.5%. When the model had to predict the output of its program itself, it reached 23.2%.
+
+Program of Thoughts by Chen and colleagues follows the same idea. PAL runs the program once at the end; an [[agent-loop|agent]] runs code step by step and reads each result. Generated code can do anything a program can, so it is run in an isolated environment.
+"""
+why = "Assistants with a code interpreter and coding agents work this way: for calculations, data analysis and work on files, the model writes code and reads its output."
+
+[[papers]]
+paper = "PAL: Program-aided Language Models"
+authors = "Gao et al."
+year = 2022
+section = "3 Program-aided Language Models"
+covers = "Defines the method: the in-context examples pair each question with interleaved natural language and Python statements and omit the final answer; the generated program is passed to a Python interpreter, whose result is the answer. Notes that variable names should reflect their roles and that code could also be run incrementally."
+url = "https://arxiv.org/html/2211.10435#S3"
+
+[[papers]]
+paper = "PAL: Program-aided Language Models"
+authors = "Gao et al."
+year = 2022
+section = "5.1 Math Results"
+covers = "Results with Codex on the math benchmarks. On the large-number variant of GSM8K, chain of thought drops from 65.6% to 20.1% while PAL stays at 61.5%; PAL scores 72.0% on GSM8K with greedy decoding and 80.4% with a majority vote over 40 samples."
+url = "https://arxiv.org/html/2211.10435#S5.SS1"
+
+[[papers]]
+paper = "PAL: Program-aided Language Models"
+authors = "Gao et al."
+year = 2022
+section = "6 Analysis"
+covers = "Ablations: letting the model predict the program's result without an interpreter gives 23.2% on GSM8K against 72.0%; removing comments lowers accuracy slightly, and replacing variable names with random characters as well puts PAL below chain of thought on the Colored Objects and Date tasks."
+url = "https://arxiv.org/html/2211.10435#S6"
+
+[[papers]]
+paper = "Program of Thoughts Prompting: Disentangling Computation from Reasoning for Numerical Reasoning Tasks"
+authors = "Chen et al."
+year = 2022
+section = "2.2 Program of Thoughts"
+covers = "The model expresses the reasoning as a program in several steps with meaningful variable names, and a Python interpreter does the computation; contrasts this with chain of thought, where the model does both, and with generating one equation directly."
+url = "https://arxiv.org/html/2211.12588#S2.SS2"
+
+[[code]]
+repo = "reasoning-machines/pal"
+commit = "f81ca2a9777f002f98a6b4d0f10b61bd5c8feb02"
+path = "pal/core/interface.py"
+lines = [107, 144]
+symbol = "def execute"
+shows = "execute() runs a generated program in the runtime and reads the answer from a variable, an expression or the last line; run() generates one or more programs, executes each with a timeout and returns the most frequent result."
+
+[[code]]
+repo = "reasoning-machines/pal"
+commit = "f81ca2a9777f002f98a6b4d0f10b61bd5c8feb02"
+path = "pal/core/runtime.py"
+lines = [22, 37]
+symbol = "exec(code_piece, self._global_vars)"
+shows = "The runtime: the generated code is passed to Python's exec with a dictionary of global variables, and the answer is read from that dictionary with eval."

@@ -1,3 +1,55 @@
 title = "How facts are recalled"
 needs = ["causal-tracing", "mlp-memory"]
 order = 250
+status = "card"
+summary = "Factual recall is the way a model completes a prompt such as \"The Eiffel Tower is in\". Studies find two stages: MLP layers load the subject with its attributes, then attention copies the requested attribute to the last position."
+body = """
+A fact has three parts: a subject (the Eiffel Tower), a relation (is in) and an attribute (Paris). The model sees the first two and must produce the third. The question is where in the forward pass the attribute comes from.
+
+Meng and colleagues ran [[causal-tracing]] on 1,000 factual statements in GPT-2 XL. Two sites carried the effect: MLP layers in the middle of the network at the last token of the subject, and attention in late layers at the last token of the prompt. They proposed that the middle MLP layers take in the subject and write out memorized properties (see [[mlp-memory]]), and that attention then copies this information to the end.
+
+Geva and colleagues refined the picture by blocking single attention connections. They describe three steps. Early MLP layers enrich the representation at the last subject token with many attributes: without these layers the share of attributes in it fell by about 88%. Information about the relation moves to the last position. Then attention heads in upper layers extract the right attribute from the enriched subject. Blocking the view from the last position to the subject cut the probability of the answer by up to 60%.
+
+Both studies use simple prompts of the form subject, relation, attribute, and models of the GPT-2 and GPT-J size.
+"""
+why = "This account is the basis of methods that change a single fact in the weights (see [[rank-one-model-editing]] and [[knowledge-editing]]). It is also a well-studied example of tracing one behaviour through a model step by step."
+
+[[papers]]
+paper = "Locating and Editing Factual Associations in GPT"
+authors = "Meng et al."
+year = 2022
+section = "2.2 Causal Tracing Results"
+covers = "Average indirect effects over 1,000 factual statements in GPT-2 XL: strong causal states appear at an early site, the last subject token in the middle layers, where MLP modules dominate, and at a late site at the last token, where attention matters more."
+url = "https://arxiv.org/html/2202.05262#S2.SS2"
+
+[[papers]]
+paper = "Locating and Editing Factual Associations in GPT"
+authors = "Meng et al."
+year = 2022
+section = "2.3 The Localized Factual Association Hypothesis"
+covers = "States the hypothesis: mid-layer MLP modules take in a subject and output memorized properties, and attention at high layers copies the summed information to the last token."
+url = "https://arxiv.org/html/2202.05262#S2.SS3"
+
+[[papers]]
+paper = "Dissecting Recall of Factual Associations in Auto-Regressive Language Models"
+authors = "Geva et al."
+year = 2023
+section = "5 Localizing Information Flow via Attention Knockout"
+covers = "Blocks attention edges to the last position. Blocking the subject positions in the middle-upper layers lowers the prediction probability by up to 60%, and critical information from the non-subject positions arrives earlier than that from the subject."
+url = "https://arxiv.org/html/2304.14767#S5"
+
+[[papers]]
+paper = "Dissecting Recall of Factual Associations in Auto-Regressive Language Models"
+authors = "Geva et al."
+year = 2023
+section = "6.3 Subject Representation Enrichment"
+covers = "Cancelling the early MLP sublayers lowers the attributes rate of the subject representation by about 88% on average, cancelling the attention sublayers by less than 30%."
+url = "https://arxiv.org/html/2304.14767#S6.SS3"
+
+[[papers]]
+paper = "Dissecting Recall of Factual Associations in Auto-Regressive Language Models"
+authors = "Geva et al."
+year = 2023
+section = "7.1 Attribute Extraction to the Last Position"
+covers = "Measures where the predicted attribute is first promoted: mostly by attention sublayers in the upper layers, in the same layers where subject information reaches the last position."
+url = "https://arxiv.org/html/2304.14767#S7.SS1"

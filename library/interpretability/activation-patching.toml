@@ -2,3 +2,71 @@ title = "Activation patching"
 aka = ["interchange intervention"]
 needs = ["ablation"]
 order = 210
+status = "card"
+summary = "Activation patching runs a model on one input and overwrites one internal activation with its value from another input. The change of the output shows how much that activation carries the difference between the two inputs."
+body = """
+[[ablation]] asks what happens without a component. Activation patching asks which components carry one specific piece of information. It needs two prompts that differ in that piece only, such as "The Eiffel Tower is in" (Paris) and "The Colosseum is in" (Rome).
+
+There are three runs. Run the model on the clean prompt and store its activations. Run it on the corrupted prompt. Run it on the corrupted prompt again, but replace one activation, say the output of one [[attention-head]], with the stored clean value. If the output moves back towards "Paris", this activation carries the information. A common measure is the difference between the [[logits]] of the two answers, scaled so that 0 is the corrupted and 1 the clean run.
+
+The direction matters. Clean values patched into the corrupted run (denoising) show which activations suffice to restore the behaviour. Corrupted values patched into the clean run (noising) show which are needed. Heimersheim and Nanda stress that the two are not mirror images.
+
+Components that treat both prompts alike stay invisible. Zhang and Nanda find that the result also depends on how the corrupted prompt is made, and recommend replacing tokens over adding noise (see [[causal-tracing]]). Geiger and colleagues call the operation an interchange intervention. [[path-patching]] restricts it to chosen connections; [[attribution-patching]] approximates it with gradients.
+"""
+why = "Activation patching is the main tool for finding which parts of a model carry out a task. Most published circuits were found with it or with one of its variants."
+
+[[papers]]
+paper = "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods"
+authors = "Zhang and Nanda"
+year = 2023
+section = "2.1 Activation patching"
+covers = "Defines the method with a clean prompt, a corrupted prompt and three runs, the two ways to corrupt (Gaussian noise or token replacement) and the metrics, among them the normalized logit difference."
+url = "https://arxiv.org/html/2309.16042#S2.SS1"
+
+[[papers]]
+paper = "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods"
+authors = "Zhang and Nanda"
+year = 2023
+section = "6 Discussion and recommendations"
+covers = "Recommends token replacement over Gaussian noise, because noise may put the model off distribution, and the logit difference over probability as metric."
+url = "https://arxiv.org/html/2309.16042#S6"
+
+[[papers]]
+paper = "How to use and interpret activation patching"
+authors = "Heimersheim and Nanda"
+year = 2024
+section = "2.3 Noising and Denoising"
+covers = "Defines the two directions: denoising (clean into corrupted) finds activations that are sufficient to restore a behaviour, noising (corrupted into clean) finds activations that are necessary. The two are not symmetric."
+url = "https://arxiv.org/html/2404.15255#S2.SS3"
+
+[[papers]]
+paper = "How to use and interpret activation patching"
+authors = "Heimersheim and Nanda"
+year = 2024
+section = "2.5 Comparison to ablations and other patching techniques"
+covers = "Explains what a pair of prompts can show: patching finds the components that handle the difference between the prompts, not those that are indifferent to it."
+url = "https://arxiv.org/html/2404.15255#S2.SS5"
+
+[[papers]]
+paper = "Causal Abstractions of Neural Networks"
+authors = "Geiger et al."
+year = 2021
+section = "3 Causal Abstraction Analysis of Neural Networks"
+covers = "Introduces the interchange intervention: a representation created for a base input is replaced by the one created for a source input, to test whether a neural representation plays the role of a variable in a causal model."
+url = "https://arxiv.org/html/2106.02997#S3"
+
+[[code]]
+repo = "TransformerLensOrg/TransformerLens"
+commit = "589acd47c7a4e100754f16a840f73229d56e8196"
+path = "transformer_lens/patching.py"
+lines = [126, 236]
+symbol = "def generic_activation_patch"
+shows = "The loop of activation patching: for every index (layer, position or head) it runs the model on the corrupted tokens with a hook that writes in the clean activation, and stores the metric of the patched logits."
+
+[[code]]
+repo = "TransformerLensOrg/TransformerLens"
+commit = "589acd47c7a4e100754f16a840f73229d56e8196"
+path = "transformer_lens/patching.py"
+lines = [241, 250]
+symbol = "def layer_pos_patch_setter"
+shows = "One patch: the corrupted activation at one position is overwritten with the clean activation at that position."

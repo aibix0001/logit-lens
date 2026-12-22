@@ -1,3 +1,40 @@
 title = "Quantization-aware training"
 needs = ["quantization", "backpropagation"]
 order = 120
+status = "card"
+summary = "Quantization-aware training rounds the weights in the forward pass while the model is trained, so the model learns to work with the coarse numbers. A full-precision copy of the weights receives the updates."
+body = """
+[[post-training-quantization]] disturbs a model that never saw rounded weights. At very few bits, 4 and below, the error can become too large to repair afterwards. Quantization-aware training (QAT) puts the rounding into the training itself.
+
+Jacob and colleagues describe the scheme. All weights stay stored in floating point, so that a training step can move them by a small amount. In the forward pass the weights, and the activations where wanted, go through the quantizer first (see [[quantization]]). The loss therefore measures the model as it will run later.
+
+The backward pass has a problem. Rounding is a staircase: its slope is zero almost everywhere, and [[backpropagation]] would pass no gradient to the stored weights. The usual fix is the straight-through estimator. It treats rounding as if it had slope 1, so the gradient skips the quantizer. Only values outside the clamping range get the gradient 0.
+
+After training only the rounded weights are kept. Nagel and colleagues name the price: longer training, a need for training data and a search for hyperparameters. For a large language model a training run is costly, so QAT is used where rounding afterwards is not enough. The extreme case are [[one-bit-models]].
+"""
+why = "It is the only known way to reach very few bits per weight. Models with 1-bit or ternary weights exist only because of it."
+formula = ["forward:  w_q = quantize(w)", "backward:  ∂w_q / ∂w = 1 inside the clamping range, 0 outside   (straight-through estimator)"]
+
+[[papers]]
+paper = "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference"
+authors = "Jacob et al."
+year = 2017
+section = "3 Training with simulated quantization"
+covers = "Proposes to simulate quantization in the forward pass of training while weights are stored in floating point and backpropagation runs as usual; notes that quantizing after training works for large models but not for small ones."
+url = "https://arxiv.org/html/1712.05877#S3"
+
+[[papers]]
+paper = "A White Paper on Neural Network Quantization"
+authors = "Nagel et al."
+year = 2021
+section = "4.1 Simulating quantization for backward path"
+covers = "The gradient of rounding is zero or undefined; the straight-through estimator sets it to 1, which gives the quantizer a gradient of 1 inside the range and 0 outside."
+url = "https://arxiv.org/html/2106.08295#S4.SS1"
+
+[[papers]]
+paper = "A White Paper on Neural Network Quantization"
+authors = "Nagel et al."
+year = 2021
+section = "4 Quantization-aware training"
+covers = "When post-training methods are not enough (few bits), QAT models the quantization noise during training; the costs are longer training, labeled data and hyperparameter search."
+url = "https://arxiv.org/html/2106.08295#S4"

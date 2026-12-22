@@ -2,3 +2,55 @@ title = "ReAct"
 aka = ["reasoning and acting"]
 needs = ["tool-use", "chain-of-thought"]
 order = 40
+status = "card"
+summary = "ReAct lets a model alternate between thoughts, actions and observations. A thought is free text that plans the next step, an action calls a tool, and an observation is the result that comes back."
+body = """
+[[chain-of-thought]] reasons without checking anything against the world, so it can build on invented facts. A model that only emits [[tool-use|tool calls]] acts without a plan. Yao and colleagues combine both: they add thoughts to the set of possible actions. A thought changes nothing outside; it is only appended to the context, where it supports later steps.
+
+A run looks like this: `Thought: I need the director of the film first.` `Action: search[Alien (film)]` `Observation: Alien is a 1979 film directed by Ridley Scott ...` The prompt holds a few solved examples in this format (see [[few-shot-prompting]]), and the program runs each action and appends the observation. In the question answering tests the actions were `search[entity]`, `lookup[string]` and `finish[answer]` on Wikipedia.
+
+With the PaLM model the authors report mixed results against chain of thought: better on fact checking (60.9 against 56.3 on FEVER), worse on multi-step questions (27.4 against 29.4 on HotpotQA). Among failures examined by hand, hallucinated facts made up 56% for chain of thought and none for ReAct. ReAct made more reasoning errors, such as repeating the same thought and action, and 23% of its failures followed a useless search result. In the text game ALFWorld the best ReAct prompt solved 71% of the tasks, against 45% for actions without thoughts.
+
+The [[agent-loop]] generalises this cycle.
+"""
+why = "Most agents follow this pattern: write a short reasoning step, call a tool, read the result, repeat. Reasoning models and tool-calling interfaces have changed the format but not the cycle."
+
+[[papers]]
+paper = "ReAct: Synergizing Reasoning and Acting in Language Models"
+authors = "Yao et al."
+year = 2022
+section = "2 ReAct: Synergizing Reasoning + Acting"
+covers = "Defines the idea: the action space of an agent is extended by the space of language; a thought does not affect the environment and gives no observation, it only updates the context. A frozen model is prompted with a few example trajectories of thoughts, actions and observations."
+url = "https://arxiv.org/html/2210.03629#S2.2"
+
+[[papers]]
+paper = "ReAct: Synergizing Reasoning and Acting in Language Models"
+authors = "Yao et al."
+year = 2022
+section = "3.1 Setup"
+covers = "The question answering and fact verification tasks (HotpotQA, FEVER) and the action space: search[entity], lookup[string] and finish[answer] on a simple Wikipedia API."
+url = "https://arxiv.org/html/2210.03629#S3.SS1"
+
+[[papers]]
+paper = "ReAct: Synergizing Reasoning and Acting in Language Models"
+authors = "Yao et al."
+year = 2022
+section = "3.3 Results and Observations"
+covers = "PaLM-540B results: ReAct beats chain of thought on FEVER (60.9 against 56.3) and trails it on HotpotQA (27.4 against 29.4). The manual analysis of failures: hallucination is 56% of chain-of-thought failures and 0% for ReAct, which has more reasoning errors including repeated steps, and 23% failures from uninformative searches."
+url = "https://arxiv.org/html/2210.03629#S3.SS3"
+
+[[papers]]
+paper = "ReAct: Synergizing Reasoning and Acting in Language Models"
+authors = "Yao et al."
+year = 2022
+section = "4 Decision Making Tasks"
+covers = "The ALFWorld text game and the WebShop shopping site. On ALFWorld the best ReAct trial reaches a success rate of 71%, against 45% for the best trial that acts without thoughts."
+url = "https://arxiv.org/html/2210.03629#S4"
+
+[[code]]
+repo = "ysymyth/ReAct"
+commit = "6bdb3a1fd38b8188fc7ba4102969fe483df8fdc9"
+path = "wikienv.py"
+lines = [124, 160]
+symbol = "def step"
+shows = "The environment side of the cycle: step() takes the action text of the model, recognises search[...], lookup[...] and finish[...], executes it and returns the observation text."

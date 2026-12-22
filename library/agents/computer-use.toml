@@ -2,3 +2,71 @@ title = "Computer and browser use"
 aka = ["GUI agents", "web agents"]
 needs = ["agent-loop", "vision-language-model"]
 order = 150
+status = "card"
+summary = "A computer-use agent operates software as a person does: it reads the screen, or a text description of it, and issues clicks, key presses and typed text. So a model can use programs and websites that offer no API."
+body = """
+Most software has no interface for a model, only a graphical one made for people. A computer-use agent is an [[agent-loop]] whose observation is the screen and whose actions are those of mouse and keyboard.
+
+The WebArena environment of Zhou and colleagues offers a web page as HTML, as a screenshot or as the accessibility tree, a compact list of the elements with their role and text, each with an ID in front. The actions work on elements (click, hover, type), on tabs and on the URL. The agent names an element by its ID: `click [1582]` presses the button listed as `[1582] Add to Cart`. With a screenshot only, a [[vision-language-model]] must give the pixel position instead. OSWorld by Xie and colleagues covers a whole desktop, with actions written as Python calls such as `click(x, y)` and `write('text')`.
+
+Both papers report models far behind people at the time. In WebArena the best GPT-4 agent solved 14.41% of the tasks, people 78.24%. In OSWorld the best model reached 12.24%, people 72.36%, and with screenshots alone the rate was near 5%.
+
+Everything on the screen is input for the model, so text on a web page can try to give the agent orders (see [[prompt-injection]]). [[agent-benchmarks]] follow the later progress.
+"""
+why = "Computer use turns every program with a screen into a possible tool, without help from its maker. Current assistants offer it as a feature, and it is one reason why content on a web page can become an attack on an agent."
+
+[[papers]]
+paper = "WebArena: A Realistic Web Environment for Building Autonomous Agents"
+authors = "Zhou et al."
+year = 2023
+section = "2.3 Observation Space"
+covers = "The observation is the URL, the open tabs and the content of the focused page, rendered as raw HTML, as a screenshot or as the accessibility tree, a compact subset of the DOM in which every element has a role, text and properties."
+url = "https://arxiv.org/html/2307.13854#S2.SS3"
+
+[[papers]]
+paper = "WebArena: A Realistic Web Environment for Building Autonomous Agents"
+authors = "Zhou et al."
+year = 2023
+section = "2.4 Action Space"
+covers = "Actions that emulate keyboard and mouse: element operations (click, hover, type, key combinations), tab actions and URL navigation. An element is selected by coordinates or by a unique element ID, as in click [1582] for the element shown as [1582] Add to Cart."
+url = "https://arxiv.org/html/2307.13854#S2.SS4"
+
+[[papers]]
+paper = "WebArena: A Realistic Web Environment for Building Autonomous Agents"
+authors = "Zhou et al."
+year = 2023
+section = "5 Results"
+covers = "End-to-end task success: GPT-4 with chain-of-thought prompting 11.70%, and 14.41% without the hint to stop at unachievable tasks, against 78.24% for humans; with the hint GPT-4 wrongly judged 54.9% of feasible tasks impossible."
+url = "https://arxiv.org/html/2307.13854#S5"
+
+[[papers]]
+paper = "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments"
+authors = "Xie et al."
+year = 2024
+section = "2.3 Observation Space"
+covers = "The observation is a full screenshot of the desktop, optionally with an accessibility tree in XML; both are large inputs (high-resolution images, long structured text)."
+url = "https://arxiv.org/html/2404.07972#S2.SS3"
+
+[[papers]]
+paper = "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments"
+authors = "Xie et al."
+year = 2024
+section = "2.4 Action Space"
+covers = "All mouse and keyboard actions, written as Python code for the pyautogui library (moveTo, click, write, press, hotkey, scroll, dragTo), plus the special actions WAIT, FAIL and DONE."
+url = "https://arxiv.org/html/2404.07972#S2.SS4"
+
+[[papers]]
+paper = "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments"
+authors = "Xie et al."
+year = 2024
+section = "4.2 Results"
+covers = "Success rates: 5.26% to 5.80% for the strongest vision-language models with screenshots only, 2.37% to 12.24% for language models with the accessibility tree, against 72.36% for humans; agents do better on command-line oriented tasks than on GUI tasks, and below 5% on workflows across several programs."
+url = "https://arxiv.org/html/2404.07972#S4.SS2"
+
+[[code]]
+repo = "web-arena-x/webarena"
+commit = "dce04686a56253aefba7b18a4fa0937cf1dc987b"
+path = "browser_env/actions.py"
+lines = [240, 270]
+symbol = "class ActionTypes"
+shows = "The complete list of action types of the browser environment: scroll and key press, mouse and keyboard actions by position, click, type and hover on an element, the tab and navigation actions, and stop."

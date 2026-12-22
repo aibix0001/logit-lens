@@ -2,3 +2,37 @@ title = "Learning to call tools"
 aka = ["Toolformer"]
 needs = ["tool-use", "fine-tuning"]
 order = 20
+status = "card"
+summary = "Toolformer is a language model fine-tuned to insert tool calls, for example to a calculator, into its own text. It builds the training data itself and keeps only calls whose results make the following text easier to predict."
+body = """
+A prompt can describe tools to a model (see [[tool-use]]), but the model must still judge when a call is worth making. Schick and colleagues train this judgement into the weights, without human examples of where a call belongs.
+
+A call is plain text inside the running text, its result after an arrow: `[Calculator(12 * 7) -> 84]`. The training data is made in three steps. First, a prompt with a few examples lets the model itself propose calls in ordinary text. Second, the calls are executed. Third, a filter compares the [[cross-entropy-loss|loss]] on the following tokens with and without the call and its result, and keeps a call only if its result lowers the loss by a threshold. The model is then [[fine-tuning|fine-tuned]] on the text with the remaining calls. In use, decoding stops when the model writes the arrow, the tool runs, and its result is inserted before decoding goes on.
+
+With the GPT-J model on three math benchmarks, calculator calls more than doubled the score of the same model with calls switched off, and the model beat the much larger GPT-3. Limits: the model cannot feed the result of one tool into another or use a tool in several rounds, and more than a million documents gave only a few thousand useful calculator calls.
+"""
+why = "Function calling in current models rests on the same idea: the model learns in training both the format of a call and when to make one. Toolformer showed that such training data can be made without human labels."
+
+[[papers]]
+paper = "Toolformer: Language Models Can Teach Themselves to Use Tools"
+authors = "Schick et al."
+year = 2023
+section = "2 Approach"
+covers = "Defines the text form of an API call and its result, and the pipeline: sample candidate calls with the model itself, execute them, keep those whose result reduces the weighted loss on the following tokens by a threshold, fine-tune on the augmented text, and at inference interrupt decoding at the arrow token to insert the tool result."
+url = "https://arxiv.org/html/2302.04761#S2"
+
+[[papers]]
+paper = "Toolformer: Language Models Can Teach Themselves to Use Tools"
+authors = "Schick et al."
+year = 2023
+section = "4.2.2 Math Datasets"
+covers = "Results on ASDiv, SVAMP and MAWPS: allowing API calls more than doubles the scores of Toolformer with calls disabled, and the model outperforms the much larger OPT and GPT-3; it asks the calculator for 97.9% of the examples."
+url = "https://arxiv.org/html/2302.04761#S4.SS2.SSS2"
+
+[[papers]]
+paper = "Toolformer: Language Models Can Teach Themselves to Use Tools"
+authors = "Schick et al."
+year = 2023
+section = "7 Limitations"
+covers = "No chained tool use, no interactive use of a tool, sensitivity to the exact wording of the input, low sample efficiency (more than a million documents give a few thousand useful calculator calls) and no account of the cost of a call."
+url = "https://arxiv.org/html/2302.04761#S7"
