@@ -1,6 +1,7 @@
 title = "Polysemantic neurons"
 needs = ["superposition"]
 order = 340
+exhibit = "sae"
 status = "card"
 summary = "A polysemantic neuron responds to several unrelated things, for example to cat faces and to the fronts of cars. Such neurons are common, which makes the single neuron a poor unit for explaining a network."
 body = """

@@ -2,6 +2,7 @@ title = "Superposition"
 aka = ["toy models of superposition"]
 needs = ["linear-representation"]
 order = 330
+exhibit = "sae"
 status = "card"
 summary = "Superposition is the hypothesis that a network represents more features than it has dimensions. It gives the features directions that are almost at right angles, which works because most features are absent most of the time."
 body = """

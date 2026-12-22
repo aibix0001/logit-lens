@@ -2,6 +2,7 @@ title = "Feature"
 aka = ["monosemantic feature"]
 needs = ["sparse-autoencoder"]
 order = 360
+exhibit = "sae"
 status = "card"
 summary = "In interpretability, a feature is a direction in activation space that stands for one property of the input, such as Arabic script or the Golden Gate Bridge. In practice it is one unit of a sparse autoencoder."
 body = """

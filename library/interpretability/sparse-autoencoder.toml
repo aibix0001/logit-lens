@@ -2,6 +2,7 @@ title = "Sparse autoencoder"
 aka = ["SAE", "dictionary learning"]
 needs = ["superposition"]
 order = 350
+exhibit = "sae"
 status = "card"
 summary = "A sparse autoencoder rewrites the activations of a model as a sum of many learned directions, of which only a few are active at a time. It is trained to rebuild the activations while keeping most directions switched off."
 body = """
