@@ -2,3 +2,55 @@ title = "Small language models"
 aka = ["Phi", "TinyStories"]
 needs = ["llama"]
 order = 340
+status = "card"
+summary = "Small language models have millions to a few billion parameters. TinyStories and the Phi models show that such models can be fluent and useful when the training data is narrow, clean and partly synthetic."
+body = """
+While the models in this wing grew to hundreds of billions of parameters, a second line of work asks how small a language model can be and still work. Its answer so far: the training data matters more than had been assumed.
+
+TinyStories (Eldan and Li, 2023) is a data set of short stories written by GPT-3.5 and GPT-4 with only the words that a child of three or four understands. The authors report that models with fewer than 10 million parameters, or with a single transformer block, write fluent and consistent stories after training on this data. By their account, general models of around 125 million parameters such as GPT-2 small rarely manage that. Their hypothesis: a small model may fail on web text because the text is so broad, not because language is so hard.
+
+The Phi models from Microsoft apply the idea to practical tasks. Phi-1 has 1.3 billion parameters and was trained on filtered code and synthetic exercises (see [[data-filtering]] and [[synthetic-data]]). The authors report 51% on HumanEval (see [[code-benchmarks]]). Phi-3-mini has 3.8 billion parameters and a block structure like [[llama|Llama 2]]. After [[quantization]] to 4 bits it occupies about 1.8 GB, and it ran on a phone at more than 12 tokens per second.
+
+Other routes to small models are [[knowledge-distillation]] and [[one-bit-models]].
+"""
+why = "Small models run on a phone or a laptop, without a network connection and at low cost. They are also small enough to be studied completely, which makes them useful for interpretability research."
+
+[[papers]]
+paper = "TinyStories: How Small Can Language Models Be and Still Speak Coherent English?"
+authors = "Eldan and Li"
+year = 2023
+section = "1 Introduction"
+covers = "Poses the question whether small models fail because of the breadth of their training corpora, introduces the TinyStories data set, and reports models below 10 million parameters or with one transformer block that produce fluent and consistent stories."
+url = "https://arxiv.org/html/2305.07759#S1"
+
+[[papers]]
+paper = "TinyStories: How Small Can Language Models Be and Still Speak Coherent English?"
+authors = "Eldan and Li"
+year = 2023
+section = "2 Description of the TinyStories dataset"
+covers = "How the data set was generated with GPT-3.5 and GPT-4: stories in the vocabulary of a young child, with three random words from a list of about 1,500 in each request to make the stories diverse."
+url = "https://arxiv.org/html/2305.07759#S2.1"
+
+[[papers]]
+paper = "Textbooks Are All You Need"
+authors = "Gunasekar et al."
+year = 2023
+section = "2 Training details and the importance of high-quality data"
+covers = "Compares training data at fixed model size: the 1.3B model reaches 29% on HumanEval after training on the filtered and synthetic CodeTextbook data and 51% after fine-tuning on the synthetic CodeExercises data."
+url = "https://arxiv.org/html/2306.11644#S2"
+
+[[papers]]
+paper = "Phi-3 Technical Report: A Highly Capable Language Model Locally on Your Phone"
+authors = "Abdin et al."
+year = 2024
+section = "2 Technical Specifications"
+covers = "Phi-3-mini is a transformer decoder with a block structure similar to Llama 2, 3,072 hidden dimensions, 32 heads and 32 layers, trained on 3.3T tokens."
+url = "https://arxiv.org/html/2404.14219#S2"
+
+[[papers]]
+paper = "Phi-3 Technical Report: A Highly Capable Language Model Locally on Your Phone"
+authors = "Abdin et al."
+year = 2024
+section = "Highly capable language model running locally on a cell-phone."
+covers = "Quantized to 4 bits, phi-3-mini occupies about 1.8 GB and generates more than 12 tokens per second on an iPhone 14."
+url = "https://arxiv.org/html/2404.14219#S2.SS0.SSS0.Px1"

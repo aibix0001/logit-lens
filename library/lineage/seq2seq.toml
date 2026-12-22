@@ -2,3 +2,40 @@ title = "Sequence-to-sequence learning"
 aka = ["encoder-decoder RNN"]
 needs = ["lstm"]
 order = 100
+status = "card"
+summary = "Sequence-to-sequence learning maps an input sequence to an output sequence of another length with two recurrent networks: an encoder turns the input into one vector, and a decoder generates the output from it."
+body = """
+A [[recurrent-neural-network]] gives one output per input step. Translation does not fit this scheme: the output has another length and another word order than the input. Sequence-to-sequence learning (seq2seq) uses two networks. An encoder reads the whole input and compresses it into one vector. A decoder generates the output from that vector.
+
+In the model of Sutskever, Vinyals and Le both parts are [[lstm|LSTMs]] with four layers. The encoder reads the source sentence, and its last hidden state is the vector `v`. The decoder is a language model whose first hidden state is `v`. It emits one word at a time, each conditioned on `v` and on the words emitted so far, until it emits an end-of-sentence symbol (see [[autoregressive-generation]]).
+
+The authors found one trick very valuable: they reversed the order of the source words. The first source words then stand close to the first target words. The test BLEU score (see [[n-gram-overlap-metrics]]) rose from 25.9 to 30.6. They report their ensemble as the first pure neural system that beats a phrase-based baseline on a large translation task by a clear margin.
+
+The weak point is the single vector: all of a long sentence must fit into it. [[additive-attention]] removed this bottleneck. The [[encoder-decoder]] transformer keeps the design in two parts.
+"""
+why = "Seq2seq made a neural network the whole translation system, and the split into encoder and decoder that it introduced is the layout of the original transformer."
+formula = ["p(y_1 ... y_T' | x_1 ... x_T) = product over t of p(y_t | v, y_1 ... y_(t-1))    (v = last hidden state of the encoder)"]
+
+[[papers]]
+paper = "Sequence to Sequence Learning with Neural Networks"
+authors = "Sutskever, Vinyals and Le"
+year = 2014
+section = "2 The model"
+covers = "Defines the model: one LSTM maps the input to a vector of fixed size, a second LSTM computes the probability of the output sequence from this vector; the models have four layers, and the source sentence is reversed."
+url = "https://arxiv.org/html/1409.3215#S2"
+
+[[papers]]
+paper = "Sequence to Sequence Learning with Neural Networks"
+authors = "Sutskever, Vinyals and Le"
+year = 2014
+section = "3.3 Reversing the Source Sentences"
+covers = "Reversing the source sentence lowers the test perplexity from 5.8 to 4.7 and raises the test BLEU score from 25.9 to 30.6; the authors explain it with the shorter distance between the first source and target words."
+url = "https://arxiv.org/html/1409.3215#S3.SS3"
+
+[[papers]]
+paper = "Sequence to Sequence Learning with Neural Networks"
+authors = "Sutskever, Vinyals and Le"
+year = 2014
+section = "3.6 Experimental Results"
+covers = "The ensemble of LSTMs does not reach the best WMT'14 system, but it is the first pure neural translation system that outperforms a phrase-based baseline on a large task by a sizeable margin."
+url = "https://arxiv.org/html/1409.3215#S3.SS6"

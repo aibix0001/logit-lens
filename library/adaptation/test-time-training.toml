@@ -2,3 +2,55 @@ title = "Test-time training"
 aka = ["test-time adaptation"]
 needs = ["fine-tuning"]
 order = 240
+status = "card"
+summary = "Test-time training updates the weights of a model on the test input itself, just before the prediction, and usually discards the update afterwards. The model adapts to each input or task and does not stay fixed after training."
+body = """
+A trained model normally keeps its weights for every input. Inputs unlike the training data cause more errors. Test-time training turns the input into a small training problem, takes a few gradient steps on it, predicts, and resets the weights.
+
+A test input has no label, so the training signal must come from the input alone. Sun and colleagues use a task from [[self-supervised-learning]]: rotate an image by 0, 90, 180 or 270 degrees and predict the angle. Their network has shared lower layers and two branches, one for the classes and one for the angle. At test time the shared layers are trained on the rotation task for the test image, then the image is classified. On images with 15 kinds of corruption this improved the accuracy for every kind.
+
+Akyürek and colleagues apply the idea to language models on tasks with a few solved examples (see [[few-shot-prompting]]). The examples become training data: each one is held out as the question, and the others serve as demonstrations. A few gradient steps train [[lora]] weights for this one task. On the puzzles of [[arc]], the accuracy of their 8-billion-parameter model rose from 18.3% to 47.1%.
+
+The price is training at inference time for every task. The method stands between [[in-context-learning]], which changes no weights, and [[fine-tuning]], which changes them for good.
+"""
+why = "Test-time training gave large gains on reasoning benchmarks that test adaptation to new tasks. It is one answer to the fact that a deployed model does not learn."
+
+[[papers]]
+paper = "Test-Time Training with Self-Supervision for Generalization under Distribution Shifts"
+authors = "Sun et al."
+year = 2019
+section = "2 Method"
+covers = "The method: a network with a shared feature extractor and two branches is trained jointly on the main task and on rotation prediction; at test time the shared part is fine-tuned on the rotation loss of the single test sample before the prediction, and the update is discarded in the standard version."
+url = "https://arxiv.org/html/1909.13231#S2"
+
+[[papers]]
+paper = "Test-Time Training with Self-Supervision for Generalization under Distribution Shifts"
+authors = "Sun et al."
+year = 2019
+section = "CIFAR-10-C."
+covers = "On all 15 corruption types and five severity levels, test-time training improves over the baseline trained on object recognition only."
+url = "https://arxiv.org/html/1909.13231#S3.SS1.SSS0.Px1"
+
+[[papers]]
+paper = "The Surprising Effectiveness of Test-Time Training for Few-Shot Learning"
+authors = "Akyürek et al."
+year = 2024
+section = "3.1 Data Generation"
+covers = "Builds the test-time training set from the few examples of a task: leave-one-out tasks in which each example becomes the test case for the others, with permuted order and invertible transformations as augmentation."
+url = "https://arxiv.org/html/2411.07279#S3.SS1"
+
+[[papers]]
+paper = "The Surprising Effectiveness of Test-Time Training for Few-Shot Learning"
+authors = "Akyürek et al."
+year = 2024
+section = "3.3 Parametrization"
+covers = "A small number of gradient steps is taken on LoRA adapters that are specific to one task."
+url = "https://arxiv.org/html/2411.07279#S3.SS3"
+
+[[papers]]
+paper = "The Surprising Effectiveness of Test-Time Training for Few-Shot Learning"
+authors = "Akyürek et al."
+year = 2024
+section = "TTT"
+covers = "On ARC, test-time training raises the accuracy of the fine-tuned 8B model from 18.3% to 47.125%."
+url = "https://arxiv.org/html/2411.07279#S4.SS6.SSS0.Px1"

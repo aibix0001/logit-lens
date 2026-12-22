@@ -2,3 +2,87 @@ title = "LLaMA"
 aka = ["Llama 2", "open-weight models"]
 needs = ["gpt-3", "rotary-positions", "rmsnorm", "swiglu"]
 order = 320
+status = "card"
+summary = "LLaMA is a family of decoder-only language models from Meta whose weights were released. Its layout of pre-normalization with RMSNorm, SwiGLU and rotary positions became the usual design of open models."
+body = """
+Before 2023 the strongest language models could be used only through an API. LLaMA (Touvron and colleagues, 2023) is a family of [[decoder-only]] models with 7 to 65 billion parameters that was released to the research community. It was trained only on publicly available data, about 1.4 trillion tokens, of which two thirds are web pages from CommonCrawl. The paper aims at the cost of use and not at the cost of training. A smaller model that is trained longer is cheaper to run than a larger model of the same quality. The authors report that their model with 13 billion parameters outperforms [[gpt-3]] on most benchmarks, although it is more than ten times smaller.
+
+The architecture takes three changes to the original transformer from earlier models. The input of each sub-layer is normalized, not the output (see [[pre-norm-and-post-norm]]), with [[rmsnorm]]. The MLP uses the [[swiglu]] activation. And [[rotary-positions]] at every layer replace the absolute position embeddings.
+
+Llama 2 followed in the same year: 2 trillion training tokens, which is 40% more, twice the context length, [[grouped-query-attention]] in the larger models, and chat versions made with [[instruction-tuning]] and [[rlhf]].
+
+Open weights let people outside the large laboratories fine-tune a strong model (see [[lora]]), shrink it by [[quantization]] and study its internals. [[mistral]] and the [[small-language-models]] use the same layout.
+"""
+why = "Most open models since 2023 copy this block layout, and the open release made fine-tuning, quantization and interpretability research on strong models possible outside a few companies."
+
+[[papers]]
+paper = "LLaMA: Open and Efficient Foundation Language Models"
+authors = "Touvron et al."
+year = 2023
+section = "1 Introduction"
+covers = "The aim: the best performance at a given inference budget by training smaller models on more tokens; models from 7B to 65B parameters, LLaMA-13B better than GPT-3 on most benchmarks, trained only on public data."
+url = "https://arxiv.org/html/2302.13971#S1"
+
+[[papers]]
+paper = "LLaMA: Open and Efficient Foundation Language Models"
+authors = "Touvron et al."
+year = 2023
+section = "2.2 Architecture"
+covers = "The three differences to the original transformer: normalization of the input of each sub-layer with RMSNorm, the SwiGLU activation, and rotary positional embeddings at each layer."
+url = "https://arxiv.org/html/2302.13971#S2.SS2"
+
+[[papers]]
+paper = "LLaMA: Open and Efficient Foundation Language Models"
+authors = "Touvron et al."
+year = 2023
+section = "2.1 Pre-training Data"
+covers = "The training data is a mixture of publicly available sources that are compatible with open sourcing; the largest part, English CommonCrawl, makes up 67%."
+url = "https://arxiv.org/html/2302.13971#S2.SS1"
+
+[[papers]]
+paper = "LLaMA: Open and Efficient Foundation Language Models"
+authors = "Touvron et al."
+year = 2023
+section = "Tokenizer."
+covers = "Byte-pair encoding with the SentencePiece implementation; the whole training set has roughly 1.4T tokens."
+url = "https://arxiv.org/html/2302.13971#S2.SS1.SSS0.Px8"
+
+[[papers]]
+paper = "LLaMA: Open and Efficient Foundation Language Models"
+authors = "Touvron et al."
+year = 2023
+section = "8 Conclusion"
+covers = "The models are released openly to the research community; LLaMA-13B outperforms GPT-3 while being more than 10 times smaller, with training on publicly available data only."
+url = "https://arxiv.org/html/2302.13971#S8"
+
+[[papers]]
+paper = "Llama 2: Open Foundation and Fine-Tuned Chat Models"
+authors = "Touvron et al."
+year = 2023
+section = "2 Pretraining"
+covers = "The changes from Llama 1: more robust data cleaning, 40% more tokens (2 trillion), doubled context length and grouped-query attention for the larger models; the architecture keeps RMSNorm, SwiGLU and rotary positions."
+url = "https://arxiv.org/html/2307.09288#S2"
+
+[[papers]]
+paper = "Llama 2: Open Foundation and Fine-Tuned Chat Models"
+authors = "Touvron et al."
+year = 2023
+section = "3 Fine-tuning"
+covers = "Llama 2-Chat results from instruction tuning and RLHF: supervised fine-tuning, reward modeling and iterative RLHF."
+url = "https://arxiv.org/html/2307.09288#S3"
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/model.py"
+lines = [383, 410]
+symbol = "self.ffn_norm = RMSNorm"
+shows = "The block of the released code: two RMSNorm layers, each applied to the input of its sub-layer; the attention output and then the feed-forward output are added to the stream."
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/model.py"
+lines = [347, 348]
+symbol = "F.silu(self.w1(x)) * self.w3(x)"
+shows = "The SwiGLU feed-forward layer in one line: one projection passes through SiLU and is multiplied with a second projection, and a third layer maps the product back."

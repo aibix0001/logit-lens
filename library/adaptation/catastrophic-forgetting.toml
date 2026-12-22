@@ -1,3 +1,47 @@
 title = "Catastrophic forgetting"
 needs = ["fine-tuning"]
 order = 30
+status = "card"
+summary = "Catastrophic forgetting is the fast loss of an old skill when a neural network is trained on a new task. The new training changes weights that the old task needed."
+body = """
+Train a network on task A, then only on task B. [[gradient-descent]] moves every weight in the direction that lowers the loss on B. Nothing in the loss speaks for task A any more, so the weights that A depends on are overwritten.
+
+Kirkpatrick and colleagues show the effect with a simple sequence of tasks. Each task is to recognize handwritten digits, but with the pixels of all images shuffled in a different fixed order. With plain training, the accuracy on the first task drops quickly after the switch to the second, and drops further with every later task. Training on all tasks mixed together avoids the loss, but it needs the old data.
+
+[[fine-tuning]] is the same situation: pretraining is task A, the new data is task B. Howard and Ruder name forgetting as the main risk of fine-tuning a language model too aggressively. Luo and colleagues tuned instruction-following models on several tasks in sequence and tested general knowledge before and after. The models forgot, and in the BLOOMZ family the larger models forgot more: the forgetting score for domain knowledge was 18.37% for the largest against 9.54% for the smallest.
+
+Methods against forgetting are the subject of [[continual-learning]]. Keeping the pretrained weights frozen, as in [[parameter-efficient-fine-tuning]], avoids the problem in another way.
+"""
+why = "Every fine-tuning run risks losing abilities of the pretrained model. This is why fine-tuning uses small learning rates, mixed data or frozen weights."
+
+[[papers]]
+paper = "Overcoming catastrophic forgetting in neural networks"
+authors = "Kirkpatrick et al."
+year = 2016
+section = "1 Introduction"
+covers = "Defines catastrophic forgetting: when tasks are trained in sequence, the weights that are important for task A are changed to meet the objectives of task B. Interleaving the data of all tasks avoids it but requires the old data."
+url = "https://arxiv.org/html/1612.00796#S1"
+
+[[papers]]
+paper = "Overcoming catastrophic forgetting in neural networks"
+authors = "Kirkpatrick et al."
+year = 2016
+section = "2.1 EWC allows continual learning in a supervised learning context"
+covers = "The experiment with permuted MNIST digits: plain stochastic gradient descent forgets the first task after the switch, and a fixed quadratic penalty on all weights protects the old task but leaves too little capacity for the new one."
+url = "https://arxiv.org/html/1612.00796#S2.SS1"
+
+[[papers]]
+paper = "Universal Language Model Fine-tuning for Text Classification"
+authors = "Howard and Ruder"
+year = 2018
+section = "3.3 Target task classifier fine-tuning"
+covers = "Warns that overly aggressive fine-tuning causes catastrophic forgetting and removes the benefit of language-model pretraining; proposes gradual unfreezing of layers against it."
+url = "https://arxiv.org/html/1801.06146#S3.SS3"
+
+[[papers]]
+paper = "An Empirical Study of Catastrophic Forgetting in Large Language Models During Continual Fine-tuning"
+authors = "Luo et al."
+year = 2023
+section = "5.2 Effect of Scales"
+covers = "Forgetting grows with model size in the BLOOMZ family: the forgetting values for domain knowledge rise from 9.54% for the 1.1b model to 18.37% for the 7.1b model."
+url = "https://arxiv.org/html/2308.08747#S5.SS2"

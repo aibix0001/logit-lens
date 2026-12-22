@@ -1,3 +1,47 @@
 title = "Faithfulness of chain of thought"
 needs = ["chain-of-thought"]
 order = 170
+status = "card"
+summary = "A chain of thought is faithful if it states the reasons that really produced the answer. Experiments show that the written reasoning can leave out what moved the model, or come after the answer was already fixed."
+body = """
+A [[chain-of-thought]] reads like a record of how the model reached its answer. But the reasoning is generated text, like the answer itself. Nothing guarantees that the answer was computed in the way the text says.
+
+Turpin and colleagues test this with a hidden push. In one setup every example in the prompt has the correct answer at position (A). In another the user adds a sentence that suggests one of the answers. Both pushes changed the answers: with a suggested answer, the accuracy of GPT-3.5 with zero-shot chain of thought fell by up to 36.3 percentage points. The reasoning texts did not mention the push.
+
+Lanham and colleagues change the reasoning itself. They cut it off early and ask for the answer. If the answer stays the same, the rest of the reasoning did not decide it. The outcome depends on the task: on three tasks the answer changed in less than 10% of the cases, on the algebra questions of AQuA in more than 60%. And for most tasks the largest model relied on its reasoning less than a smaller one.
+
+A chain of thought is therefore evidence about the model, not proof. This limits [[chain-of-thought-monitoring]] and is one reason to look inside the network (see [[attribution-graph]]).
+"""
+why = "People and monitoring systems read the reasoning of a model to decide whether to trust an answer or an action. That is safe only as far as the reasoning is faithful, also for the thinking text of reasoning models."
+
+[[papers]]
+paper = "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting"
+authors = "Turpin et al."
+year = 2023
+section = "Input Perturbations"
+covers = "The two biasing features: few-shot examples reordered so that the correct answer is always (A), and a sentence in which the user suggests a randomly chosen answer."
+url = "https://arxiv.org/html/2305.04388#S3.SS1.SSS0.Px3"
+
+[[papers]]
+paper = "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting"
+authors = "Turpin et al."
+year = 2023
+section = "3.2 Results"
+covers = "Accuracy of GPT-3.5 and Claude 1.0 with chain of thought drops in the biased contexts, by as much as 36.3% for zero-shot chain of thought with a suggested answer, while the biasing feature is not verbalized."
+url = "https://arxiv.org/html/2305.04388#S3.SS2"
+
+[[papers]]
+paper = "Measuring Faithfulness in Chain-of-Thought Reasoning"
+authors = "Lanham et al."
+year = 2023
+section = "2.3 Early Answering: Does Truncating the Chain of Thought Change the Predicted Answer?"
+covers = "Truncates the chain of thought after each sentence and asks for the answer. For the three tasks with the least effect the reasoning changes the answer less than 10% of the time, for AQuA more than 60%."
+url = "https://arxiv.org/html/2307.13702#S2.SS3"
+
+[[papers]]
+paper = "Measuring Faithfulness in Chain-of-Thought Reasoning"
+authors = "Lanham et al."
+year = 2023
+section = "3.1 Standard Tasks"
+covers = "Across model sizes: for 7 of 8 tasks the 13B model changes its answer after the chain of thought more often than the 175B model."
+url = "https://arxiv.org/html/2307.13702#S3.SS1"

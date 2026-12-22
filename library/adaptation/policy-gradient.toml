@@ -2,3 +2,48 @@ title = "Policy gradient"
 aka = ["REINFORCE"]
 needs = ["gradient-descent"]
 order = 150
+status = "card"
+summary = "A policy gradient method trains a model from rewards instead of correct answers. The model samples an action, sees how good the result was, and makes good actions more probable and bad ones less probable."
+body = """
+Supervised training needs the right output for every input. Often only a score is known afterwards: a game was won, a test passed, a person liked an answer. No correct output exists to compare with. Policy gradient methods learn from the score alone. The policy is the model seen as a distribution over actions in a given state. For a language model the state is the text so far and the action is the next token.
+
+Sample an action, observe the reward, then move the weights along the gradient of the log-probability of the sampled action, scaled by the reward. Williams called update rules of this form REINFORCE and proved that, on average, they follow the gradient of the expected reward. In code the loss is `-log_prob * reward`, followed by [[backpropagation]].
+
+The estimate is noisy, because it rests on few samples. Subtracting a baseline, the reward to be expected anyway, reduces the noise. Schulman and colleagues list choices for the factor `Ψ` in the formula below. The advantage, how much better an action is than the policy's average behaviour in that state, gives almost the lowest variance. It must be estimated.
+
+The samples must come from the current policy, so plain policy gradient uses each batch once. [[ppo]] loosens this limit. Language models meet them in [[rlhf]] and [[verifiable-rewards]].
+"""
+why = "Whenever a language model is trained on a score for its output and not on a reference text, some policy gradient method does the work."
+formula = ["g = E[ sum over t of Ψ_t * ∇θ log πθ(a_t | s_t) ]   (πθ: policy, s_t: state, a_t: sampled action, Ψ_t: reward or advantage)"]
+
+[[papers]]
+paper = "Simple statistical gradient-following algorithms for connectionist reinforcement learning"
+authors = "Williams"
+year = 1992
+section = "4. REINFORCE algorithms"
+covers = "Defines the class of REINFORCE algorithms, a weight update of learning rate times reward minus baseline times the derivative of the log-probability of the chosen output, and states the theorem that the average update lies along the gradient of the expected reward."
+url = "https://link.springer.com/content/pdf/10.1007/BF00992696.pdf#page=5"
+
+[[papers]]
+paper = "High-Dimensional Continuous Control Using Generalized Advantage Estimation"
+authors = "Schulman et al."
+year = 2015
+section = "2 Preliminaries"
+covers = "States the general form of the policy gradient with a factor Ψ that can be the total reward, the reward after the action, a baselined version or the advantage function, and argues that the advantage gives almost the lowest variance but must be estimated."
+url = "https://arxiv.org/html/1506.02438#S2"
+
+[[papers]]
+paper = "Proximal Policy Optimization Algorithms"
+authors = "Schulman et al."
+year = 2017
+section = "2.1 Policy Gradient Methods"
+covers = "The estimator as used in practice, written as a loss for automatic differentiation, and the warning that several optimization steps on the same trajectory often lead to destructively large policy updates."
+url = "https://arxiv.org/pdf/1707.06347#page=2"
+
+[[code]]
+repo = "pytorch/examples"
+commit = "acc295dc7b90714f1bf47f06004fc19a7fe235c4"
+path = "reinforcement_learning/reinforce.py"
+lines = [63, 79]
+symbol = "policy_loss.append(-log_prob * R)"
+shows = "REINFORCE after one episode: compute the discounted reward that followed each action, normalize it, multiply it with the negative log-probability of the action, sum up and backpropagate."

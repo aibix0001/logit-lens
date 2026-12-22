@@ -1,3 +1,55 @@
 title = "Many-shot in-context learning"
 needs = ["few-shot-prompting", "context-window"]
 order = 90
+status = "card"
+summary = "Many-shot in-context learning puts hundreds or thousands of examples into one prompt, which long context windows make possible. On many tasks the results keep improving far beyond the few-shot range."
+body = """
+The [[context-window]] of early models held a few dozen examples, so [[few-shot-prompting]] stopped there. Models with a window of a million tokens remove this limit. Agarwal and colleagues studied this with Gemini 1.5 Pro.
+
+Their first case is translation from English into Bemba and Kurdish, two languages with little training data. From 1 to 10 examples the gain was small. With all 997 sentence pairs of the development set in the prompt, about 85,000 tokens, the score rose by 15.3% for Bemba and 4.5% for Kurdish over the prompt with one example. More is not always better: in their summarization test the score fell again beyond 50 examples.
+
+Many examples can also override what the model learned in [[pretraining]]. The authors rotated the labels of a sentiment task, so that the word `negative` stood for positive texts. With few examples the accuracy was far below that with the normal labels, with many it came close.
+
+The authors also compared the method with [[fine-tuning]] on the same translation pairs, and the results were close. Fine-tuning costs once, in training. A many-shot prompt costs at every request, because the model reads all examples each time. With a [[kv-cache]] the authors measured a run time that grows linearly with the number of examples. The same effect has a harmful use, see [[many-shot-jailbreaking]].
+"""
+why = "Many-shot prompting is an alternative to fine-tuning when hundreds of examples exist: nothing is trained, and the examples can change with every request. Caching the prompt lowers its cost (see [[prompt-caching]])."
+
+[[papers]]
+paper = "Many-Shot In-Context Learning"
+authors = "Agarwal et al."
+year = 2024
+section = "2.1 Machine Translation"
+covers = "English to Bemba and Kurdish with Gemini 1.5 Pro: small gains from 1 to 10 examples, and with the whole development set of 997 pairs improvements of 15.3% and 4.5% over the 1-shot prompt."
+url = "https://arxiv.org/html/2404.11018#S2.SS1"
+
+[[papers]]
+paper = "Many-Shot In-Context Learning"
+authors = "Agarwal et al."
+year = 2024
+section = "2.2 Abstractive Summarization"
+covers = "On the XSum data set the best many-shot result is close to fine-tuned models, but performance declines with more than 50 in-context examples."
+url = "https://arxiv.org/html/2404.11018#S2.SS2"
+
+[[papers]]
+paper = "Many-Shot In-Context Learning"
+authors = "Agarwal et al."
+year = 2024
+section = "4.3 Many-Shot ICL vs. Supervised Fine-Tuning"
+covers = "Compares many-shot ICL with full fine-tuning on the translation task with 250 and 997 examples: close for Bemba, a slight edge for fine-tuning on Kurdish. Notes that ICL needs no training but costs more at inference, which KV caching reduces."
+url = "https://arxiv.org/html/2404.11018#S4.SS3.2"
+
+[[papers]]
+paper = "Many-Shot In-Context Learning"
+authors = "Agarwal et al."
+year = 2024
+section = "4.1 Overcoming Pre-training Biases with Many-Shot ICL"
+covers = "Sentiment analysis with rotated and with abstract labels: with few shots accuracy is much lower than with the default labels, with many shots it approaches it."
+url = "https://arxiv.org/html/2404.11018#S4.SS1"
+
+[[papers]]
+paper = "Many-Shot In-Context Learning"
+authors = "Agarwal et al."
+year = 2024
+section = "4.4 Inference Cost of Many-Shot ICL"
+covers = "Run time per output with KV caching: nearly constant for a small number of shots, then linear in the number of shots."
+url = "https://arxiv.org/html/2404.11018#S4.SS4"

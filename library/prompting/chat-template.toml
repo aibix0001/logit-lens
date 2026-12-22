@@ -2,3 +2,47 @@ title = "Chat template"
 aka = ["chat markup"]
 needs = ["prompt", "special-tokens"]
 order = 100
+status = "card"
+summary = "A chat template is the fixed format that turns a list of messages with roles into the one token sequence that a model reads. Special tokens mark where each message starts and ends and who wrote it."
+body = """
+A language model reads one sequence of tokens (see [[prompt]]). A conversation has more structure: messages, each with an author, the user or the assistant. The chat template writes this structure into the sequence. Chat models are fine-tuned on conversations in this format, so they learn what the markers mean.
+
+Jiang and colleagues describe the parts with the ChatML format. A turn starts with a begin-of-turn token, `<|im_start|>`, and a role name such as `user` or `assistant`. Then come the message and an end-of-turn token, `<|im_end|>`. These markers are [[special-tokens]]. The prompt for one question ends with the begin of an assistant turn, so the continuation of the model is the answer.
+
+Each model family has its own template. Llama 2 wraps a user message in `[INST]` and `[/INST]`. Libraries keep the template with the tokenizer: `apply_chat_template` in Transformers renders a list of messages, each with a `role` and a `content`, with a Jinja template. A model that gets a format other than that of its training tends to answer worse.
+
+The format binds the model, not the user. Jiang and colleagues show that a user who writes the assistant marker and the first words of an answer into a message can make the model continue that answer. They call this weakness ChatBug. See also [[prompt-injection]].
+"""
+why = "Every call to a chat model passes through a template before the model sees it. A wrong template is a common cause of poor answers from self-hosted models, and several attacks work by imitating the markers."
+
+[[papers]]
+paper = "ChatBug: A Common Vulnerability of Aligned LLMs Induced by Chat Templates"
+authors = "Jiang et al."
+year = 2024
+section = "Chat Format of Instruction-Tuned LLMs."
+covers = "Describes chat templates: instruction tuning structures conversations into turns that are delimited by begin-of-turn and end-of-turn control tokens and carry role tokens; a single-turn prompt ends with the begin-of-turn token and the role of the model."
+url = "https://arxiv.org/html/2406.12935#S3.SS1.SSS0.Px2"
+
+[[papers]]
+paper = "ChatBug: A Common Vulnerability of Aligned LLMs Induced by Chat Templates"
+authors = "Jiang et al."
+year = 2024
+section = "3.2 Chat Templates Induce a Common Vulnerability: ChatBug"
+covers = "The format is fixed for the model but not enforced for users: a user who appends the role of the model and the beginning of a desired response makes the model complete that response. Shows the ChatML format in a table."
+url = "https://arxiv.org/html/2406.12935#S3.SS2.1"
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/generation.py"
+lines = [320, 362]
+symbol = "dialog_tokens: List[int] = sum("
+shows = "The Llama 2 chat format as code: messages with special tags are flagged, each user message is wrapped in [INST] and [/INST] and encoded together with the answer that follows it, and the last user message is left open for the model to answer."
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/tokenization_utils_base.py"
+lines = [3044, 3088]
+symbol = "def apply_chat_template"
+shows = "Signature and description of the library function: it converts a list of dictionaries with role and content keys to token ids with the Jinja chat template of the tokenizer, and can append the tokens that start an assistant message."

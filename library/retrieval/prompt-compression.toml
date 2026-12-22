@@ -1,3 +1,47 @@
 title = "Prompt compression"
 needs = ["long-context"]
 order = 200
+status = "card"
+summary = "Prompt compression shortens a long prompt before the large model reads it, by deleting tokens that carry little information or by replacing text with a few learned vectors. The request then costs less and fits the window."
+body = """
+Long prompts are slow, and APIs bill them by the token. Much of their text is redundant: worked examples that show the same thing, or retrieved passages with filler. Prompt compression removes this before the expensive model runs.
+
+Hard compression deletes tokens, and the result is still text. LLMLingua by Jiang and colleagues lets a small language model judge. A token that the small model finds easy to predict adds little information and can go; a surprising token stays. The measure is the [[perplexity]] under the small model. A budget controller first drops whole demonstrations and allows the instruction and the question a milder compression than the examples. Then tokens are removed segment by segment, each segment judged given the compressed text before it. On the GSM8K maths benchmark the authors report prompts up to 20 times shorter with a loss of about 1.5 points of exact match.
+
+Soft compression replaces text with vectors. Gisting by Mu, Li and Goodman trains a model to pack an instruction into the activations of a few special gist tokens: an attention mask stops later tokens from seeing the instruction, so they must rely on the gist. The gist can be cached and reused. This needs access to the inside of the model.
+
+Compression loses information: exact numbers, names or code can be damaged.
+"""
+why = "Agents and retrieval pipelines fill the window with tool results and documents. Compression, like [[prompt-caching]], is a way to keep the cost and latency of these long prompts down."
+
+[[papers]]
+paper = "LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models"
+authors = "Jiang et al."
+year = 2023
+section = "4.1 Budget Controller"
+covers = "Gives the coarse step: instruction and question get a larger share of the budget than the demonstrations, and whole demonstrations are selected by their perplexity under a small language model until the budget is used."
+url = "https://arxiv.org/html/2310.05736#S4.SS1"
+
+[[papers]]
+paper = "LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models"
+authors = "Jiang et al."
+year = 2023
+section = "4.2 Iterative Token-level Prompt Compression"
+covers = "Gives the fine step: the prompt is cut into segments, the small model scores each token given the already compressed earlier segments, and only tokens above a perplexity threshold are kept."
+url = "https://arxiv.org/html/2310.05736#S4.SS2"
+
+[[papers]]
+paper = "LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models"
+authors = "Jiang et al."
+year = 2023
+section = "5.2 Main Results"
+covers = "Results on GSM8K, BBH, ShareGPT and Arxiv-March23; on GSM8K the exact-match score falls by 1.44 and 1.52 points at compression ratios of 14x and 20x."
+url = "https://arxiv.org/html/2310.05736#S5.SS2"
+
+[[papers]]
+paper = "Learning to Compress Prompts with Gist Tokens"
+authors = "Mu, Li and Goodman"
+year = 2023
+section = "3 Learning Gisting by Masking"
+covers = "Adds gist tokens between instruction and input and changes the attention mask so that tokens after the gist cannot attend to the instruction; this forces the model to compress the instruction into the gist tokens during ordinary instruction fine-tuning."
+url = "https://arxiv.org/html/2304.08467#S3"

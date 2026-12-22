@@ -2,3 +2,47 @@ title = "Chain-of-thought prompting"
 aka = ["CoT", "scratchpad"]
 needs = ["few-shot-prompting"]
 order = 120
+status = "card"
+summary = "Chain-of-thought prompting makes a model write intermediate reasoning steps before its final answer. In the original form, the examples of a few-shot prompt show such steps and the model imitates them."
+body = """
+A model that must answer a multi-step question at once often fails. Chain-of-thought prompting lets it write the steps first. Every written token is input for the next one (see [[autoregressive-generation]]), so the text serves as working memory.
+
+Wei and colleagues change only the examples of a [[few-shot-prompting|few-shot prompt]]. Each example shows the reasoning between question and answer: `Q: A shelf holds 12 books. Anna takes 3 and adds 5. How many are there? A: 12 - 3 = 9. 9 + 5 = 14. The answer is 14.` The model then answers a new question in the same style.
+
+On arithmetic problems the authors report that the method helps only large models, of about 100 billion parameters; smaller ones wrote fluent but illogical steps and got worse. The gain grows with difficulty: the largest models more than doubled their score on the hardest data set, while one-step problems hardly changed. Controls show that the steps themselves matter: a row of dots that only adds tokens did not help, and neither did reasoning after the answer.
+
+Nye and colleagues trained models to write the steps of an algorithm into a scratchpad before the result. The written steps need not be the real cause of the answer (see [[chain-of-thought-faithfulness]]). [[zero-shot-chain-of-thought]] needs no examples, and [[reasoning-models]] are trained to reason this way.
+"""
+why = "Reasoning in text before the answer is the base of most later methods for hard problems, and of reasoning models, which do it without being asked. It also made the trade of more output tokens for better answers a standard choice."
+
+[[papers]]
+paper = "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models"
+authors = "Wei et al."
+year = 2022
+section = "2 Chain-of-Thought Prompting"
+covers = "Defines a chain of thought as a coherent series of intermediate reasoning steps that lead to the final answer, shown to the model in the exemplars of a few-shot prompt, and lists the properties that make the approach attractive."
+url = "https://arxiv.org/html/2201.11903#S2"
+
+[[papers]]
+paper = "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models"
+authors = "Wei et al."
+year = 2022
+section = "3.2 Results"
+covers = "Arithmetic reasoning: gains appear only for models of about 100 billion parameters, are larger for harder problems (more than doubled on GSM8K for the largest GPT and PaLM models) and near zero for one-step problems."
+url = "https://arxiv.org/html/2201.11903#S3.SS2"
+
+[[papers]]
+paper = "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models"
+authors = "Wei et al."
+year = 2022
+section = "3.3 Ablation Study"
+covers = "Three controls: an equation only helps little on GSM8K; dots instead of reasoning and a chain of thought after the answer both perform about like the baseline."
+url = "https://arxiv.org/html/2201.11903#S3.SS3"
+
+[[papers]]
+paper = "Show Your Work: Scratchpads for Intermediate Computation with Language Models"
+authors = "Nye et al."
+year = 2021
+section = "2 Method"
+covers = "The scratchpad: the intermediate steps of an algorithm, for example long addition with carries, are written as text between scratch tags, and the model is trained to emit them before the final result."
+url = "https://arxiv.org/html/2112.00114#S2"

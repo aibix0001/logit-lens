@@ -2,3 +2,56 @@ title = "word2vec"
 aka = ["skip-gram", "CBOW", "negative sampling"]
 needs = ["neural-language-model", "distributional-hypothesis"]
 order = 50
+status = "card"
+summary = "word2vec is a pair of small models, CBOW and skip-gram, that learn one vector per word by predicting a word from its neighbours or the neighbours from the word."
+body = """
+The [[neural-language-model]] learns word vectors as a by-product, but its hidden layer makes training slow. word2vec keeps only what the vectors need, so that it can train on much more text. Both of its models follow the [[distributional-hypothesis]]: a word is described by the words around it.
+
+CBOW (continuous bag of words) averages the vectors of the surrounding words, for example four before and four after, and predicts the word in the middle. Skip-gram goes the other way: from the middle word it predicts each word within a window. Neither model has a hidden layer.
+
+The output over the whole vocabulary is still expensive. Negative sampling replaces it with a yes-or-no task. For each true pair of a word and a context word, the model draws k random words. It learns to give the true pair a high dot product and the random pairs a low one. Mikolov and colleagues report that k from 5 to 20 is useful for small data sets and 2 to 5 for large ones.
+
+The vectors became known for arithmetic: the authors show that `Paris - France + Italy` lies closest to `Rome` (see [[embedding-geometry]]). A word has the same vector in every sentence. [[contextual-embeddings]] removed this limit.
+"""
+why = "word2vec made pretrained word vectors a standard input of language systems. The geometry it revealed, directions that carry meaning, is still the working assumption of interpretability research."
+formula = ["maximize log s(v'_o · v_i) + sum over k random words n of log s(-v'_n · v_i)", "s = logistic function, v_i = vector of the input word, v'_o = vector of the true context word, v'_n = vector of a random word"]
+
+[[papers]]
+paper = "Efficient Estimation of Word Representations in Vector Space"
+authors = "Mikolov et al."
+year = 2013
+section = "3.1 Continuous Bag-of-Words Model"
+covers = "Defines CBOW: the hidden layer of the feed-forward language model is removed, the vectors of the context words are averaged, and the model classifies the middle word from four future and four history words."
+url = "https://arxiv.org/html/1301.3781#S3.SS1"
+
+[[papers]]
+paper = "Efficient Estimation of Word Representations in Vector Space"
+authors = "Mikolov et al."
+year = 2013
+section = "3.2 Continuous Skip-gram Model"
+covers = "Defines skip-gram: each word is the input of a classifier that predicts the words within a range before and after it, with distant words sampled less often."
+url = "https://arxiv.org/html/1301.3781#S3.SS2"
+
+[[papers]]
+paper = "Distributed Representations of Words and Phrases and their Compositionality"
+authors = "Mikolov et al."
+year = 2013
+section = "2.2 Negative Sampling"
+covers = "Defines the negative sampling objective, which separates the true context word from k words drawn from a noise distribution, and gives useful ranges for k and the unigram distribution to the power 3/4 as noise."
+url = "https://arxiv.org/html/1310.4546#S2.SS2"
+
+[[papers]]
+paper = "Efficient Estimation of Word Representations in Vector Space"
+authors = "Mikolov et al."
+year = 2013
+section = "5 Examples of the Learned Relationships"
+covers = "Shows word pair relationships found by vector arithmetic, for example Paris - France + Italy = Rome."
+url = "https://arxiv.org/html/1301.3781#S5"
+
+[[code]]
+repo = "tmikolov/word2vec"
+commit = "20c129af10659f7c50e86e3be406df663beff438"
+path = "word2vec.c"
+lines = [520, 540]
+symbol = "// NEGATIVE SAMPLING"
+shows = "Negative sampling for one pair: the true word gets label 1 and `negative` words drawn from a table get label 0; the vectors move by the difference between the label and the logistic function of the dot product."

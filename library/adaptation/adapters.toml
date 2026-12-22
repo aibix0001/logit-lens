@@ -1,3 +1,47 @@
 title = "Adapter layers"
 needs = ["parameter-efficient-fine-tuning"]
 order = 100
+status = "card"
+summary = "An adapter is a small network that is inserted into every layer of a frozen pretrained model. Only the adapters are trained, so a new task costs a few percent of the model's weights."
+body = """
+A service that offers one model for many tasks would need a full fine-tuned copy for each task. Houlsby and colleagues insert small new layers into the network instead. The original weights are frozen and shared by all tasks; each task owns only its adapters.
+
+An adapter is a bottleneck. It projects a vector of size d down to a much smaller size m, applies an [[activation-function]], and projects back to size d. A skip connection adds the input to the result (see [[residual-connection]]). With biases this takes `2md + d + m` weights: for d = 1024 and m = 64, about 132,000. The projections start near zero, so a new adapter passes its input through almost unchanged and training begins from the behaviour of the pretrained model.
+
+Each [[transformer-block]] gets two adapters, one after the attention sub-layer and one after the feed-forward sub-layer (see [[mlp-block]]). On the GLUE benchmark (see [[glue]]) with BERT-large, the authors report a score of 80.0 against 80.4 for full fine-tuning, with 3.6% trained weights per task.
+
+The extra layers stay in the model and run one after the other. Hu and colleagues measured 20% to 30% more time per forward pass on GPT-2 medium for single inputs. [[lora]] removes this cost.
+"""
+why = "Adapters started the family of methods that leave the base model untouched and add a small trained module per task. The word adapter is still used for such modules, also for LoRA weights."
+
+[[papers]]
+paper = "Parameter-Efficient Transfer Learning for NLP"
+authors = "Houlsby et al."
+year = 2019
+section = "2.1 Instantiation for Transformer Networks"
+covers = "The design: two adapters per transformer layer, each a bottleneck that projects d dimensions to m and back with a skip connection, 2md + d + m parameters, near-zero initialization that makes the module start as an approximate identity, and newly trained layer normalization parameters."
+url = "https://arxiv.org/html/1902.00751#S2.SS1"
+
+[[papers]]
+paper = "Parameter-Efficient Transfer Learning for NLP"
+authors = "Houlsby et al."
+year = 2019
+section = "3.2 GLUE benchmark"
+covers = "Adapter tuning of BERT-large reaches a GLUE score of 80.0 against 80.4 for full fine-tuning, with 3.6% trained parameters per task and 1.3 times the model size in total instead of 9 times."
+url = "https://arxiv.org/html/1902.00751#S3.SS2"
+
+[[papers]]
+paper = "LoRA: Low-Rank Adaptation of Large Language Models"
+authors = "Hu et al."
+year = 2021
+section = "Adapter Layers Introduce Inference Latency"
+covers = "Adapter layers must be processed sequentially and add latency: on GPT-2 medium with batch size 1, a forward pass takes 20.7% to 30.3% longer with two adapter variants."
+url = "https://arxiv.org/html/2106.09685#S3.SS0.SSS0.Px1"
+
+[[code]]
+repo = "google-research/adapter-bert"
+commit = "1a31fc6e92b1b89a6530f48eb0f9e1f04cc4b750"
+path = "modeling.py"
+lines = [321, 360]
+symbol = "def feedforward_adapter"
+shows = "The adapter as one function: a projection down to the bottleneck size, a GELU, a projection back up, both initialized with a very small scale, and the input added to the output."

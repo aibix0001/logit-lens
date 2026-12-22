@@ -2,3 +2,55 @@ title = "Retrieval-augmented generation"
 aka = ["RAG"]
 needs = ["dense-retrieval", "prompt"]
 order = 110
+status = "card"
+summary = "Retrieval-augmented generation (RAG) first searches a collection of documents for passages that fit the request and then puts them into the prompt, so that the model answers from this text and not only from its weights."
+body = """
+A language model knows only what its training data held, and it cannot say where a statement comes from. When it lacks a fact it may invent one (see [[hallucination]]). RAG gives the model a second source of knowledge outside its weights: an index of documents.
+
+The pipeline has three steps. Ahead of time, the documents are cut into chunks (see [[chunking]]), each chunk is turned into a vector, and the vectors are stored. At query time the question is embedded and the most similar chunks are fetched by [[dense-retrieval]]. Chunks and question are written into one [[prompt]], and the model generates the answer.
+
+The name comes from Lewis and colleagues, who joined a DPR retriever with the [[bart|BART]] generator and trained the two together. They call the weights the parametric memory and the index the non-parametric memory. Swapping the index shows the main benefit: with a Wikipedia index from 2016 the model named the world leaders of 2016, with an index from 2018 those of 2018, without retraining. Today the generator is mostly a general model, and retrieval is part of the software around it.
+
+RAG fails when retrieval fails: wrong chunks lead to a wrong answer, and the model may still write things that the chunks do not support. [[hybrid-search]], [[cross-encoder-reranking]] and [[self-reflective-retrieval]] address this; [[rag-evaluation]] measures it.
+"""
+why = "RAG is the standard way to let a model answer from private or recent documents without retraining it. Search-backed assistants and most company chatbots work this way."
+
+[[papers]]
+paper = "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+authors = "Lewis et al."
+year = 2020
+section = "2 Methods"
+covers = "Defines the two parts of a RAG model, a retriever that returns the top passages for the input and a generator that produces the output from the input and a retrieved passage, and their joint training with the passage as a latent variable."
+url = "https://arxiv.org/html/2005.11401#S2"
+
+[[papers]]
+paper = "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+authors = "Lewis et al."
+year = 2020
+section = "2.2 Retriever: DPR"
+covers = "The retriever is the DPR bi-encoder with inner-product search; the document index is called the non-parametric memory."
+url = "https://arxiv.org/html/2005.11401#S2.SS2"
+
+[[papers]]
+paper = "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+authors = "Lewis et al."
+year = 2020
+section = "2.3 Generator: BART"
+covers = "The generator is BART-large, which receives the input concatenated with the retrieved passage; its parameters are called the parametric memory."
+url = "https://arxiv.org/html/2005.11401#S2.SS3"
+
+[[papers]]
+paper = "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+authors = "Lewis et al."
+year = 2020
+section = "Index hot-swapping"
+covers = "Asks about 82 world leaders who changed between 2016 and 2018: with the index of the matching year the model answers 70% and 68% correctly, with the other index 12% and 4%. Replacing the index updates what the model knows."
+url = "https://arxiv.org/html/2005.11401#S4.SS5.SSS0.Px3"
+
+[[papers]]
+paper = "Retrieval-Augmented Generation for Large Language Models: A Survey"
+authors = "Gao et al."
+year = 2023
+section = "II-A Naive RAG"
+covers = "Describes the basic pipeline of indexing (cleaning, chunking, embedding, storing), retrieval of the top chunks by similarity, and generation from a prompt that holds query and chunks, and lists its weak points in retrieval and generation."
+url = "https://arxiv.org/html/2312.10997#S2.SS1.6"

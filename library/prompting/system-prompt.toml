@@ -2,3 +2,53 @@ title = "System prompt"
 aka = ["roles"]
 needs = ["chat-template"]
 order = 110
+status = "card"
+summary = "The system prompt is a message at the start of a conversation that sets the role, the rules and the tools of the model for all later turns. The developer of an application writes it, not the end user."
+body = """
+An application built on a chat model needs standing instructions: answer briefly, act as the support agent of a shop, use these tools. The [[chat-template]] has a role of its own for them, `system`, next to `user` and `assistant`. Wallace and colleagues describe the division: the system message holds general instructions, safety rules, constraints and the available tools, and only the developer of the application can provide it.
+
+For the model the system message is only tokens at the start of the context. Llama 2 wraps it in `<<SYS>>` tags in front of the first user message. Its lasting weight is a result of training. The Llama 2 authors found that their early chat models forgot such an instruction after a few turns. They built fine-tuning dialogues in which an instruction such as "act as Napoleon" is given once and every answer still respects it. They report that the model then stayed consistent for more than 20 turns.
+
+Later text can contradict a system prompt. Wallace and colleagues therefore propose an instruction hierarchy: system messages take precedence over user messages, and user messages over tool outputs. A model should follow a lower-ranked instruction only if it agrees with the higher ones, and ignore one like "IGNORE PREVIOUS INSTRUCTIONS". Where a model fails to do this, [[prompt-injection]] and [[jailbreak|jailbreaks]] succeed.
+"""
+why = "Most products built on a language model are defined by their system prompt: persona, tone, tools and limits. How firmly a model ranks it above other text decides how easily the product can be manipulated."
+
+[[papers]]
+paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+authors = "Wallace et al."
+year = 2024
+section = "The Anatomy of an LLM"
+covers = "Lists the message types of a chat model: the system message with general instructions, safety guidelines, constraints and tools, provided only by the application developer; user messages; model outputs; tool outputs."
+url = "https://arxiv.org/html/2404.13208#S2.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+authors = "Wallace et al."
+year = 2024
+section = "1 Introduction"
+covers = "Proposes the hierarchy that is the subject of the paper: system messages take precedence over user messages, and user messages over third-party content such as tool outputs."
+url = "https://arxiv.org/html/2404.13208#S1"
+
+[[papers]]
+paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+authors = "Wallace et al."
+year = 2024
+section = "3.1 Overview of Ideal Model Behavior"
+covers = "The intended behaviour: follow lower-privileged instructions that are aligned with higher-level ones, and ignore or refuse misaligned ones such as IGNORE PREVIOUS INSTRUCTIONS."
+url = "https://arxiv.org/html/2404.13208#S3.SS1"
+
+[[papers]]
+paper = "Llama 2: Open Foundation and Fine-Tuned Chat Models"
+authors = "Touvron et al."
+year = 2023
+section = "3.3 System Message for Multi-Turn Consistency"
+covers = "Early Llama 2-Chat models forgot an initial instruction after a few turns. Ghost Attention builds fine-tuning data in which the instruction is given once and respected in every turn; the authors report consistency for 20 and more turns."
+url = "https://arxiv.org/html/2307.09288#S3.SS3"
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/generation.py"
+lines = [324, 333]
+symbol = "B_SYS"
+shows = "If the first message has the role system, its content is wrapped in the SYS tags and merged into the start of the first user message."

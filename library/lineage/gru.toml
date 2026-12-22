@@ -2,3 +2,48 @@ title = "Gated recurrent unit"
 aka = ["GRU"]
 needs = ["lstm"]
 order = 90
+status = "card"
+summary = "The gated recurrent unit (GRU) is a recurrent unit with two gates and no separate cell state. An update gate blends the old state with a new candidate, and a reset gate lets the unit drop its past."
+body = """
+The [[lstm]] protects the memory of a recurrent network with a cell state and three gates. The GRU reaches a similar effect with less machinery: one state vector and two gates.
+
+The update gate `z` decides, for each element of the hidden state, how much of the old value stays and how much of a new candidate value comes in. The new state is the blend `h_t = z * h_(t-1) + (1 - z) * candidate`. The reset gate `r` acts while the candidate is computed. It scales the previous state before that state enters the candidate. With `r` near 0 the unit ignores its past and starts again from the current input. Cho and colleagues expect units that follow short-range patterns to have reset gates that are often active, and units that follow long-range patterns to have update gates that are mostly active.
+
+Unlike the LSTM, the GRU has no output gate, so its whole state is always visible to the rest of the network.
+
+Chung and colleagues compared GRU, LSTM and a plain `tanh` unit on music data and on two further data sets. On the music data the three were close. On the other two, both gated units clearly beat the plain one. Between GRU and LSTM their results were not conclusive.
+"""
+why = "The GRU showed that the gain of the LSTM comes from gating and the additive update, not from its exact layout. It stayed a common choice wherever a small recurrent network is enough."
+formula = ["z = s(W_z x_t + U_z h_(t-1)),  r = s(W_r x_t + U_r h_(t-1))    (s = logistic function)", "candidate = tanh(W x_t + U (r * h_(t-1)))", "h_t = z * h_(t-1) + (1 - z) * candidate"]
+
+[[papers]]
+paper = "Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation"
+authors = "Cho et al."
+year = 2014
+section = "2.3 Hidden Unit that Adaptively Remembers and Forgets"
+covers = "Introduces the unit with its reset gate and update gate, gives the equations, and explains what each gate does and which time scales the units are expected to learn."
+url = "https://arxiv.org/html/1406.1078#S2.SS3"
+
+[[papers]]
+paper = "Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling"
+authors = "Chung et al."
+year = 2014
+section = "3.3 Discussion"
+covers = "Compares the two units: both update their content by addition; the LSTM controls how much memory is exposed through its output gate, the GRU exposes its full content."
+url = "https://arxiv.org/html/1412.3555#S3.SS3"
+
+[[papers]]
+paper = "Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling"
+authors = "Chung et al."
+year = 2014
+section = "5 Results and Analysis"
+covers = "Results on the music and Ubisoft data sets: gated units beat the tanh unit clearly on the Ubisoft data, all three are close on the music data, and the comparison of LSTM and GRU is not conclusive."
+url = "https://arxiv.org/html/1412.3555#S5"
+
+[[code]]
+repo = "karpathy/makemore"
+commit = "988aa59e4d8fefa526d06f3b453ad116258398d4"
+path = "makemore.py"
+lines = [277, 301]
+symbol = "class GRUCell"
+shows = "One GRU step: reset gate, candidate state from the input and the reset previous state, update gate, and the blend of old state and candidate. Here z weights the candidate and 1 - z the old state, the reverse of the naming in the paper."

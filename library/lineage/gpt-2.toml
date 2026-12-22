@@ -1,3 +1,55 @@
 title = "GPT-2"
 needs = ["gpt-1", "byte-level-bpe"]
 order = 190
+status = "card"
+summary = "GPT-2 is the GPT architecture scaled up to 1.5 billion parameters and trained on 40 GB of web text. It was built to test whether a language model can do tasks without any task training."
+body = """
+[[gpt-1]] needed labeled examples and a new output layer for every task. GPT-2 (Radford and colleagues, 2019) tests whether a language model can do tasks with no task training at all. The argument: a task, its input and its output can all be written as text. A translation example is a sequence such as `translate to french`, an English text, a French text. A model that predicts diverse text well must learn to continue such sequences. This is an early form of [[zero-shot-prompting]].
+
+The test needed more data and a larger model. The training set, WebText, holds 40 GB of text from slightly over 8 million documents, taken from web pages that humans had curated or filtered. The authors trained four sizes. The smallest has 117 million parameters and 12 layers and equals GPT. The largest has 1,542 million parameters and 48 layers.
+
+The architecture follows GPT with a few changes. Layer normalization moves to the input of each sub-block (see [[pre-norm-and-post-norm]]). The [[context-window]] grows from 512 to 1,024 tokens. The vocabulary has 50,257 tokens from a [[byte-level-bpe]], which can encode any string.
+
+The authors note that all four models still underfit WebText. The smallest model, GPT-2 small, is the one that the exhibits of this library open up, and it is a common object of study in [[mechanistic-interpretability]].
+"""
+why = "GPT-2 showed that scale alone moves a language model toward general use, which set the direction for GPT-3 and everything after. Its small version is still the reference model for looking inside a transformer."
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "2. Approach"
+covers = "The argument for zero-shot task transfer: a general system models p(output | input, task), and language can express task, input and output as one sequence of symbols, for example a translation example."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=2"
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "2.1. Training Dataset"
+covers = "The WebText data set: a web scrape restricted to pages curated or filtered by humans, with slightly over 8 million documents and 40 GB of text after cleaning."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=3"
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "2.3. Model"
+covers = "The changes to the GPT architecture (layer normalization at the input of each sub-block, a scaled initialization, a vocabulary of 50,257, a context of 1,024 tokens) and the table of the four model sizes."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4"
+
+[[code]]
+repo = "openai/gpt-2"
+commit = "9b63575ef42771a015060c964af2c3da4cf7c8ab"
+path = "src/model.py"
+lines = [147, 174]
+symbol = "def model"
+shows = "The whole forward pass: token plus position embeddings, `n_layer` blocks, a final layer normalization, and logits computed with the token embedding matrix."
+
+[[code]]
+repo = "openai/gpt-2"
+commit = "9b63575ef42771a015060c964af2c3da4cf7c8ab"
+path = "src/model.py"
+lines = [123, 130]
+symbol = "def block"
+shows = "One block with the normalization at the input of each sub-block: attention on the normalized stream is added to the stream, then the MLP in the same way."

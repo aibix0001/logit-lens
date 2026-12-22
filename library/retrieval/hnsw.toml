@@ -2,3 +2,45 @@ title = "HNSW"
 aka = ["hierarchical navigable small world graphs"]
 needs = ["approximate-nearest-neighbor"]
 order = 90
+status = "card"
+summary = "HNSW is a graph index for approximate nearest-neighbour search. Vectors are nodes linked to near neighbours, stacked in layers from sparse to dense; a search starts at the top and walks greedily towards the query."
+body = """
+A simple graph index links every vector to its nearest neighbours. A search starts at some node, moves to the neighbour closest to the query, and repeats until no neighbour is closer. With short links only, this walk needs many steps in a large collection. HNSW (hierarchical navigable small world) by Malkov and Yashunin puts long links into separate layers.
+
+Every vector gets a random top layer, drawn so that high layers are exponentially rarer. Layer 0 holds all vectors, each higher layer a smaller subset, so its links span longer distances. The search enters at the top layer and walks to the node closest to the query. It then drops one layer and continues from there, down to layer 0. The structure resembles a skip list with graphs in place of linked lists. In the authors' analysis the search cost grows with the logarithm of the collection size.
+
+`M` is the number of links per node. On layer 0 the search keeps a list of the `ef` best candidates instead of one; a larger `ef` raises recall and costs time. `efConstruction` plays the same role while the graph is built. Vectors can be added at any time. The links take memory on top of the vectors; the Faiss authors recommend graph indexes where memory is no constraint (see [[product-quantization]]).
+"""
+why = "HNSW is the default index of many vector databases and search libraries, because it reaches high recall at low query time and accepts new vectors without a rebuild."
+
+[[papers]]
+paper = "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs"
+authors = "Malkov and Yashunin"
+year = 2016
+section = "3 MOTIVATION"
+covers = "The section, which begins on this page, gives the idea: separate the links by length into layers, start the greedy search in the top layer with the longest links and continue in each lower layer from the local minimum found above. It relates the structure to a probabilistic skip list."
+url = "https://arxiv.org/pdf/1603.09320#page=2"
+
+[[papers]]
+paper = "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs"
+authors = "Malkov and Yashunin"
+year = 2016
+section = "4 ALGORITHM DESCRIPTION"
+covers = "Gives the insertion algorithm: a random maximum layer with exponentially decaying probability, a greedy descent from the top layer, and a search with a candidate list of size ef on each layer, with the parameters M, Mmax and efConstruction."
+url = "https://arxiv.org/pdf/1603.09320#page=4"
+
+[[papers]]
+paper = "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs"
+authors = "Malkov and Yashunin"
+year = 2016
+section = "4.2.1 Search complexity"
+covers = "Argues that the expected number of steps per layer is bounded by a constant and the number of layers grows as O(log N), so that the search scales as O(log N)."
+url = "https://arxiv.org/pdf/1603.09320#page=7"
+
+[[papers]]
+paper = "The Faiss Library"
+authors = "Douze et al."
+year = 2024
+section = "IVF vs. graph-based."
+covers = "Recommends graph-based indexes where memory usage is not a constraint, typically below one million vectors, and inverted-file indexes where the vectors must be compressed to fit in memory."
+url = "https://arxiv.org/html/2401.08281#S5.SS3.SSS0.Px1"

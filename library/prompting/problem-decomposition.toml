@@ -2,3 +2,55 @@ title = "Decomposition prompting"
 aka = ["least-to-most prompting"]
 needs = ["chain-of-thought"]
 order = 150
+status = "card"
+summary = "Decomposition prompting splits a hard problem into simpler subproblems and solves them in separate model calls. Each call can use the answers of the calls before it."
+body = """
+[[chain-of-thought]] prompting writes all steps in one pass. Zhou and colleagues show its limit on a toy task: join the last letters of a list of words. With lists as long as those in the examples chain of thought is perfect, with longer lists it breaks down.
+
+Their method, least-to-most prompting, has two stages. A first prompt with examples of decompositions turns the problem into a list of subproblems, the simplest first. For the list `think, machine, learning` these are `think`, then `think, machine`, then the full list. In the second stage the subproblems are solved one by one. Each prompt holds examples, the subproblems solved so far with their answers, and the next subproblem. The original problem comes last.
+
+The authors report for lists of 12 words 74.0% correct answers against 31.8% for chain of thought. On SCAN, a benchmark that maps commands to action sequences, the method reached 99.7% on the split with longer test sequences, chain of thought 16.2%.
+
+Khot and colleagues make the scheme more general. A decomposer prompt writes one sub-question at a time and names the handler that should answer it. A handler is a prompt of its own, a further decomposition or the decomposer itself, which gives recursion. This structure leads to [[planning]] in agents.
+"""
+why = "Splitting a task into steps with separate prompts is the common structure of applications built on language models. It lets each step be written, tested and replaced on its own, like a function in a program."
+
+[[papers]]
+paper = "Least-to-Most Prompting Enables Complex Reasoning in Large Language Models"
+authors = "Zhou et al."
+year = 2022
+section = "2 Least-to-Most Prompting"
+covers = "Defines the two stages: a decomposition prompt with constant examples, then subproblem solving, where each prompt contains examples, the previously answered subquestions and the next question, with the original problem as the last one."
+url = "https://arxiv.org/html/2205.10625#S2"
+
+[[papers]]
+paper = "Least-to-Most Prompting Enables Complex Reasoning in Large Language Models"
+authors = "Zhou et al."
+year = 2022
+section = "3.1 Symbolic Manipulation"
+covers = "Last-letter concatenation with code-davinci-002 for lists of 4 to 12 words: chain of thought falls from 84.2% to 31.8%, least-to-most from 94.0% to 74.0%. Shows the decomposition into growing sublists."
+url = "https://arxiv.org/html/2205.10625#S3.SS1"
+
+[[papers]]
+paper = "Least-to-Most Prompting Enables Complex Reasoning in Large Language Models"
+authors = "Zhou et al."
+year = 2022
+section = "3.2 Compositional Generalization"
+covers = "SCAN under the length split with code-davinci-002: 99.7% for least-to-most prompting, which uses a decomposition prompt of 8 and a mapping prompt of 14 exemplars, against 16.2% for chain of thought and 16.7% for standard prompting."
+url = "https://arxiv.org/html/2205.10625#S3.SS2"
+
+[[papers]]
+paper = "Decomposed Prompting: A Modular Approach for Solving Complex Tasks"
+authors = "Khot et al."
+year = 2022
+section = "3.1 Decomposed Prompts"
+covers = "A decomposer prompt writes a sequence of sub-questions and assigns each to a sub-task function, which is a separate prompt with its own examples."
+url = "https://arxiv.org/html/2210.02406#S3.SS1"
+
+[[papers]]
+paper = "Decomposed Prompting: A Modular Approach for Solving Complex Tasks"
+authors = "Khot et al."
+year = 2022
+section = "3.3 DecomP Capabilities"
+covers = "Sub-tasks can be decomposed further (hierarchical decomposition), and the decomposer can call itself on smaller inputs (recursive decomposition). Compares the approach with least-to-most prompting."
+url = "https://arxiv.org/html/2210.02406#S3.SS3.2"

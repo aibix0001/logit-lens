@@ -2,3 +2,39 @@ title = "Prompt tuning"
 aka = ["soft prompts"]
 needs = ["prefix-tuning"]
 order = 140
+status = "card"
+summary = "Prompt tuning trains a few vectors that are placed in front of the embedded input of a frozen model. It is the simplest soft prompt: only the input layer gets new parameters."
+body = """
+A [[prompt]] is text, and every token of it becomes a vector from the [[token-embedding]] table. Writing a prompt therefore means choosing from a fixed set of vectors. Prompt tuning drops this restriction. The prompt gets its own vectors, which are free parameters. They are trained by backpropagation while every weight of the model stays frozen.
+
+The n tokens of the input are embedded into a matrix of n rows. The soft prompt is a trainable matrix of p rows with the same width. Both are joined to one matrix of p + n rows, which runs through the model as usual. The cost is p times the embedding size: 100 prompt vectors of width 4096 are 409,600 values. The vectors can start from random values or from the embeddings of real tokens.
+
+Lester and colleagues tested this on T5 models of several sizes. Prompt tuning came closer to full fine-tuning as the model grew. At 11 billion parameters it matched fine-tuning, with over 20,000 times fewer task-specific parameters.
+
+[[prefix-tuning]] trains vectors for every layer. Prompt tuning trains them for the input only, and the layers above compute their activations in the normal way. A soft prompt has no text form: its vectors need not lie near any token, so it cannot be read like a written prompt.
+"""
+why = "Prompt tuning is the cheapest way to adapt a model: a task is a few hundred kilobytes, and one frozen model can serve many tasks. It also links prompting and fine-tuning as two ends of one scale."
+
+[[papers]]
+paper = "The Power of Scale for Parameter-Efficient Prompt Tuning"
+authors = "Lester, Al-Rfou and Constant"
+year = 2021
+section = "2 Prompt Tuning"
+covers = "Defines prompt tuning: the prompt gets its own parameters, a matrix of p rows that is concatenated to the embedded input, and only these parameters are updated; discusses the initialization and the parameter cost of embedding size times prompt length."
+url = "https://arxiv.org/html/2104.08691#S2"
+
+[[papers]]
+paper = "The Power of Scale for Parameter-Efficient Prompt Tuning"
+authors = "Lester, Al-Rfou and Constant"
+year = 2021
+section = "3.1 Closing the Gap"
+covers = "On SuperGLUE, prompt tuning becomes more competitive with model tuning as the T5 model grows and matches it at the XXL size of 11 billion parameters, with over 20,000 times fewer task-specific parameters."
+url = "https://arxiv.org/html/2104.08691#S3.SS1"
+
+[[papers]]
+paper = "The Power of Scale for Parameter-Efficient Prompt Tuning"
+authors = "Lester, Al-Rfou and Constant"
+year = 2021
+section = "4 Comparison to Similar Approaches"
+covers = "Compares with prefix tuning, which learns prefixes at every transformer layer, while prompt tuning prepends a single prompt representation to the embedded input and lets the layers above compute as usual."
+url = "https://arxiv.org/html/2104.08691#S4"

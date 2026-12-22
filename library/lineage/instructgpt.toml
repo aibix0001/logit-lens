@@ -1,3 +1,47 @@
 title = "InstructGPT"
 needs = ["gpt-3", "rlhf"]
 order = 300
+status = "card"
+summary = "InstructGPT is GPT-3 fine-tuned to follow instructions: first on answers written by people, then with reinforcement learning against a reward model trained on human preferences between outputs."
+body = """
+[[gpt-3]] was trained to continue text. That is not the same as doing what a user asks. InstructGPT (Ouyang and colleagues, 2022) is GPT-3 fine-tuned to follow instructions, with human judgments as the training signal.
+
+The method has three steps (see [[rlhf]]). First, human labelers write the wanted answers to a set of prompts, and GPT-3 is fine-tuned on these demonstrations by supervised learning. Second, labelers compare several model outputs for the same prompt and say which they prefer. A [[reward-model]] is trained to predict these preferences. Third, the model from step one is fine-tuned to maximize the score of the reward model with the [[ppo]] algorithm. The three steps use about 13,000, 33,000 and 31,000 prompts.
+
+The effect is large. Labelers preferred the outputs of the InstructGPT with 175 billion parameters to those of GPT-3 of the same size 85% of the time. Even the InstructGPT with 1.3 billion parameters was preferred to the GPT-3 that is over 100 times larger.
+
+The authors also say what remained. The model can still fail to follow an instruction, make up facts (see [[hallucination]]), give long hedging answers to simple questions, or miss a false premise in a question. [[gpt-4]] and the chat versions of [[llama]] were trained along the same steps.
+"""
+why = "InstructGPT is the recipe that turns a text predictor into an assistant: pretraining, supervised fine-tuning on demonstrations, then reinforcement learning from human feedback."
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "3.1 High-level methodology"
+covers = "The three steps: collect demonstrations and train a supervised policy, collect comparisons and train a reward model, optimize the policy against the reward model with PPO; steps two and three can be repeated."
+url = "https://arxiv.org/html/2203.02155#S3.SS1"
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "3.2 Dataset"
+covers = "Where the prompts come from (the OpenAI API Playground and prompts written by labelers) and the sizes of the three data sets: about 13k, 33k and 31k training prompts."
+url = "https://arxiv.org/html/2203.02155#S3.SS2"
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "Labelers significantly prefer InstructGPT outputs over outputs from GPT-3."
+covers = "Outputs of the 1.3B InstructGPT are preferred to those of the 175B GPT-3; the 175B InstructGPT is preferred to the 175B GPT-3 in 85 ± 3% of comparisons and to few-shot GPT-3 in 71 ± 4%."
+url = "https://arxiv.org/html/2203.02155#S1.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "InstructGPT still makes simple mistakes."
+covers = "Remaining failures: not following instructions, making up facts, long hedging answers to simple questions, and missing false premises."
+url = "https://arxiv.org/html/2203.02155#S1.SS0.SSS0.Px8"

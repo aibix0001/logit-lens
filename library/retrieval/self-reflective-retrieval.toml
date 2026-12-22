@@ -2,3 +2,47 @@ title = "Self-reflective retrieval"
 aka = ["Self-RAG"]
 needs = ["retrieval-augmented-generation"]
 order = 140
+status = "card"
+summary = "Self-reflective retrieval lets the model itself decide when to retrieve and judge what it gets. Self-RAG trains a model to emit special tokens that say whether to search, whether a passage is relevant and whether a sentence is supported."
+body = """
+Plain [[retrieval-augmented-generation]] always fetches passages and always uses them. For a request that needs no facts, such as a personal essay, the passages are noise. For a factual request, the model may write a sentence that the passages do not support.
+
+Self-RAG by Asai and colleagues moves these decisions into the model. Its vocabulary gets four kinds of reflection tokens. `Retrieve` says whether a search is needed. `IsRel` says whether a fetched passage is relevant. `IsSup` says whether the sentence just written is fully, partly or not supported by the passage. `IsUse` rates the usefulness of the answer from 1 to 5. The model writes one sentence at a time. When it asks for retrieval, the retriever fetches several passages, the model continues once for each, grades each continuation with its own tokens, and the best-graded ones are kept.
+
+For training, a separate critic model, taught with labels from GPT-4, adds the reflection tokens to ordinary training text. The generator then learns them like any other [[token]]. At inference the weight of each token type can be changed, for example to prefer supported sentences.
+
+The authors report that their models were best among non-proprietary models on all their tasks and reached a higher citation precision than ChatGPT on ASQA. The price is several continuations per sentence in place of one.
+"""
+why = "Deciding when to search and checking the result against the sources is what agent-style assistants do with tool calls today. Self-RAG showed that a model can learn these judgments as part of generation."
+
+[[papers]]
+paper = "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection"
+authors = "Asai et al."
+year = 2023
+section = "3.1 Problem Formalization and Overview"
+covers = "Defines the four reflection tokens (Retrieve, IsRel, IsSup, IsUse) and the inference loop: predict whether to retrieve, generate a segment for each passage, critique it, rank the segments. Outlines the training with a critic model that inserts the tokens offline."
+url = "https://arxiv.org/html/2310.11511#S3.SS1"
+
+[[papers]]
+paper = "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection"
+authors = "Asai et al."
+year = 2023
+section = "3.2.1 Training the Critic Model"
+covers = "The training data of the critic comes from GPT-4, which is prompted to predict the reflection tokens for sampled examples; the critic model is then trained on these labels."
+url = "https://arxiv.org/html/2310.11511#S3.SS2.SSS1"
+
+[[papers]]
+paper = "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection"
+authors = "Asai et al."
+year = 2023
+section = "3.3 Self-Rag Inference"
+covers = "Describes retrieval on a probability threshold and a segment-level beam search over the continuations for K passages, scored by a weighted sum of the critique token probabilities; the weights can be changed at inference time."
+url = "https://arxiv.org/html/2310.11511#S3.SS3.2"
+
+[[papers]]
+paper = "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection"
+authors = "Asai et al."
+year = 2023
+section = "5.1 Main Results"
+covers = "Self-RAG has the best results among non-proprietary models on all tasks and a higher citation precision than ChatGPT on ASQA."
+url = "https://arxiv.org/html/2310.11511#S5.SS1"

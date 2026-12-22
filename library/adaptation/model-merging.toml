@@ -2,3 +2,72 @@ title = "Model merging"
 aka = ["task arithmetic", "TIES", "model soups"]
 needs = ["fine-tuning"]
 order = 210
+status = "card"
+summary = "Model merging combines the weights of several fine-tuned models into one model by arithmetic on the weights, without training. It works for models that were fine-tuned from the same pretrained model."
+body = """
+Suppose several models were fine-tuned from one pretrained model. Because they share a starting point, their weights can be combined position by position, and the result is a working model.
+
+The simplest merge is the average. Wortsman and colleagues call it a model soup. A search over training settings normally keeps the best model and throws the rest away. Their greedy soup adds the models one by one, best first, and keeps a model only if accuracy on held-out data improves. Out of 72 fine-tuned image models, a soup of 5 beat the best single model by 0.7 percentage points at the inference cost of one model.
+
+Ilharco and colleagues merge models for different tasks. A task vector is the difference between fine-tuned and pretrained weights. Adding the task vectors of two image tasks to the pretrained model gave one model with 98.9% of the accuracy of the two specialists. A task vector can also be subtracted: taking away the vector of a GPT-2 model fine-tuned on toxic text reduced toxic outputs from 4.8% to 0.8%.
+
+With more models the changes disturb each other. TIES by Yadav and colleagues keeps only the largest values of each task vector (the top 20% are enough), chooses for each weight the sign with the larger total size, and averages only the values with that sign.
+"""
+why = "Merging lets people combine published fine-tuned models and LoRA weights without data or training. Many open models are merges of other models."
+formula = ["τ_t = θ_t - θ_pre   (task vector: fine-tuned weights minus pretrained weights)", "θ_merged = θ_pre + λ * (τ_1 + τ_2 + ...)   (λ: scaling factor chosen on held-out data)"]
+
+[[papers]]
+paper = "Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time"
+authors = "Wortsman et al."
+year = 2022
+section = "2 Method"
+covers = "Defines the uniform soup as the average of all models fine-tuned from one initialization and the greedy soup, which adds models in order of validation accuracy and keeps each only if the held-out accuracy improves."
+url = "https://arxiv.org/html/2203.05482#S2"
+
+[[papers]]
+paper = "Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time"
+authors = "Wortsman et al."
+year = 2022
+section = "3.3.1 Fine-tuning CLIP and ALIGN"
+covers = "From 72 fine-tuned CLIP models the greedy soup selects 5 and improves on the best single model by 0.7 percentage points on ImageNet."
+url = "https://arxiv.org/html/2203.05482#S3.SS3.SSS1"
+
+[[papers]]
+paper = "Editing Models with Task Arithmetic"
+authors = "Ilharco et al."
+year = 2022
+section = "2 Task Vectors"
+covers = "Defines the task vector as the element-wise difference between fine-tuned and pretrained weights and the three operations: negation, addition with a scaling term, and analogies."
+url = "https://arxiv.org/html/2212.04089#S2"
+
+[[papers]]
+paper = "Editing Models with Task Arithmetic"
+authors = "Ilharco et al."
+year = 2022
+section = "4.1 Image classification"
+covers = "Adding the task vectors of two image classification tasks gives a single model with 98.9% normalized accuracy on average, competitive with two specialized models."
+url = "https://arxiv.org/html/2212.04089#S4.SS1"
+
+[[papers]]
+paper = "Editing Models with Task Arithmetic"
+authors = "Ilharco et al."
+year = 2022
+section = "3.2 Text generation"
+covers = "Negating a task vector from fine-tuning GPT-2 Large on toxic comments lowers the share of toxic generations from 4.8% to 0.8% with similar perplexity on a control task."
+url = "https://arxiv.org/html/2212.04089#S3.SS2"
+
+[[papers]]
+paper = "TIES-Merging: Resolving Interference When Merging Models"
+authors = "Yadav et al."
+year = 2023
+section = "4.2 Steps in Ties-Merging"
+covers = "The three steps: trim each task vector to its top-k% values by magnitude, elect for each parameter the sign with the highest total magnitude, and average only the values whose sign agrees with the elected one."
+url = "https://arxiv.org/html/2306.01708#S4.SS2.2"
+
+[[papers]]
+paper = "TIES-Merging: Resolving Interference When Merging Models"
+authors = "Yadav et al."
+year = 2023
+section = "3 Background and Motivation"
+covers = "The two sources of interference: many values of a task vector are redundant, since keeping only the top 20% does not degrade performance, and the signs of a parameter disagree between models, more often as more models are merged."
+url = "https://arxiv.org/html/2306.01708#S3"

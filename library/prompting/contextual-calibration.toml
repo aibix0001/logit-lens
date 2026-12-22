@@ -2,3 +2,48 @@ title = "Calibrating few-shot predictions"
 aka = ["contextual calibration"]
 needs = ["prompt-sensitivity"]
 order = 70
+status = "card"
+summary = "Contextual calibration corrects the bias of a few-shot prompt. It asks the model for its label probabilities on an empty input such as `N/A` and rescales all later predictions so that this input would score evenly."
+body = """
+A few-shot prompt tilts a model towards some answers before it has seen the input, for example towards the label of the last example (see [[prompt-sensitivity]]). Contextual calibration measures this tilt and removes it.
+
+The examples stay in place, and the test input is replaced by a text without content, such as `N/A`. An unbiased model would give every label the same probability for this input. In the example of Zhao and colleagues, a prompt with one negative and one positive review gave 61.8% to Positive. These probabilities are the bias `p_cf` of this prompt. For every real input, the probability of each label is then divided by its entry in `p_cf`, and the largest result is the prediction. The authors average `p_cf` over three inputs: `N/A`, `[MASK]` and the empty string.
+
+The method needs no labelled data and only a few more model calls per prompt. The authors report that it raised the average and the worst-case accuracy of GPT-3 by up to 30 percentage points and reduced the spread between sets of examples in most cases.
+
+It needs the probabilities of the label tokens (see [[logprobs]]), and `p_cf` is valid for one prompt only. The authors point out that this is not [[calibration]] in the statistical sense, where a stated confidence matches the accuracy.
+"""
+why = "The method shows that a large part of the instability of few-shot prompts is a simple shift of the output that can be measured and removed. Later calibration methods for prompts build on this idea."
+formula = ["W = diag(p_cf)^-1, b = 0   (p_cf: label probabilities for the content-free input)", "prediction = argmax(W p + b) = argmax_i (p_i / p_cf_i)"]
+
+[[papers]]
+paper = "Calibrate Before Use: Improving Few-Shot Performance of Language Models"
+authors = "Zhao et al."
+year = 2021
+section = "5 Contextual Calibration"
+covers = "Defines the procedure: estimate the bias of a prompt from a content-free input such as N/A, set W to the inverse of the diagonal matrix of these probabilities and b to zero, and take the argmax of W p + b. Distinguishes it from statistical calibration."
+url = "https://arxiv.org/html/2102.09690#S5"
+
+[[papers]]
+paper = "Calibrate Before Use: Improving Few-Shot Performance of Language Models"
+authors = "Zhao et al."
+year = 2021
+section = "5.1 Results for Contextual Calibration"
+covers = "Results on all data sets: average and worst-case accuracy of GPT-3 improve by up to 30.0% absolute, and the variance across sets of training examples falls in a majority of cases."
+url = "https://arxiv.org/html/2102.09690#S5.SS1"
+
+[[code]]
+repo = "tonyzhaozh/few-shot-learning"
+commit = "e04d8643be91c2cce63f33e07760ff75d5aa3ad0"
+path = "run_classification.py"
+lines = [212, 230]
+symbol = "def get_p_content_free"
+shows = "Builds the prompt with each content-free input in place of the test sentence, reads the probability of every label, averages over the inputs and normalizes: this is p_cf."
+
+[[code]]
+repo = "tonyzhaozh/few-shot-learning"
+commit = "e04d8643be91c2cce63f33e07760ff75d5aa3ad0"
+path = "run_classification.py"
+lines = [111, 141]
+symbol = "W = np.linalg.inv(np.identity(num_classes) * p_cf)"
+shows = "The correction: W is the inverse of the diagonal matrix of p_cf, and the predicted label is the argmax of W times the normalized label probabilities."

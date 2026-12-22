@@ -2,3 +2,40 @@ title = "N-gram language model"
 aka = ["Markov model of text"]
 needs = ["language-modeling"]
 order = 10
+status = "card"
+summary = "An n-gram model predicts the next word from the last n-1 words only. Its probabilities are counts of word sequences in a training text, divided by the counts of their beginnings."
+body = """
+A [[language-modeling|language model]] gives a probability to the next word, given all the words before it. The full history cannot be counted: almost every long history occurs only once. An n-gram model makes one simplification. It assumes that the next word depends only on the last n-1 words. A bigram model (n = 2) looks at one previous word, a trigram model (n = 3) at two. Such a model is a Markov model of text.
+
+Training is counting. In a bigram model the probability of `two` after `takes` is the number of times `takes two` occurs in the training text, divided by the number of times `takes` occurs. The probability of a sentence is the product of these values.
+
+Shannon showed in 1948 what such models produce. He generated text from letter and word statistics of rising order. Text built from word pairs contains runs like `attack on an English writer that the character of this`, and he notes that samples look reasonable over about twice the range that the model takes into account.
+
+The model has two limits. A word pair that never occurred in the training text gets probability zero, which [[n-gram-smoothing]] repairs. And the number of possible sequences grows so fast with n that the model cannot use a long context. The [[neural-language-model]] addresses both.
+"""
+why = "N-gram models were the standard language models before neural networks, and they define the task that every later model solves: predict the next token from the tokens before it."
+formula = ["P(w_1 ... w_l) ≈ product over i of P(w_i | w_(i-n+1) ... w_(i-1))", "P(w_i | w_(i-1)) = count(w_(i-1) w_i) / count(w_(i-1))    (bigram model)"]
+
+[[papers]]
+paper = "An Empirical Study of Smoothing Techniques for Language Modeling"
+authors = "Chen and Goodman"
+year = 1996
+section = "1.1 Smoothing n-gram Models"
+covers = "Writes the probability of a string as a product of word probabilities that depend on the last n-1 words, estimates a bigram probability as a ratio of counts, and shows that an unseen bigram then gets probability zero."
+url = "https://arxiv.org/html/cmp-lg/9606011#S1.SS1.m1"
+
+[[papers]]
+paper = "A Mathematical Theory of Communication"
+authors = "Shannon"
+year = 1948
+section = "3. THE SERIES OF APPROXIMATIONS TO ENGLISH"
+covers = "Sample texts generated from letter statistics of order zero to three and from word statistics of order one and two, with the remark that the samples have good structure out to about twice the range used in their construction."
+url = "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=7"
+
+[[code]]
+repo = "karpathy/makemore"
+commit = "988aa59e4d8fefa526d06f3b453ad116258398d4"
+path = "makemore.py"
+lines = [399, 423]
+symbol = "class Bigram"
+shows = "A bigram model over characters as one table: the row of the previous character holds the scores of every next character. The table is trained with the cross-entropy loss, not filled by counting."

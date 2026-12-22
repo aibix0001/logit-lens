@@ -2,3 +2,37 @@ title = "Few-shot prompting"
 aka = ["in-context examples", "demonstrations"]
 needs = ["zero-shot-prompting"]
 order = 30
+status = "card"
+summary = "Few-shot prompting puts a few solved examples of a task into the prompt, followed by a new input. The model continues the pattern and writes the output for the new input. Its weights do not change."
+body = """
+An instruction alone often leaves open what the answer should look like (see [[zero-shot-prompting]]). Examples show it. A few-shot [[prompt]] holds K examples, each an input together with its output, and then one more input without an output. For a review classifier the prompt could be `Review: Subpar acting. Sentiment: Negative`, then `Review: Beautiful film. Sentiment: Positive`, then `Review: I fell asleep twice. Sentiment:`. The most likely continuation of this pattern is a label. The examples are also called demonstrations or shots.
+
+The GPT-3 paper describes the procedure. The examples are drawn at random from the training set of the task and separated by one or two newlines. K lies between 10 and 100, because this is what fits into the [[context-window]] of 2,048 tokens. A larger K is usually better, but not always. For a task with fixed choices they do not let the model write freely: they compare the probability that the model gives to each possible answer. With K = 1 the setting is called one-shot.
+
+The authors name the limits. Some labelled data is still needed, and few-shot results had been far behind fine-tuned models. The outcome also depends on which examples are used and in which order (see [[prompt-sensitivity]] and [[example-selection]]). What the model does with the examples is the subject of [[in-context-learning]].
+"""
+why = "A handful of examples is often the fastest way to fix the format and the style of an answer. No training run is needed, so the same model can be given a new task with every request."
+
+[[papers]]
+paper = "Language Models are Few-Shot Learners"
+authors = "Brown et al."
+year = 2020
+section = "2 Approach"
+covers = "Defines few-shot as K examples of context and completion followed by one final context, given at inference time without weight updates, with K typically between 10 and 100; lists its advantages and disadvantages against fine-tuning."
+url = "https://arxiv.org/html/2005.14165#S2"
+
+[[papers]]
+paper = "Language Models are Few-Shot Learners"
+authors = "Brown et al."
+year = 2020
+section = "2.4 Evaluation"
+covers = "The procedure: K examples drawn at random from the training set and separated by newlines, the note that larger K is usually but not always better, and the comparison of likelihoods for multiple-choice tasks."
+url = "https://arxiv.org/html/2005.14165#S2.SS4"
+
+[[code]]
+repo = "tonyzhaozh/few-shot-learning"
+commit = "e04d8643be91c2cce63f33e07760ff75d5aa3ad0"
+path = "utils.py"
+lines = [190, 218]
+symbol = "def construct_prompt"
+shows = "Builds a few-shot prompt as a string: for every training example a question prefix, the sentence, an answer prefix and the label, and at the end the test sentence with an open answer prefix."

@@ -1,3 +1,40 @@
 title = "Matryoshka embeddings"
 needs = ["text-embedding-model"]
 order = 30
+status = "card"
+summary = "Matryoshka embeddings are vectors trained so that their first m numbers alone are already a usable, shorter embedding. One model then serves several vector sizes: cut the vector and keep the front."
+body = """
+A longer embedding vector holds more information, but it costs more memory in an index and more time per comparison. Normally the size is fixed when the model is trained, and a shorter vector needs another model. Matryoshka representation learning trains one vector that can be cut.
+
+The method picks a list of sizes, usually by halving, for example 8, 16, 32 up to the full 2048. In training, the loss is computed once per size, each time from the first m numbers of the vector only, and the losses are added. The network must therefore put the most important information at the front. Kusupati and colleagues define this for a classifier with one output layer per size. For [[contrastive-learning]] they apply the same nesting to both vectors of a pair. They also report that sizes between the trained ones work.
+
+One use is a search in two steps: a short prefix finds a shortlist, and the full vector reorders it. In the authors' image search test, 16 numbers for a shortlist of 200 and 2048 numbers for the final order were as accurate as 2048 numbers throughout, and about 14 times faster in practice.
+
+The paper works mostly with image models. [[text-embedding-model|Text embedding models]] took over the method, and some embedding APIs let the caller choose the output size.
+"""
+why = "The size of the vectors sets the memory and speed of a vector index. With Matryoshka training the size can be chosen after training, per use, without a second model."
+formula = ["loss = sum over the sizes m of c_m * L(W_m · z[1..m], y)   (z: the full vector; z[1..m]: its first m numbers; W_m: the output layer for size m; c_m: weight of size m, 1 in the paper)"]
+
+[[papers]]
+paper = "Matryoshka Representation Learning"
+authors = "Kusupati et al."
+year = 2022
+section = "3 Matryoshka\u200BRepresentation\u200BLearning"
+covers = "Defines the method: a set of nested sizes made by halving, a loss that sums the classification losses of the first m dimensions for every size m with its own linear classifier, and the remark that sizes between the trained ones also give accurate representations."
+url = "https://arxiv.org/html/2205.13147#S3.2"
+
+[[papers]]
+paper = "Matryoshka Representation Learning"
+authors = "Kusupati et al."
+year = 2022
+section = "4.3.1 Adaptive Retrieval"
+covers = "Retrieves a shortlist of 200 images with a low-dimensional prefix and reranks it with the full vector: with 16 and 2048 dimensions this is as accurate as a single search with 2048 dimensions and about 14 times faster in practice on ImageNet-1K."
+url = "https://arxiv.org/html/2205.13147#S4.SS3.SSS1"
+
+[[code]]
+repo = "RAIVNLab/MRL"
+commit = "7ccb42df6be05f3d21d0648aa03099bba46386bf"
+path = "MRL.py"
+lines = [11, 63]
+symbol = "class Matryoshka_CE_Loss"
+shows = "The loss sums the cross-entropy losses of all sizes, each with a weight. The layer below it computes one set of logits per size from the first `num_feat` numbers of the vector, `x[:, :num_feat]`."

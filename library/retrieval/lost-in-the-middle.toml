@@ -1,3 +1,47 @@
 title = "Lost in the middle"
 needs = ["long-context"]
 order = 190
+status = "card"
+summary = "Lost in the middle is the finding that language models use information at the start or the end of a long prompt better than information in the middle of it."
+body = """
+A model with a large [[context-window]] can take in twenty documents at once. Liu and colleagues asked whether it uses them equally well. In their test the prompt holds a question and k Wikipedia passages. Exactly one passage contains the answer; the others are similar passages without it. Only the position of the answer passage changes between runs.
+
+Accuracy drew a U-shaped curve. It was highest when the answer passage came first or last and lowest when it stood in the middle. For GPT-3.5-Turbo the drop was more than 20%. With 20 or 30 passages and the answer in the middle, this model did worse than with no passages at all (56.1%). A version of the model with a larger window did no better on the same input. A second test without any language understanding, finding the value for a key among random key-value pairs, showed the same dip for most models.
+
+The authors also ran a retrieval pipeline. Beyond about 20 retrieved passages the accuracy of the answers hardly rose, although the retriever found the right passage more often.
+
+The paper names two remedies: retrieve fewer passages, and rerank so that the best ones stand near the start of the prompt (see [[cross-encoder-reranking]]). The study covers models of 2023; newer models are more even.
+"""
+why = "The finding is the reason to order and limit what goes into a long prompt. It shows that a large context window and good use of that window are two different things."
+
+[[papers]]
+paper = "Lost in the Middle: How Language Models Use Long Contexts"
+authors = "Liu et al."
+year = 2023
+section = "2.1 Experimental Setup"
+covers = "Describes the multi-document question answering test: k passages of which exactly one contains the answer, the rest retrieved distractors, with the position of the answer passage varied."
+url = "https://arxiv.org/html/2307.03172#S2.SS1"
+
+[[papers]]
+paper = "Lost in the Middle: How Language Models Use Long Contexts"
+authors = "Liu et al."
+year = 2023
+section = "2.3 Results and Discussion"
+covers = "Reports the U-shaped curve: best accuracy with the answer at the start or end, a drop of more than 20% for GPT-3.5-Turbo in the middle, below its closed-book accuracy of 56.1% in the 20- and 30-document settings; extended-context versions perform nearly the same."
+url = "https://arxiv.org/html/2307.03172#S2.SS3"
+
+[[papers]]
+paper = "Lost in the Middle: How Language Models Use Long Contexts"
+authors = "Liu et al."
+year = 2023
+section = "3.2 Results and Discussion"
+covers = "Key-value retrieval with 75, 140 and 300 pairs: the Claude models are nearly perfect, the other models do worst when the pair stands in the middle of the input."
+url = "https://arxiv.org/html/2307.03172#S3.SS2"
+
+[[papers]]
+paper = "Lost in the Middle: How Language Models Use Long Contexts"
+authors = "Liu et al."
+year = 2023
+section = "5 Is More Context Is Always Better? A Case Study With Open-Domain QA"
+covers = "In a retriever-reader setup, reader accuracy saturates long before retriever recall: more than 20 documents add about 1 to 1.5%. Suggests reranking relevant documents towards the start and truncating the list."
+url = "https://arxiv.org/html/2307.03172#S5"

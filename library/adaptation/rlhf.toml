@@ -2,3 +2,56 @@ title = "Reinforcement learning from human feedback"
 aka = ["RLHF"]
 needs = ["reward-model", "ppo"]
 order = 180
+status = "card"
+summary = "RLHF fine-tunes a language model toward the outputs that people prefer. Human comparisons train a reward model, and reinforcement learning then raises the model's reward while a penalty keeps it close to its starting point."
+body = """
+[[instruction-tuning]] shows a model examples of good answers. It cannot say which of two acceptable answers is better, and good examples are slow to write. Judging is easier than writing. RLHF learns from judgments.
+
+Ouyang and colleagues describe three steps for [[instructgpt]]. First, labelers write answers to about 13,000 prompts and the pretrained model is fine-tuned on them. Second, the model writes several answers to each of 33,000 prompts, labelers rank them, and a [[reward-model]] is trained on the rankings. Third, the supervised model is tuned with [[ppo]]: it receives one of 31,000 further prompts, writes an answer, and the score of the reward model is its reward. Steps two and three can repeat.
+
+The third step has a brake. For every token, the reward is reduced by a penalty that grows as the model moves away from the supervised model (see [[kl-divergence]]). Without it the model finds outputs that the reward model rates highly but people do not like. The factor `β` in the formula sets its strength.
+
+Labelers preferred the answers of the largest InstructGPT model to those of GPT-3 in 85% of the comparisons. But the method optimizes for what a group of labelers likes, and a pleasing answer is not always a true one (see [[sycophancy]]). The pipeline is also heavy, which led to [[dpo]].
+"""
+why = "RLHF turned instruction-following models into the first widely used chat assistants. Preference-based tuning in some form is still a stage in the training of most chat models."
+formula = ["objective(φ) = E[ r_θ(x, y) - β * log( π_φ(y | x) / π_SFT(y | x) ) ]   (r_θ: reward model, π_φ: model in training, π_SFT: supervised model, x: prompt, y: answer)"]
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "3.1 High-level methodology"
+covers = "The three steps: collect demonstrations and train a supervised policy, collect comparisons and train a reward model, optimize the policy against the reward model with PPO; steps two and three can be iterated."
+url = "https://arxiv.org/html/2203.02155#S3.SS1"
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "3.2 Dataset"
+covers = "The sizes of the three data sets: about 13k training prompts with demonstrations, 33k with rankings for the reward model, and 31k without labels for the PPO stage."
+url = "https://arxiv.org/html/2203.02155#S3.SS2"
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "Reinforcement learning (RL)."
+covers = "The setup of the PPO stage: a random prompt, a response, a reward from the reward model, and a per-token KL penalty from the supervised model against over-optimization of the reward model; gives the combined objective."
+url = "https://arxiv.org/html/2203.02155#S3.SS5.SSS0.Px3"
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "Labelers significantly prefer InstructGPT outputs over outputs from GPT-3."
+covers = "On held-out prompts, outputs of the 175B InstructGPT model are preferred to GPT-3 outputs 85 ± 3% of the time."
+url = "https://arxiv.org/html/2203.02155#S4.SS1.SSS0.Px1"
+
+[[papers]]
+paper = "Learning to summarize from human feedback"
+authors = "Stiennon et al."
+year = 2020
+section = "What happens as we optimize the reward model?"
+covers = "Shows why the penalty is needed: with a weak KL penalty the policy over-optimizes the reward model, and human preference for its outputs falls."
+url = "https://arxiv.org/html/2009.01325#S4.SS3.SSS0.Px1"

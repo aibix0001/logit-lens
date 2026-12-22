@@ -2,3 +2,48 @@ title = "Low-rank adaptation"
 aka = ["LoRA"]
 needs = ["parameter-efficient-fine-tuning"]
 order = 110
+status = "card"
+summary = "LoRA freezes a pretrained weight matrix and learns its change as the product of two small matrices. After training the product can be added into the weights, so the adapted model runs as fast as the original."
+body = """
+[[fine-tuning]] changes a weight matrix `W0` into `W0 + ΔW`, and `ΔW` is as large as `W0`. Hu and colleagues assume that the change needed for a new task has a low rank: it can be written as a product `B A` of two thin matrices. LoRA trains only `A` and `B` and keeps `W0` frozen. For a matrix of 4096 by 4096 and rank `r = 8`, the two matrices hold 65,536 values against 16.8 million.
+
+The formula below shows the forward pass. `A` starts with random values and `B` with zeros, so the product is zero at first and training begins exactly at the pretrained model. The constant `α / r` scales the update. The authors apply LoRA only to the query and value matrices of the attention layers (see [[query-key-value]]).
+
+For GPT-3 with 175 billion parameters the authors report training memory of 350 GB instead of 1.2 TB, and a file of 35 MB per task instead of 350 GB. A rank between 1 and 8 was enough in their tests. They do not expect so small a rank to work for every task.
+
+Unlike [[adapters]], LoRA leaves no extra layer behind: `W0 + B A` is computed once and stored as the new weight. [[qlora]] combines LoRA with a base model stored in 4 bits.
+"""
+why = "LoRA is the default method for fine-tuning open models. Its small files are what people share and combine when they publish an adaptation of a base model."
+formula = ["h = W0 x + (α / r) B A x   (W0: frozen d×k matrix, B: d×r, A: r×k, rank r much smaller than d and k)"]
+
+[[papers]]
+paper = "LoRA: Low-Rank Adaptation of Large Language Models"
+authors = "Hu et al."
+year = 2021
+section = "4.1 Low-Rank-Parametrized Update Matrices"
+covers = "Defines the update W0 + BA with frozen W0, the forward pass, the initialization (A random, B zero) and the scaling by α/r, and explains that the product can be merged into the weights so that inference has no added latency."
+url = "https://arxiv.org/html/2106.09685#S4.SS1"
+
+[[papers]]
+paper = "LoRA: Low-Rank Adaptation of Large Language Models"
+authors = "Hu et al."
+year = 2021
+section = "4.2 Applying LoRA to Transformer"
+covers = "LoRA is applied to the attention weights only. On GPT-3 175B, training memory falls from 1.2 TB to 350 GB, and with r = 4 on the query and value matrices the checkpoint shrinks from 350 GB to 35 MB."
+url = "https://arxiv.org/html/2106.09685#S4.SS2"
+
+[[papers]]
+paper = "LoRA: Low-Rank Adaptation of Large Language Models"
+authors = "Hu et al."
+year = 2021
+section = "7.2 What is the Optimal Rank r for LoRA?"
+covers = "Accuracy on two tasks for ranks from 1 to 64: very small ranks are already competitive, but the authors do not expect a small rank to work for every task."
+url = "https://arxiv.org/html/2106.09685#S7.SS2.m1"
+
+[[code]]
+repo = "microsoft/LoRA"
+commit = "c4593f060e6a368d7bb5af5273b8e42810cdef90"
+path = "loralib/layers.py"
+lines = [90, 152]
+symbol = "class Linear(nn.Linear, LoRALayer)"
+shows = "A linear layer with LoRA: the matrices lora_A and lora_B and the scaling alpha / r, the frozen original weight, the merge of B A into the weight when the layer switches to evaluation, and the forward pass that adds both paths."

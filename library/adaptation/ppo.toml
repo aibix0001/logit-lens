@@ -2,3 +2,56 @@ title = "Proximal policy optimization"
 aka = ["PPO"]
 needs = ["policy-gradient", "kl-divergence"]
 order = 160
+status = "card"
+summary = "PPO is a policy gradient method that uses each batch of samples for several update steps. It clips its objective so that no step moves the policy far away from the policy that produced the samples."
+body = """
+A plain [[policy-gradient]] step uses a batch of samples once, and sampling is expensive. Schulman and colleagues report that several steps on the same batch often lead to destructively large changes of the policy. An earlier method, TRPO, puts a hard limit on the [[kl-divergence]] between old and new policy, which is complicated to solve. PPO gets a similar effect with ordinary gradient steps.
+
+PPO looks at the ratio `r` between the probability of a sampled action under the new policy and under the old one. The plain objective is `r` times the advantage `A` of the action. PPO also computes this product with `r` clipped to the range from `1 - ε` to `1 + ε`, for example ε = 0.2, and takes the smaller of the two values. Once a change has moved `r` out of the range in the direction that helps, more of the same change gains nothing. A change that makes the objective worse still counts in full.
+
+One round: run the policy to collect samples, estimate the advantages with a value function that is trained alongside, and optimize the clipped objective for several passes over the samples.
+
+[[rlhf]] used PPO to tune language models against a [[reward-model]]. The value function is then a second large network, one reason for simpler successors (see [[dpo]] and [[verifiable-rewards]]).
+"""
+why = "PPO was the reinforcement learning algorithm behind the first RLHF-trained chat models. Its clipped objective lives on in the methods that train current reasoning models."
+formula = ["r_t(θ) = πθ(a_t | s_t) / πθ_old(a_t | s_t)", "L_CLIP(θ) = E_t[ min( r_t(θ) * A_t, clip(r_t(θ), 1 - ε, 1 + ε) * A_t ) ]"]
+
+[[papers]]
+paper = "Proximal Policy Optimization Algorithms"
+authors = "Schulman et al."
+year = 2017
+section = "3 Clipped Surrogate Objective"
+covers = "Defines the probability ratio and the clipped objective with ε = 0.2 as an example, and explains that the minimum makes it a pessimistic bound: a change of the ratio is ignored only when it would improve the objective."
+url = "https://arxiv.org/pdf/1707.06347#page=3"
+
+[[papers]]
+paper = "Proximal Policy Optimization Algorithms"
+authors = "Schulman et al."
+year = 2017
+section = "2.2 Trust Region Methods"
+covers = "The background: several steps on the plain policy gradient loss give destructively large updates, and TRPO maximizes a surrogate objective under a constraint on the KL divergence between old and new policy."
+url = "https://arxiv.org/pdf/1707.06347#page=2"
+
+[[papers]]
+paper = "Proximal Policy Optimization Algorithms"
+authors = "Schulman et al."
+year = 2017
+section = "Algorithm 1 PPO, Actor-Critic Style"
+covers = "The full loop: N actors run the old policy for T steps, advantages are estimated, and the surrogate objective, with a value function error term and an entropy bonus, is optimized for K epochs of minibatch gradient steps."
+url = "https://arxiv.org/pdf/1707.06347#page=5"
+
+[[papers]]
+paper = "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"
+authors = "Shao et al."
+year = 2024
+section = "4.1.1 From PPO to GRPO"
+covers = "PPO as used for language models: the clipped objective per token, a value function that is typically another model of comparable size to the policy, and a per-token KL penalty toward a reference model."
+url = "https://arxiv.org/html/2402.03300#S4.SS1.SSS1"
+
+[[code]]
+repo = "vwxyzjn/cleanrl"
+commit = "fe8d8a03c41a7ef5b523e2e354bd01c363e786bb"
+path = "cleanrl/ppo.py"
+lines = [244, 267]
+symbol = "pg_loss = torch.max(pg_loss1, pg_loss2).mean()"
+shows = "The PPO update: several epochs over shuffled minibatches of the same samples, the ratio of new to old action probability, and the clipped policy loss as the maximum of two negated terms, which equals the minimum in the paper."

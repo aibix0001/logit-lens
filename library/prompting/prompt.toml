@@ -1,3 +1,47 @@
 title = "Prompt"
 needs = ["autoregressive-generation"]
 order = 10
+status = "card"
+summary = "A prompt is the text that a language model receives as input. The model continues this text token by token, so the prompt is the way to tell a trained model what to do."
+body = """
+A trained language model does one thing: it continues a text (see [[autoregressive-generation]]). The prompt is the text that it continues. The prompt is split into [[token|tokens]], the model computes a [[next-token-distribution]] for the position after the last token, one token is chosen and appended, and the step repeats. Everything that the model writes depends on the prompt.
+
+This makes the prompt a way to state a task without a change to any weight. The GPT-2 paper argues that a general system must model `p(output | input, task)`, and that language can write the task, the input and the output as one sequence of symbols. To get a summary, its authors put `TL;DR:` after an article and let the model continue.
+
+Liu and colleagues describe the usual construction as a template with two slots. `[X]` takes the input and `[Z]` marks the place of the answer, as in `[X] Overall, it was a [Z] movie.` When the answer slot stands at the end, they call the result a prefix prompt. A model that writes from left to right needs this form.
+
+A prompt can hold an instruction ([[zero-shot-prompting]]), solved examples ([[few-shot-prompting]]), documents, or a whole conversation written with a [[chat-template]]. The [[context-window]] limits its length. Small changes of the wording can change the result (see [[prompt-sensitivity]]).
+"""
+why = "Prompting is how one fixed set of weights serves many tasks. The other techniques in this wing are ways to write, extend or search for a prompt."
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "2. Approach"
+covers = "Argues that a general system should model p(output | input, task) and that language can state task, input and output as one sequence of symbols, for example (translate to french, english text, french text)."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=2"
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "3.6. Summarization"
+covers = "Adds the text TL;DR: after an article to make GPT-2 summarize it, and reports that the score falls by 6.4 points when this hint is removed."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=6"
+
+[[papers]]
+paper = "Pre-train, Prompt, and Predict: A Systematic Survey of Prompting Methods in Natural Language Processing"
+authors = "Liu et al."
+year = 2021
+section = "2.2.1 Prompt Addition"
+covers = "Defines the prompting function: a template with an input slot [X] and an answer slot [Z] is filled with the input text. Names cloze prompts (slot in the middle) and prefix prompts (input entirely before the answer)."
+url = "https://arxiv.org/html/2107.13586#S2.SS2.SSS1"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "sample.py"
+lines = [76, 88]
+symbol = "start_ids = encode(start)"
+shows = "The prompt in code: the start text is encoded to token ids, put into a tensor and handed to `model.generate`, which appends new tokens to it."

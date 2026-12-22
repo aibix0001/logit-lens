@@ -1,3 +1,31 @@
 title = "Distributional hypothesis"
 needs = ["token"]
 order = 30
+status = "card"
+summary = "The distributional hypothesis says that words which occur in similar contexts tend to have similar meanings. It is the reason why vectors learned from raw text can represent meaning."
+body = """
+To a program a word is a symbol without content. The distributional hypothesis gives a way to reach meaning without a dictionary: look at the contexts in which a word occurs. Firth's phrase for it, quoted in the survey by Turney and Pantel, is that you shall know a word by the company it keeps.
+
+The hypothesis becomes a method in three steps. Choose what counts as a context, for example the words in a window of a few positions around a word. Count for every word how often it occurs with every context. Each word now has a row of numbers in a word-context matrix. `coffee` and `tea` both occur near `drink`, `cup` and `hot`, so their rows are similar, and similar rows indicate similar meanings. [[cosine-similarity]] is a common measure for this.
+
+The survey lists several choices of context: windows of words, grammatical relations, or whole sentences and documents. It states the hypothesis as a tendency, not as a law.
+
+Count vectors are long and mostly zero. Later methods learn short dense vectors from the same signal. [[word2vec]] and [[glove]] are trained on co-occurrences of words, and the [[token-embedding|token embeddings]] of a language model result from predicting the next [[token]].
+"""
+why = "Every language model is trained only on which tokens occur together. The hypothesis is the argument that this signal is enough to learn something about meaning."
+
+[[papers]]
+paper = "From Frequency to Meaning: Vector Space Models of Semantics"
+authors = "Turney and Pantel"
+year = 2010
+section = "2.2 Similarity of Words: The Word–Context Matrix"
+covers = "States the distributional hypothesis, describes the word-context matrix with its possible kinds of context, and traces the idea to Wittgenstein, Weaver and Firth."
+url = "https://arxiv.org/html/1003.1141#S2.SS2"
+
+[[papers]]
+paper = "From Frequency to Meaning: Vector Space Models of Semantics"
+authors = "Turney and Pantel"
+year = 2010
+section = "2.7 Hypotheses"
+covers = "Lists five related hypotheses and restates each in terms of vectors: for the distributional hypothesis, words with similar row vectors in a word-context matrix tend to have similar meanings."
+url = "https://arxiv.org/html/1003.1141#S2.SS7"

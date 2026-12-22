@@ -1,3 +1,48 @@
 title = "DistilBERT"
 needs = ["bert", "knowledge-distillation"]
 order = 230
+status = "card"
+summary = "DistilBERT is a version of BERT with half the layers. It is trained by knowledge distillation during pretraining, so that the small model reproduces the output distribution of the large one."
+body = """
+[[bert]] is too large and too slow for many uses. DistilBERT (Sanh and colleagues, 2019) is a smaller model made by [[knowledge-distillation]]: a small student network is trained to reproduce the behaviour of a large teacher.
+
+The student has the architecture of BERT with half the number of layers. It starts from the weights of the teacher, taking one layer out of two. Then it is trained on the same text as BERT with a combination of three losses. The distillation loss makes the output distribution of the student match that of the teacher, both softened by a [[temperature]]. The distribution of the teacher says more than the one correct token: for a masked word it may hold two likely tokens and a long tail of other valid ones. The second loss is the usual [[masked-language-modeling]] loss. The third pulls the directions of the hidden vectors of the student toward those of the teacher.
+
+The distillation happens during pretraining and not for one task. The result is a general model that is fine-tuned like BERT.
+
+The authors report 66 million parameters against 110 million for BERT-base, 97% of the score of BERT on the [[glue]] benchmark, and 410 seconds against 668 for a full inference pass over one test task on a CPU.
+"""
+why = "DistilBERT made distillation of pretrained language models routine. Small models distilled from large ones are now a standard way to cut the cost of serving."
+formula = ["L = a * L_ce + b * L_mlm + c * L_cos    (distillation loss, masked-token loss, cosine loss on hidden states)", "L_ce = - sum over i of t_i * log(s_i)    (t = teacher probabilities, s = student probabilities, both from a softmax with temperature T)"]
+
+[[papers]]
+paper = "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter"
+authors = "Sanh et al."
+year = 2019
+section = "2 Knowledge distillation"
+covers = "Explains distillation with soft targets and a softmax temperature, and gives the training objective as a linear combination of the distillation loss, the masked language modeling loss and a cosine loss between hidden states."
+url = "https://arxiv.org/html/1910.01108#S2"
+
+[[papers]]
+paper = "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter"
+authors = "Sanh et al."
+year = 2019
+section = "3 DistilBERT: a distilled version of BERT"
+covers = "The student: the architecture of BERT with half the layers, initialized from every second layer of the teacher, trained on the corpus of BERT with large batches, dynamic masking and no next sentence prediction."
+url = "https://arxiv.org/html/1910.01108#S3"
+
+[[papers]]
+paper = "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter"
+authors = "Sanh et al."
+year = 2019
+section = "4 Experiments"
+covers = "On the GLUE development sets DistilBERT keeps 97% of the performance of BERT-base with 40% fewer parameters."
+url = "https://arxiv.org/html/1910.01108#S4"
+
+[[papers]]
+paper = "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter"
+authors = "Sanh et al."
+year = 2019
+section = "4.1 Downstream task benchmark"
+covers = "Results on IMDb and SQuAD, and a table of size and speed: 66 million parameters and 410 seconds of inference time against 110 million and 668 seconds for BERT-base."
+url = "https://arxiv.org/html/1910.01108#S4.SS1"

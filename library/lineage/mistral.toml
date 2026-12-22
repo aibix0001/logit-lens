@@ -1,3 +1,56 @@
 title = "Mistral and Mixtral"
 needs = ["llama", "grouped-query-attention", "mixture-of-experts"]
 order = 330
+status = "card"
+summary = "Mistral 7B and Mixtral 8x7B are open-weight decoder-only models. Mistral 7B makes attention cheaper with grouped queries and a sliding window; Mixtral replaces each MLP block with a sparse mixture of experts."
+body = """
+Mistral 7B (Jiang and colleagues, 2023) is a [[decoder-only]] model with about 7 billion parameters, released under the Apache 2.0 licence. It keeps the layout of [[llama]] and changes the attention so that inference costs less.
+
+[[grouped-query-attention]] lets several query heads share one key and value head: 32 heads use 8 key-value heads. Sliding window attention limits each token to the last W = 4,096 positions of the layer below (see [[sparse-attention]]). Information still travels further, because every layer passes it on by up to W tokens. After k layers the reach is k × W; the authors give about 131,000 tokens for the last layer. A fixed window also bounds the [[kv-cache]]: it becomes a rolling buffer with W slots, and the authors report 8 times less cache memory at 32,000 tokens.
+
+Mixtral 8x7B (2024) attends over its full context of 32,000 tokens, and every MLP block becomes a [[mixture-of-experts]] layer with 8 expert MLPs. For each token a router, one linear layer, scores the experts. The best 2 process the token, and their outputs are added with weights from a [[softmax]] over the two scores. So the model holds many more parameters than it uses for one token.
+
+The authors report that Mixtral matches or exceeds Llama 2 70B and GPT-3.5 on most of their benchmarks.
+"""
+why = "These models brought grouped-query attention and sparse mixtures of experts into widely used open models. Both are now ordinary parts of efficient model design."
+formula = ["y = sum over the K best experts i of softmax(router scores of these experts)_i * E_i(x)    (Mixtral: K = 2 of 8 experts)", "reach of sliding window attention after k layers = k * W"]
+
+[[papers]]
+paper = "Mistral 7B"
+authors = "Jiang et al."
+year = 2023
+section = "2 Architectural details"
+covers = "The parameter table (32 heads, 8 key-value heads, window 4,096) and the three techniques: sliding window attention with a reach of W times k, a rolling buffer cache with 8 times less memory at 32k tokens, and pre-fill with chunking."
+url = "https://arxiv.org/html/2310.06825#S2"
+
+[[papers]]
+paper = "Mistral 7B"
+authors = "Jiang et al."
+year = 2023
+section = "1 Introduction"
+covers = "Mistral 7B uses grouped-query attention and sliding window attention for faster inference and lower memory use, and is released under the Apache 2.0 license with a reference implementation."
+url = "https://arxiv.org/html/2310.06825#S1"
+
+[[papers]]
+paper = "Mixtral of Experts"
+authors = "Jiang et al."
+year = 2024
+section = "1 Introduction"
+covers = "Mixtral 8x7B is a sparse mixture of experts model with open weights: at every layer a router picks two of eight groups of parameters for each token; it matches or exceeds Llama 2 70B and GPT-3.5 on most benchmarks."
+url = "https://arxiv.org/html/2401.04088#S1"
+
+[[papers]]
+paper = "Mixtral of Experts"
+authors = "Jiang et al."
+year = 2024
+section = "2.1 Sparse Mixture of Experts"
+covers = "Defines the layer: the output is the sum of expert outputs weighted by a softmax over the top-K scores of a linear gating layer, and distinguishes the total (sparse) parameter count from the active parameter count."
+url = "https://arxiv.org/html/2401.04088#S2.SS1"
+
+[[code]]
+repo = "mistralai/mistral-inference"
+commit = "9eaeb91c17450e09021b6065a1d5cc69876507c8"
+path = "src/mistral_inference/moe.py"
+lines = [24, 32]
+symbol = "torch.topk"
+shows = "The mixture-of-experts layer: the gate scores all experts, the top scores are kept and passed through a softmax, and each expert processes only the tokens that selected it; the weighted outputs are summed."

@@ -2,3 +2,47 @@ title = "Model editing"
 aka = ["knowledge editing"]
 needs = ["fine-tuning"]
 order = 220
+status = "card"
+summary = "Model editing changes one specific piece of what a trained model knows, such as an outdated fact, without retraining the model and without disturbing what it knows about other things."
+body = """
+The facts in a language model are fixed when training ends. Some are wrong, others go out of date. Retraining is too expensive for single corrections. Model editing takes an input and a new answer and produces a model that gives this answer.
+
+Yao and colleagues name three tests for an edit. Reliability: the edited prompt now gets the new answer. Generalization: prompts that ask the same thing in other words get it too. Locality: answers to unrelated prompts stay as they were.
+
+The methods fall into two groups. The first keeps the weights. It stores the edits in a memory and looks up, for each input, whether one applies. Then a small side model answers, or the fact goes into the prompt (see [[in-context-learning]]). The second group changes the weights. Locate-then-edit methods find the weights that hold a fact and rewrite them (see [[rank-one-model-editing]]). Meta-learning methods train a helper network that computes the weight change for an edit.
+
+The survey shows limits. Edits that change weights add up badly: ROME worked for 10 edits and degraded at 100, while methods that keep the weights stayed stable. An edit also rarely carries over to what follows from it, and most methods change a relation in one direction only. See [[unlearning]] for removing knowledge and [[retrieval-augmented-generation]] for fresh facts.
+"""
+why = "Editing promises to fix single errors in a deployed model at low cost. Its limits show how widely a fact is spread across a network and why retrieval is the usual way to keep answers current."
+
+[[papers]]
+paper = "Editing Large Language Models: Problems, Methods, and Opportunities"
+authors = "Yao et al."
+year = 2023
+section = "2 Problems Definition"
+covers = "Defines model editing as changing the behaviour for an edit input and its scope without affecting other inputs, and the three properties reliability, generalization and locality."
+url = "https://arxiv.org/html/2305.13172#S2"
+
+[[papers]]
+paper = "Editing Large Language Models: Problems, Methods, and Opportunities"
+authors = "Yao et al."
+year = 2023
+section = "3 Current Methods"
+covers = "The two paradigms: methods that preserve the parameters, memory-based or with additional parameters, and methods that modify the parameters, locate-then-edit or meta-learning with a hypernetwork."
+url = "https://arxiv.org/html/2305.13172#S3"
+
+[[papers]]
+paper = "Editing Large Language Models: Problems, Methods, and Opportunities"
+authors = "Yao et al."
+year = 2023
+section = "Sequential Editing"
+covers = "With successive edits, methods that freeze the parameters stay stable, while ROME performs well up to 10 edits and degrades at 100, and MEND declines already at 10."
+url = "https://arxiv.org/html/2305.13172#S4.SS2.SSS0.Px4"
+
+[[papers]]
+paper = "Editing Large Language Models: Problems, Methods, and Opportunities"
+authors = "Yao et al."
+year = 2023
+section = "5.1 Portability - Robust Generalization"
+covers = "Tests whether an edit carries over to related questions: current methods do poorly, and most of them edit a relation in one direction only."
+url = "https://arxiv.org/html/2305.13172#S5.SS1"

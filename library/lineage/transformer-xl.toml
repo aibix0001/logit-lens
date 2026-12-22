@@ -2,3 +2,56 @@ title = "Transformer-XL"
 aka = ["segment-level recurrence"]
 needs = ["decoder-only", "relative-positions"]
 order = 200
+status = "card"
+summary = "Transformer-XL lets a transformer language model use context beyond its fixed segment length: it caches the hidden states of the previous segment and attends to them, with positions encoded as distances."
+body = """
+A transformer language model is trained on segments of fixed length. Nothing passes from one segment to the next. The model cannot learn a relation that is longer than a segment, and a segment that starts in the middle of a text lacks the context for its first tokens.
+
+Transformer-XL (Dai and colleagues, 2019) keeps the hidden states of the previous segment in a cache, for every layer. When the model processes the next segment, each layer attends over the cached states and the new ones together: keys and values come from both, queries only from the new segment. The cached states were themselves computed with a cache, so information can travel across several segments. The authors call this segment-level recurrence.
+
+The reuse creates a problem with positions. With absolute positions, the fifth token of the old and of the new segment would get the same position vector. So the model encodes only the distance between two tokens, inside the attention score (see [[relative-positions]]).
+
+The cache also saves work at evaluation, because the context is not computed again for every new token. The authors measure a speedup of up to 1,874 times over an earlier model with a fixed window. The [[kv-cache]] of current inference rests on a similar reuse of earlier states. [[xlnet]] builds on this architecture.
+"""
+why = "Transformer-XL made relative positions and state reuse practical for language models. Both ideas returned in other forms: rotary and bias position methods, and the caches that make generation fast."
+formula = ["h~ = [stop_gradient(h_previous_segment), h_current_segment]    (states of layer n-1, joined along the sequence)", "h_n = TransformerLayer(query from h_current_segment, keys and values from h~)"]
+
+[[papers]]
+paper = "Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context"
+authors = "Dai et al."
+year = 2019
+section = "3.1 Vanilla Transformer Language Models"
+covers = "The two limits of training on fixed segments: the dependency length is bounded by the segment length, and chunking text into segments causes context fragmentation."
+url = "https://arxiv.org/html/1901.02860#S3.SS1"
+
+[[papers]]
+paper = "Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context"
+authors = "Dai et al."
+year = 2019
+section = "3.2 Segment-Level Recurrence with State Reuse"
+covers = "The hidden states of the previous segment are cached without gradient and joined to the current ones as keys and values, so the possible dependency length grows with the number of layers and the segment length."
+url = "https://arxiv.org/html/1901.02860#S3.SS2"
+
+[[papers]]
+paper = "Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context"
+authors = "Dai et al."
+year = 2019
+section = "3.3 Relative Positional Encodings"
+covers = "Why absolute positions fail when states are reused, since tokens of two segments would share the same encoding, and the move to encoding only relative positions."
+url = "https://arxiv.org/html/1901.02860#S3.SS3"
+
+[[papers]]
+paper = "Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context"
+authors = "Dai et al."
+year = 2019
+section = "4.5 Evaluation Speed"
+covers = "Because of state reuse, evaluation is up to 1,874 times faster than with the fixed-window model of Al-Rfou and colleagues."
+url = "https://arxiv.org/html/1901.02860#S4.SS5"
+
+[[code]]
+repo = "kimiyoung/transformer-xl"
+commit = "44781ed21dbaec88b280f74d9ae2877f52b492a5"
+path = "pytorch/mem_transformer.py"
+lines = [619, 640]
+symbol = "def _update_mems"
+shows = "The cache update after a segment: for every layer the new hidden states are joined to the old memory, the last `mem_len` positions are kept, and they are detached from the gradient."

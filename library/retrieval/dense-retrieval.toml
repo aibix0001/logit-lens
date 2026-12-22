@@ -2,3 +2,64 @@ title = "Dense retrieval"
 aka = ["DPR"]
 needs = ["text-embedding-model"]
 order = 40
+status = "card"
+summary = "Dense retrieval finds documents by meaning: a model turns the query and every passage into vectors, and the passages whose vectors lie closest to the query vector are returned."
+body = """
+[[sparse-retrieval]] finds only passages that share words with the query. Dense retrieval compares meanings. A [[text-embedding-model]] maps every passage of the collection to a vector ahead of time. At query time the question is mapped to a vector, and the k passages with the highest similarity are returned. In Dense Passage Retrieval (DPR) by Karpukhin and colleagues the similarity is the dot product, and two separate [[bert|BERT]] networks encode questions and passages into 768 numbers each.
+
+The score must be computable from two separately made vectors. Only then can the passage vectors be stored and searched with a vector index (see [[approximate-nearest-neighbor]]).
+
+The encoders are trained with [[contrastive-learning]] on pairs of a question and a passage that answers it. The passages of the other questions in the batch serve as negatives, so a batch of B questions gives each question B − 1 negatives at no extra cost. DPR adds one hard negative per question: a passage that BM25 ranks high but that lacks the answer. On Natural Questions the authors report that a passage with the answer was among the top 20 for 78.4% of the questions, against 59.1% with BM25.
+
+In the BEIR benchmark several dense retrievers fell behind BM25 on data sets unlike their training data. This is one reason for [[hybrid-search]].
+"""
+why = "Dense retrieval is the usual first step of [[retrieval-augmented-generation]]: it finds passages that answer a question even when they use other words."
+formula = ["sim(q, p) = E_Q(q) · E_P(p)   (dot product of the question vector and the passage vector)"]
+
+[[papers]]
+paper = "Dense Passage Retrieval for Open-Domain Question Answering"
+authors = "Karpukhin et al."
+year = 2020
+section = "3.1 Overview"
+covers = "Defines the retriever: a passage encoder and a question encoder (two BERT networks, 768 dimensions), the dot product as similarity, passage vectors indexed offline with FAISS. Explains that the similarity must be decomposable so that passage vectors can be computed in advance."
+url = "https://arxiv.org/html/2004.04906#S3.SS1"
+
+[[papers]]
+paper = "Dense Passage Retrieval for Open-Domain Question Answering"
+authors = "Karpukhin et al."
+year = 2020
+section = "3.2 Training"
+covers = "Gives the loss, the negative log-likelihood of the positive passage among negatives, the three kinds of negatives (random, BM25, gold passages of other questions) and the in-batch trick that yields B - 1 negatives per question."
+url = "https://arxiv.org/html/2004.04906#S3.SS2"
+
+[[papers]]
+paper = "Dense Passage Retrieval for Open-Domain Question Answering"
+authors = "Karpukhin et al."
+year = 2020
+section = "5.1 Main Results"
+covers = "Top-20 and top-100 retrieval accuracy on five question answering data sets: DPR is better than BM25 on all but SQuAD, for example 78.4% against 59.1% top-20 accuracy on Natural Questions."
+url = "https://arxiv.org/html/2004.04906#S5.SS1"
+
+[[papers]]
+paper = "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+authors = "Thakur et al."
+year = 2021
+section = "5 Results and Analysis"
+covers = "Finds that dense retrievers do well on some data sets and clearly worse than BM25 on many others, above all where the domain or the task differs from their training data."
+url = "https://arxiv.org/html/2104.08663#S5"
+
+[[code]]
+repo = "facebookresearch/DPR"
+commit = "a31212dc0a54dfa85d8bfa01e1669f149ac832b7"
+path = "dpr/models/biencoder.py"
+lines = [45, 54]
+symbol = "def dot_product_scores"
+shows = "The similarity: one matrix multiplication gives the dot product of every question vector with every passage vector."
+
+[[code]]
+repo = "facebookresearch/DPR"
+commit = "a31212dc0a54dfa85d8bfa01e1669f149ac832b7"
+path = "dpr/models/biencoder.py"
+lines = [254, 289]
+symbol = "class BiEncoderNllLoss"
+shows = "The training loss: a log-softmax over the scores of one question against all passages of the batch, and the negative log-likelihood of the positive passage."

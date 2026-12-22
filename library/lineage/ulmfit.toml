@@ -2,3 +2,47 @@ title = "Language-model fine-tuning for transfer"
 aka = ["ULMFiT"]
 needs = ["lstm", "pretraining"]
 order = 160
+status = "card"
+summary = "ULMFiT is a method to transfer a whole pretrained language model to a text classification task: pretrain on general text, continue on the text of the task, then train a classifier on top with careful fine-tuning."
+body = """
+Before 2018 a text model usually started from pretrained word vectors, and all layers above them were trained from zero for each task. Howard and Ruder transferred a whole network, as was already usual for image models. Their method, ULMFiT, has three stages.
+
+First a language model, in their experiments an [[lstm]], is trained on a large general corpus. They use 103 million words from Wikipedia. Second, the language model is trained further on the text of the target task, without labels, so that it adapts to the wording of that domain. Third, a classifier is put on top and the network is trained on the labeled examples (see [[fine-tuning]]).
+
+Training on little data can destroy what the model knew (see [[catastrophic-forgetting]]). Three techniques work against this. Each layer has its own learning rate, with smaller rates for lower layers. The learning rate first rises linearly and then falls linearly (see [[learning-rate-schedule]]). And the layers are unfrozen one at a time, the last layer first.
+
+The authors report that on two data sets ULMFiT with 100 labeled examples matched training from scratch with 10 and 20 times more data. [[gpt-1]] and [[bert]] applied the same recipe to transformers. Since then, [[pretraining]] followed by fine-tuning has been the normal way to build a language system.
+"""
+why = "ULMFiT showed that language modelling is a pretraining task from which a whole network can be transferred. Every current model is built on that two-step recipe."
+
+[[papers]]
+paper = "Universal Language Model Fine-tuning for Text Classification"
+authors = "Howard and Ruder"
+year = 2018
+section = "3 Universal Language Model Fine-tuning"
+covers = "Argues that language modelling is the ideal source task for transfer, names the LSTM language model used, and lists the three steps: general pretraining, fine-tuning of the language model on the target task, and fine-tuning of the classifier."
+url = "https://arxiv.org/html/1801.06146#S3"
+
+[[papers]]
+paper = "Universal Language Model Fine-tuning for Text Classification"
+authors = "Howard and Ruder"
+year = 2018
+section = "3.2 Target task LM fine-tuning"
+covers = "Fine-tunes the language model on the data of the target task with two techniques: a separate learning rate per layer, and a learning rate that first increases linearly and then decays linearly."
+url = "https://arxiv.org/html/1801.06146#S3.SS2"
+
+[[papers]]
+paper = "Universal Language Model Fine-tuning for Text Classification"
+authors = "Howard and Ruder"
+year = 2018
+section = "Gradual unfreezing"
+covers = "Layers are unfrozen one after the other, starting from the last, because fine-tuning all layers at once risks catastrophic forgetting."
+url = "https://arxiv.org/html/1801.06146#S3.SS3.SSS0.Px2"
+
+[[papers]]
+paper = "Universal Language Model Fine-tuning for Text Classification"
+authors = "Howard and Ruder"
+year = 2018
+section = "Low-shot learning"
+covers = "With 100 labeled examples, ULMFiT matches training from scratch with 10 times (IMDb) and 20 times (AG) more data; with unlabeled task data as well, 50 and 100 times."
+url = "https://arxiv.org/html/1801.06146#S5.SS0.SSS0.Px1"

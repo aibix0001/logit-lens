@@ -2,3 +2,47 @@ title = "Product quantization"
 aka = ["IVF-PQ", "FAISS"]
 needs = ["approximate-nearest-neighbor"]
 order = 100
+status = "card"
+summary = "Product quantization compresses a vector to a few bytes: the vector is cut into pieces, and each piece is replaced by the number of the closest entry in a small learned table. Distances are estimated from these codes."
+body = """
+A million embedding vectors of 768 numbers, stored as 32-bit floats, take about 3 GB; a billion take 3 TB. Product quantization (PQ), introduced by Jégou, Douze and Schmid, shrinks them to fit in memory.
+
+A plain quantizer replaces each vector by the nearest of K typical vectors, found with k-means, and stores only its number. A good approximation would need a huge K. PQ cuts the vector into b sub-vectors and gives each position its own small table of 256 centroids. A sub-vector is stored as the number of its nearest centroid: one byte. The whole vector becomes b bytes, yet the tables together can express 256^b different vectors. With b = 64, a vector of 768 floats shrinks from 3,072 bytes to 64.
+
+For a query, the distances from each of its sub-vectors to the 256 centroids of that position are computed once. The squared distance to a stored vector is then a sum of b lookups.
+
+PQ is usually combined with an inverted file (see [[approximate-nearest-neighbor]]): a coarse k-means assigns each vector to a cluster, and PQ encodes the difference between the vector and its cluster centre. Johnson, Douze and Jégou call this index IVFADC; it is the core of their Faiss library. Because the distances are estimates, a shortlist is often reranked with exact distances.
+"""
+why = "Compression decides whether a billion vectors need a cluster or one machine. IVF with product quantization is the standard index for collections too large to keep as full vectors."
+
+[[papers]]
+paper = "Billion-scale similarity search with GPUs"
+authors = "Johnson, Douze and Jégou"
+year = 2017
+section = "Product quantizer."
+covers = "Describes the product quantizer: the vector is split into b sub-vectors, each is quantized by its own quantizer with typically 256 values (one byte), which gives b-byte codes with 256^b reproduction values."
+url = "https://arxiv.org/html/1702.08734#S2.SS0.SSS0.Px5"
+
+[[papers]]
+paper = "Billion-scale similarity search with GPUs"
+authors = "Johnson, Douze and Jégou"
+year = 2017
+section = "Compressed-domain search."
+covers = "Defines the IVFADC index: a coarse quantizer selects the inverted lists to scan, a second quantizer encodes the residual of each vector, and distances are computed between the uncompressed query and the encoded vectors."
+url = "https://arxiv.org/html/1702.08734#S2.SS0.SSS0.Px3"
+
+[[papers]]
+paper = "Billion-scale similarity search with GPUs"
+authors = "Johnson, Douze and Jégou"
+year = 2017
+section = "PQ lookup tables."
+covers = "Shows that the squared distance to an encoded vector is a sum of b terms that can be read from tables of 256 precomputed distances each, so that a distance costs b lookups and additions."
+url = "https://arxiv.org/html/1702.08734#S5.SS2.SSS0.Px1"
+
+[[papers]]
+paper = "The Faiss Library"
+authors = "Douze et al."
+year = 2024
+section = "3.5 Refining (IndexRefine)"
+covers = "Describes the combination of a fast, inaccurate index that returns a shortlist with a more accurate computation for the shortlist only."
+url = "https://arxiv.org/html/2401.08281#S3.SS5.2"

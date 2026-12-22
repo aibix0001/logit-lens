@@ -2,3 +2,61 @@ title = "Instruction tuning on many tasks"
 aka = ["FLAN"]
 needs = ["instruction-tuning"]
 order = 70
+status = "card"
+summary = "This form of instruction tuning rewrites many existing data sets as instructions and fine-tunes one model on the mixture. The more different tasks the mixture holds, the better the model does on tasks it has never seen."
+body = """
+Writing data for [[instruction-tuning]] from nothing is costly. But research already has data sets for translation, sentiment, question answering and more. Wei and colleagues took 62 of them, sorted them into twelve clusters by type of task, and wrote ten templates per data set that state the task as an instruction. Up to three templates turn the task around and ask, for example, to write a film review instead of rating one. Every training example gets a template at random. The model trained this way is FLAN.
+
+The test is strict. A task counts as unseen only if its whole cluster was left out of training: to test textual entailment, no entailment data set is used. On such held-out tasks FLAN, used without examples in the prompt (see [[zero-shot-prompting]]), beat GPT-3 on 20 of 25 data sets. More clusters in training gave better results, with no limit in sight at seven.
+
+Chung and colleagues scaled the mixture to 1,836 tasks and tuned models of up to 540 billion parameters with it. The public Flan-T5 models (see [[t5]]) come from this work. The gain over the model without this tuning was 9.4 to 15.5 percentage points, and most of it was reached with 282 tasks. The authors suggest that the model mainly learns to express what it already knows from [[pretraining]].
+"""
+why = "The Flan models are widely used open instruction-following models, and mixing many tasks in one tuning run became the normal way to build instruction data."
+
+[[papers]]
+paper = "Finetuned Language Models Are Zero-Shot Learners"
+authors = "Wei et al."
+year = 2021
+section = "2.1 Tasks & Templates"
+covers = "62 data sets in twelve task clusters, ten hand-written instruction templates per data set, up to three of which turn the task around; each example is formatted with a randomly selected template."
+url = "https://arxiv.org/html/2109.01652#S2.SS1"
+
+[[papers]]
+paper = "Finetuned Language Models Are Zero-Shot Learners"
+authors = "Wei et al."
+year = 2021
+section = "2.2 Evaluation Splits"
+covers = "The definition of an unseen task: a data set is unseen only if no data set from any of its task clusters was used in instruction tuning."
+url = "https://arxiv.org/html/2109.01652#S2.SS2"
+
+[[papers]]
+paper = "Finetuned Language Models Are Zero-Shot Learners"
+authors = "Wei et al."
+year = 2021
+section = "3 Results"
+covers = "Zero-shot FLAN outperforms zero-shot GPT-3 on 20 of 25 data sets and improves the base model on most data sets."
+url = "https://arxiv.org/html/2109.01652#S3"
+
+[[papers]]
+paper = "Finetuned Language Models Are Zero-Shot Learners"
+authors = "Wei et al."
+year = 2021
+section = "4.1 Number of instruction tuning clusters"
+covers = "Performance on three held-out clusters improves as more clusters are added to instruction tuning and does not saturate with the seven clusters tested."
+url = "https://arxiv.org/html/2109.01652#S4.SS1"
+
+[[papers]]
+paper = "Scaling Instruction-Finetuned Language Models"
+authors = "Chung et al."
+year = 2022
+section = "3 Scaling to 540B parameters and 1.8K tasks"
+covers = "Multi-task instruction finetuning improves held-out performance by 9.4% to 15.5% for three model sizes; most of the gain comes from up to 282 tasks; instruction finetuning uses 0.2% of the pretraining tokens."
+url = "https://arxiv.org/html/2210.11416#S3"
+
+[[papers]]
+paper = "Scaling Instruction-Finetuned Language Models"
+authors = "Chung et al."
+year = 2022
+section = "2.1 Finetuning Data"
+covers = "The mixture of 1,836 finetuning tasks, combined from four earlier collections, one of them with chain-of-thought annotations."
+url = "https://arxiv.org/html/2210.11416#S2.SS1"

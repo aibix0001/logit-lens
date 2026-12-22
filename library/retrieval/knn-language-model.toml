@@ -2,3 +2,72 @@ title = "Nearest-neighbour language model"
 aka = ["kNN-LM"]
 needs = ["dense-retrieval", "next-token-distribution"]
 order = 170
+status = "card"
+summary = "A nearest-neighbour language model keeps a store of context vectors from a text collection, each with the token that came next. At every step it looks up the most similar contexts and mixes their next tokens into the model's prediction."
+body = """
+[[retrieval-augmented-generation]] retrieves passages and lets the model read them. The kNN-LM of Khandelwal and colleagues retrieves at a finer grain: single tokens, at every step, with no change to the model and no training.
+
+First a datastore is built. The trained model runs once over a text collection, for example its own training data. For every position it saves a pair: the key is the model's internal vector for the context up to there, the value is the [[token]] that came next. Wikitext-103 gives 103 million pairs.
+
+At inference the model computes the vector of the current context and its usual [[next-token-distribution]]. With the vector it finds the 1,024 nearest keys in the datastore through a Faiss index (see [[approximate-nearest-neighbor]]). Their values form a second distribution: each neighbour votes for its token with a weight that falls with its distance. The final probability is a mix of both distributions with a tuned weight λ.
+
+On Wikitext-103 this lowered the [[perplexity]] from 18.65 to 16.12 without training. A datastore from another domain also adapted the model: the perplexity of a Wikipedia model on books fell from 34.84 to 20.47. The lookup helped most for rare patterns such as names and facts; the authors suggest that judging two contexts as similar is easier than storing the next word in the weights.
+"""
+why = "The kNN-LM shows in its purest form that a model can be extended by a memory outside its weights. The cost, a store entry per token and a search per step, is why passage-level retrieval won in practice."
+formula = ["p(y | x) = λ * p_kNN(y | x) + (1 - λ) * p_LM(y | x)", "p_kNN(y | x) ∝ sum over the neighbours (k_i, v_i) with v_i = y of exp(-d(k_i, f(x)))   (f(x): vector of the context x; d: squared L2 distance)"]
+
+[[papers]]
+paper = "Generalization through Memorization: Nearest Neighbor Language Models"
+authors = "Khandelwal et al."
+year = 2019
+section = "2 Nearest Neighbor Language Modeling"
+covers = "Defines the datastore of pairs of context vector and next token, the neighbour distribution as a softmax over negative distances summed per token, and the interpolation with the model's distribution by a parameter lambda; the search uses FAISS."
+url = "https://arxiv.org/html/1911.00172#S2"
+
+[[papers]]
+paper = "Generalization through Memorization: Nearest Neighbor Language Models"
+authors = "Khandelwal et al."
+year = 2019
+section = "Computational Cost"
+covers = "Gives the overhead: one forward pass over the training set to store keys and values, about two hours on one CPU to build the index of 103 million entries for Wikitext-103, and the retrieval of 1,024 keys per query."
+url = "https://arxiv.org/html/1911.00172#S3.SS0.SSS0.Px5"
+
+[[papers]]
+paper = "Generalization through Memorization: Nearest Neighbor Language Models"
+authors = "Khandelwal et al."
+year = 2019
+section = "4.1 Using the Training Data as the Datastore"
+covers = "With the training set as datastore, the perplexity on Wikitext-103 falls from 18.65 to 16.12 without further training."
+url = "https://arxiv.org/html/1911.00172#S4.SS1"
+
+[[papers]]
+paper = "Generalization through Memorization: Nearest Neighbor Language Models"
+authors = "Khandelwal et al."
+year = 2019
+section = "4.3 Domain Adaptation"
+covers = "A model trained on Wikipedia has perplexity 34.84 on books; with a datastore built from the books training set it reaches 20.47."
+url = "https://arxiv.org/html/1911.00172#S4.SS3"
+
+[[papers]]
+paper = "Generalization through Memorization: Nearest Neighbor Language Models"
+authors = "Khandelwal et al."
+year = 2019
+section = "Qualitative Analysis"
+covers = "Finds that the neighbour lookup helps most on rare patterns such as factual knowledge, names and near-duplicate sentences, and suggests that learning similar representations is easier than memorizing the next word in the parameters."
+url = "https://arxiv.org/html/1911.00172#S6.SS0.SSS0.Px1"
+
+[[code]]
+repo = "urvashik/knnlm"
+commit = "8afab92bfcc8be28eccdf41fb82582a80977346e"
+path = "fairseq/knnlm.py"
+lines = [70, 112]
+symbol = "def get_knn_log_prob"
+shows = "The neighbour distribution: search the index for the nearest keys, turn the negative distances into log-probabilities with a softmax, and sum the mass of the neighbours whose stored token equals the target."
+
+[[code]]
+repo = "urvashik/knnlm"
+commit = "8afab92bfcc8be28eccdf41fb82582a80977346e"
+path = "fairseq/sequence_scorer.py"
+lines = [53, 60]
+symbol = "def combine_knn_and_vocab_probs"
+shows = "The interpolation in log space: log(1 - λ) is added to the model's log-probability, log(λ) to the neighbour log-probability, and the two are combined with logsumexp."
