@@ -2,6 +2,7 @@ title = "Chain-of-thought prompting"
 aka = ["CoT", "scratchpad"]
 needs = ["few-shot-prompting"]
 order = 120
+exhibit = "prompting"
 status = "card"
 summary = "Chain-of-thought prompting makes a model write intermediate reasoning steps before its final answer. In the original form, the examples of a few-shot prompt show such steps and the model imitates them."
 body = """

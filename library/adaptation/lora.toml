@@ -2,6 +2,7 @@ title = "Low-rank adaptation"
 aka = ["LoRA"]
 needs = ["parameter-efficient-fine-tuning"]
 order = 110
+exhibit = "lora"
 status = "card"
 summary = "LoRA freezes a pretrained weight matrix and learns its change as the product of two small matrices. After training the product can be added into the weights, so the adapted model runs as fast as the original."
 body = """

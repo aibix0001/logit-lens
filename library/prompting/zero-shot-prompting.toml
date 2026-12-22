@@ -1,6 +1,7 @@
 title = "Zero-shot prompting"
 needs = ["prompt"]
 order = 20
+exhibit = "prompting"
 status = "card"
 summary = "Zero-shot prompting states a task in the prompt with an instruction or a hint and gives no solved example. The model must know from its training what such a request asks for."
 body = """

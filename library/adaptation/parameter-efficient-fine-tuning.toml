@@ -2,6 +2,7 @@ title = "Parameter-efficient fine-tuning"
 aka = ["PEFT"]
 needs = ["fine-tuning"]
 order = 90
+exhibit = "lora"
 status = "card"
 summary = "Parameter-efficient fine-tuning adapts a pretrained model by training only a small number of weights, new ones or a few existing ones. The rest of the model stays frozen."
 body = """

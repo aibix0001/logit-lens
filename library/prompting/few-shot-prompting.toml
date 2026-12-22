@@ -2,6 +2,7 @@ title = "Few-shot prompting"
 aka = ["in-context examples", "demonstrations"]
 needs = ["zero-shot-prompting"]
 order = 30
+exhibit = "prompting"
 status = "card"
 summary = "Few-shot prompting puts a few solved examples of a task into the prompt, followed by a new input. The model continues the pattern and writes the output for the new input. Its weights do not change."
 body = """
