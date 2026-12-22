@@ -4,6 +4,7 @@
   import LoraExhibit from './lib/exhibits/LoraExhibit.svelte'
   import PromptingExhibit from './lib/exhibits/PromptingExhibit.svelte'
   import QuantExhibit from './lib/exhibits/QuantExhibit.svelte'
+  import SaeExhibit from './lib/exhibits/SaeExhibit.svelte'
   import SteeringExhibit from './lib/exhibits/SteeringExhibit.svelte'
   import TrainingExhibit from './lib/exhibits/TrainingExhibit.svelte'
   import LensExhibit from './lib/exhibits/LensExhibit.svelte'
@@ -63,6 +64,8 @@
   <SteeringExhibit />
 {:else if page === 'x' && route.parts.length === 2 && route.parts[1] === 'prompting'}
   <PromptingExhibit />
+{:else if page === 'x' && route.parts.length === 2 && route.parts[1] === 'sae'}
+  <SaeExhibit />
 {:else if page === 'settings' && route.parts.length === 1}
   <Settings />
 {:else}
