@@ -2,3 +2,32 @@ title = "Smoothing of n-gram counts"
 aka = ["Kneser-Ney smoothing", "back-off"]
 needs = ["n-gram-model"]
 order = 20
+status = "card"
+summary = "Smoothing moves a little probability from the word sequences that an n-gram model has seen to those it has not seen, so that no sequence gets probability zero. Kneser-Ney smoothing is the best known method."
+body = """
+An [[n-gram-model]] estimates probabilities by counting. A word sequence that is absent from the training text gets probability zero, and so does every sentence that contains it. Smoothing corrects the counts.
+
+The simplest method adds a constant to every count. Chen and Goodman cite work which argues that it performs poorly. Better methods combine models of different order. Interpolation mixes the trigram estimate with the bigram and the unigram estimate. Back-off, as in Katz smoothing, uses the trigram estimate when the trigram was seen, with its count reduced a little, and otherwise falls back to the bigram.
+
+Kneser-Ney smoothing changes the lower-order model. Goodman's example: `Francisco` is a frequent word, so a unigram model gives it a high probability after any word. But it occurs almost only after `San`. Kneser-Ney therefore counts in how many different contexts a word occurs, not how often it occurs. `Francisco` gets a low fall-back probability and `Tuesday` a high one. The method also subtracts one fixed discount `D` from every seen count. Goodman recaps the comparison by Chen and Goodman: an interpolated form of Kneser-Ney did better than all other methods.
+
+A neural language model needs no such step. Its [[softmax]] gives every token a probability above zero.
+"""
+why = "Smoothing shows the central weakness of counting: it cannot say anything about what it has not seen. Neural language models replaced the hand-made corrections with learned vectors that generalize by themselves."
+formula = ["P_KN(w_i | w_(i-1)) = max(C(w_(i-1) w_i) - D, 0) / C(w_(i-1)) + lambda(w_(i-1)) * N(w_i) / sum over w of N(w)", "C = count, D = discount, N(w) = number of different words seen before w, lambda = the constant that makes the sum 1"]
+
+[[papers]]
+paper = "An Empirical Study of Smoothing Techniques for Language Modeling"
+authors = "Chen and Goodman"
+year = 1996
+section = "2 Previous Work"
+covers = "Describes additive smoothing, the Good-Turing estimate, Katz smoothing and the linear interpolation of Jelinek and Mercer, in which a higher-order estimate is mixed with the smoothed lower-order one."
+url = "https://arxiv.org/html/cmp-lg/9606011#S2"
+
+[[papers]]
+paper = "A Bit of Progress in Language Modeling, Extended Version"
+authors = "Goodman"
+year = 2001
+section = "2 Smoothing"
+covers = "Explains interpolation, Katz back-off and Kneser-Ney smoothing with the San Francisco example, gives the formulas of back-off and interpolated Kneser-Ney, and recaps the result that interpolated Kneser-Ney outperforms the other methods."
+url = "https://arxiv.org/html/cs/0108005#S2"

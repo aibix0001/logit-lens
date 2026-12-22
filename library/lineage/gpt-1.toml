@@ -2,3 +2,48 @@ title = "GPT"
 aka = ["generative pre-training"]
 needs = ["decoder-only", "pretraining"]
 order = 170
+status = "card"
+summary = "GPT is a decoder-only transformer that is first trained as a language model on unlabeled books and then fine-tuned on each task, with the task input rewritten as one token sequence."
+body = """
+Labeled data for language tasks is scarce and unlabeled text is plentiful. GPT (generative pre-training), by Radford and colleagues in 2018, uses the plentiful kind first. A [[decoder-only]] transformer is trained as a language model: it predicts each token from the tokens before it. Then the same network is adapted to a task with labels.
+
+The model has 12 layers, states of 768 dimensions and 12 attention heads, and it was trained on sequences of 512 tokens. The training text is the BooksCorpus with over 7,000 unpublished books.
+
+For [[fine-tuning]], one linear layer is added on the output of the last position. The input of a task is rewritten as a single token sequence, so the architecture stays the same. For entailment, premise and hypothesis are joined with a delimiter token between them. For a multiple-choice question, the context is joined with each answer in turn, and the model scores every sequence. The only new parameters are the output layer and the embeddings of the delimiter tokens. The authors found that keeping the language-model loss as a second objective during fine-tuning helps.
+
+Compared with [[ulmfit]], the transformer replaces the LSTM. [[bert]] answered with an encoder that reads in both directions. The line continued with [[gpt-2]] and [[gpt-3]], where a prompt takes the place of fine-tuning.
+"""
+why = "GPT fixed the design that current chat models still have: a decoder-only transformer pretrained on next-token prediction. Everything after it in this line is the same model at a larger scale."
+formula = ["L1(U) = sum over i of log P(u_i | u_(i-k) ... u_(i-1))    (pretraining: each token from the k tokens before it)", "L3(C) = L2(C) + lambda * L1(C)    (fine-tuning: task loss L2 plus the language-model loss)"]
+
+[[papers]]
+paper = "Improving Language Understanding by Generative Pre-Training"
+authors = "Radford et al."
+year = 2018
+section = "3.1 Unsupervised pre-training"
+covers = "The pretraining objective, the log likelihood of each token given a window of earlier tokens, and the model: a multi-layer transformer decoder with token and position embeddings."
+url = "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=3"
+
+[[papers]]
+paper = "Improving Language Understanding by Generative Pre-Training"
+authors = "Radford et al."
+year = 2018
+section = "3.2 Supervised fine-tuning"
+covers = "A linear output layer on the final activation predicts the label; the language-model loss is kept as an auxiliary objective; the only extra parameters are the output layer and the delimiter embeddings."
+url = "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=3"
+
+[[papers]]
+paper = "Improving Language Understanding by Generative Pre-Training"
+authors = "Radford et al."
+year = 2018
+section = "3.3 Task-specific input transformations"
+covers = "How structured inputs become one token sequence with start, end and delimiter tokens: for entailment, for similarity, and for question answering with several possible answers."
+url = "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=4"
+
+[[papers]]
+paper = "Improving Language Understanding by Generative Pre-Training"
+authors = "Radford et al."
+year = 2018
+section = "Model specifications"
+covers = "The size of the model, a 12-layer decoder-only transformer with 768-dimensional states and 12 heads, and the training settings, among them sequences of 512 tokens and a BPE vocabulary with 40,000 merges."
+url = "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=5"

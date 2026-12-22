@@ -2,3 +2,47 @@ title = "Selecting examples for a prompt"
 aka = ["retrieved demonstrations"]
 needs = ["few-shot-prompting"]
 order = 80
+status = "card"
+summary = "Example selection picks the examples of a few-shot prompt for each input, instead of using one fixed or random set. The usual method retrieves the solved examples that are most similar to the input."
+body = """
+Which examples stand in a [[few-shot-prompting|few-shot prompt]] changes the result (see [[prompt-sensitivity]]). Liu and colleagues tested this with GPT-3 on a question-answering data set. With the 10 examples closest to each test question, 46.0% of the answers were exactly right. With the 10 farthest examples it was 31.0%.
+
+Their method, KATE, works in three steps. A sentence encoder turns the input of every example in the pool into a vector (see [[text-embedding-model]]). The test input is encoded in the same way. The k examples whose vectors are nearest, by distance or by [[cosine-similarity]], go into the prompt together with their outputs, and the test input follows. Every test input gets a prompt of its own.
+
+Similar is not the same as useful. Rubin and colleagues therefore train the retriever. For an example with input x and output y, each candidate is scored by the probability that a language model gives to y when the candidate stands before x. Candidates with the highest scores become positive training cases, those with the lowest scores negative ones. Two encoders learn from them with a contrastive loss, as in [[dense-retrieval]]. At test time the nearest examples fill the prompt until the [[context-window]] is used up.
+
+The technique is close to [[retrieval-augmented-generation]]: there the retrieved texts are documents, here they are solved examples.
+"""
+why = "Where solved cases exist, for example past tickets or translated sentences, retrieving the nearest ones is a cheap gain over a fixed prompt. It needs an index and one search per request, and no training of the language model."
+
+[[papers]]
+paper = "What Makes Good In-Context Examples for GPT-3?"
+authors = "Liu et al."
+year = 2021
+section = "2.2 The Impact of In-Context Examples"
+covers = "A test on 100 questions of the Natural Questions data set: the 10 nearest training examples as context give 46.0 exact match, the 10 farthest give 31.0."
+url = "https://arxiv.org/html/2101.06804#S2.SS2"
+
+[[papers]]
+paper = "What Makes Good In-Context Examples for GPT-3?"
+authors = "Liu et al."
+year = 2021
+section = "2.3 kNN-augmented In-Context Example Selection"
+covers = "Defines KATE: encode the training inputs and the test input with a sentence encoder, retrieve the k nearest training examples by distance or cosine similarity, and concatenate them with their targets in front of the test input."
+url = "https://arxiv.org/html/2101.06804#S2.SS3.m1"
+
+[[papers]]
+paper = "Learning To Retrieve Prompts for In-Context Learning"
+authors = "Rubin, Herzig and Berant"
+year = 2021
+section = "3.1 Generating the Training Data"
+covers = "Builds training data for a retriever: candidates found by an unsupervised retriever are scored with the probability that a language model gives to the output y given the candidate and the input x; the top candidates are positives, the bottom ones negatives."
+url = "https://arxiv.org/html/2112.08633#S3.SS1"
+
+[[papers]]
+paper = "Learning To Retrieve Prompts for In-Context Learning"
+authors = "Rubin, Herzig and Berant"
+year = 2021
+section = "3.2 Training and Inference"
+covers = "Trains an input encoder and a prompt encoder with the contrastive objective of dense passage retrieval; at test time the most similar training examples by inner product are added to the prompt up to the context size of the model."
+url = "https://arxiv.org/html/2112.08633#S3.SS2"

@@ -2,3 +2,56 @@ title = "Late interaction"
 aka = ["ColBERT"]
 needs = ["dense-retrieval"]
 order = 70
+status = "card"
+summary = "Late interaction keeps one vector per token for the query and for the document, encodes the two separately, and compares them only at the end: each query token takes its best-matching document token, and these scores are added."
+body = """
+A bi-encoder squeezes a whole passage into one vector and loses detail (see [[text-embedding-model]]). A cross-encoder keeps every detail but must run the network for each pair of query and passage (see [[cross-encoder-reranking]]). Late interaction, introduced with ColBERT by Khattab and Zaharia, takes a middle path.
+
+Query and document go through [[bert|BERT]] separately. The model does not pool. It keeps the output vector of every token, reduces it with a [[linear-layer]] to a small size, and normalizes it to length 1. A document is thus stored as a bag of vectors that can be computed in advance. At query time the score is a sum of maxima: for every query token vector, find the document token vector with the highest [[cosine-similarity]], then add up these best values. The authors call this operator MaxSim. It has no trainable parameters.
+
+Since documents are encoded offline, only the short query runs through the network at search time. When reranking BM25 results on the MS MARCO data set, the authors measure a quality close to a BERT cross-encoder at over 170 times lower latency.
+
+The price is storage: one vector per token instead of one per passage. In the paper the vectors of the MS MARCO collection take between 27 and 286 GiB, depending on their size and precision.
+"""
+why = "Late interaction gives most of the accuracy of a cross-encoder at a cost close to vector search. Multi-vector retrievers for text and for page images build on it."
+formula = ["S(q, d) = sum over the query token vectors q_i of max over the document token vectors d_j of (q_i · d_j)"]
+
+[[papers]]
+paper = "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT"
+authors = "Khattab and Zaharia"
+year = 2020
+section = "3.1. Architecture"
+covers = "Presents the three parts, a query encoder, a document encoder and the late interaction step, and defines the score as a sum of maximum similarities (MaxSim) between each query embedding and the document embeddings."
+url = "https://arxiv.org/html/2004.12832#S3.SS1"
+
+[[papers]]
+paper = "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT"
+authors = "Khattab and Zaharia"
+year = 2020
+section = "3.3. Late Interaction"
+covers = "Gives the score formula, notes that the interaction has no trainable parameters, and describes the training on triples of query, positive and negative document with a pairwise softmax cross-entropy loss."
+url = "https://arxiv.org/html/2004.12832#S3.SS3"
+
+[[papers]]
+paper = "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT"
+authors = "Khattab and Zaharia"
+year = 2020
+section = "4.2. Quality–Cost Tradeoff: Top-k Re-ranking"
+covers = "Reranking on MS MARCO: ColBERT is about as effective as a BERT-base reranker and over 170 times faster in latency, with 13,900 times fewer FLOPs."
+url = "https://arxiv.org/html/2004.12832#S4.SS2.m1"
+
+[[papers]]
+paper = "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT"
+authors = "Khattab and Zaharia"
+year = 2020
+section = "4.5. Indexing Throughput & Footprint"
+covers = "Reports the space of the stored document vectors for MS MARCO, from 286 GiB (128 dimensions, 4 bytes each) down to 27 GiB (24 dimensions, 2 bytes each) with only 1% lower MRR@10."
+url = "https://arxiv.org/html/2004.12832#S4.SS5"
+
+[[code]]
+repo = "stanford-futuredata/ColBERT"
+commit = "cc4f3dc91c0b45d2d08c251d9d95178285c65f1c"
+path = "colbert/modeling/colbert.py"
+lines = [132, 177]
+symbol = "def colbert_score"
+shows = "MaxSim: a matrix product gives the similarity of every document token with every query token, padding is masked out, the maximum over the document tokens is taken for each query token, and the maxima are summed."

@@ -2,3 +2,38 @@ title = "Sparse retrieval"
 aka = ["BM25", "TF-IDF"]
 needs = ["token"]
 order = 10
+status = "card"
+summary = "Sparse retrieval ranks documents by the words they share with the query. BM25, its best-known formula, gives each shared word a weight that grows with its count in the document and with its rarity in the collection."
+body = """
+Sparse retrieval finds the documents that fit a query by counting words (or [[token|tokens]]). Each document is a vector with one entry per word of the vocabulary. Almost all entries are 0: the vector is sparse. A query matches a document only through words that both contain. An inverted index, a table from each word to the documents that hold it, makes this fast.
+
+TF-IDF scores a document with two numbers per query word: the term frequency `tf`, how often the word stands in the document, and the inverse document frequency `idf`, which is high for words that few documents contain. BM25 changes the first. In the account of Robertson and Zaragoza, `tf` passes through a saturation function with the parameter `k1`: the first occurrences of a word count much, later ones hardly. The parameter `b` corrects for length, so that a long document does not win only because it has more words. The authors report that `k1` between 1.2 and 2 and `b` between 0.5 and 0.8 work well.
+
+BM25 needs no training. Its weakness is the vocabulary: a query for `car` does not find a document that says only `automobile`. [[dense-retrieval]] answers this with learned vectors. In the BEIR benchmark of Thakur and colleagues many neural retrievers did worse than BM25 on data unlike their training data.
+"""
+why = "BM25 is the baseline that every neural retriever is compared with, and it is one half of [[hybrid-search]]. Full-text search engines use it as their standard ranking."
+formula = ["score(q, d) = sum over the words w of q: idf(w) * tf(w, d) / (tf(w, d) + k1 * (1 - b + b * len(d) / avg_len))   (tf: count of w in d; len(d): length of d; avg_len: average document length)"]
+
+[[papers]]
+paper = "The Probabilistic Relevance Framework: BM25 and Beyond"
+authors = "Robertson and Zaragoza"
+year = 2009
+section = "3.5 Uses of BM25"
+covers = "Follows directly on the BM25 term weight with the parameters k1 and b (equation 3.15, same page). Says that without relevance information the weight is a product of a saturating tf part and an idf part, and that 0.5 < b < 0.8 and 1.2 < k1 < 2 are good values in many experiments."
+url = "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf#page=30"
+
+[[papers]]
+paper = "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+authors = "Thakur et al."
+year = 2021
+section = "5 Results and Analysis"
+covers = "Compares nine other retrieval systems with BM25 on 18 data sets: BM25 is far behind neural models on the data they were trained on, but it is a strong baseline on other data, where several dense retrievers fall behind it."
+url = "https://arxiv.org/html/2104.08663#S5"
+
+[[code]]
+repo = "dorianbrown/rank_bm25"
+commit = "47aa3ddf8dc1ebeb7ef4e65f2b4536af44594099"
+path = "rank_bm25.py"
+lines = [107, 121]
+symbol = "def get_scores"
+shows = "BM25 in a few lines: for every query word, the idf of the word times its saturated count in each document, with the length correction through k1 and b. This variant has the extra factor (k1 + 1), which does not change the ranking."

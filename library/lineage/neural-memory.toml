@@ -1,3 +1,48 @@
 title = "Neural Turing machines and memory networks"
 needs = ["additive-attention"]
 order = 120
+status = "card"
+summary = "Neural Turing machines and memory networks give a neural network a separate memory, a table of vectors. The network reads it with a soft, differentiable lookup that weights all entries."
+body = """
+A recurrent network must keep everything it knows in its hidden state. Two lines of work gave a network a separate memory: a table of vectors. Both read it the way [[additive-attention|attention]] reads the source sentence, with a soft choice over all entries.
+
+The Neural Turing Machine of Graves, Wayne and Danihelka couples a controller network with a memory matrix. To read by content, the controller emits a key vector. The key is compared with every memory row by [[cosine-similarity]], and a [[softmax]] turns the similarities into weights. The result of the read is the weighted sum of the rows. Because every operation touches all rows, the whole machine is differentiable and can be trained with [[gradient-descent]].
+
+Memory networks, by Weston, Chopra and Bordes, are a general scheme of four components: one encodes the input, one updates the memory, one computes an output from input and memory, and one forms the response. The end-to-end version of Sukhbaatar and colleagues makes the lookup soft. The question vector is compared with every memory vector by a dot product, a softmax gives weights, and the weighted sum of the memories feeds the answer.
+
+A key compared with stored vectors and a softmax over the scores: this is the computation of [[query-key-value]] attention. In a transformer the memory is the sequence itself.
+"""
+why = "These models established reading by content with a softmax as a general operation, shortly before the transformer made it the main operation. Retrieval and agent memory return to the idea of a store outside the weights."
+formula = ["w(i) = exp(b * K(k, M(i))) / sum over j of exp(b * K(k, M(j)))    (K = cosine similarity, k = key, M(i) = memory row i, b = key strength)", "r = sum over i of w(i) M(i)"]
+
+[[papers]]
+paper = "Neural Turing Machines"
+authors = "Graves, Wayne and Danihelka"
+year = 2014
+section = "3 Neural Turing Machines"
+covers = "The architecture: a controller network and a memory matrix, connected by read and write heads whose blurry operations touch all memory elements to some degree, which makes every component differentiable."
+url = "https://arxiv.org/html/1410.5401#S3"
+
+[[papers]]
+paper = "Neural Turing Machines"
+authors = "Graves, Wayne and Danihelka"
+year = 2014
+section = "3.3.1 Focusing by Content"
+covers = "Content addressing: a key vector is compared with every memory row by cosine similarity, and a softmax with a key strength turns the similarities into a weighting."
+url = "https://arxiv.org/html/1410.5401#S3.SS3.SSS1"
+
+[[papers]]
+paper = "Memory Networks"
+authors = "Weston, Chopra and Bordes"
+year = 2014
+section = "2 Memory Networks"
+covers = "Defines a memory network as a memory array plus four components: input feature map, generalization (memory update), output feature map and response."
+url = "https://arxiv.org/html/1410.3916#S2"
+
+[[papers]]
+paper = "End-To-End Memory Networks"
+authors = "Sukhbaatar et al."
+year = 2015
+section = "2.1 Single Layer"
+covers = "One memory hop: the embedded query is matched with every memory vector by an inner product and a softmax, the weighted sum of the output vectors is added to the query, and a final layer predicts the answer."
+url = "https://arxiv.org/html/1503.08895#S2.SS1"

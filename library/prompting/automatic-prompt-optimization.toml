@@ -2,3 +2,71 @@ title = "Automatic prompt optimization"
 aka = ["APE", "DSPy"]
 needs = ["prompt"]
 order = 190
+status = "card"
+summary = "Automatic prompt optimization searches for a good prompt with a program instead of by hand. A language model proposes candidate instructions or examples, each candidate is scored on solved cases, and the best are kept."
+body = """
+Writing a [[prompt]] by hand is trial and error, and small changes of wording move the result (see [[prompt-sensitivity]]). With a set of inputs with known answers and a score, the trial and error becomes a search that a program can run.
+
+APE by Zhou and colleagues has two parts. For proposals, a language model sees some input-output pairs and is asked which instruction produced them. For scoring, each candidate is put in front of training inputs; its score is the share of correct answers. For [[zero-shot-chain-of-thought]] APE found a longer opening sentence that raised MultiArith accuracy from 78.7 to 82.0.
+
+OPRO by Yang and colleagues adds a loop. A meta-prompt lists earlier instructions with their scores, and the model writes a better one. For one model their best instruction on GSM8K began with `Take a deep breath` and scored 80.2 against 71.8 for `Let's think step by step.`
+
+DSPy by Khattab and colleagues optimizes programs with several model calls. The developer declares each step, for example `question -> answer`, and gives a metric. An optimizer runs the program on training inputs and keeps the runs that pass the metric as examples for each step. A prompt found this way fits the model and the data it was scored on. [[prompt-tuning]] searches with gradients over vectors instead of text.
+"""
+why = "When a prompt is tuned against a metric, it can be tuned again by the same program for the next model. This turns prompt writing from a craft into a repeatable optimization step."
+
+[[papers]]
+paper = "Large Language Models are Human-Level Prompt Engineers"
+authors = "Zhou et al."
+year = 2022
+section = "3 Natural Language Program Synthesis using LLMs"
+covers = "Frames the search for an instruction as black-box optimization of a score over examples and gives the APE algorithm: a model proposes instructions from demonstrations, the candidates are scored (execution accuracy or log probability) on subsets, and the best are kept or resampled."
+url = "https://arxiv.org/html/2211.01910#S3"
+
+[[papers]]
+paper = "Large Language Models are Human-Level Prompt Engineers"
+authors = "Zhou et al."
+year = 2022
+section = "4.3 Zero-shot Chain of Thought"
+covers = "APE searches for a better answer prefix than Let's think step by step; the found sentence improves MultiArith from 78.7 to 82.0 and GSM8K from 40.7 to 43.0."
+url = "https://arxiv.org/html/2211.01910#S4.SS3"
+
+[[papers]]
+paper = "Large Language Models as Optimizers"
+authors = "Yang et al."
+year = 2023
+section = "4.2 Meta-Prompt Design"
+covers = "The meta-prompt for prompt optimization: a few task examples, the earlier instructions with their training accuracies sorted in ascending order, and meta-instructions that state the goal."
+url = "https://arxiv.org/html/2309.03409#S4.SS2"
+
+[[papers]]
+paper = "Large Language Models as Optimizers"
+authors = "Yang et al."
+year = 2023
+section = "5.2.1 GSM8K"
+covers = "Test accuracies of the instructions found for GSM8K: with PaLM 2-L as scorer the best one reaches 80.2, against 71.8 for Let's think step by step."
+url = "https://arxiv.org/html/2309.03409#S5.SS2.SSS1"
+
+[[papers]]
+paper = "DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines"
+authors = "Khattab et al."
+year = 2023
+section = "3.1 Natural Language Signatures can abstract prompting & finetuning"
+covers = "Signatures: a step is declared by its input and output fields, in shorthand question -> answer, instead of a hand-written prompt string."
+url = "https://arxiv.org/html/2310.03714#S3.SS1"
+
+[[papers]]
+paper = "DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines"
+authors = "Khattab et al."
+year = 2023
+section = "4 The DSPy Compiler"
+covers = "The optimizer runs the program on training inputs, keeps the traces that pass the metric as candidate demonstrations for every module, and then selects among the candidates, for example by random search."
+url = "https://arxiv.org/html/2310.03714#S4"
+
+[[code]]
+repo = "keirp/automatic_prompt_engineer"
+commit = "eac521c79a78965245ce7745dcc9f6b0792c7ec7"
+path = "automatic_prompt_engineer/ape.py"
+lines = [105, 159]
+symbol = "def find_prompts"
+shows = "The two parts of APE in one function: generate candidate prompts from the data, remove duplicates, then evaluate every prompt on the evaluation data with the configured method."

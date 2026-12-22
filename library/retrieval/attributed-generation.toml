@@ -2,3 +2,55 @@ title = "Attributed generation"
 aka = ["citations"]
 needs = ["retrieval-augmented-generation"]
 order = 150
+status = "card"
+summary = "Attributed generation means that a model marks each statement of its answer with the sources that support it, so that a reader can check the statement against the cited text."
+body = """
+[[retrieval-augmented-generation]] puts sources into the prompt, but the answer does not show which sentence rests on which source, or on none. Attributed generation asks the model for this link: each statement ends with markers such as `[1][2]` that point to retrieved passages.
+
+The simple method needs no training. The prompt holds the numbered passages, an instruction to cite them and a few examples. Gao and colleagues tested this and several variants in their ALCE benchmark and found the simple method close to the best. Adding citations afterwards to an answer written without sources worked poorly: such answers were often correct but matched no retrieved passage.
+
+A citation helps only if it is right, so it must be measured. ALCE defines two numbers. Citation recall is the share of statements that are fully supported by the passages they cite. Citation precision is the share of citations that are not irrelevant to their statement. Both are computed with a natural language inference model, which judges whether the cited text entails the statement.
+
+In a human audit of commercial generative search engines, Liu, Zhang and Liang found that only 51.5% of the statements were fully supported by their citations and that 74.5% of the citations supported their statement. The engines whose answers were rated most useful had the lowest citation precision.
+"""
+why = "Citations are what lets a user check an answer of a search assistant, and they are the usual defence against [[hallucination]] in products. The same measures appear in [[rag-evaluation]]."
+
+[[papers]]
+paper = "Enabling Large Language Models to Generate Text with Citations"
+authors = "Gao et al."
+year = 2023
+section = "2 Task Setup and Datasets"
+covers = "Defines the task: for a query and a corpus of passages the system returns statements, each with a list of cited passages written in brackets such as [1][2]; the output is split into statements at sentence borders."
+url = "https://arxiv.org/html/2305.14627#S2"
+
+[[papers]]
+paper = "Enabling Large Language Models to Generate Text with Citations"
+authors = "Gao et al."
+year = 2023
+section = "3.3 Citation Quality"
+covers = "Defines citation recall (the statement is entailed by its cited passages together) and citation precision (a citation is not irrelevant), both judged by a natural language inference model."
+url = "https://arxiv.org/html/2305.14627#S3.SS3"
+
+[[papers]]
+paper = "Enabling Large Language Models to Generate Text with Citations"
+authors = "Gao et al."
+year = 2023
+section = "5.1 Main Results"
+covers = "Finds that the plain method, passages in the prompt with an instruction to cite, is close to the best strategy, and that citing after closed-book generation gives poor citation quality because correct answers often resemble no retrieved passage."
+url = "https://arxiv.org/html/2305.14627#S5.SS1"
+
+[[papers]]
+paper = "Evaluating Verifiability in Generative Search Engines"
+authors = "Liu, Zhang and Liang"
+year = 2023
+section = "Existing generative search engines often do not cite comprehensively or correctly."
+covers = "Averaged over the audited systems, 51.5% of the generated statements are fully supported by their citations and 74.5% of the citations fully support their statement."
+url = "https://arxiv.org/html/2304.09848#S4.SS2.SSS0.Px1"
+
+[[papers]]
+paper = "Evaluating Verifiability in Generative Search Engines"
+authors = "Liu, Zhang and Liang"
+year = 2023
+section = "4.3 Citation Precision is Inversely Related to Perceived Utility"
+covers = "Reports a strong inverse correlation (r = -0.96) between the citation precision of a system and how useful its answers are perceived to be."
+url = "https://arxiv.org/html/2304.09848#S4.SS3"

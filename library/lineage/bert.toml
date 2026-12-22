@@ -1,3 +1,63 @@
 title = "BERT"
 needs = ["encoder-only", "masked-language-modeling"]
 order = 180
+status = "card"
+summary = "BERT is a transformer encoder in which every token attends to the whole input. It is pretrained by predicting masked tokens and then fine-tuned with a small output layer for each task."
+body = """
+[[gpt-1]] reads text from left to right, so the vector of a token contains nothing about the words after it. For tasks such as question answering both sides matter. BERT (Devlin and colleagues, 2018) is a transformer encoder (see [[encoder-only]]) with attention in both directions.
+
+Such a model cannot be trained to predict the next token, because each word could indirectly see itself. BERT uses [[masked-language-modeling]]: 15% of the token positions are chosen, and the model predicts the original tokens there. Of the chosen tokens 80% are replaced by `[MASK]`, 10% by a random token, and 10% stay unchanged, because `[MASK]` never occurs after pretraining. A second task, next sentence prediction, asks whether the second of two segments really follows the first.
+
+Every input starts with the special token `[CLS]`, and `[SEP]` separates two segments (see [[special-tokens]]). The tokens come from [[wordpiece]] with a vocabulary of 30,000. For [[fine-tuning]], an output layer is added: on the final vector of `[CLS]` for classification, on the token vectors for tagging or for answer spans.
+
+The two sizes in the paper have 110 million parameters (12 layers) and 340 million (24 layers). BERT is not built to generate text. Its successors [[roberta]], [[distilbert]] and [[electra]] changed the training, and encoders of this kind are still common as a [[text-embedding-model]] or for [[cross-encoder-reranking]].
+"""
+why = "BERT made pretraining plus fine-tuning the standard for language understanding tasks. Encoder models in search, classification and embedding systems descend from it."
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Model Architecture"
+covers = "BERT is a multi-layer bidirectional transformer encoder; gives the two sizes, BERT-base with 12 layers and 110M parameters and BERT-large with 24 layers and 340M, and the contrast to the left-only attention of GPT."
+url = "https://arxiv.org/html/1810.04805#S3.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Input/Output Representations"
+covers = "The input format: WordPiece tokens from a vocabulary of 30,000, the [CLS] token whose final state represents the sequence, the [SEP] token and segment embeddings for sentence pairs."
+url = "https://arxiv.org/html/1810.04805#S3.SS0.SSS0.Px2"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Task #1: Masked LM"
+covers = "Why a bidirectional model cannot be trained as a standard language model, and the masking procedure: 15% of the positions are predicted, replaced by [MASK] 80% of the time, by a random token 10% and left unchanged 10%."
+url = "https://arxiv.org/html/1810.04805#S3.SS1.SSS0.Px1"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Task #2: Next Sentence Prediction (NSP)"
+covers = "The second pretraining task: in half of the examples sentence B is the actual next sentence of A, in the other half a random sentence, and the model classifies which."
+url = "https://arxiv.org/html/1810.04805#S3.SS1.SSS0.Px2"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "3.2 Fine-tuning BERT"
+covers = "For each task the inputs and outputs are plugged into the same model and all parameters are fine-tuned: token representations feed token-level tasks, the [CLS] representation feeds classification."
+url = "https://arxiv.org/html/1810.04805#S3.SS2"
+
+[[code]]
+repo = "google-research/bert"
+commit = "eedf5716ce1268e56f0a50264a88cafad334ac61"
+path = "create_pretraining_data.py"
+lines = [391, 403]
+symbol = "# 80% of the time, replace with [MASK]"
+shows = "The masking rule for one chosen position: with probability 0.8 the token becomes [MASK]; otherwise it is kept or replaced by a random word of the vocabulary with equal chance."

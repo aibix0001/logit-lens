@@ -1,3 +1,47 @@
 title = "BART"
 needs = ["encoder-decoder", "masked-language-modeling"]
 order = 250
+status = "card"
+summary = "BART is an encoder-decoder transformer pretrained as a denoising autoencoder: the encoder reads a corrupted document and the decoder writes the original document."
+body = """
+[[bert]] is an encoder and is not built to generate text. [[gpt-1]] is a decoder and reads only to the left. BART (Lewis and colleagues, 2019) pretrains a full [[encoder-decoder]] transformer.
+
+The training task is denoising. A document is corrupted, the encoder reads the corrupted version, and the decoder must write the original document token by token. The loss is the [[cross-entropy-loss]] between the output of the decoder and the original. Because the decoder writes the whole text again, any kind of corruption can be used. The authors tried five: masking tokens as in BERT, deleting tokens, text infilling, shuffling the sentences, and rotating the document so that it starts at a random token.
+
+In text infilling a span of text is replaced by one single `[MASK]` token. The length of the span is drawn from a Poisson distribution with parameter 3 and can be zero. The model must find out how many tokens are missing, not only which ones. In the authors' comparison, models with text infilling performed well on all tasks but one. T5 uses a related task (see [[span-corruption]]).
+
+After pretraining, tasks such as summarization use the model directly: the encoder reads the input and the decoder generates the output. The base model has 6 layers in each half and the large model 12.
+"""
+why = "BART and T5 established pretrained encoder-decoder models for summarization and translation. Restoring a corrupted text is also the general form of pretraining, of which masking tokens is one case."
+
+[[papers]]
+paper = "BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension"
+authors = "Lewis et al."
+year = 2019
+section = "2.1 Architecture"
+covers = "BART uses the standard sequence-to-sequence transformer with GeLU activations, 6 layers per side in the base model and 12 in the large one; each decoder layer attends to the final encoder layer."
+url = "https://arxiv.org/html/1910.13461#S2.SS1"
+
+[[papers]]
+paper = "BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension"
+authors = "Lewis et al."
+year = 2019
+section = "2.2 Pre-training BART"
+covers = "The training by corrupting documents and optimizing a reconstruction loss, and the five corruptions: token masking, token deletion, text infilling with Poisson span lengths, sentence permutation and document rotation."
+url = "https://arxiv.org/html/1910.13461#S2.SS2"
+
+[[papers]]
+paper = "BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension"
+authors = "Lewis et al."
+year = 2019
+section = "3.3 Sequence Generation Tasks"
+covers = "Because the decoder is autoregressive, BART is fine-tuned directly for generation tasks such as summarization: the encoder gets the input and the decoder generates the output."
+url = "https://arxiv.org/html/1910.13461#S3.SS3"
+
+[[papers]]
+paper = "BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension"
+authors = "Lewis et al."
+year = 2019
+section = "BART achieves the most consistently strong performance."
+covers = "In the comparison of pretraining objectives, the BART models with text infilling perform well on all tasks except ELI5."
+url = "https://arxiv.org/html/1910.13461#S4.SS3.SSS0.Px7"

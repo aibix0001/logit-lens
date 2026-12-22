@@ -2,3 +2,55 @@ title = "Convolutional sequence models"
 aka = ["ConvS2S", "ByteNet"]
 needs = ["seq2seq"]
 order = 130
+status = "card"
+summary = "Convolutional sequence models compute the state of each position from a small window of neighbours, for all positions at once. ByteNet and ConvS2S used them for translation shortly before the transformer."
+body = """
+A recurrent network handles a sequence one step after the other, so its work cannot be done in parallel over the positions. Convolutional models were the first answer. A one-dimensional convolution computes the new state of a position from a window of k neighbouring positions, with the same weights everywhere. All positions are computed at the same time.
+
+One layer sees only k elements. Stacked layers see more, and ByteNet (Kalchbrenner and colleagues) widens the view faster with dilation: the dilation rate doubles from layer to layer, so the visible range grows exponentially with depth. In a decoder the input is padded or masked so that no position sees later tokens, which is also the purpose of the [[causal-mask]].
+
+ConvS2S (Gehring and colleagues) is a full translation model built this way. It adds an embedding of the absolute position to every word embedding to give the model a sense of order (see [[learned-positions]]). Every block has a [[residual-connection]], and every decoder layer has its own attention over the encoder output, computed with dot products.
+
+The [[transformer]] kept these parts and dropped the convolution. Its authors compare the layer types in a table: the longest path between two positions grows with the logarithm of the sequence length for convolutions, while [[self-attention]] connects any two positions in one step.
+"""
+why = "These models showed that translation does not need recurrence and tried out parallel training, position embeddings and attention in every layer. The transformer is the next step on that road."
+
+[[papers]]
+paper = "Convolutional Sequence to Sequence Learning"
+authors = "Gehring et al."
+year = 2017
+section = "3.1. Position Embeddings"
+covers = "Input elements are represented as the sum of a word embedding and an embedding of their absolute position, which gives the model a sense of order."
+url = "https://arxiv.org/pdf/1705.03122#page=2"
+
+[[papers]]
+paper = "Convolutional Sequence to Sequence Learning"
+authors = "Gehring et al."
+year = 2017
+section = "3.2. Convolutional Block Structure"
+covers = "Encoder and decoder share a block of a one-dimensional convolution and a gated non-linearity with a residual connection; stacking blocks widens the input that a state covers, and the decoder is padded so that it sees no future information."
+url = "https://arxiv.org/pdf/1705.03122#page=2"
+
+[[papers]]
+paper = "Convolutional Sequence to Sequence Learning"
+authors = "Gehring et al."
+year = 2017
+section = "3.3. Multi-step Attention"
+covers = "Each decoder layer has a separate attention mechanism: a dot product between a summary of the decoder state and every encoder output, a softmax, and a weighted sum as conditional input."
+url = "https://arxiv.org/pdf/1705.03122#page=3"
+
+[[papers]]
+paper = "Neural Machine Translation in Linear Time"
+authors = "Kalchbrenner et al."
+year = 2016
+section = "3.5 Dilation"
+covers = "The masked convolutions of ByteNet use dilation rates that double every layer up to a maximum, so the receptive field grows exponentially with depth."
+url = "https://arxiv.org/html/1610.10099#S3.SS5"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "4 Why Self-Attention"
+covers = "Compares self-attention, recurrent and convolutional layers by complexity, sequential operations and maximum path length: logarithmic in the sequence length for convolutions, constant for self-attention."
+url = "https://arxiv.org/html/1706.03762#S4"

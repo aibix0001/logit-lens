@@ -2,3 +2,48 @@ title = "Contextual word embeddings"
 aka = ["ELMo"]
 needs = ["lstm", "word2vec"]
 order = 150
+status = "card"
+summary = "A contextual word embedding is a vector for one occurrence of a word, computed from the whole sentence around it. ELMo takes these vectors from the layers of a pretrained bidirectional LSTM language model."
+body = """
+[[word2vec]] and [[glove]] store one vector per word. A word such as `play` has several senses, and one vector must cover them all. A contextual embedding is computed anew for every occurrence of the word, from the sentence around it.
+
+ELMo, by Peters and colleagues, gets such vectors from a language model. A forward [[lstm]] is trained to predict the next token and a backward LSTM to predict the previous one, each with two layers. The input is built from characters, so unseen words get a vector too. The trained model provides three vectors for each token: the input vector that does not depend on context, and the output of each LSTM layer with its forward and backward halves joined.
+
+A task model receives a weighted sum of the three layers as an extra input. The weights are learned for each task. The authors show the effect with `play`: its nearest neighbours among GloVe vectors mix parts of speech and lean toward sport, while the neighbours of a contextual vector share the sense and the part of speech of the source sentence.
+
+ELMo only adds features to a model that is still built for each task. [[ulmfit]], [[gpt-1]] and [[bert]] fine-tune the whole pretrained network. In a [[transformer]] every vector above the embedding layer is contextual.
+"""
+why = "The step from one vector per word to one vector per occurrence is what separates current models from word2vec. The hidden states of a transformer are contextual embeddings in exactly this sense."
+formula = ["ELMo_k = g * sum over layers j of s_j * h_(k,j)    (h_(k,j) = vector of token k at layer j, s = softmax weights learned per task, g = learned scale)"]
+
+[[papers]]
+paper = "Deep contextualized word representations"
+authors = "Peters et al."
+year = 2018
+section = "3.1 Bidirectional language models"
+covers = "Defines the forward and the backward language model built from LSTM layers and the joint objective that maximizes the log likelihood of both directions with shared token representation and softmax."
+url = "https://arxiv.org/html/1802.05365#S3.SS1"
+
+[[papers]]
+paper = "Deep contextualized word representations"
+authors = "Peters et al."
+year = 2018
+section = "3.2 ELMo"
+covers = "Defines ELMo as a combination of all layer representations of a token, specific to a task: softmax-normalized weights per layer and one scale factor."
+url = "https://arxiv.org/html/1802.05365#S3.SS2"
+
+[[papers]]
+paper = "Deep contextualized word representations"
+authors = "Peters et al."
+year = 2018
+section = "3.4 Pre-trained bidirectional language model architecture"
+covers = "The trained model: two bidirectional LSTM layers on a character-based input, which gives three layers of representation for each token, including tokens outside the training set."
+url = "https://arxiv.org/html/1802.05365#S3.SS4"
+
+[[papers]]
+paper = "Deep contextualized word representations"
+authors = "Peters et al."
+year = 2018
+section = "5.3 What information is captured by the biLM’s representations?"
+covers = "Compares the nearest neighbours of the word play among GloVe vectors with the neighbours of its contextual representation, which match the part of speech and the sense of the source sentence."
+url = "https://arxiv.org/html/1802.05365#S5.SS3"

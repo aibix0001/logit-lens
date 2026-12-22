@@ -1,3 +1,47 @@
 title = "Instruction tuning"
 needs = ["fine-tuning"]
 order = 60
+status = "card"
+summary = "Instruction tuning fine-tunes a language model on examples that pair a written instruction with the wanted answer. The model learns to follow instructions in general, also for tasks that were not in its training data."
+body = """
+A pretrained model continues text. Given `Translate this sentence to French: The dog runs.`, it may go on with more exercises instead of a translation. Wang and colleagues describe this for the base GPT-3 model: it mostly produced irrelevant and repetitive text and did not know when to stop.
+
+Instruction tuning is [[fine-tuning]] on data of one form. The prompt is an instruction, sometimes with an input such as the sentence to translate. The target is the answer. The loss is the usual [[cross-entropy-loss]] on the next token. Because the examples cover many different tasks, the model does not learn one task. It learns the pattern "read the request, then answer it".
+
+Wei and colleagues tested whether the instructions matter or whether training on many tasks is enough. They fine-tuned the same model on the same tasks without instructions, once with bare inputs and outputs and once with only the name of the data set in front. Both versions were clearly worse on unseen tasks than the version trained with instructions in natural language.
+
+The methods differ in where the data comes from: existing data sets rewritten as instructions ([[multi-task-instruction-tuning]]), examples written by a model ([[self-instruct]]), or demonstrations written by people, as for [[instructgpt]]. Chat models add a [[chat-template]] and often a stage of [[rlhf]].
+"""
+why = "Instruction tuning is the step that turns a text-completion model into an assistant that answers requests. Every chat model has gone through it."
+
+[[papers]]
+paper = "Finetuned Language Models Are Zero-Shot Learners"
+authors = "Wei et al."
+year = 2021
+section = "2 FLAN: Instruction Tuning Improves Zero-Shot Learning"
+covers = "States the idea of instruction tuning: teach a language model with supervision to perform tasks described by instructions, so that it follows instructions for unseen tasks too, and evaluates this by holding out whole clusters of tasks."
+url = "https://arxiv.org/html/2109.01652#S2"
+
+[[papers]]
+paper = "Finetuned Language Models Are Zero-Shot Learners"
+authors = "Wei et al."
+year = 2021
+section = "4.3 Role of instructions"
+covers = "Ablation: fine-tuning with no template or with only the data set name performs substantially worse on held-out tasks than fine-tuning with natural instructions."
+url = "https://arxiv.org/html/2109.01652#S4.SS3"
+
+[[papers]]
+paper = "Self-Instruct: Aligning Language Models with Self-Generated Instructions"
+authors = "Wang et al."
+year = 2022
+section = "2.3 Finetuning the LM to Follow Instructions"
+covers = "The training format: instruction and instance input are concatenated as the prompt and the model is trained to generate the output, with several templates to make it robust to formats."
+url = "https://arxiv.org/html/2212.10560#S2.SS3"
+
+[[papers]]
+paper = "Self-Instruct: Aligning Language Models with Self-Generated Instructions"
+authors = "Wang et al."
+year = 2022
+section = "Results."
+covers = "The base GPT-3 model can hardly follow instructions: it generates irrelevant and repetitive text and does not know when to stop. The instruction-tuned versions are much better."
+url = "https://arxiv.org/html/2212.10560#S4.SS3.SSS0.Px1"

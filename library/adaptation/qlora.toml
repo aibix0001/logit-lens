@@ -1,3 +1,39 @@
 title = "QLoRA"
 needs = ["lora", "quantization"]
 order = 120
+status = "card"
+summary = "QLoRA stores the frozen base model in 4-bit precision and trains LoRA matrices in 16-bit precision on top of it. This lets a single GPU fine-tune models that otherwise need many."
+body = """
+[[lora]] trains few weights, but the whole base model must still sit in GPU memory. Dettmers and colleagues give the size of the problem: ordinary 16-bit fine-tuning of a model with 65 billion parameters needs more than 780 GB. [[quantization]] makes a model smaller, but it was used for running models, not for training them. QLoRA quantizes the base model to 4 bits, freezes it, and sends the gradients through it to the LoRA matrices. The memory need falls below 48 GB.
+
+The method has two data types. Weights are stored in 4 bits. Each time a layer is used, its weights are converted to 16-bit numbers and the computation runs in 16 bits.
+
+Three parts make this work. The 4-bit format NF4 uses the fact that pretrained weights are spread like a normal distribution around zero: it places its 16 levels so that each level receives the same number of weights. Double quantization also compresses the scaling constants that each block of 64 weights needs, from 0.5 to 0.127 bits per weight. Paged optimizers move the optimizer state to main memory when the GPU runs full.
+
+In the authors' tests on models up to 3 billion parameters, 4-bit QLoRA reached the results of full 16-bit fine-tuning, and on larger models it matched 16-bit LoRA.
+"""
+why = "QLoRA brought the fine-tuning of large open models to single consumer and workstation GPUs. Loading a base model in 4 bits and training LoRA weights on it is now a routine recipe."
+
+[[papers]]
+paper = "QLoRA: Efficient Finetuning of Quantized LLMs"
+authors = "Dettmers et al."
+year = 2023
+section = "3 QLoRA Finetuning"
+covers = "The components: the 4-bit NormalFloat data type built from the quantiles of a normal distribution, double quantization of the quantization constants (0.5 to 0.127 bits per parameter), paged optimizers, and the definition with a 4-bit storage type and a 16-bit computation type where only the LoRA weights receive gradients."
+url = "https://arxiv.org/html/2305.14314#S3.2"
+
+[[papers]]
+paper = "QLoRA: Efficient Finetuning of Quantized LLMs"
+authors = "Dettmers et al."
+year = 2023
+section = "1 Introduction"
+covers = "The memory numbers: 16-bit fine-tuning of a 65B parameter model needs more than 780 GB of GPU memory, QLoRA less than 48 GB."
+url = "https://arxiv.org/html/2305.14314#S1"
+
+[[papers]]
+paper = "QLoRA: Efficient Finetuning of Quantized LLMs"
+authors = "Dettmers et al."
+year = 2023
+section = "k-bit QLoRA matches 16-bit full finetuning and 16-bit LoRA performance"
+covers = "On RoBERTa and T5 models from 125M to 3B parameters, 4-bit adapter tuning replicates 16-bit full fine-tuning; on LLaMA 7B to 65B, NF4 with double quantization recovers the 16-bit LoRA result on MMLU."
+url = "https://arxiv.org/html/2305.14314#S4.SS0.SSS0.Px4.1"

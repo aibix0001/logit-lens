@@ -1,3 +1,47 @@
 title = "Tree of thoughts"
 needs = ["chain-of-thought"]
 order = 160
+status = "card"
+summary = "Tree of thoughts treats problem solving as a search over a tree of partial solutions. The model proposes several next steps, the model also rates the resulting states, and a search algorithm keeps the promising ones."
+body = """
+A [[chain-of-thought]] is written from left to right and never taken back. If the first step is wrong, the rest is lost. Yao and colleagues show this on the Game of 24, where four numbers must be combined with + - * / to give 24. About 60% of the chain-of-thought attempts had failed after the first step.
+
+Tree of thoughts adds search. A state is the problem together with the thoughts written so far, and a thought is one step, for example one equation. From each state the model proposes several next thoughts. The judge is the model too: a second prompt asks it to rate a state, for example as sure, maybe or impossible, or to vote for the best of several states. Breadth-first search keeps the b best states at every step. Depth-first search follows one branch and backtracks when a state is rated too low.
+
+For the Game of 24 with GPT-4 the authors use three steps, one equation each, and keep the 5 best states. They report 74% solved games, against 4.0% for chain of thought and 9.0% for [[self-consistency]] over 100 samples.
+
+The price is many model calls per problem, with steps and prompts designed for each task. The authors note that many tasks do not need such search. [[agent-tree-search]] applies the idea to actions.
+"""
+why = "The method shows that a program around the model can supply what plain generation lacks: trying alternatives, judging them and going back. The same idea returns in agents that search over actions."
+
+[[papers]]
+paper = "Tree of Thoughts: Deliberate Problem Solving with Large Language Models"
+authors = "Yao et al."
+year = 2023
+section = "3 Tree of Thoughts: Deliberate Problem Solving with LM"
+covers = "Defines the framework by four choices: decomposition into thoughts, a thought generator (sample or propose), a state evaluator (value each state or vote across states) and a search algorithm (breadth-first or depth-first)."
+url = "https://arxiv.org/html/2305.10601#S3"
+
+[[papers]]
+paper = "Tree of Thoughts: Deliberate Problem Solving with Large Language Models"
+authors = "Yao et al."
+year = 2023
+section = "4.1 Game of 24"
+covers = "Setup and results: three thought steps, breadth 5, values sure, maybe or impossible; success 74% against 7.3% for input-output prompting, 4.0% for chain of thought and 9.0% for self-consistency. Around 60% of chain-of-thought samples fail at the first step."
+url = "https://arxiv.org/html/2305.10601#S4.SS1"
+
+[[papers]]
+paper = "Tree of Thoughts: Deliberate Problem Solving with Large Language Models"
+authors = "Yao et al."
+year = 2023
+section = "6 Discussion"
+covers = "Limitations: deliberate search may not be necessary for many tasks that GPT-4 already does well, and it needs more resources than sampling methods."
+url = "https://arxiv.org/html/2305.10601#S6"
+
+[[code]]
+repo = "princeton-nlp/tree-of-thought-llm"
+commit = "8050e67d0e3a0fddc424d7fa5801538722a4c4cc"
+path = "src/tot/methods/bfs.py"
+lines = [49, 88]
+symbol = "def solve"
+shows = "Breadth-first search over thoughts: in every step each kept candidate is extended by sampled or proposed thoughts, the new candidates are valued or voted on by the model, and the best n_select_sample are kept."

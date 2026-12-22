@@ -1,3 +1,39 @@
 title = "Cross-encoder reranking"
 needs = ["dense-retrieval"]
 order = 60
+status = "card"
+summary = "A cross-encoder reads the query and one candidate passage together and outputs a relevance score. Because this is slow, it runs as a second stage that reorders the top results of a fast retriever."
+body = """
+A [[dense-retrieval|dense retriever]] encodes query and passage separately and compares two finished vectors. This is fast, but the model never sees the two texts side by side. A cross-encoder puts both into one input. [[attention]] then runs between every query token and every passage token, so the model can check whether the passage answers this query.
+
+Nogueira and Cho built such a reranker from [[bert|BERT]]. Query and passage are joined into one sequence of at most 512 tokens. A single layer on the vector of the `[CLS]` token gives the probability that the passage is relevant. The model is fine-tuned as a classifier on relevant and non-relevant passages, and the candidates are sorted by this probability.
+
+The cost is one full run of the network per candidate, and nothing can be computed ahead of time. A cross-encoder therefore cannot search a collection. It works in a pipeline: a cheap first stage such as BM25 fetches, say, a thousand candidates, the cross-encoder reorders them, and the best few go on.
+
+In the BEIR benchmark, BM25 followed by a cross-encoder generalized best of the tested systems and beat BM25 on 16 of 18 data sets. It was also among the slowest: 450 ms per query on a GPU, where dense retrievers needed under 20 ms. [[late-interaction]] sits between the two designs.
+"""
+why = "A reranker is a common second stage in search and in [[retrieval-augmented-generation]]: it decides which few passages reach the prompt."
+
+[[papers]]
+paper = "Passage Re-ranking with BERT"
+authors = "Nogueira and Cho"
+year = 2019
+section = "2 Passage Re-Ranking with BERT"
+covers = "Describes the pipeline (BM25 retrieves about a thousand passages, the reranker scores each, the top ones go on) and the method: query and passage as the two segments of one BERT input of at most 512 tokens, a classification layer on the CLS vector, cross-entropy loss."
+url = "https://arxiv.org/html/1901.04085#S2"
+
+[[papers]]
+paper = "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+authors = "Thakur et al."
+year = 2021
+section = "5 Results and Analysis"
+covers = "Reports that the reranking system BM25+CE performs best overall and outperforms BM25 on 16 of 18 data sets."
+url = "https://arxiv.org/html/2104.08663#S5"
+
+[[papers]]
+paper = "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+authors = "Thakur et al."
+year = 2021
+section = "5.1 Efficiency: Retrieval Latency and Index Sizes"
+covers = "Measures latency per query on one million documents: reranking the top 100 BM25 results takes 450 ms on a GPU, dense retrievers take under 20 ms."
+url = "https://arxiv.org/html/2104.08663#S5.SS1"

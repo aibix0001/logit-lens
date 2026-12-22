@@ -1,3 +1,47 @@
 title = "Fine-tuning"
 needs = ["transfer-learning"]
 order = 20
+status = "card"
+summary = "Fine-tuning continues the training of a pretrained model on a smaller data set for one purpose. The weights start from their pretrained values and move only a little."
+body = """
+After [[pretraining]] a model can predict text, but it does not yet do one job well, such as sorting reviews into positive and negative. Fine-tuning closes this gap. The program loads the pretrained weights, adds a small output layer if the task needs one, and trains on labelled examples with [[gradient-descent]] as before.
+
+[[bert]] shows the standard form. The vector of the `[CLS]` token goes into a new classification layer, which is the only part that starts from random values. Then all weights are trained together. Each task gets its own fine-tuned copy of the model. The stage is cheap: the authors report at most one hour on one Cloud TPU for each of their results, with 2 to 4 passes over the data and learning rates between 2e-5 and 5e-5.
+
+The small learning rate has a reason. Howard and Ruder note that fine-tuning too aggressively destroys what pretraining has stored (see [[catastrophic-forgetting]]), while fine-tuning too cautiously converges slowly. One of their answers is gradual unfreezing: train only the last layer first, then unfreeze one more layer per epoch.
+
+Full fine-tuning has a cost: every task needs a complete copy of the weights. [[parameter-efficient-fine-tuning]] trains a small number of weights instead. For chat models the main forms of fine-tuning are [[instruction-tuning]] and [[rlhf]].
+"""
+why = "Fine-tuning is how a general pretrained model becomes a chat assistant, a classifier or a specialist for one field. Most methods in this wing are variants of it."
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "3.2 Fine-tuning BERT"
+covers = "For each task the task-specific inputs and outputs are plugged into BERT and all parameters are fine-tuned end to end; the [CLS] representation feeds an output layer for classification. All results can be replicated in at most one hour on a single Cloud TPU."
+url = "https://arxiv.org/html/1810.04805#S3.SS2"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "A.3 Fine-tuning Procedure"
+covers = "The hyperparameter ranges that worked across tasks: batch size 16 or 32, learning rate 5e-5, 3e-5 or 2e-5, and 2 to 4 epochs."
+url = "https://arxiv.org/html/1810.04805#A1.SS3"
+
+[[papers]]
+paper = "Universal Language Model Fine-tuning for Text Classification"
+authors = "Howard and Ruder"
+year = 2018
+section = "3.3 Target task classifier fine-tuning"
+covers = "States the trade-off, that overly aggressive fine-tuning causes catastrophic forgetting and too cautious fine-tuning converges slowly, and proposes gradual unfreezing: unfreeze the last layer first, then one more layer per epoch."
+url = "https://arxiv.org/html/1801.06146#S3.SS3"
+
+[[code]]
+repo = "google-research/bert"
+commit = "eedf5716ce1268e56f0a50264a88cafad334ac61"
+path = "run_classifier.py"
+lines = [574, 616]
+symbol = "def create_model"
+shows = "The fine-tuning model for classification: the pretrained BERT network, its pooled output, one new weight matrix and bias for the labels, and the cross-entropy loss over the labels."

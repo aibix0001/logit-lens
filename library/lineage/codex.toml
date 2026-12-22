@@ -2,3 +2,72 @@ title = "Code models"
 aka = ["Codex", "code generation"]
 needs = ["gpt-3"]
 order = 290
+status = "card"
+summary = "A code model is a language model trained on source code. Codex, a GPT model fine-tuned on Python files from GitHub, writes functions from a description, and its paper introduced testing generated code by running it."
+body = """
+[[gpt-3]] could already write simple Python functions from a description, although it was not trained for that. Codex (Chen and colleagues, 2021) is a GPT model fine-tuned on code: 159 GB of Python files from 54 million public GitHub repositories.
+
+The paper also changed how generated code is judged. A comparison with a reference solution fails for code, because many different programs do the same thing. The authors run the code instead. They wrote HumanEval, 164 programming problems, each with a function signature, a docstring and unit tests. A sample is correct if it passes the tests. The measure pass@k is the share of problems for which at least one of k samples passes (see [[code-benchmarks]]).
+
+With one sample per problem, the GPT model without code training solved no problem and Codex solved 28.8%. More samples help: a further fine-tuned version solved 77.5% when 100 samples were drawn and the one that passes the tests was chosen. The best [[temperature]] rises with k, because varied samples raise the chance that one of them is right.
+
+The authors name limits. Codex needs far more code for training than a human programmer ever sees, it can call functions that do not exist, and it gets worse as the description gets longer. Code models are now the core of [[software-engineering-agents]].
+"""
+why = "Writing code is one of the most used applications of language models, and running the output against tests is the model for how agents check their own work."
+formula = ["pass@k = average over problems of 1 - C(n - c, k) / C(n, k)    (n samples per problem, c of them correct, C = binomial coefficient)"]
+
+[[papers]]
+paper = "Evaluating Large Language Models Trained on Code"
+authors = "Chen et al."
+year = 2021
+section = "1 Introduction"
+covers = "Introduces Codex as a GPT model specialized on code and gives the main results on HumanEval: 0% for GPT, 28.8% for Codex and 37.7% for Codex-S with one sample, 77.5% with 100 samples and selection by unit tests."
+url = "https://arxiv.org/html/2107.03374#S1"
+
+[[papers]]
+paper = "Evaluating Large Language Models Trained on Code"
+authors = "Chen et al."
+year = 2021
+section = "2.1 Functional Correctness"
+covers = "Argues that match-based metrics cannot account for the many programs equivalent to a reference, and defines pass@k with an unbiased estimator from n samples per problem."
+url = "https://arxiv.org/html/2107.03374#S2.SS1"
+
+[[papers]]
+paper = "Evaluating Large Language Models Trained on Code"
+authors = "Chen et al."
+year = 2021
+section = "2.2 HumanEval: Hand-Written Evaluation Set"
+covers = "The data set: 164 hand-written problems with signature, docstring, body and unit tests, written by hand because the models were trained on a large part of GitHub."
+url = "https://arxiv.org/html/2107.03374#S2.SS2"
+
+[[papers]]
+paper = "Evaluating Large Language Models Trained on Code"
+authors = "Chen et al."
+year = 2021
+section = "3.1 Data Collection"
+covers = "The training data: Python files from 54 million public GitHub repositories, 159 GB after filtering."
+url = "https://arxiv.org/html/2107.03374#S3.SS1"
+
+[[papers]]
+paper = "Evaluating Large Language Models Trained on Code"
+authors = "Chen et al."
+year = 2021
+section = "3.3 Results"
+covers = "Test loss follows a power law in model size after code fine-tuning, and the best sampling temperature rises with k, from 0.2 for pass@1 to 0.8 for pass@100."
+url = "https://arxiv.org/html/2107.03374#S3.SS3"
+
+[[papers]]
+paper = "Evaluating Large Language Models Trained on Code"
+authors = "Chen et al."
+year = 2021
+section = "6 Limitations"
+covers = "Codex is not sample efficient to train, can recommend undefined or out-of-scope code, and its performance degrades as the docstring gets longer."
+url = "https://arxiv.org/html/2107.03374#S6"
+
+[[code]]
+repo = "openai/human-eval"
+commit = "b9453e8f1865df0a0057a1383767caa400acfbcf"
+path = "human_eval/evaluation.py"
+lines = [22, 28]
+symbol = "def estimator"
+shows = "The estimator of pass@k for one problem: 1 minus the probability that k samples drawn from the n generated ones are all wrong, computed as a product to avoid large binomial numbers."

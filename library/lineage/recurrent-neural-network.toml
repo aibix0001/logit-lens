@@ -2,3 +2,38 @@ title = "Recurrent neural network"
 aka = ["RNN"]
 needs = ["neural-language-model"]
 order = 70
+status = "card"
+summary = "A recurrent neural network reads a sequence one element at a time and keeps a hidden state, a vector that it updates at every step with the same weights."
+body = """
+The [[neural-language-model]] sees a window of fixed size. A recurrent neural network (RNN) reads a sequence of any length. It keeps one vector, the hidden state `h`, as its memory. At step t it computes the new hidden state from the previous hidden state and the current input: `h_t = f(h_(t-1), x_t)`. The same function with the same weights runs at every step. In the plain form, `f` multiplies both inputs with weight matrices, adds the results and applies a squashing function such as `tanh`.
+
+For language modelling a [[softmax]] layer on `h_t` gives the probability of the next token. The hidden state is the only path from the past to the present, so it must summarize everything read so far. Training unrolls the network over the sequence and runs [[backpropagation]] through all steps.
+
+Two limits led to the replacement of the RNN. Gradients that pass through many steps shrink or grow (see [[vanishing-gradients]]), so a plain RNN learns long-range relations badly. The [[lstm]] and the [[gru]] were built against this. And the steps of one sequence must run one after the other, which rules out parallel training over positions. The [[transformer]] has no recurrence: through [[attention]] every position reads all earlier positions directly.
+"""
+why = "RNNs were the standard sequence model until 2017. The transformer was designed against their two limits, and terms such as hidden state and autoregressive generation come from them."
+formula = ["h_t = tanh(W_x x_t + W_h h_(t-1) + b)", "P(x_(t+1) | x_1 ... x_t) = softmax(W_y h_t + b_y)"]
+
+[[papers]]
+paper = "Generating Sequences With Recurrent Neural Networks"
+authors = "Graves"
+year = 2013
+section = "2 Prediction Network"
+covers = "Defines a stack of recurrent hidden layers that reads a sequence step by step and outputs a distribution over the next input at every step, with the sequence loss as the negative log probability."
+url = "https://arxiv.org/html/1308.0850#S2"
+
+[[papers]]
+paper = "Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation"
+authors = "Cho et al."
+year = 2014
+section = "2.1 Preliminary: Recurrent Neural Networks"
+covers = "A short definition: the hidden state is updated from the previous hidden state and the current input, and a softmax on the hidden state gives the distribution of the next symbol."
+url = "https://arxiv.org/html/1406.1078#S2.SS1"
+
+[[code]]
+repo = "karpathy/makemore"
+commit = "988aa59e4d8fefa526d06f3b453ad116258398d4"
+path = "makemore.py"
+lines = [261, 275]
+symbol = "class RNNCell"
+shows = "One step of a plain RNN: the input vector and the previous hidden state are joined, passed through one linear layer and tanh, and the result is the new hidden state."

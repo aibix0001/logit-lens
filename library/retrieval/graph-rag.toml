@@ -2,3 +2,55 @@ title = "GraphRAG"
 aka = ["knowledge-graph retrieval"]
 needs = ["retrieval-augmented-generation"]
 order = 160
+status = "card"
+summary = "GraphRAG builds a graph of entities and their relations from a document collection, groups the graph into communities and summarizes each. Questions about the whole collection are answered from these summaries, not from single chunks."
+body = """
+Plain [[retrieval-augmented-generation]] fetches the few chunks most similar to the question. That works when the answer stands in a few places. It fails for a question about the whole collection, such as `what are the main themes in these reports?`. No single chunk holds the answer, and the collection is too large for the [[context-window]].
+
+GraphRAG by Edge and colleagues prepares the collection in advance. A language model reads every chunk and extracts the entities in it (people, places, organizations) and the relations between them. Mentions of the same entity become one node, relations become edges: a knowledge graph. A community detection algorithm splits the graph into groups of closely linked nodes, and these into smaller groups. The model writes a summary for every community on every level.
+
+A global question is answered in map-reduce style. From each batch of community summaries the model writes a partial answer and scores its helpfulness from 0 to 100; the best partial answers are combined into the final answer.
+
+On two collections of one to two million tokens, a language model judged pairs of answers. GraphRAG beat vector RAG on comprehensiveness in 72 to 83% of the comparisons; vector RAG gave the more direct answers. The index is costly: the model must read the whole collection before the first question.
+"""
+why = "GraphRAG extends retrieval from lookup questions to questions about a whole body of text, and it made knowledge graphs built by language models a common part of retrieval systems."
+
+[[papers]]
+paper = "From Local to Global: A GraphRAG Approach to Query-Focused Summarization"
+authors = "Edge et al."
+year = 2024
+section = "1 Introduction"
+covers = "States the problem: vector RAG answers questions whose answer lies in a few records but not sensemaking questions about a whole corpus, and outlines GraphRAG as an entity graph, a hierarchy of communities and community summaries."
+url = "https://arxiv.org/html/2404.16130#S1"
+
+[[papers]]
+paper = "From Local to Global: A GraphRAG Approach to Query-Focused Summarization"
+authors = "Edge et al."
+year = 2024
+section = "3.1 GraphRAG Workflow"
+covers = "Describes the indexing steps: chunks, extraction of entities, relationships and claims by a language model, merging into a graph, hierarchical Leiden community detection, and summaries for each community."
+url = "https://arxiv.org/html/2404.16130#S3.SS1"
+
+[[papers]]
+paper = "From Local to Global: A GraphRAG Approach to Query-Focused Summarization"
+authors = "Edge et al."
+year = 2024
+section = "3.1.6 Community Summaries → Community Answers → Global Answer"
+covers = "Describes answering: the community summaries are shuffled and split into chunks, each chunk yields an intermediate answer with a helpfulness score from 0 to 100, and the highest-scored answers are combined into the global answer."
+url = "https://arxiv.org/html/2404.16130#S3.SS1.SSS6.m1"
+
+[[papers]]
+paper = "From Local to Global: A GraphRAG Approach to Query-Focused Summarization"
+authors = "Edge et al."
+year = 2024
+section = "3.3 Criteria for Evaluating Global Sensemaking"
+covers = "Defines the head-to-head comparison by a language model as evaluator and its criteria: comprehensiveness, diversity, empowerment and, as a control, directness."
+url = "https://arxiv.org/html/2404.16130#S3.SS3"
+
+[[papers]]
+paper = "From Local to Global: A GraphRAG Approach to Query-Focused Summarization"
+authors = "Edge et al."
+year = 2024
+section = "5.1 Experiment 1"
+covers = "Results on podcast transcripts (about 1 million tokens) and news articles (about 1.7 million): the global approaches win on comprehensiveness against vector RAG in 72-83% and 72-80% of the comparisons; vector RAG gives the most direct answers."
+url = "https://arxiv.org/html/2404.16130#S5.SS1"

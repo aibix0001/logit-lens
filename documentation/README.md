@@ -18,6 +18,7 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 |---|---|---|
 | [App icon and favicon](worklog/2026-12-21-app-icon.md) | record | 2026-12-21 |
 | [Build Lens: logit-lens and attention-head explorer for GPT-2 small](worklog/2026-12-20-lens-explorer.md) | record | 2026-12-20 |
+| [Cards: lineage, adaptation, prompting, retrieval](worklog/2026-12-22-cards-batch-3.md) | record | 2026-12-22 |
 | [Cards: text to numbers](worklog/2026-12-22-cards-text-to-numbers.md) | record | 2026-12-22 |
 | [Cards: transformer block, decoding, training](worklog/2026-12-22-cards-batch-2.md) | record | 2026-12-22 |
 | [Clarity fixes from the black-box test](worklog/2026-12-21-clarity-fixes.md) | record | 2026-12-21 |

@@ -1,3 +1,40 @@
 title = "Self-consistency"
 needs = ["chain-of-thought", "sampling"]
 order = 140
+status = "card"
+summary = "Self-consistency runs the same chain-of-thought prompt several times with sampling and takes the most frequent final answer. Different reasoning paths that end in the same answer count as a sign that it is right."
+body = """
+One [[chain-of-thought]] is one attempt, and a single slip in it gives a wrong answer. Wang and colleagues start from an observation: a problem can be solved in several ways, the correct ways end in the same answer, and the wrong ones tend to end in different answers.
+
+The prompt is a normal chain-of-thought prompt with examples. Instead of one output with [[greedy-decoding]], m outputs are drawn with [[sampling]], for example at a [[temperature]] of 0.7, so that the reasoning differs from run to run. From each output only the final answer is read, the text after `The answer is`. The answer with the most votes wins. If 40 runs give 23 times 18, 9 times 26 and 8 other results, the answer is 18.
+
+The authors report results for 40 samples per question. Against one greedy chain of thought, accuracy on the arithmetic set GSM8K rose by 17.9 percentage points for the two strongest models, for example from 56.5% to 74.4% with PaLM-540B. Weighting each vote by the probability of its output gave about the same accuracy: the models rated their own outputs as nearly equally likely.
+
+The method costs m model calls, and the answers must be comparable, such as a number or a choice. [[tree-of-thoughts]] votes at every step instead of at the end.
+"""
+why = "Self-consistency is the simplest way to trade compute for accuracy: no training and no new prompt, only repeated calls. Voting over several samples remains a common part of evaluation setups and agent systems."
+formula = ["answer = argmax_a sum_{i=1..m} 1(a_i = a)   (a_i: the final answer of sample i)"]
+
+[[papers]]
+paper = "Self-Consistency Improves Chain of Thought Reasoning in Language Models"
+authors = "Wang et al."
+year = 2022
+section = "2 Self-Consistency over Diverse Reasoning Paths"
+covers = "Defines the method: prompt with chain-of-thought exemplars, sample several reasoning paths, parse the final answers and take the majority vote. Shows that weighting by the normalized probability gives very similar accuracy, because the model rates its outputs as similarly likely."
+url = "https://arxiv.org/html/2203.11171#S2"
+
+[[papers]]
+paper = "Self-Consistency Improves Chain of Thought Reasoning in Language Models"
+authors = "Wang et al."
+year = 2022
+section = "Sampling scheme."
+covers = "The sampling settings: temperature 0.5 or 0.7, with top-k truncation at k = 40 for some models and without it for GPT-3."
+url = "https://arxiv.org/html/2203.11171#S3.SS1.SSS0.Px3"
+
+[[papers]]
+paper = "Self-Consistency Improves Chain of Thought Reasoning in Language Models"
+authors = "Wang et al."
+year = 2022
+section = "3.2 Main Results"
+covers = "Results with 40 sampled outputs against chain-of-thought prompting with greedy decoding on four models, for example GSM8K from 56.5 to 74.4 with PaLM-540B and from 60.1 to 78.0 with code-davinci-002."
+url = "https://arxiv.org/html/2203.11171#S3.SS2"

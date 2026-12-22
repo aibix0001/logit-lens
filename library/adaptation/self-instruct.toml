@@ -2,3 +2,55 @@ title = "Self-generated instruction data"
 aka = ["Self-Instruct", "Alpaca"]
 needs = ["instruction-tuning", "synthetic-data"]
 order = 80
+status = "card"
+summary = "Self-Instruct lets a language model write its own instruction data. Starting from a small set of tasks written by people, the model invents new instructions and answers, and the filtered result is used for instruction tuning."
+body = """
+[[instruction-tuning]] needs many pairs of instruction and answer, and people write them slowly. Self-Instruct has a model write them. The card [[synthetic-data]] describes the loop that grows a pool of tasks from 175 seed tasks. This card adds two details and the quality of the output.
+
+First, for a classification task the model writes the label first and then an input that fits it. In the other order it tends to write inputs for one label only, for example only correct sentences for a grammar check. Second, a new instruction enters the pool only if its ROUGE-L similarity to every instruction in the pool is below 0.7 (see [[n-gram-overlap-metrics]]).
+
+The data is noisy. Wang and colleagues checked 200 samples: 92% of the instructions described a valid task, but only 54% of the samples were correct in all fields. It helped all the same. GPT-3 fine-tuned on its own generated data followed new instructions written by people far better than before. Counting answers with small flaws as acceptable, it was 5 percentage points behind InstructGPT-001 (see [[instructgpt]]).
+
+The Alpaca project applied the recipe to the open [[llama]] model, with a simpler generator. When the writer of the data is a stronger model than the one being tuned, the method is close to [[knowledge-distillation]].
+"""
+why = "Self-Instruct and Alpaca showed that an instruction-following model can be made cheaply from model-written data. Most open instruction data sets since then were built this way."
+
+[[papers]]
+paper = "Self-Instruct: Aligning Language Models with Self-Generated Instructions"
+authors = "Wang et al."
+year = 2022
+section = "Instance Generation."
+covers = "Input-first generation biases the inputs toward one label for classification tasks, so the authors generate the class label first and condition the input on it."
+url = "https://arxiv.org/html/2212.10560#S2.SS2.SSS0.Px3"
+
+[[papers]]
+paper = "Self-Instruct: Aligning Language Models with Self-Generated Instructions"
+authors = "Wang et al."
+year = 2022
+section = "Filtering and Postprocessing."
+covers = "A new instruction is added to the pool only when its ROUGE-L similarity with any existing instruction is below 0.7; duplicate and invalid instances are removed by heuristics."
+url = "https://arxiv.org/html/2212.10560#S2.SS2.SSS0.Px4"
+
+[[papers]]
+paper = "Self-Instruct: Aligning Language Models with Self-Generated Instructions"
+authors = "Wang et al."
+year = 2022
+section = "3.3 Quality"
+covers = "Manual review of 200 sampled instructions: 92% describe a valid task, 79% have an appropriate input, 58% a correct output, and 54% are valid in all fields."
+url = "https://arxiv.org/html/2212.10560#S3.SS3"
+
+[[papers]]
+paper = "Self-Instruct: Aligning Language Models with Self-Generated Instructions"
+authors = "Wang et al."
+year = 2022
+section = "4.4 Experiment 2: Generalization to User-oriented Instructions on Novel Tasks"
+covers = "Human evaluation on 252 newly written instructions: GPT-3 fine-tuned on Self-Instruct data clearly beats the base model and the versions trained on existing instruction data sets, and is 5% behind InstructGPT-001 when answers with minor imperfections count as valid."
+url = "https://arxiv.org/html/2212.10560#S4.SS4"
+
+[[code]]
+repo = "tatsu-lab/stanford_alpaca"
+commit = "761dc5bfbdeeffa89b8bff5d038781a4055f796a"
+path = "generate_instruction.py"
+lines = [150, 205]
+symbol = "if max(rouge_scores) > 0.7:"
+shows = "The Alpaca generation loop: sample a few seed tasks into a prompt, request a batch of new instructions from the model, and drop every new instruction whose ROUGE-L score against an existing one is above 0.7."

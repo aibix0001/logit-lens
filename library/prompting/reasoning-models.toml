@@ -2,3 +2,47 @@ title = "Reasoning models"
 aka = ["thinking tokens", "test-time compute"]
 needs = ["chain-of-thought", "verifiable-rewards"]
 order = 180
+status = "card"
+summary = "A reasoning model is trained to write a long chain of thought before every answer without being asked. The thinking is generated as tokens in a marked section, and reinforcement learning on checkable tasks teaches the model to use it."
+body = """
+[[chain-of-thought]] prompting asks a model for its steps. A reasoning model writes them by default. Its output starts with a thinking section, between tags such as `<think>` and `</think>`, and the answer follows. The thinking consists of generated tokens: it costs time and money and fills the [[context-window]]. More thinking means more computation at the time of use, called test-time compute.
+
+The DeepSeek-R1 paper documents how such a model can be trained. The first version, R1-Zero, starts from a base model and sees no examples of human reasoning. It learns by reinforcement learning with GRPO, a simpler variant of [[ppo]]. For each question 16 outputs are sampled. The reward has two parts: one for a correct final answer, checked by a rule or by test cases (see [[verifiable-rewards]]), and one for keeping the thinking inside the tags. Nothing rewards the content of the thinking.
+
+The authors report that the score on the AIME 2024 problems rose from 15.6% to 77.9%. The outputs grew longer, to hundreds or thousands of thinking tokens, and the model began to check and revise its own steps.
+
+The thinking of R1-Zero was hard to read and mixed languages. The released R1 therefore adds supervised fine-tuning on readable reasoning and a second reinforcement stage. Whether the thinking shows the real reasons is the question of [[chain-of-thought-faithfulness]].
+"""
+why = "Most of the strongest current models are reasoning models. How long a model may think has become a setting that trades cost and waiting time against accuracy."
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "2.1 Group Relative Policy Optimization"
+covers = "The reinforcement learning algorithm GRPO, proposed to simplify PPO: for each question a group of outputs is sampled and each is judged against the mean reward of the group; 16 outputs per question in the training of R1-Zero."
+url = "https://arxiv.org/html/2501.12948#S2.SS1"
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "2.2 Reward Design"
+covers = "The rule-based reward: an accuracy reward for a correct final answer (a boxed result for mathematics, test cases for code) plus a format reward for putting the reasoning between think tags. No neural reward model is used for reasoning tasks."
+url = "https://arxiv.org/html/2501.12948#S2.SS2"
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "2.3 Incentivize Reasoning Capability in LLMs"
+covers = "What happens during the training of R1-Zero: AIME 2024 pass@1 rises from 15.6% to 77.9%, the responses grow to hundreds or thousands of tokens, and reflective behaviour such as rethinking a step appears."
+url = "https://arxiv.org/html/2501.12948#S2.SS3"
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "3 DeepSeek-R1"
+covers = "The problems of R1-Zero, poor readability and language mixing, and the pipeline of R1: cold-start data with a conversational thinking process, reinforcement learning, supervised fine-tuning and a second reinforcement stage with reward models for helpfulness and harmlessness."
+url = "https://arxiv.org/html/2501.12948#S3"

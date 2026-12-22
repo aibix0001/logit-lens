@@ -1,3 +1,32 @@
 title = "Zero-shot prompting"
 needs = ["prompt"]
 order = 20
+exhibit = "prompting"
+status = "card"
+summary = "Zero-shot prompting states a task in the prompt with an instruction or a hint and gives no solved example. The model must know from its training what such a request asks for."
+body = """
+For a long time a new task meant a new labelled data set and a round of [[fine-tuning]]. Zero-shot prompting needs neither. The [[prompt]] describes the task in words, the input follows, and the model continues. A prompt for translation can be as short as `Translate English to French: cheese =>`.
+
+The GPT-3 paper defines the setting: the model gets an instruction in natural language, no demonstrations, and its weights are not updated. "Zero" counts the examples. One example gives the one-shot setting, several give [[few-shot-prompting]].
+
+An earlier test is in the GPT-2 paper. Its authors appended `TL;DR:` to news articles and let the model write on. Without the hint the summary score fell by 6.4 points, so a few characters of ordinary language were enough to call up a behaviour. The quality was low all the same: the authors report that it barely beat three sentences picked at random from the article.
+
+The GPT-3 authors call zero-shot the most convenient setting and the hardest one. An instruction can leave the form of the answer open. Their example is the request to make a table of world records for the 200 m dash: it does not say which columns the table should have. [[instruction-tuning]] trains a model on many instructions so that it follows new ones better.
+"""
+why = "Most requests to a chat assistant are zero-shot: the user writes what they want and gives no example. Instruction tuning prepares models for exactly this use."
+
+[[papers]]
+paper = "Language Models are Few-Shot Learners"
+authors = "Brown et al."
+year = 2020
+section = "2 Approach"
+covers = "Defines zero-shot, one-shot and few-shot as settings that differ in the number of demonstrations given at inference time, all without weight updates, and discusses why zero-shot is the most convenient and the most difficult of them."
+url = "https://arxiv.org/html/2005.14165#S2"
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "3.6. Summarization"
+covers = "Summarization with GPT-2 without any training for the task: the hint TL;DR: after the article induces summaries, which score only slightly above three random sentences; removing the hint costs 6.4 points."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=6"

@@ -1,3 +1,39 @@
 title = "Transfer learning"
 needs = ["pretraining"]
 order = 10
+status = "card"
+summary = "Transfer learning reuses the weights that a network learned on one task as the starting point for another task. For language models the first task is pretraining on plain text."
+body = """
+A network that starts from random weights needs many labelled examples, and most tasks have few. Transfer learning trains a base network on a task with much data and then copies its weights into a network for the target task. This works as far as the base network has learned features that both tasks can use.
+
+Yosinski and colleagues measured this layer by layer. They trained an image network on half of the classes of a data set, copied its first n layers into a new network and trained the remaining layers on the other half. The first two layers transferred almost without loss. Higher layers transferred worse, because their features are specific to the first task. When the copied layers were trained further on the new data (see [[fine-tuning]]), the network was even better than one trained on the target data alone.
+
+For text, Howard and Ruder propose language modeling as the base task: text without labels exists in almost any amount, and predicting it needs many kinds of knowledge about language. With their method [[ulmfit]], 100 labelled film reviews gave the quality of training from scratch with ten times as many.
+
+Every current language model follows this pattern: [[pretraining]] first, adaptation second. A model built to be adapted to many tasks is called a [[foundation-model]].
+"""
+why = "No current language model is trained for one task from random weights. Pretraining once and adapting many times is what makes large models affordable to use."
+
+[[papers]]
+paper = "How transferable are features in deep neural networks?"
+authors = "Yosinski et al."
+year = 2014
+section = "4.1 Similar Datasets: Random 𝖠/𝖡 splits"
+covers = "Copies the first n layers of a network trained on one half of ImageNet into a network for the other half: layers one and two transfer almost perfectly, higher layers lose accuracy, and transfer followed by fine-tuning generalizes better than training on the target data alone."
+url = "https://arxiv.org/html/1411.1792#S4.SS1.m1"
+
+[[papers]]
+paper = "Universal Language Model Fine-tuning for Text Classification"
+authors = "Howard and Ruder"
+year = 2018
+section = "3 Universal Language Model Fine-tuning"
+covers = "Argues that language modeling is the ideal source task for transfer in NLP, because it captures many facets of language and has data in near-unlimited amounts, and outlines the method: pretrain a language model on a general corpus, then fine-tune it on the target task."
+url = "https://arxiv.org/html/1801.06146#S3"
+
+[[papers]]
+paper = "Universal Language Model Fine-tuning for Text Classification"
+authors = "Howard and Ruder"
+year = 2018
+section = "Low-shot learning"
+covers = "With 100 labelled examples the method matches training from scratch with 10 times more data on IMDb and 20 times more on AG news."
+url = "https://arxiv.org/html/1801.06146#S5.SS0.SSS0.Px1"

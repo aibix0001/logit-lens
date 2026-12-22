@@ -1,3 +1,31 @@
 title = "Domain-adaptive pretraining"
 needs = ["fine-tuning"]
 order = 50
+status = "card"
+summary = "Domain-adaptive pretraining continues the pretraining of a model on unlabelled text from one field, such as medical papers, before the model is fine-tuned on a task of that field."
+body = """
+A general model is pretrained on text such as news, books and Wikipedia. A field like biomedicine uses other words and other sentence patterns. Domain-adaptive pretraining adds a stage between [[pretraining]] and [[fine-tuning]]: the same training objective as before, for example [[masked-language-modeling]], on a large body of text from the field. No labels are needed.
+
+Gururangan and colleagues continued the training of RoBERTa (see [[roberta]]) in four domains: biomedical papers, computer science papers, news and product reviews. Each run took 12,500 steps, one pass over the domain corpus. Then they fine-tuned each adapted model on two classification tasks of its domain. The adapted models were better than plain RoBERTa in all four domains. The gain was consistent for the three domains that are far from RoBERTa's original data, and smaller for news.
+
+A cheaper variant is task-adaptive pretraining. It continues pretraining only on the unlabelled texts of the task's own training set. This corpus is far smaller but matches the task exactly. In the experiments it was often as good as the domain variant, and both stages in a row gave the best results on all tasks.
+
+The adaptation is narrow. A model adapted to the texts of one task did worse on another task of the same domain than a model adapted to that task directly.
+"""
+why = "Continued pretraining on in-domain text is the standard first step when a general model must work on medical, legal or source-code text."
+
+[[papers]]
+paper = "Don't Stop Pretraining: Adapt Language Models to Domains and Tasks"
+authors = "Gururangan et al."
+year = 2020
+section = "3 Domain-Adaptive Pretraining"
+covers = "Defines the method as continued pretraining of RoBERTa on a large unlabelled corpus of one of four domains, 12.5K steps each, and reports that it improves over RoBERTa in all domains, consistently so for the domains more distant from RoBERTa's source data."
+url = "https://arxiv.org/html/2004.10964#S3"
+
+[[papers]]
+paper = "Don't Stop Pretraining: Adapt Language Models to Domains and Tasks"
+authors = "Gururangan et al."
+year = 2020
+section = "4 Task-Adaptive Pretraining"
+covers = "Defines task-adaptive pretraining on the unlabelled training set of the task, shows that it is often competitive with the domain variant, that both together are best on all tasks, and that adapting to one task hurts when transferred to another task of the same domain."
+url = "https://arxiv.org/html/2004.10964#S4"

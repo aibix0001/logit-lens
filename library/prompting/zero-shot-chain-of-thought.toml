@@ -1,3 +1,39 @@
 title = "Zero-shot chain of thought"
 needs = ["chain-of-thought"]
 order = 130
+status = "card"
+summary = "Zero-shot chain of thought gets step-by-step reasoning without any example. The prompt ends with a phrase such as `Let's think step by step.` and the model writes its reasoning before the answer."
+body = """
+[[chain-of-thought]] prompting needs examples with written reasoning, made by hand for each task. Kojima and colleagues replace them with one sentence. The prompt is `Q: [question] A: Let's think step by step.` The model continues with its reasoning.
+
+The reasoning text has no fixed form, so a second call extracts the answer. Its prompt is the first prompt, the reasoning and a closing phrase such as `Therefore, the answer (arabic numerals) is`. The continuation is short and can be parsed by a program. The method costs two model calls per question.
+
+The authors report results for the GPT-3 model `text-davinci-002`. On the arithmetic set MultiArith accuracy rose from 17.7% to 78.7%, on GSM8K from 10.4% to 40.7%. The method stays behind chain-of-thought prompting with eight examples (93.0% on MultiArith), but it beats a normal few-shot prompt with eight examples (33.8%). It did not help on arithmetic problems with a single step and on commonsense questions, and it did not help small models.
+
+The wording matters. The authors compared 16 sentences. Those that invite reasoning helped, to different degrees, and `Let's think step by step.` was the best. Misleading or unrelated sentences did not help. This is a case of [[prompt-sensitivity]], and the search for better sentences is a task for [[automatic-prompt-optimization]].
+"""
+why = "The result showed that a plain question does not call up everything a model can do, and that one sentence can change this. Many current models are trained to reason before they answer, so the phrase is needed less often."
+
+[[papers]]
+paper = "Large Language Models are Zero-Shot Reasoners"
+authors = "Kojima et al."
+year = 2022
+section = "3.1 Two-stage prompting"
+covers = "The two prompts: the template Q: [X]. A: [T] with a trigger sentence extracts the reasoning; the first prompt, the reasoning and an answer trigger that depends on the answer format extract the final answer."
+url = "https://arxiv.org/html/2205.11916#S3.SS1"
+
+[[papers]]
+paper = "Large Language Models are Zero-Shot Reasoners"
+authors = "Kojima et al."
+year = 2022
+section = "4.1 Results"
+covers = "Accuracy against zero-shot and few-shot baselines (MultiArith 17.7% to 78.7%, GSM8K 10.4% to 40.7%), no gain on single-step arithmetic and commonsense tasks or for small models, and the comparison of 16 trigger sentences."
+url = "https://arxiv.org/html/2205.11916#S4.SS1"
+
+[[code]]
+repo = "kojima-takeshi188/zero_shot_cot"
+commit = "5ef330fcdeec0cd26aee27943504f91f8ec1c33c"
+path = "main.py"
+lines = [41, 64]
+symbol = 'x = x + " " + args.cot_trigger'
+shows = "Both calls: the question is formatted as Q and A, the trigger sentence is appended and the model writes the reasoning z; then the prompt, z and the answer trigger are sent again to get the answer."

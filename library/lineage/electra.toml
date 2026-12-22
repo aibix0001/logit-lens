@@ -2,3 +2,48 @@ title = "ELECTRA"
 aka = ["replaced token detection"]
 needs = ["bert"]
 order = 240
+status = "card"
+summary = "ELECTRA pretrains an encoder by replaced token detection: a small generator swaps some tokens for plausible ones, and the main model decides for every token whether it is the original."
+body = """
+[[masked-language-modeling]] learns only from the masked tokens, typically 15% of each input. ELECTRA (Clark and colleagues, 2020) changes the task so that every token gives a training signal.
+
+Two networks are trained together. A small generator is a masked language model: some tokens are masked, and it fills each gap with a sample from its output distribution. Its samples are plausible, for example `ate` where the text had `cooked`. The second network, the discriminator, reads the text with these replacements and decides for every position whether the token is the original or a replacement. This task is replaced token detection. If the generator happens to produce the original token, the position counts as original.
+
+The setup looks like a generative adversarial network but is not one. The generator is trained with the usual masked-token loss, not to fool the discriminator. After pretraining the generator is thrown away, and the discriminator is the model that is fine-tuned.
+
+The authors tested where the gain comes from. A variant whose loss covers only the 15% masked positions performed much worse than the full model, so the loss over all positions matters. The discriminator also never sees `[MASK]` in its input, unlike [[bert]]. The authors report that a small ELECTRA, built to train on one GPU, performs well on [[glue]] for its size.
+"""
+why = "ELECTRA showed that the pretraining task decides how much a model learns from each example. Replaced token detection is still used to pretrain efficient encoders."
+formula = ["L = L_MLM(generator) + lambda * L_Disc(discriminator)", "D(x, t) = sigmoid(w · h_t)    (probability that the token at position t is the original)"]
+
+[[papers]]
+paper = "ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators"
+authors = "Clark et al."
+year = 2020
+section = "2 Method"
+covers = "Defines replaced token detection with a generator and a discriminator, the two loss functions and their sum, and the differences to a GAN: correct generator samples count as real, and the generator is trained with maximum likelihood."
+url = "https://arxiv.org/html/2003.10555#S2"
+
+[[papers]]
+paper = "ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators"
+authors = "Clark et al."
+year = 2020
+section = "3.5 Efficiency Analysis"
+covers = "Compares variants between BERT and ELECTRA; the variant whose discriminator loss covers only the 15% masked tokens performs much worse, so ELECTRA benefits from a loss over all input tokens."
+url = "https://arxiv.org/html/2003.10555#S3.SS5"
+
+[[papers]]
+paper = "ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators"
+authors = "Clark et al."
+year = 2020
+section = "3.3 Small Models"
+covers = "A small model that can be trained quickly on a single GPU, compared with a BERT model of the same size and with ELMo and GPT on GLUE."
+url = "https://arxiv.org/html/2003.10555#S3.SS3"
+
+[[code]]
+repo = "google-research/electra"
+commit = "8a46635f32083ada044d7e9ad09604742600ee7b"
+path = "run_pretraining.py"
+lines = [220, 240]
+symbol = "def _get_fake_data"
+shows = "Builds the input of the discriminator: tokens sampled from the generator are written into the masked positions, and a position is labeled as fake only if the sampled token differs from the original."

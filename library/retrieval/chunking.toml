@@ -1,3 +1,47 @@
 title = "Chunking"
 needs = ["retrieval-augmented-generation"]
 order = 120
+status = "card"
+summary = "Chunking cuts documents into pieces before they are embedded and indexed for retrieval. The size and the borders of the pieces decide what a search can find and how much text reaches the prompt."
+body = """
+A [[retrieval-augmented-generation]] system does not index whole documents. One vector for a long document blurs its many topics, and a whole document may not fit into the prompt. So the text is cut into chunks with one vector each.
+
+The simplest rule cuts after a fixed number of tokens, for example 100, 256 or 512. The survey by Gao and colleagues describes the trade: large chunks carry more context but also more noise and cost more to process; small chunks have less noise but may lack needed context. A fixed cut can also fall inside a sentence. Repairs are to split at paragraph and sentence borders, to let neighbouring chunks overlap (a sliding window), or to search over single sentences and hand the model the text around each hit.
+
+Chen and colleagues tested how small a unit should be. They compared Wikipedia passages, single sentences, and propositions: short statements of one fact each, rewritten by a model so that each can be understood alone. Averaged over five question sets, retrieval by propositions found the right passage more often with every dense retriever they tested, most clearly on questions the retriever was not trained on. Answer accuracy rose too when the prompt was limited to a fixed number of words.
+
+Tables, code and contracts need borders that follow their structure.
+"""
+why = "Chunking is decided before any search runs, and no later step can repair it: a fact that was cut in two, or buried in a chunk about something else, is not found."
+
+[[papers]]
+paper = "Retrieval-Augmented Generation for Large Language Models: A Survey"
+authors = "Gao et al."
+year = 2023
+section = "III-B1 Chunking Strategy"
+covers = "Names fixed-size chunks of 100, 256 or 512 tokens as the most common method, the trade-off between context and noise for large and small chunks, cuts inside sentences, and the repairs: recursive splits, sliding windows, and retrieving sentences while passing the surrounding sentences to the model."
+url = "https://arxiv.org/html/2312.10997#S3.SS2.SSS1.6"
+
+[[papers]]
+paper = "Dense X Retrieval: What Retrieval Granularity Should We Use?"
+authors = "Chen et al."
+year = 2023
+section = "2 Proposition as a Retrieval Unit"
+covers = "Defines a proposition as a minimal, self-contained statement of one piece of meaning, with the needed context such as resolved references written into it."
+url = "https://arxiv.org/html/2312.06648#S2"
+
+[[papers]]
+paper = "Dense X Retrieval: What Retrieval Granularity Should We Use?"
+authors = "Chen et al."
+year = 2023
+section = "5.1 Passage Retrieval Performance"
+covers = "Compares passage, sentence and proposition indexes: on average over five data sets propositions give the best recall for all tested dense retrievers, with the clearest gain on data sets the retriever was not trained on."
+url = "https://arxiv.org/html/2312.06648#S5.SS1"
+
+[[papers]]
+paper = "Dense X Retrieval: What Retrieval Granularity Should We Use?"
+authors = "Chen et al."
+year = 2023
+section = "6.1 Open-domain QA Performance"
+covers = "With a fixed budget of words in the prompt, answers are on average more often exactly right when the prompt holds propositions or sentences than when it holds passages."
+url = "https://arxiv.org/html/2312.06648#S6.SS1"

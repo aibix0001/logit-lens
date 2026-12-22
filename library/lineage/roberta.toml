@@ -1,3 +1,47 @@
 title = "RoBERTa"
 needs = ["bert"]
 order = 220
+status = "card"
+summary = "RoBERTa is BERT with the same architecture and objective but a better training recipe: dynamic masking, no next sentence prediction, large batches, a byte-level tokenizer, more data and longer training."
+body = """
+After [[bert]], new pretraining methods such as [[xlnet]] reported better results. But they also used more data and more training, so it was unclear what caused the gain. Liu and colleagues repeated the pretraining of BERT and measured each choice separately. The result, RoBERTa, keeps the architecture and the masked-token objective of BERT. Only the training recipe differs.
+
+Four changes went in. Masking is dynamic: the masked positions are chosen anew every time a sequence is fed to the model, where BERT fixed them once during preprocessing. The next sentence prediction task is dropped; in their tests this matched or slightly improved the results. The batches are much larger, 8,000 sequences against 256. And the tokenizer is a [[byte-level-bpe]] with 50,000 units, which can encode any text without an unknown token.
+
+Then comes scale. On 16 GB of text, about the data of BERT, the recipe alone beat the published BERT-large results on the three tasks of their table. Ten times more text and up to 500,000 training steps raised the results further, above the published XLNet numbers on the same tasks.
+
+The lesson is about method: a comparison of pretraining objectives says little unless data, [[batch-size]] and training time are equal. RoBERTa became a standard encoder for [[fine-tuning]].
+"""
+why = "RoBERTa showed how much of a reported gain can come from data and training time, not from the new idea. It is still a common base model for classifiers and for evaluation metrics built on encoders."
+
+[[papers]]
+paper = "RoBERTa: A Robustly Optimized BERT Pretraining Approach"
+authors = "Liu et al."
+year = 2019
+section = "4.1 Static vs. Dynamic Masking"
+covers = "Compares the single static mask of the original BERT preprocessing with a mask generated every time a sequence is fed to the model; dynamic masking is comparable or slightly better."
+url = "https://arxiv.org/html/1907.11692#S4.SS1"
+
+[[papers]]
+paper = "RoBERTa: A Robustly Optimized BERT Pretraining Approach"
+authors = "Liu et al."
+year = 2019
+section = "Results"
+covers = "The results of section 4.2 on input formats: single sentences hurt, and removing the next sentence prediction loss matches or slightly improves downstream performance."
+url = "https://arxiv.org/html/1907.11692#S4.SS2.SSS0.Px1"
+
+[[papers]]
+paper = "RoBERTa: A Robustly Optimized BERT Pretraining Approach"
+authors = "Liu et al."
+year = 2019
+section = "4.4 Text Encoding"
+covers = "Describes the byte-level BPE of GPT-2 with about 50K units, which encodes any input without unknown tokens, against the 30K vocabulary of the original BERT."
+url = "https://arxiv.org/html/1907.11692#S4.SS4"
+
+[[papers]]
+paper = "RoBERTa: A Robustly Optimized BERT Pretraining Approach"
+authors = "Liu et al."
+year = 2019
+section = "5 RoBERTa"
+covers = "Combines the changes into RoBERTa and reports results as data grows from 16 GB to 160 GB and training from 100K to 500K steps with batches of 8K, next to the published results of BERT-large and XLNet-large."
+url = "https://arxiv.org/html/1907.11692#S5"

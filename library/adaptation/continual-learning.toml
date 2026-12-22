@@ -1,3 +1,40 @@
 title = "Continual learning"
 needs = ["catastrophic-forgetting"]
 order = 40
+status = "card"
+summary = "Continual learning trains one model on a sequence of tasks or data sets, one after another, so that it learns the new ones without losing the old ones."
+body = """
+Standard training shuffles all data. In continual learning the data arrives in a sequence, and only the data of the current task is available. The obstacle is [[catastrophic-forgetting]].
+
+Van de Ven and Tolias sort the remedies into groups. The first gives each task its own part of the network. The second, regularization, estimates how important each weight is for the old tasks and slows down changes to the important ones. The third, replay, mixes data that stands for the old tasks into the new training: stored examples, generated examples, or the new inputs labelled by the old model, which is close to [[knowledge-distillation]].
+
+Elastic weight consolidation (EWC) by Kirkpatrick and colleagues is the best-known regularization method. After task A it adds a penalty to the loss of task B, shown below. `F_i` is the Fisher information of weight i, a measure of how much task A depends on it, and `λ` sets how much the old task counts.
+
+Which method works depends on the test. On a digit task split into steps, all methods did well when the model was told which task it faced. When it had to find that out itself, EWC failed and only replay methods stayed above 90% accuracy. Language models are mostly trained once and then frozen. New facts reach them through [[retrieval-augmented-generation]] or [[knowledge-editing]].
+"""
+why = "A deployed language model does not learn from its use, and its knowledge ends at a cutoff date. Continual learning is the research on removing this limit without retraining from scratch."
+formula = ["L(θ) = L_B(θ) + sum over i of (λ / 2) * F_i * (θ_i - θ*_A,i)^2   (θ*_A: the weights after task A)"]
+
+[[papers]]
+paper = "Overcoming catastrophic forgetting in neural networks"
+authors = "Kirkpatrick et al."
+year = 2016
+section = "2 Elastic weight consolidation"
+covers = "Derives the EWC loss: the loss of the new task plus a quadratic penalty that holds each weight near its old value, weighted by the diagonal of the Fisher information matrix; the penalty is pictured as a spring whose stiffness depends on the importance of the weight."
+url = "https://arxiv.org/html/1612.00796#S2"
+
+[[papers]]
+paper = "Three scenarios for continual learning"
+authors = "van de Ven and Tolias"
+year = 2019
+section = "3 Strategies for Continual Learning"
+covers = "Groups the methods: task-specific components, regularized optimization such as EWC and Synaptic Intelligence, and replay of pseudo-data or generated data for the previous tasks."
+url = "https://arxiv.org/html/1904.07734#S3"
+
+[[papers]]
+paper = "Three scenarios for continual learning"
+authors = "van de Ven and Tolias"
+year = 2019
+section = "5 Results"
+covers = "On split MNIST all methods do well when the task identity is given; regularization methods fail completely when the model must infer the task, and only replay methods stay above 90%."
+url = "https://arxiv.org/html/1904.07734#S5"

@@ -1,3 +1,63 @@
 title = "In-context learning as a learning algorithm"
 needs = ["in-context-learning", "gradient-descent"]
 order = 50
+status = "card"
+summary = "One line of research treats in-context learning as a learning algorithm that runs inside the forward pass. On simple tasks such as linear regression, trained transformers predict like least squares or like steps of gradient descent."
+body = """
+With text it is hard to say what a model learns from the examples in its prompt (see [[in-context-learning]]). Researchers therefore use tasks for which the answer of a known learning method can be computed.
+
+Garg and colleagues build prompts from numbers: `x1, f(x1), x2, f(x2), ..., x_query`. The inputs are random vectors, and `f` is a linear function `f(x) = w · x` with a new random `w` for every prompt. A small [[transformer]] with 12 layers is trained from scratch on such prompts and never sees text. To predict `f(x_query)` it must work out `w` from the examples. Its error is comparable to least squares, the best method for this problem. With 20 dimensions and 40 examples the authors report a normalized error of 0.0006.
+
+Von Oswald and colleagues give a construction: one [[self-attention]] layer without the softmax can perform exactly one step of [[gradient-descent]] on the squared error of a linear model. A layer that they trained agreed closely with this construction. Akyürek and colleagues find that the closest method depends on depth. One-layer models are closest to one gradient step, models with two to four layers to ridge regression, and models with eight or more layers match least squares.
+
+These are small models on synthetic tasks. Whether large language models treat text this way is open.
+"""
+why = "The results show how a network with fixed weights can learn at all: its forward pass can carry out the steps of a known learning method. This guides the search for such mechanisms in large models."
+
+[[papers]]
+paper = "What Can Transformers Learn In-Context? A Case Study of Simple Function Classes"
+authors = "Garg et al."
+year = 2022
+section = "2 Training models for in-context learning"
+covers = "The setup: prompts of inputs and function values for a random function per prompt, and a GPT-2 style transformer with 12 layers, trained from scratch to predict each function value from the pairs before it."
+url = "https://arxiv.org/html/2208.01066#S2"
+
+[[papers]]
+paper = "What Can Transformers Learn In-Context? A Case Study of Simple Function Classes"
+authors = "Garg et al."
+year = 2022
+section = "3.1 Transformers can in-context learn linear functions"
+covers = "The trained transformer performs comparably to the least squares estimator for linear functions in 20 dimensions (error 0.0006 at 40 examples), and memorization of training prompts cannot explain this."
+url = "https://arxiv.org/html/2208.01066#S3.SS1"
+
+[[papers]]
+paper = "Transformers Learn In-Context by Gradient Descent"
+authors = "von Oswald et al."
+year = 2022
+section = "2 Linear self-attention can emulate gradient descent on a linear regression task"
+covers = "Rewrites one gradient descent step on a linear regression loss as a change of the data and shows that a linear self-attention layer with constructed weights makes the same change to every token (Proposition 1)."
+url = "https://arxiv.org/html/2212.07677#S2.2"
+
+[[papers]]
+paper = "Transformers Learn In-Context by Gradient Descent"
+authors = "von Oswald et al."
+year = 2022
+section = "One-step of gradient descent vs. a single trained self-attention layer"
+covers = "Compares a trained linear self-attention layer with the constructed one: predictions and sensitivities agree closely over a wide range of hyperparameters."
+url = "https://arxiv.org/html/2212.07677#S3.SSx1"
+
+[[papers]]
+paper = "What learning algorithm is in-context learning? Investigations with linear models"
+authors = "Akyürek et al."
+year = 2022
+section = "ICL exhibits algorithmic phase transitions as model depth increases."
+covers = "Varies the depth: one-layer models are best approximated by one step of gradient descent, models with 2 to 4 layers by ridge regression, and models with 8 or more layers match ordinary least squares."
+url = "https://arxiv.org/html/2211.15661#S4.SS3.SSS0.Px3"
+
+[[code]]
+repo = "dtsip/in-context-learning"
+commit = "338337192195827c58356f9b627e5f999ea703d2"
+path = "src/models.py"
+lines = [80, 127]
+symbol = "def _combine(xs_b, ys_b)"
+shows = "The model of Garg et al.: inputs and function values are interleaved into one sequence, mapped into a GPT-2 backbone by a linear layer, and a second linear layer reads one number as the prediction at every input position."

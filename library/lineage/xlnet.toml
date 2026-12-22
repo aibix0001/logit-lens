@@ -2,3 +2,48 @@ title = "XLNet"
 aka = ["permutation language modelling"]
 needs = ["bert", "transformer-xl"]
 order = 210
+status = "card"
+summary = "XLNet is pretrained with permutation language modelling: it predicts the tokens of a sequence one by one in a random order, so each token learns to use context from both sides without mask symbols."
+body = """
+An autoregressive model such as [[gpt-1]] predicts each token from the tokens to its left and never uses the right side. [[bert]] uses both sides at a price: its input contains `[MASK]` symbols that never occur in later use, and it predicts the masked tokens independently of one another. XLNet (Yang and colleagues, 2019) tries to get both sides without these costs.
+
+The idea is permutation language modelling. A sequence of T tokens can be predicted in T! different orders, not only from left to right. For each training sequence XLNet samples one order and predicts each token from the tokens that come earlier in this order. Take the order 1, 4, 2, 3: token 2 is predicted from tokens 1 and 4, one on each side. Over many orders every token learns to use context from both directions.
+
+The text itself is not shuffled. The tokens keep their positions, and an attention mask decides which token may see which. One difficulty follows: the model must know which position it predicts without seeing the token there. XLNet uses two streams of attention for this. The content stream is ordinary [[self-attention]]. The query stream has no access to the content of the token it predicts.
+
+The network takes relative positions and the cache from [[transformer-xl]].
+"""
+why = "XLNet states clearly what the two main pretraining objectives each lack. Its analysis of mask symbols and independent predictions still explains why generative models are trained left to right."
+formula = ["maximize, on average over orders z of the positions 1..T:  sum over t of log p(x_(z_t) | x_(z_1) ... x_(z_(t-1)))"]
+
+[[papers]]
+paper = "XLNet: Generalized Autoregressive Pretraining for Language Understanding"
+authors = "Yang et al."
+year = 2019
+section = "2.1 Background"
+covers = "Compares autoregressive language modelling with the objective of BERT in three points: the independence assumption between masked tokens, the artificial [MASK] input, and the use of context from both sides."
+url = "https://arxiv.org/html/1906.08237#S2.SS1"
+
+[[papers]]
+paper = "XLNet: Generalized Autoregressive Pretraining for Language Understanding"
+authors = "Yang et al."
+year = 2019
+section = "2.2 Objective: Permutation Language Modeling"
+covers = "Defines the objective as the expected log likelihood over factorization orders, and notes that only the order of factorization is permuted, not the sequence, which keeps its positional encodings."
+url = "https://arxiv.org/html/1906.08237#S2.SS2"
+
+[[papers]]
+paper = "XLNet: Generalized Autoregressive Pretraining for Language Understanding"
+authors = "Yang et al."
+year = 2019
+section = "2.3 Architecture: Two-Stream Self-Attention for Target-Aware Representations"
+covers = "Shows that the standard parameterization predicts the same distribution for every target position, and introduces representations that know the target position, computed by a content stream and a query stream."
+url = "https://arxiv.org/html/1906.08237#S2.SS3"
+
+[[papers]]
+paper = "XLNet: Generalized Autoregressive Pretraining for Language Understanding"
+authors = "Yang et al."
+year = 2019
+section = "2.4 Incorporating Ideas from Transformer-XL"
+covers = "XLNet integrates the relative positional encoding and the segment recurrence of Transformer-XL into the permutation setting."
+url = "https://arxiv.org/html/1906.08237#S2.SS4"

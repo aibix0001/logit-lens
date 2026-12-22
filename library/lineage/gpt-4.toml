@@ -1,3 +1,55 @@
 title = "GPT-4"
 needs = ["instructgpt"]
 order = 310
+status = "card"
+summary = "GPT-4 is the OpenAI model of March 2023 that accepts text and images and answers in text. Its technical report describes capabilities, limits and safety work, and gives no details of architecture or size."
+body = """
+GPT-4 followed the GPT-3.5 models behind the early ChatGPT. Its technical report says what the model can do, not how it is built. The report states only that GPT-4 is a model in the style of the [[transformer]], pretrained to predict the next token on public and licensed data and then fine-tuned with [[rlhf]]. It gives no model size, hardware or data construction, and names the competitive situation and safety as reasons.
+
+The report is about capabilities. GPT-4 was tested on exams written for humans. On a simulated bar exam its score was in the top 10% of test takers, where GPT-3.5 was in the bottom 10%. On translated versions of the [[mmlu]] benchmark it surpassed the best earlier English result in 24 of 26 languages. It also accepts prompts that mix images and text (see [[vision-language-model]]).
+
+One technical subject is described: predictable scaling. The team fitted a scaling law (see [[scaling-laws]]) to models trained with at most one ten-thousandth of the compute and predicted the final loss of GPT-4 from it, with high accuracy.
+
+The limits are those of earlier models. GPT-4 still makes up facts and makes reasoning errors (see [[hallucination]]), has a limited [[context-window]] and does not learn from experience. On internal factuality tests it scored 19 percentage points above the latest GPT-3.5.
+"""
+why = "GPT-4 set the level that later models were measured against. It also marks the point where leading models stopped being documented in papers, so their inner design is known only in part."
+
+[[papers]]
+paper = "GPT-4 Technical Report"
+authors = "OpenAI"
+year = 2023
+section = "1 Introduction"
+covers = "Presents GPT-4 as a multimodal model with image and text input and text output, with the bar exam result, the MMLU results in 24 of 26 languages, and the limits: not fully reliable, limited context window, no learning from experience."
+url = "https://arxiv.org/html/2303.08774#S1"
+
+[[papers]]
+paper = "GPT-4 Technical Report"
+authors = "OpenAI"
+year = 2023
+section = "2 Scope and Limitations of this Technical Report"
+covers = "GPT-4 is a Transformer-style model pretrained to predict the next token and fine-tuned with RLHF; the report gives no further details about architecture, size, hardware, compute or data."
+url = "https://arxiv.org/html/2303.08774#S2"
+
+[[papers]]
+paper = "GPT-4 Technical Report"
+authors = "OpenAI"
+year = 2023
+section = "3.1 Loss Prediction"
+covers = "A scaling law fitted to models trained with at most 10,000 times less compute predicted the final loss of GPT-4 with high accuracy."
+url = "https://arxiv.org/html/2303.08774#S3.SS1"
+
+[[papers]]
+paper = "GPT-4 Technical Report"
+authors = "OpenAI"
+year = 2023
+section = "4.1 Visual Inputs"
+covers = "GPT-4 accepts prompts of interlaced text and images and generates text; it shows similar capabilities on such inputs as on text alone."
+url = "https://arxiv.org/html/2303.08774#S4.SS1"
+
+[[papers]]
+paper = "GPT-4 Technical Report"
+authors = "OpenAI"
+year = 2023
+section = "5 Limitations"
+covers = "GPT-4 still hallucinates facts and makes reasoning errors; it scores 19 percentage points higher than the latest GPT-3.5 on internal factuality evaluations."
+url = "https://arxiv.org/html/2303.08774#S5"

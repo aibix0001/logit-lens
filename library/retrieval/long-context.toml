@@ -1,3 +1,53 @@
 title = "Long-context models"
 needs = ["context-window"]
 order = 180
+status = "card"
+summary = "Long-context models accept prompts of hundreds of thousands to millions of tokens, enough for whole books or code bases. Putting everything into the prompt becomes an alternative to retrieval, at a higher cost per request."
+body = """
+The [[context-window]] of early transformers held a few thousand tokens. What did not fit had to be cut, summarized or searched. Newer models raised the limit by orders of magnitude: the Gemini 1.5 report of 2024 names 128,000 tokens for GPT-4 Turbo and 200,000 for Claude 2.1, and presents a model that takes more than a million.
+
+A large window does not mean that everything in it is used well. A standard test hides one sentence, the needle, somewhere in a long filler text and asks for it. The Gemini authors report over 99.7% recall up to a million tokens. This test checks lookup only. Tasks that combine many parts of the input are harder, and accuracy can depend on where a fact stands (see [[lost-in-the-middle]]). Cost grows too (see [[attention-complexity]]).
+
+With a long window, [[retrieval-augmented-generation]] is no longer the only way to answer from documents. Li and colleagues compared both on nine data sets. Giving the model the full text beat retrieval by 3.6 to 13.1 points on average, depending on the model. But retrieval used far fewer tokens, and both gave the same prediction for 63% of the queries. Their mixed method tries retrieved chunks first and uses the full text only if the model calls the question unanswerable. [[prompt-caching]] and [[prompt-compression]] lower the price of long prompts.
+"""
+why = "The size of the window decides how an application is built: whether documents, code and history are searched and selected, or simply put into the prompt."
+
+[[papers]]
+paper = "Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context"
+authors = "Gemini Team"
+year = 2024
+section = "5.2 Long-context Evaluations"
+covers = "Reviews the growth of context windows (Claude 2.1 with 200k tokens, GPT-4 Turbo with 128k) and states that Gemini 1.5 Pro extends the window to millions of tokens, across text, audio and video, with recall of 99.7% at 1M tokens."
+url = "https://arxiv.org/html/2403.05530#S5.SS2"
+
+[[papers]]
+paper = "Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context"
+authors = "Gemini Team"
+year = 2024
+section = "5.2.1.2 Text Haystack"
+covers = "Describes the needle-in-a-haystack test: a sentence with a secret number is inserted at varied depths of a long filler text and the model is asked for the number; recall is 100% up to 530k tokens and above 99.7% up to 1M."
+url = "https://arxiv.org/html/2403.05530#S5.SS2.SSS1.P2"
+
+[[papers]]
+paper = "Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach"
+authors = "Li et al."
+year = 2024
+section = "3.3 Benchmarking results"
+covers = "On nine data sets the long-context setting beats RAG on average by 7.6% for Gemini-1.5-Pro, 13.1% for GPT-4O and 3.6% for GPT-3.5-Turbo; RAG wins where the text far exceeds the model's window."
+url = "https://arxiv.org/html/2407.16833#S3.SS3"
+
+[[papers]]
+paper = "Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach"
+authors = "Li et al."
+year = 2024
+section = "4.1 Motivation"
+covers = "Shows that RAG and the long-context setting give exactly the same prediction for 63% of the queries."
+url = "https://arxiv.org/html/2407.16833#S4.SS1"
+
+[[papers]]
+paper = "Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach"
+authors = "Li et al."
+year = 2024
+section = "4.2 Self-Route"
+covers = "Defines the hybrid method: the model first answers from retrieved chunks or declares the query unanswerable; only the unanswerable queries are run again with the full context."
+url = "https://arxiv.org/html/2407.16833#S4.SS2"

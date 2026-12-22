@@ -2,3 +2,32 @@ title = "Parameter-efficient fine-tuning"
 aka = ["PEFT"]
 needs = ["fine-tuning"]
 order = 90
+exhibit = "lora"
+status = "card"
+summary = "Parameter-efficient fine-tuning adapts a pretrained model by training only a small number of weights, new ones or a few existing ones. The rest of the model stays frozen."
+body = """
+Full [[fine-tuning]] changes every weight, and this has two costs. The first is memory in training. Lialin and colleagues count it for the [[adam]] optimizer: each trainable value needs one more value for its gradient and two more for the state of the optimizer. In practice, they write, training needs 12 to 20 times the memory of the weights. The second cost is storage: every task gets a full copy of the model.
+
+Parameter-efficient methods freeze most or all pretrained weights. The survey sorts them into three classes. Additive methods put new weights into the model and train only those: [[adapters]] add small layers, and soft prompts add trained vectors to the input ([[prompt-tuning]]) or to every layer ([[prefix-tuning]]). Selective methods train a part of the existing weights, for example only the bias terms. Reparametrization methods write the change of a weight matrix in a compact low-rank form; the best known is [[lora]].
+
+One frozen base model then serves all tasks, with a small file per task. It can also be stored with fewer bits (see [[qlora]]).
+
+The savings have a limit: the forward and backward pass still run through the whole model. Dettmers and colleagues give an example with a model of 7 billion parameters: the LoRA weights took 26 MB, the gradients of the layer inputs 567 MB.
+"""
+why = "Most fine-tuning of open models today is parameter-efficient. It makes adaptation possible on a single GPU and lets one base model carry many small task modules."
+
+[[papers]]
+paper = "Scaling Down to Scale Up: A Guide to Parameter-Efficient Fine-Tuning"
+authors = "Lialin et al."
+year = 2023
+section = "3 Taxonomy of PEFT: a birds-eye view"
+covers = "Sorts the methods into addition-based (adapters, soft prompts), selection-based and reparametrization-based classes, and explains why adding parameters saves memory: with Adam each trainable parameter needs extra memory for its gradient and two moments, and training needs 12 to 20 times the memory of the weights."
+url = "https://arxiv.org/html/2303.15647#S3"
+
+[[papers]]
+paper = "QLoRA: Efficient Finetuning of Quantized LLMs"
+authors = "Dettmers et al."
+year = 2023
+section = "Memory Requirement of Parameter-Efficient Finetuning"
+covers = "Most of the memory in LoRA fine-tuning comes from activation gradients and not from the LoRA parameters: for a 7B LLaMA model, 567 MB of input gradients against 26 MB of LoRA parameters."
+url = "https://arxiv.org/html/2305.14314#S2.SS0.SSS0.Px3"

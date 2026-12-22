@@ -2,3 +2,39 @@ title = "Prompt sensitivity"
 aka = ["order sensitivity"]
 needs = ["few-shot-prompting"]
 order = 60
+status = "card"
+summary = "Prompt sensitivity is the large change in the accuracy of a model when its prompt changes in ways that should not matter: other examples, another order of the same examples, or another wording of the template."
+body = """
+A [[few-shot-prompting|few-shot prompt]] involves three choices: which examples, in which order, and in which template. In ordinary training the order of the examples hardly matters. In a prompt it can decide the result.
+
+Zhao and colleagues tested GPT-3 on sentiment classification with four examples. With the same four examples, only their order changed, accuracy ranged from 54.3%, close to guessing, to 93.4%. More examples did not reliably reduce the spread, and every template showed it. Lu and colleagues tried all 24 orders of four examples on GPT-2 and GPT-3 models. A good order does not carry over: one order scored 88.7% on one GPT-2 size and 51.6% on the next smaller one, and the ranking of orders on the largest and the smallest GPT-3 model had a correlation of 0.05.
+
+Zhao and colleagues name three causes. The model prefers labels that are frequent in the prompt (majority label bias), labels near the end of the prompt (recency bias), and words that are common in its training text (common token bias). With the labels in the order positive, positive, positive, negative, the model answered negative in nearly 90% of the cases.
+
+Both studies used GPT-2 and GPT-3 on classification tasks. Larger models varied less, but still varied. [[contextual-calibration]] corrects the biases, and [[example-selection]] replaces the random choice of examples.
+"""
+why = "One prompt gives one point out of a wide range of possible results. A fair comparison of models or methods needs several prompts, and a prompt tuned for one model must be tested again on the next."
+
+[[papers]]
+paper = "Calibrate Before Use: Improving Few-Shot Performance of Language Models"
+authors = "Zhao et al."
+year = 2021
+section = "3 Accuracy Varies Highly Across Prompts"
+covers = "Varies the examples, their order and the format for GPT-3: on SST-2 with four examples the order alone moves accuracy between 54.3% and 93.4%, and more examples or larger models do not remove the variance."
+url = "https://arxiv.org/html/2102.09690#S3"
+
+[[papers]]
+paper = "Calibrate Before Use: Improving Few-Shot Performance of Language Models"
+authors = "Zhao et al."
+year = 2021
+section = "4 What Causes the High Variance?"
+covers = "Explains the variance with three biases: towards labels that are frequent in the prompt, towards labels near its end, and towards tokens that are common in the pre-training data."
+url = "https://arxiv.org/html/2102.09690#S4"
+
+[[papers]]
+paper = "Fantastically Ordered Prompts and Where to Find Them: Overcoming Few-Shot Prompt Order Sensitivity"
+authors = "Lu et al."
+year = 2021
+section = "2 Order Sensitivity and Prompt Design"
+covers = "Evaluates all 24 orders of four examples on GPT-2 and GPT-3 models of several sizes: larger models and more examples do not remove the variance, and a good order for one model is not a good order for another."
+url = "https://arxiv.org/html/2104.08786#S2"

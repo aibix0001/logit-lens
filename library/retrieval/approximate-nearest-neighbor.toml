@@ -2,3 +2,45 @@ title = "Approximate nearest-neighbour search"
 aka = ["ANN", "vector index"]
 needs = ["dense-retrieval"]
 order = 80
+status = "card"
+summary = "Approximate nearest-neighbour search finds the vectors closest to a query vector without comparing the query with every stored vector. It gives up a little accuracy to gain much speed or memory."
+body = """
+[[dense-retrieval]] ends with a plain question: which stored vectors are closest to the query vector? The exact answer compares the query with every vector. This brute-force search is always right, but its time grows with the collection. Methods that speed up exact search in few dimensions give no gain in the hundreds of dimensions of an embedding, the Faiss paper by Douze and colleagues notes.
+
+Approximate search accepts that some true neighbours are missed. The vectors are first arranged in an index, a data structure that lets the search look at a small part of the collection. An inverted file (IVF) groups the vectors into clusters around centroids; a query is compared with the centroids, and only the nearest few clusters are scanned. A graph index such as [[hnsw]] links each vector to some of its neighbours and walks along these links towards the query. The vectors can also be compressed (see [[product-quantization]]).
+
+Every index trades accuracy, speed and memory against each other. Accuracy is measured as recall, the share of the true nearest neighbours that the index returns. Settings such as the number of clusters to scan move the balance at query time. For small collections brute force is often best; the Faiss authors name roughly 10,000 vectors as the size above which an index is needed.
+"""
+why = "Every vector database is built around such an index. Its settings decide how many relevant passages a [[retrieval-augmented-generation]] system loses before the language model sees anything."
+
+[[papers]]
+paper = "The Faiss Library"
+authors = "Douze et al."
+year = 2024
+section = "3.1 Brute force search"
+covers = "Describes exact search over all vectors, says that it becomes too slow for large data sets and that exact branch-and-bound methods give no speed-up in high dimensions, and introduces approximate search as the alternative."
+url = "https://arxiv.org/html/2401.08281#S3.SS1"
+
+[[papers]]
+paper = "The Faiss Library"
+authors = "Douze et al."
+year = 2024
+section = "3.2 Metrics for Approximate Nearest Neighbor Search"
+covers = "Defines an index as a preprocessed form of the database, recall as the measure of accuracy against exact search, and search time and memory as the resources on the other side of the trade-off."
+url = "https://arxiv.org/html/2401.08281#S3.SS2"
+
+[[papers]]
+paper = "The Faiss Library"
+authors = "Douze et al."
+year = 2024
+section = "5 Non-exhaustive search"
+covers = "States that non-exhaustive search is needed for fast search above about 10,000 vectors, explains why hashing and trees do not scale to high dimensions, and names the two approaches of Faiss: inverted files and graphs."
+url = "https://arxiv.org/html/2401.08281#S5"
+
+[[papers]]
+paper = "The Faiss Library"
+authors = "Douze et al."
+year = 2024
+section = "5.1 Inverted files"
+covers = "Explains IVF: the vectors are clustered at indexing time, each cluster is stored as an inverted list, and a search visits only the lists of the nearest centroids; discusses how to choose the number of clusters."
+url = "https://arxiv.org/html/2401.08281#S5.SS1"

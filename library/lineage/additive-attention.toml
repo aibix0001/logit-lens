@@ -2,3 +2,40 @@ title = "Attention for alignment"
 aka = ["Bahdanau attention", "additive attention"]
 needs = ["seq2seq"]
 order = 110
+status = "card"
+summary = "Attention for alignment lets the decoder of a translation model look at all encoder states at every step. A small network scores each source position, and the weighted sum of the states is the context for the next word."
+body = """
+A [[seq2seq]] model squeezes the source sentence into one vector of fixed size. Bahdanau, Cho and Bengio removed this burden from the encoder: their decoder looks back at the source at every step.
+
+The encoder keeps one vector per source word, called an annotation. Before the decoder emits target word i, a small network scores every annotation `h_j` against the decoder state `s_(i-1)`: how well does source position j match the word that comes next? A [[softmax]] turns the scores into weights that sum to 1. The weighted sum of the annotations is the context vector `c_i`, and the decoder uses it to produce the word. So each target word gets its own view of the source.
+
+The scoring network adds a transformed state and a transformed annotation and applies `tanh`, hence the name additive attention. It is trained together with the rest of the model. Nobody tells it which words belong together. Its weights still look like a word alignment: in the authors' pictures for English and French they mostly follow the diagonal, and they change order where French puts the adjective after the noun.
+
+The transformer replaced the scoring network with a dot product ([[scaled-dot-product-attention]]) and used the idea inside one sequence ([[self-attention]]). The form from decoder to source lives on as [[cross-attention]].
+"""
+why = "This is the first attention mechanism in the modern sense. Queries, weights from a softmax and a weighted sum of vectors are still the three steps of every attention layer."
+formula = ["e_ij = v · tanh(W s_(i-1) + U h_j)", "a_ij = exp(e_ij) / sum over k of exp(e_ik)", "c_i = sum over j of a_ij h_j"]
+
+[[papers]]
+paper = "Neural Machine Translation by Jointly Learning to Align and Translate"
+authors = "Bahdanau, Cho and Bengio"
+year = 2014
+section = "3.1 Decoder: General Description"
+covers = "Defines the context vector of each target word as a weighted sum of the encoder annotations, with weights from a softmax over the scores of an alignment model that is trained jointly, and calls this a mechanism of attention."
+url = "https://arxiv.org/html/1409.0473#S3.SS1"
+
+[[papers]]
+paper = "Neural Machine Translation by Jointly Learning to Align and Translate"
+authors = "Bahdanau, Cho and Bengio"
+year = 2014
+section = "A.1.2 Alignment Model"
+covers = "Gives the alignment model as a perceptron with one layer: a weight vector times the tanh of the sum of the transformed decoder state and the transformed annotation."
+url = "https://arxiv.org/html/1409.0473#A1.SS1.SSS2"
+
+[[papers]]
+paper = "Neural Machine Translation by Jointly Learning to Align and Translate"
+authors = "Bahdanau, Cho and Bengio"
+year = 2014
+section = "5.2.1 Alignment"
+covers = "Shows the weights as matrices: the alignment between English and French is largely monotonic, with correct jumps where adjectives and nouns are ordered differently."
+url = "https://arxiv.org/html/1409.0473#S5.SS2.SSS1"

@@ -2,3 +2,40 @@ title = "Reward model from human preferences"
 aka = ["preference model"]
 needs = ["fine-tuning"]
 order = 170
+status = "card"
+summary = "A reward model is a network trained on human comparisons of outputs. It gives any output one number that predicts how much people would prefer it, and this number serves as the reward in further training."
+body = """
+Whether an answer is helpful cannot be computed by a formula, and a person cannot rate every output during training. A reward model learns the judgment from a number of human comparisons and stands in for the person.
+
+Christiano and colleagues set up the method for agents in games. A person sees two short clips and picks the better one. The reward model gives each clip a score, and the difference of the scores sets the predicted probability that the person prefers one clip. A [[cross-entropy-loss]] trains the model to predict the human choices. The scores work like Elo ratings in chess: the difference predicts who wins.
+
+For language models the reward model is a language model itself. Ouyang and colleagues took their fine-tuned model, removed the final [[unembedding]] layer and trained it to map a prompt and an answer to one number. Labelers ranked 4 to 9 answers per prompt, and every pair in a ranking became one comparison. The loss below pushes the preferred answer's score above the other's.
+
+A reward model is only an approximation. When Stiennon and colleagues optimized summaries against theirs ever more strongly, people first liked the results more, then less, and in the end the scores ran opposite to human judgment. [[rlhf]] therefore limits how far the model may move (see also [[specification-gaming]]).
+"""
+why = "The reward model is the part of RLHF that carries human judgment into training. Its errors become the errors of the tuned model."
+formula = ["loss(θ) = -E[ log σ( r_θ(x, y_w) - r_θ(x, y_l) ) ]   (x: prompt, y_w: preferred answer, y_l: other answer, r_θ: reward model, σ: logistic function)"]
+
+[[papers]]
+paper = "Deep Reinforcement Learning from Human Preferences"
+authors = "Christiano et al."
+year = 2017
+section = "2.2.3 Fitting the Reward Function"
+covers = "Treats the reward estimate as a predictor of preferences: the probability of preferring one segment depends exponentially on its summed reward, the estimate is fitted with a cross-entropy loss to the human labels, and the scale is compared to the Elo system."
+url = "https://arxiv.org/html/1706.03741#S2.SS2.SSS3"
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "Reward modeling (RM)."
+covers = "The reward model for language: the supervised model without its final unembedding layer outputs a scalar for a prompt and response; labelers rank 4 to 9 responses, all pairs of a ranking are trained as one batch element, and the loss is the log-sigmoid of the reward difference."
+url = "https://arxiv.org/html/2203.02155#S3.SS5.SSS0.Px2"
+
+[[papers]]
+paper = "Learning to summarize from human feedback"
+authors = "Stiennon et al."
+year = 2020
+section = "What happens as we optimize the reward model?"
+covers = "Under light optimization against the reward model the summaries improve according to labelers; under stronger optimization true preferences fall, and eventually the reward model becomes anti-correlated with human preferences."
+url = "https://arxiv.org/html/2009.01325#S4.SS3.SSS0.Px1"

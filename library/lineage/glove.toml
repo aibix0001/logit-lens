@@ -2,3 +2,40 @@ title = "GloVe"
 aka = ["global vectors"]
 needs = ["word2vec"]
 order = 60
+status = "card"
+summary = "GloVe learns word vectors from a table of how often each pair of words occurs together in a corpus: the dot product of two word vectors is trained to match the logarithm of their count."
+body = """
+[[word2vec]] learns from one context window at a time and so passes over the same word pairs again and again. Older methods first count, for the whole corpus, how often word j occurs near word i, and then factorize this table `X`. GloVe (global vectors) joins the two approaches: it trains vectors with a simple model like word2vec, but directly on the entries of the table.
+
+Each word gets two vectors, `w` as a centre word and `w~` as a context word, and a bias for each role. The model asks that `w_i · w~_j + b_i + b~_j` equals `log X_ij`. Training minimizes the squared error of this equation over all pairs with a count above zero. Pairs that never occur together are skipped; the authors give their share as 75 to 95% of the table.
+
+Each pair has a weight `f(X_ij)`. Rare pairs are noisy and should count less, and very frequent pairs should not dominate. The authors use `f(x) = (x/100)^(3/4)` below a count of 100 and 1 above it.
+
+The authors also show that the skip-gram objective can be regrouped as a sum over the same table. The two methods then differ in the loss function and in the weighting. Like word2vec, GloVe gives a word one vector in every context.
+"""
+why = "GloVe vectors were a standard input for language systems before contextual models. The method shows that prediction-based and count-based word vectors use the same statistics."
+formula = ["J = sum over i, j of f(X_ij) * (w_i · w~_j + b_i + b~_j - log X_ij)^2", "f(x) = (x / x_max)^a if x < x_max, otherwise 1    (the authors use x_max = 100, a = 3/4)"]
+
+[[papers]]
+paper = "GloVe: Global Vectors for Word Representation"
+authors = "Pennington, Socher and Manning"
+year = 2014
+section = "3 The GloVe Model"
+covers = "Starts from ratios of co-occurrence probabilities (the example of ice and steam) and derives a model in which the dot product of a word vector and a context vector plus two biases equals the logarithm of the co-occurrence count, trained as a weighted least squares problem."
+url = "https://aclanthology.org/D14-1162.pdf#page=2"
+
+[[papers]]
+paper = "GloVe: Global Vectors for Word Representation"
+authors = "Pennington, Socher and Manning"
+year = 2014
+section = "3.1 Relationship to Other Models"
+covers = "Rewrites the objective of skip-gram as a sum over the co-occurrence table, weighted by word frequency, and shows that a least squares loss on logarithms with a free weighting function gives the GloVe cost function."
+url = "https://aclanthology.org/D14-1162.pdf#page=4"
+
+[[code]]
+repo = "stanfordnlp/GloVe"
+commit = "52f7dbc512be3f72e9c11e7cbb19dfdfa4651e9c"
+path = "src/glove.c"
+lines = [190, 202]
+symbol = "pow(cr.val / x_max, alpha)"
+shows = "The cost of one table entry: dot product of word and context vector plus two biases minus the logarithm of the count, multiplied by the weighting function."

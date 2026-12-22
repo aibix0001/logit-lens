@@ -2,3 +2,56 @@ title = "Long short-term memory"
 aka = ["LSTM"]
 needs = ["recurrent-neural-network", "vanishing-gradients"]
 order = 80
+status = "card"
+summary = "Long short-term memory (LSTM) is a recurrent network with a cell state that is changed only through gates. The gates decide what to forget, what to add and what to show, so information can last over many steps."
+body = """
+A plain [[recurrent-neural-network]] overwrites its hidden state at every step. Information from many steps back fades, and so does the gradient that should teach the network to keep it (see [[vanishing-gradients]]). The LSTM adds a second vector, the cell state `c`, that is changed only by small controlled edits.
+
+Three gates do the editing. A gate is a vector of numbers between 0 and 1, computed from the current input and the previous hidden state. The forget gate `f` decides how much of each cell value is kept. The input gate `i` decides how much of a new candidate value is added. The output gate `o` decides how much of the cell is shown as the hidden state `h`.
+
+The update of the cell is an addition, not a replacement. Chung and colleagues name two effects. An early feature can be carried over many steps without being overwritten. And the addition creates a shortcut through time: with a gate close to 1 the error signal passes backwards without vanishing quickly. The forget gate was not part of the first design; it was added so that the network can reset its own state.
+
+LSTMs were the usual networks for text before the [[transformer]]. The [[gru]] is a simpler relative. The additive path has a counterpart in depth, the [[residual-connection]].
+"""
+why = "The LSTM carried language modelling and translation until 2017, and its fix for vanishing gradients, an additive path that the network edits, is the same idea as the residual stream of a transformer."
+formula = ["f_t = s(W_f [x_t, h_(t-1)]),  i_t = s(W_i [x_t, h_(t-1)]),  o_t = s(W_o [x_t, h_(t-1)])    (s = logistic function; form without peephole connections)", "c_t = f_t * c_(t-1) + i_t * tanh(W_c [x_t, h_(t-1)])", "h_t = o_t * tanh(c_t)"]
+
+[[papers]]
+paper = "Generating Sequences With Recurrent Neural Networks"
+authors = "Graves"
+year = 2013
+section = "2.1 Long Short-Term Memory"
+covers = "The equations of the LSTM cell with input gate, forget gate, output gate and cell, here with connections from the cell to the gates, and the note that gradients are clipped during training."
+url = "https://arxiv.org/html/1308.0850#S2.SS1"
+
+[[papers]]
+paper = "Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling"
+authors = "Chung et al."
+year = 2014
+section = "3.1 Long Short-Term Memory Unit"
+covers = "Describes the unit as a memory that is partly forgotten and partly extended at each step, in contrast to a plain recurrent unit that overwrites its content, so that an early feature can be carried over a long distance."
+url = "https://arxiv.org/html/1412.3555#S3.SS1"
+
+[[papers]]
+paper = "Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling"
+authors = "Chung et al."
+year = 2014
+section = "3.3 Discussion"
+covers = "Names the additive update as what LSTM and GRU share, with two advantages: features are not overwritten, and shortcut paths over time steps let the error flow back without vanishing quickly."
+url = "https://arxiv.org/html/1412.3555#S3.SS3"
+
+[[papers]]
+paper = "LSTM: A Search Space Odyssey"
+authors = "Greff et al."
+year = 2015
+section = "III-A Forget Gate"
+covers = "The forget gate was the first change to the original LSTM; it lets the LSTM reset its own state."
+url = "https://arxiv.org/html/1503.04069#S3.SS1.6"
+
+[[code]]
+repo = "karpathy/char-rnn"
+commit = "6f9487a6fe5b420b7ca9afb0d7c078e37c1d1b4e"
+path = "model/LSTM.lua"
+lines = [30, 48]
+symbol = "local forget_gate"
+shows = "One LSTM layer in Lua: two linear layers give four sums; three become gates through a sigmoid and one the candidate through tanh. The new cell is forget gate times old cell plus input gate times candidate, and the hidden state is output gate times tanh of the cell."

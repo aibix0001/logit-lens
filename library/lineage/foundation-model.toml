@@ -1,3 +1,47 @@
 title = "Foundation model"
 needs = ["pretraining", "fine-tuning"]
 order = 280
+status = "card"
+summary = "A foundation model is a model trained on broad data, usually by self-supervision at scale, that can be adapted to a wide range of tasks. The term names the practice of building many systems on one pretrained model."
+body = """
+By 2021 most language systems were built in the same way: take a large pretrained model and adapt it. A report from Stanford, with Bommasani as first author, gave this kind of model a name. A foundation model is any model that is trained on broad data, generally with [[self-supervised-learning]] at scale, and that can be adapted to a wide range of downstream tasks. The examples in the report are [[bert]], [[gpt-3]] and [[clip]].
+
+Both parts of the definition rest on older ideas. [[transfer-learning]] makes such models possible: knowledge from one task is used for another, in practice by [[pretraining]] followed by [[fine-tuning]]. Scale makes them powerful. The report names three ingredients of scale: better hardware, the [[transformer]] architecture, and much more training data. Self-supervision opens up that data because it needs no labels.
+
+The report sums up the effect in two words. Emergence: abilities such as [[in-context-learning]] are not constructed but arise from training (see [[emergent-abilities]]). Homogenization: many applications rest on the same few models, which gives strong leverage and also creates single points of failure.
+
+The word foundation says that the model is incomplete by itself. It is the common base from which systems for specific tasks are built by adaptation. The authors found the term language model too narrow, because the scope goes beyond language.
+"""
+why = "The term describes how language systems are built today: one expensive general model and many cheap adaptations. Its strengths and its flaws pass on to everything built on top."
+
+[[papers]]
+paper = "On the Opportunities and Risks of Foundation Models"
+authors = "Bommasani et al."
+year = 2021
+section = "1. Introduction"
+covers = "Defines a foundation model as any model trained on broad data, generally with self-supervision at scale, that can be adapted to a wide range of downstream tasks, with BERT, GPT-3 and CLIP as examples."
+url = "https://arxiv.org/html/2108.07258#S1"
+
+[[papers]]
+paper = "On the Opportunities and Risks of Foundation Models"
+authors = "Bommasani et al."
+year = 2021
+section = "1.1. Emergence and homogenization"
+covers = "Summarizes the significance of foundation models in two words: emergence, behaviour that is induced and not constructed, and homogenization, which gives leverage and creates single points of failure."
+url = "https://arxiv.org/html/2108.07258#S1.SS1"
+
+[[papers]]
+paper = "On the Opportunities and Risks of Foundation Models"
+authors = "Bommasani et al."
+year = 2021
+section = "Foundation models."
+covers = "Traces foundation models to transfer learning and scale, with hardware, the transformer architecture and more training data as the ingredients of scale, and self-supervised learning as the way to use unannotated data."
+url = "https://arxiv.org/html/2108.07258#S1.SS1.SSS0.Px3"
+
+[[papers]]
+paper = "On the Opportunities and Risks of Foundation Models"
+authors = "Bommasani et al."
+year = 2021
+section = "1.1.1. Naming."
+covers = "Why the authors chose the term: a foundation model is incomplete by itself and serves as the common basis for task-specific models; language model was too narrow a term."
+url = "https://arxiv.org/html/2108.07258#S1.SS1.SSS1"

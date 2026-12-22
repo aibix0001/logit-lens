@@ -2,3 +2,56 @@ title = "Reinforcement learning on verifiable rewards"
 aka = ["RLVR"]
 needs = ["policy-gradient", "chain-of-thought"]
 order = 200
+status = "card"
+summary = "Reinforcement learning on verifiable rewards trains a language model on tasks whose answers a program can check, such as math problems or code with tests. The check takes the place of the learned reward model of RLHF."
+body = """
+[[rlhf]] depends on a [[reward-model]], a learned stand-in for human judgment. Some tasks need no stand-in: a math problem has one result, and code passes its tests or fails. Lambert and colleagues named the approach: they keep the RLHF objective and replace the reward model with a function that returns a fixed reward for a correct answer and 0 otherwise. In their tests, using only this reward worked better than adding the scores of a reward model.
+
+DeepSeek-R1-Zero applies the idea to a base model without a supervised stage. The reward has two parts, both fixed rules. One checks the final answer: a boxed result for math, a run against test cases for code. The other checks that the reasoning stands inside `<think>` tags. The content of the reasoning (see [[chain-of-thought]]) is not judged. During training the pass rate on the AIME 2024 problems rose from 15.6% to 77.9%, the authors report, and the answers grew longer (see [[reasoning-models]]).
+
+The algorithm, GRPO, is a relative of [[ppo]] without a value network. The model writes a group of answers to each question, here 16. The advantage of an answer is its reward compared with the group (formula below).
+
+The method is limited to checkable tasks. The DeepSeek authors avoided learned reward models because a model in training learns to exploit them (see [[specification-gaming]]).
+"""
+why = "Training on automatically checked answers is how current reasoning models learn to think before they answer. It needs no human labels, so it scales with compute."
+formula = ["A_i = (r_i - mean(r_1, ..., r_G)) / std(r_1, ..., r_G)   (r_i: reward of answer i in a group of G answers to one question)"]
+
+[[papers]]
+paper = "Tülu 3: Pushing Frontiers in Open Language Model Post-Training"
+authors = "Lambert et al."
+year = 2024
+section = "6 Reinforcement Learning with Verifiable Rewards"
+covers = "Introduces RLVR: the RLHF objective with a verification function in place of the reward model, which gives a reward α if the answer is verifiably correct and 0 otherwise, trained with PPO on 29,946 prompts; finds that using only the verifiable rewards outperforms using reward model scores."
+url = "https://arxiv.org/html/2411.15124#S6"
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "2.2 Reward Design"
+covers = "The rule-based reward: an accuracy reward from checking a boxed final answer or running test cases, and a format reward for reasoning inside think tags; neural reward models are avoided because they are susceptible to reward hacking."
+url = "https://arxiv.org/html/2501.12948#S2.SS2"
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "2.1 Group Relative Policy Optimization"
+covers = "The GRPO objective, the advantage as the reward normalized by mean and standard deviation of the group, and the training settings with 16 sampled outputs per question."
+url = "https://arxiv.org/html/2501.12948#S2.SS1"
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "2.3 Incentivize Reasoning Capability in LLMs"
+covers = "Reinforcement learning is applied to the base model with a template that only fixes the order of reasoning and answer; the pass@1 score on AIME 2024 rises from 15.6% to 77.9% and the response length grows during training."
+url = "https://arxiv.org/html/2501.12948#S2.SS3"
+
+[[papers]]
+paper = "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"
+authors = "Shao et al."
+year = 2024
+section = "4.1.1 From PPO to GRPO"
+covers = "Proposes GRPO: it drops the value function of PPO, which is typically another model of comparable size, and uses the average reward of several outputs sampled for the same question as the baseline."
+url = "https://arxiv.org/html/2402.03300#S4.SS1.SSS1"

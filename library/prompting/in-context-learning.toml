@@ -2,3 +2,47 @@ title = "In-context learning"
 aka = ["ICL"]
 needs = ["few-shot-prompting"]
 order = 40
+status = "card"
+summary = "In-context learning is the ability of a language model to do a new task from examples or instructions in its prompt alone. Nothing is trained: the weights stay fixed and the adaptation happens inside the forward pass."
+body = """
+In most of machine learning, to learn means to change weights with [[gradient-descent]]. A model that solves a task from the examples of a [[few-shot-prompting|few-shot prompt]] changes no weight, and still its answers get better with the examples. The GPT-3 paper gave this the name in-context learning. Its authors describe two loops. In the outer loop, [[pretraining]] gives the model a broad set of skills. In the inner loop the model uses these skills to adapt to the task or to recognize it. They leave open which of the two happens.
+
+Later experiments test this by damaging the examples. Min and colleagues replaced the correct labels with random labels. For the models that they tested, accuracy fell by only 0 to 5 percentage points. These models mostly take from the examples what the inputs look like, which labels exist and what the format is. The link between an input and its label comes from pretraining.
+
+Wei and colleagues flipped all labels, so that every positive example was marked negative. Small models kept answering as before. Large models followed the flipped labels: the accuracy of `text-davinci-002` fell from 90.3% to 22.5%, far below chance. Large models do read the mapping from the context, and it can override what they know.
+
+For what happens inside the network, see [[induction-head]], [[function-vectors]] and [[in-context-learning-as-algorithm]].
+"""
+why = "In-context learning is the reason why one model can be given new tasks, new facts and new formats without training. Few-shot prompts, retrieved documents and long conversations all rely on it."
+
+[[papers]]
+paper = "Language Models are Few-Shot Learners"
+authors = "Brown et al."
+year = 2020
+section = "1 Introduction"
+covers = "Introduces the term in-context learning for the inner loop of meta-learning: the model is conditioned on an instruction or a few demonstrations and completes further instances by predicting what comes next. Leaves open whether it learns a task or recognizes it."
+url = "https://arxiv.org/html/2005.14165#S1"
+
+[[papers]]
+paper = "Rethinking the Role of Demonstrations: What Makes In-Context Learning Work?"
+authors = "Min et al."
+year = 2022
+section = "4.1 Gold labels vs. random labels"
+covers = "Compares no demonstrations, demonstrations with correct labels and demonstrations with random labels: random labels lower performance by only 0 to 5 percentage points."
+url = "https://arxiv.org/html/2202.12837#S4.SS1"
+
+[[papers]]
+paper = "Rethinking the Role of Demonstrations: What Makes In-Context Learning Work?"
+authors = "Min et al."
+year = 2022
+section = "5 Why does In-Context Learning work?"
+covers = "Names four aspects of the demonstrations that can carry a learning signal: the input-label mapping, the distribution of the input text, the label space and the format of input-label pairs."
+url = "https://arxiv.org/html/2202.12837#S5.2"
+
+[[papers]]
+paper = "Larger language models do in-context learning differently"
+authors = "Wei et al."
+year = 2023
+section = "3 Input–label mappings override semantic priors in large models"
+covers = "Flips a growing share of the labels in the exemplars: small models hardly change, large models fall well below random guessing (text-davinci-002 from 90.3% to 22.5%), so they follow the mapping in the context."
+url = "https://arxiv.org/html/2303.03846#S3"

@@ -2,3 +2,48 @@ title = "Residual networks"
 aka = ["ResNet"]
 needs = ["vanishing-gradients"]
 order = 140
+status = "card"
+summary = "A residual network adds the input of a group of layers to their output, so the layers only have to learn a correction. This made it possible to train networks with far more than a hundred layers."
+body = """
+A deeper network should be at least as good as a shallow one, because the extra layers could pass their input through unchanged. He and colleagues observed the opposite. A plain network with 34 layers had a higher training error than one with 18 layers. This is not [[overfitting]], since the error on the training data itself is worse. They call it the degradation problem. They argue that [[vanishing-gradients]] are unlikely to be the cause in their setting, because they measured healthy gradients.
+
+Their remedy changes what a group of layers has to learn. The layers do not produce the wanted output `H(x)`. They produce only the difference to their input, `F(x) = H(x) - x`, and a shortcut adds the input back: `y = F(x) + x`. If the best action of a block is to do nothing, it only has to push its weights toward zero. The shortcut has no parameters.
+
+With shortcuts the order turned around. The residual network with 34 layers was better than the one with 18, and the authors report results for up to 152 layers on ImageNet.
+
+The paper is about image recognition, but the block became a general element. Every sub-layer of a [[transformer]] has a [[residual-connection]], and the sum of all these additions is the [[residual-stream]].
+"""
+why = "Without this shortcut the deep stacks of layers in current language models could not be trained. It is also why a transformer can be read as many small edits to one running vector."
+formula = ["y = F(x) + x    (F = the stacked layers of a block, x = their input)"]
+
+[[papers]]
+paper = "Deep Residual Learning for Image Recognition"
+authors = "He et al."
+year = 2015
+section = "3.1 Residual Learning"
+covers = "The reformulation: stacked layers fit the residual F(x) = H(x) - x; if an identity mapping is optimal, the solver can drive the weights toward zero."
+url = "https://arxiv.org/html/1512.03385#S3.SS1"
+
+[[papers]]
+paper = "Deep Residual Learning for Image Recognition"
+authors = "He et al."
+year = 2015
+section = "3.2 Identity Mapping by Shortcuts"
+covers = "Defines the building block y = F(x) + x with a shortcut connection that adds neither parameters nor computation, and a linear projection on the shortcut where the dimensions differ."
+url = "https://arxiv.org/html/1512.03385#S3.SS2"
+
+[[papers]]
+paper = "Deep Residual Learning for Image Recognition"
+authors = "He et al."
+year = 2015
+section = "4.1 ImageNet Classification"
+covers = "The experiments: the plain 34-layer network has a higher training error than the 18-layer one although gradients do not vanish; with shortcuts the 34-layer network is better; results for networks of up to 152 layers."
+url = "https://arxiv.org/html/1512.03385#S4.SS1"
+
+[[code]]
+repo = "pytorch/vision"
+commit = "4174d08e42fb04453a373a1208bb086913347adf"
+path = "torchvision/models/resnet.py"
+lines = [89, 105]
+symbol = "out += identity"
+shows = "The basic block: two convolutions with normalization compute F(x), the saved input is added, and the ReLU comes after the addition."

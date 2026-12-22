@@ -2,3 +2,56 @@ title = "Rank-one model editing"
 aka = ["ROME", "MEMIT"]
 needs = ["knowledge-editing", "causal-tracing"]
 order = 230
+status = "card"
+summary = "ROME changes one fact in a language model by adding a rank-one matrix to the weights of a single MLP layer. It treats that layer as a key-value memory and writes one new pair into it."
+body = """
+[[causal-tracing]] points to a place where a model recalls a fact: the MLP layers at the last token of the subject. Meng and colleagues read the output matrix `W` of such an [[mlp-block]] as an associative memory. A key vector `k` for a subject goes in, and a value vector `W k` with properties of the subject comes out (see [[mlp-memory]]).
+
+ROME writes one new pair into this memory, for example "the Space Needle is in Paris". First, the key `k*` is the activation inside the MLP at the last token of "Space Needle", averaged over several random prefixes. Second, gradient descent finds the value `v*`: the MLP output that makes the model predict "Paris" and leaves its other predictions about the subject nearly unchanged. Third, the formula below changes `W` so that it maps `k*` exactly to `v*` and disturbs other keys as little as possible. The added matrix is the product of one column and one row, so it has rank one.
+
+ROME edits one fact at a time, the authors note, and an edit works in one direction: the reverse statement needs an edit of its own. In the tests of the follow-up method MEMIT, ROME degraded from 32 edits on.
+
+MEMIT spreads its change over several MLP layers and was tested with 10,000 edits at once (see [[knowledge-editing]]).
+"""
+why = "ROME connects interpretability with practice: a claim about where a fact is stored is tested by rewriting it there. It is the reference method for editing weights directly."
+formula = ["W' = W + Λ (C⁻¹ k*)ᵀ, with Λ = (v* - W k*) / ((C⁻¹ k*)ᵀ k*)   (W: output matrix of the MLP, k*: key of the subject, v*: new value, C: covariance of keys)"]
+
+[[papers]]
+paper = "Locating and Editing Factual Associations in GPT"
+authors = "Meng et al."
+year = 2022
+section = "3.1 Rank-One Model Editing: Viewing the Transformer MLP as an Associative Memory"
+covers = "Views the MLP projection matrix as a linear associative memory and gives the closed-form rank-one update that inserts a new key-value pair, with the three steps: choose the key from the subject's last token, optimize the value to predict the new object, insert the pair."
+url = "https://arxiv.org/html/2202.05262#S3.SS1"
+
+[[papers]]
+paper = "Locating and Editing Factual Associations in GPT"
+authors = "Meng et al."
+year = 2022
+section = "3.7 Limitations"
+covers = "ROME edits a single fact at a time and is not meant for large-scale training; edited associations are directional, so the reverse statement needs a separate edit."
+url = "https://arxiv.org/html/2202.05262#S3.SS7"
+
+[[papers]]
+paper = "Mass-Editing Memory in a Transformer"
+authors = "Meng et al."
+year = 2022
+section = "4.3 Updating multiple layers"
+covers = "The MEMIT update: for each new memory compute the hidden vector that conveys it, then spread the change over the range of critical MLP layers, one layer at a time."
+url = "https://arxiv.org/html/2210.07229#S4.SS3"
+
+[[papers]]
+paper = "Mass-Editing Memory in a Transformer"
+authors = "Meng et al."
+year = 2022
+section = "5.2.2 CounterFact scaling curves"
+covers = "Editing performance against the number of edits up to 10,000: ROME performs well up to 10 edits and degrades starting at 32, MEMIT performs best at large numbers."
+url = "https://arxiv.org/html/2210.07229#S5.SS2.SSS2.2"
+
+[[code]]
+repo = "kmeng01/rome"
+commit = "0874014cd9837e4365f3e6f3c71400ef11509e04"
+path = "rome/rome_main.py"
+lines = [92, 121]
+symbol = "upd_matrix = left_vector.unsqueeze(1) @ right_vector.unsqueeze(0)"
+shows = "The edit itself: compute a left and a right vector for the chosen layer, form their outer product, which is a rank-one matrix, and add it to the MLP weight."

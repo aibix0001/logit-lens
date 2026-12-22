@@ -2,3 +2,38 @@ title = "Hybrid search"
 aka = ["reciprocal rank fusion"]
 needs = ["dense-retrieval", "sparse-retrieval"]
 order = 50
+status = "card"
+summary = "Hybrid search runs a word-based and a vector-based retriever on the same query and merges their result lists. Reciprocal rank fusion merges by position alone: each list gives a document 1 / (k + rank)."
+body = """
+[[sparse-retrieval]] and [[dense-retrieval]] fail in different places. BM25 misses a passage that uses other words than the query. A dense retriever can miss an exact part number or a rare name, and it gets weaker on texts unlike its training data. Hybrid search asks both and merges the two lists.
+
+The difficulty is that the scores do not fit together. A BM25 score has no upper bound, a [[cosine-similarity]] lies between −1 and 1. One way is to rescale both scores to the same range and take a weighted sum. The other way ignores the scores. Reciprocal rank fusion (RRF) by Cormack, Clarke and Büttcher gives a document the sum of `1 / (k + rank)` over all lists, where `rank` is its position in a list and k is 60. High positions count most, but lower ones still add something. A document at position 20 in both lists scores 2/80 = 0.025. A document that is first in one list and missing from the other scores only 1/61 ≈ 0.016.
+
+Bruch, Gai and Ingber confirm that fusion beats either retriever alone on most of their data sets, above all outside the training domain of the dense model. In their tests a weighted sum of normalized scores ranked better than RRF, with one weight tuned on in-domain data.
+"""
+why = "Many vector databases and search engines offer hybrid search, often with RRF as the default fusion, because it makes retrieval for [[retrieval-augmented-generation]] more robust without any training."
+formula = ["RRF(d) = sum over the result lists r of 1 / (k + rank_r(d))   (rank_r(d): position of document d in list r; k = 60)"]
+
+[[papers]]
+paper = "Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods"
+authors = "Cormack, Clarke and Büttcher"
+year = 2009
+section = "1. RECIPROCAL RANK FUSION"
+covers = "Defines the RRF score as the sum of 1 / (k + rank) over the rankings with k = 60, explains the choice of the formula, and reports that RRF beat Condorcet Fuse, CombMNZ and the best single system on TREC collections by 4% to 5% on average."
+url = "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf#page=1"
+
+[[papers]]
+paper = "An Analysis of Fusion Functions for Hybrid Retrieval"
+authors = "Bruch, Gai and Ingber"
+year = 2022
+section = "1. Introduction"
+covers = "Defines lexical search, semantic search and hybrid search as the fusion of their two ranked lists, and names the two fusion methods under study: a convex combination of scores and RRF."
+url = "https://arxiv.org/html/2210.11934#S1"
+
+[[papers]]
+paper = "An Analysis of Fusion Functions for Hybrid Retrieval"
+authors = "Bruch, Gai and Ingber"
+year = 2022
+section = "5. Analysis of Reciprocal Rank Fusion"
+covers = "Compares RRF (parameter 60) with a convex combination of normalized scores (weight 0.8, tuned on in-domain data) on in-domain and zero-shot data sets, and argues that RRF discards the information in the raw scores."
+url = "https://arxiv.org/html/2210.11934#S5"

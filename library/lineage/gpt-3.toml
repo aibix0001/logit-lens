@@ -1,3 +1,55 @@
 title = "GPT-3"
 needs = ["gpt-2", "few-shot-prompting"]
 order = 270
+status = "card"
+summary = "GPT-3 is a decoder-only language model with 175 billion parameters. Its paper showed that such a model can do many tasks from a description and a few examples in the prompt, without any change to its weights."
+body = """
+[[gpt-2]] gave a first sign that a language model can do a task from a description alone. GPT-3 (Brown and colleagues, 2020) is the test at a larger scale. The architecture is that of GPT-2, with 175 billion parameters, 96 layers and a [[context-window]] of 2,048 tokens. The training data mixes filtered web text, books and Wikipedia, and every model was trained for 300 billion tokens.
+
+The paper does not fine-tune the model. It measures what the model can do with forward passes only. In the zero-shot setting the prompt holds an instruction. In the few-shot setting it also holds K solved examples, typically 10 to 100, and one open example that the model completes (see [[few-shot-prompting]]). No weight changes. The authors call this [[in-context-learning]].
+
+To see the effect of size they trained eight models, from 125 million parameters upward. In their summary figure over 42 benchmarks, zero-shot performance improves steadily with model size and few-shot performance improves faster. Larger models make better use of the examples in the prompt.
+
+The authors also list limits. Long samples sometimes repeat themselves, lose coherence or contradict themselves, and on some tasks that compare two sentences the few-shot results are little better than chance. Still, GPT-3 made the [[prompt]] the main interface to a language model. [[codex]] and [[instructgpt]] are built on it.
+"""
+why = "GPT-3 moved the field from fine-tuning a model for each task to prompting one general model. The way people use language models today started here."
+
+[[papers]]
+paper = "Language Models are Few-Shot Learners"
+authors = "Brown et al."
+year = 2020
+section = "1 Introduction"
+covers = "States the hypothesis that in-context learning improves with scale and its test with a model of 175 billion parameters; the summary figure shows few-shot performance rising faster with model size than zero-shot performance."
+url = "https://arxiv.org/html/2005.14165#S1"
+
+[[papers]]
+paper = "Language Models are Few-Shot Learners"
+authors = "Brown et al."
+year = 2020
+section = "2 Approach"
+covers = "Defines fine-tuning, few-shot, one-shot and zero-shot as settings that need less and less task data; few-shot gives K examples, typically 10 to 100, in a context window of 2,048 tokens without weight updates."
+url = "https://arxiv.org/html/2005.14165#S2"
+
+[[papers]]
+paper = "Language Models are Few-Shot Learners"
+authors = "Brown et al."
+year = 2020
+section = "2.1 Model and Architectures"
+covers = "The architecture of GPT-2 at eight sizes from 125 million to 175 billion parameters, with a table of layers, widths and heads; all models were trained for 300 billion tokens."
+url = "https://arxiv.org/html/2005.14165#S2.SS1"
+
+[[papers]]
+paper = "Language Models are Few-Shot Learners"
+authors = "Brown et al."
+year = 2020
+section = "2.2 Training Dataset"
+covers = "The training mix: a filtered and deduplicated Common Crawl, an expanded WebText, two books corpora and English Wikipedia, with their sizes and sampling weights."
+url = "https://arxiv.org/html/2005.14165#S2.SS2"
+
+[[papers]]
+paper = "Language Models are Few-Shot Learners"
+authors = "Brown et al."
+year = 2020
+section = "5 Limitations"
+covers = "Weaknesses the authors name: samples that repeat or contradict themselves over long passages, difficulty with common sense physics, and few-shot results near chance on some comparison tasks."
+url = "https://arxiv.org/html/2005.14165#S5"

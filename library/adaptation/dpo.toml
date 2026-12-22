@@ -2,3 +2,48 @@ title = "Direct preference optimization"
 aka = ["DPO"]
 needs = ["rlhf"]
 order = 190
+status = "card"
+summary = "DPO trains a language model directly on pairs of a preferred and a rejected answer with a simple classification loss. It pursues the goal of RLHF without a separate reward model and without reinforcement learning."
+body = """
+[[rlhf]] trains a [[reward-model]] and then runs reinforcement learning against it, with sampling and a value function. Rafailov and colleagues remove both stages. Their starting point: the RLHF objective, high reward with a penalty for leaving a reference model, has a known best solution, the reference model's probabilities reweighted by the exponential of the reward.
+
+This relation can be read backwards. Any model defines a reward: `β` times the logarithm of the ratio between its probability for an answer and the reference model's probability, plus a term that depends only on the prompt. The loss of a reward model uses only the difference between two answers to the same prompt, so that term cancels. What remains is a loss on the language model alone, shown below.
+
+The data is a list of triples: prompt, chosen answer, rejected answer. Training computes the log-probability of both answers under the model and under a frozen copy of its starting state. The gradient raises the probability of the chosen answer and lowers that of the rejected one, with more weight on pairs that the model ranks wrongly. No text is sampled during training.
+
+On a summarization task, the authors report, DPO's summaries beat the reference summaries about 61% of the time and those of [[ppo]] 57%. They leave open how DPO generalizes outside its training data.
+"""
+why = "DPO made preference tuning as simple as supervised fine-tuning. It is the usual method for aligning open models with preference data."
+formula = ["L_DPO = -E[ log σ( β * log(πθ(y_w | x) / π_ref(y_w | x)) - β * log(πθ(y_l | x) / π_ref(y_l | x)) ) ]   (y_w: preferred answer, y_l: rejected answer, π_ref: frozen reference model, σ: logistic function)"]
+
+[[papers]]
+paper = "Direct Preference Optimization: Your Language Model is Secretly a Reward Model"
+authors = "Rafailov et al."
+year = 2023
+section = "4 Direct Preference Optimization"
+covers = "Derives the loss: the optimal policy of the KL-constrained reward objective in closed form, the reward expressed through the policy and the reference policy, the cancellation of the partition function in the preference model, and the gradient that weights each pair by how wrongly the implicit reward orders it."
+url = "https://arxiv.org/html/2305.18290#S4"
+
+[[papers]]
+paper = "Direct Preference Optimization: Your Language Model is Secretly a Reward Model"
+authors = "Rafailov et al."
+year = 2023
+section = "6.2 Can DPO scale to real preference datasets?"
+covers = "On summarization DPO reaches a win rate of about 61% against 57% for PPO at its best sampling temperature, from the same supervised model, and is more robust to the sampling temperature."
+url = "https://arxiv.org/html/2305.18290#S6.SS2"
+
+[[papers]]
+paper = "Direct Preference Optimization: Your Language Model is Secretly a Reward Model"
+authors = "Rafailov et al."
+year = 2023
+section = "7 Discussion"
+covers = "Summarizes the method as preference training with a cross-entropy loss and without reinforcement learning, and lists open questions, first of all generalization out of distribution compared with an explicit reward function."
+url = "https://arxiv.org/html/2305.18290#S7"
+
+[[code]]
+repo = "eric-mitchell/direct-preference-optimization"
+commit = "f8b8c0f49dc92a430bae41585f9d467d3618fe2f"
+path = "trainers.py"
+lines = [45, 87]
+symbol = "def preference_loss"
+shows = "The loss from four log-probabilities per pair: the chosen-minus-rejected difference for the policy, the same for the reference model, and the negative log-sigmoid of beta times the difference of the two."

@@ -2,3 +2,55 @@ title = "Long-term memory for assistants"
 aka = ["MemGPT"]
 needs = ["retrieval-augmented-generation"]
 order = 210
+status = "card"
+summary = "Long-term memory lets an assistant keep facts beyond one context window. Software stores past messages and notes outside the model and puts the relevant ones back into the prompt, often through tool calls that the model makes itself."
+body = """
+A language model has no memory between requests. All it knows about a user is what stands in the prompt, and the [[context-window]] is finite: a chat that runs for weeks does not fit. Cutting the oldest messages forgets them, and a running summary blurs the details.
+
+MemGPT by Packer and colleagues treats the window as an operating system treats scarce RAM. The window holds fixed instructions, a small working context with key facts about the user that the model may rewrite, and a queue of recent messages. Everything else lives in external storage: recall storage keeps the full message history, archival storage keeps other texts. The model moves data between the levels itself through function calls (see [[tool-use]]): it writes a note, searches the history, and pages results into the window. When the window is about 70% full, the system warns the model so that it can save what matters. When it is full, old messages are folded into a summary, but they stay searchable.
+
+In the authors' test with questions about five earlier chat sessions, GPT-4 with MemGPT answered 92.5% correctly, GPT-4 with only a summary of the sessions 32.1%.
+
+Such memory is [[retrieval-augmented-generation]] over the assistant's own past, with the same weakness: a fact that is not retrieved is forgotten, and a wrong note stays.
+"""
+why = "Chat assistants that remember users across sessions, and agents that work for hours, depend on such memory: stored notes and history that are written and fetched around a model with a fixed window."
+
+[[papers]]
+paper = "MemGPT: Towards LLMs as Operating Systems"
+authors = "Packer et al."
+year = 2023
+section = "2 MemGPT (MemoryGPT)"
+covers = "Sets out the two memory levels: the main context, which is the prompt, and the external context outside the window, whose data must be moved into the main context by function calls of the model."
+url = "https://arxiv.org/html/2310.08560#S2"
+
+[[papers]]
+paper = "MemGPT: Towards LLMs as Operating Systems"
+authors = "Packer et al."
+year = 2023
+section = "2.1 Main context (prompt tokens)"
+covers = "Divides the prompt into read-only system instructions, a writable working context for key facts about the user and the persona, and a FIFO queue of recent messages that starts with a recursive summary of evicted ones."
+url = "https://arxiv.org/html/2310.08560#S2.SS1.2"
+
+[[papers]]
+paper = "MemGPT: Towards LLMs as Operating Systems"
+authors = "Packer et al."
+year = 2023
+section = "2.2 Queue Manager"
+covers = "Describes recall storage and archival storage, the memory-pressure warning at for example 70% of the window, and the flush that evicts messages into a new recursive summary while keeping them in recall storage."
+url = "https://arxiv.org/html/2310.08560#S2.SS2"
+
+[[papers]]
+paper = "MemGPT: Towards LLMs as Operating Systems"
+authors = "Packer et al."
+year = 2023
+section = "2.3 Function executor (handling of completion tokens)"
+covers = "Explains that the model itself decides, through function calls described in its system instructions, when to edit its memory and when to search it."
+url = "https://arxiv.org/html/2310.08560#S2.SS3.2"
+
+[[papers]]
+paper = "MemGPT: Towards LLMs as Operating Systems"
+authors = "Packer et al."
+year = 2023
+section = "3.1 MemGPT for conversational agents"
+covers = "Deep memory retrieval over five earlier chat sessions: GPT-4 reaches 32.1% accuracy with a summary of the sessions and 92.5% with MemGPT; GPT-3.5 Turbo 38.7% and 66.9%."
+url = "https://arxiv.org/html/2310.08560#S3.SS1"
