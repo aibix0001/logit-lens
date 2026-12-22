@@ -5,7 +5,7 @@ status: active
 created: 2026-12-22
 updated: 2026-12-22
 related_issues: ["#12", "#17", "#18"]
-related_mrs: ["!15"]
+related_mrs: ["!15", "!17"]
 ---
 
 ## Overview
