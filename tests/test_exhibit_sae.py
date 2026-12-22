@@ -51,6 +51,7 @@ def test_a_run_reads_trains_and_measures(done, model):
     run = done.snapshot()
     assert run["status"] == "done" and run["error"] == ""
     assert run["tokens"] % sae.CHUNK == 0 and 0 < run["held_out_tokens"] < run["tokens"] / 5
+    assert run["tokens"] <= run["text_tokens"] < run["tokens"] + sae.CHUNK and run["cut"] is False
     assert int(done.ids[0, 0]) != done.bos  # the text itself gets no start token; every piece gets one when it is read
     points = run["points"]
     assert points[0]["step"] == 0 and points[-1]["step"] == SMALL["steps"]
@@ -124,3 +125,9 @@ def test_endpoints_run_one_job_at_a_time(settings):
     assert client.get(f"/api/x/sae/features/{index}").json()["index"] == index
     limits = client.get("/api/meta").json()["exhibits"]["sae"]
     assert limits["limits"]["features"] == list(sae.LIMITS["features"]) and limits["penalty"] == list(sae.PENALTY)
+
+
+def test_a_text_longer_than_the_limit_is_cut_and_the_run_says_so(model, text, monkeypatch):
+    monkeypatch.setattr(sae, "MAX_TOKENS", 8 * sae.CHUNK)
+    state = sae.Job(model, threading.Lock(), text, SMALL).snapshot()
+    assert state["cut"] is True and state["tokens"] == 8 * sae.CHUNK < state["text_tokens"]

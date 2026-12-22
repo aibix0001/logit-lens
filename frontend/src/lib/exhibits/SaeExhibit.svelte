@@ -162,6 +162,12 @@
         GPT-2 small reads the {info.cards} cards written so far in this library. The autoencoder is built new for every run and learns
         from the vectors of that reading. One run at a time for all visitors: a run that someone else started shows here too.
       {/if}
+      {#if run && run.tokens < run.text_tokens}
+        This run used {count(run.tokens)} of the {count(run.text_tokens)} tokens of that text:
+        {run.cut
+          ? 'the text is longer than one run may read, and its end was left out.'
+          : `the text is cut into pieces of ${run.chunk} tokens, and a last, shorter piece is left out.`}
+      {/if}
     </p>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </section>

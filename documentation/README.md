@@ -17,6 +17,7 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 | Title | Status | Updated |
 |---|---|---|
 | [App icon and favicon](worklog/2026-12-21-app-icon.md) | record | 2026-12-21 |
+| [Autoencoder exhibit: read the whole library text](worklog/2026-12-22-sae-text-cut.md) | record | 2026-12-22 |
 | [Build Lens: logit-lens and attention-head explorer for GPT-2 small](worklog/2026-12-20-lens-explorer.md) | record | 2026-12-20 |
 | [Cards: agents, inference, interpretability](worklog/2026-12-22-cards-batch-4.md) | record | 2026-12-22 |
 | [Cards: evaluation, safety, multimodal](worklog/2026-12-22-cards-batch-5.md) | record | 2026-12-22 |
