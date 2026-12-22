@@ -1,3 +1,4 @@
 title = "Representation engineering"
 needs = ["steering-vector"]
 order = 430
+exhibit = "steering"

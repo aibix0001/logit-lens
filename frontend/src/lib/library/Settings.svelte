@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getSettings } from '../api'
+  import { href } from '../router.svelte'
   import type { SettingsData } from '../types'
   import ProviderForm from './ProviderForm.svelte'
 
@@ -38,7 +39,7 @@
       <h2>Where experiments run</h2>
       <p>
         On this host: <span class="mono">{data.local.model}</span> on {data.local.gpu ?? data.local.device}. Every exhibit
-        runs here today.
+        runs here, except Prompting.
       </p>
     </section>
 
@@ -46,8 +47,8 @@
       <h2>Remote providers</h2>
       <p>
         A remote provider is a service with an OpenAI-compatible API. An exhibit that does not fit this host can run there
-        instead; its page then names the provider and the model that produced its numbers. No exhibit uses a remote
-        provider yet.
+        instead; its page then names the provider and the model that produced its numbers. The exhibit
+        <a href={href('x', 'prompting')}>Prompting</a> runs on a remote provider.
       </p>
       <p class="notice small">
         A key is stored on the server, in its data folder, and is never shown again. This app has no sign-in: everybody

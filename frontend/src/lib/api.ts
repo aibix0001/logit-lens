@@ -7,10 +7,12 @@ import type {
   LoraResult,
   Meta,
   Payload,
+  PromptingResult,
   Provider,
   QuantResult,
   Sampling,
   SettingsData,
+  SteeringResult,
   StepResult,
   TokenizerResult,
   TrainingConfig,
@@ -85,6 +87,10 @@ export const xKvCache = (prompt: string, new_tokens: number) => post<KvCacheResu
 export const xQuant = (prompt: string, per_row: boolean) => post<QuantResult>('api/x/quant', { prompt, per_row })
 export const xLora = (body: { lines: string[]; probe: string; control: string; rank: number; steps: number }) =>
   post<LoraResult>('api/x/lora', body)
+export const xSteering = (body: { prompt: string; plus: string; minus: string; layer: number; strength: number }) =>
+  post<SteeringResult>('api/x/steering', body)
+export const xPrompting = (provider: string, question: string, expected: string) =>
+  post<PromptingResult>('api/x/prompting', { provider, question, expected })
 export const xTraining = () => json<TrainingState>('api/x/training')
 export const xTrainingStart = (config: TrainingConfig) => post<TrainingRun>('api/x/training', config)
 export const xTrainingStop = () => json<TrainingState>('api/x/training', { method: 'DELETE' })
