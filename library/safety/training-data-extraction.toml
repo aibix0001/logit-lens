@@ -8,7 +8,7 @@ If a model has [[memorization|memorized]] parts of its training data, anyone who
 
 A chat model does not simply continue a text, so this attack does not carry over directly. Nasr and colleagues found a way around it for ChatGPT: when asked to repeat one word without end, the model left the chat style after some hundred repeats, and a small share of what followed was copied training text. With queries for about 200 US dollars they collected over 10,000 distinct memorized passages.
 
-The defences that the papers name act on training: remove duplicates and personal data from the corpus, or train with [[differential-privacy]], which is hard to define for web text. The second paper warns that chat training hid the memorization from the usual tests and did not remove it.
+Defences that the papers name act on training: remove duplicates and personal data from the corpus, or train with [[differential-privacy]], which is hard to define for web text. The second paper warns that chat training hid the memorization from the usual tests and did not remove it.
 """
 why = "The attack turns memorization from a property of a model into a leak: personal data and other private text in the training set can reach any user of an API. It is the reason why providers test models for memorization before release."
 

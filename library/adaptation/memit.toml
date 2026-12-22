@@ -5,7 +5,7 @@ order = 235
 status = "card"
 summary = "MEMIT writes thousands of new facts into a language model in one operation. It spreads the change over a range of MLP layers and computes the update of each layer for all facts together."
 body = """
-[[rank-one-model-editing]] (ROME) writes one fact into one MLP layer. Many edits in a row disturb each other: in the tests of Meng and colleagues ROME degraded from 32 edits on. MEMIT inserts a whole batch of facts at once.
+[[rank-one-model-editing]] (ROME) writes one fact into one MLP layer. Many edits in a row disturb each other: in the tests of Meng and colleagues ROME degraded from 32 edits on. MEMIT inserts a batch of facts at once.
 
 It differs in two ways. First, it edits several layers. [[causal-tracing]] shows that a range of MLP layers takes part in recalling a fact; for GPT-J the authors take layers 3 to 8. Second, the update of a layer is solved for all new facts together. As in ROME, the output matrix of an [[mlp-block]] is read as a memory that maps a key, the subject, to a value. The formula below gives the change that stores the new pairs with the least squared error over old and new keys.
 
@@ -13,7 +13,7 @@ For each fact, gradient descent first finds a hidden vector at the last edited l
 
 With 10,000 facts edited into GPT-J, the authors report that 96.7% of the edited prompts and 89.7% of their paraphrases gave the new answer, while unrelated facts stayed about as accurate as before. As with ROME, the reverse of a statement needs its own edit.
 """
-why = "MEMIT showed that editing weights directly can scale from single facts to thousands. It is the usual baseline for work on [[knowledge-editing|model editing]] at scale."
+why = "MEMIT showed that editing weights directly can scale from single facts to thousands. It is a common baseline for work on [[knowledge-editing|model editing]] at scale."
 formula = ["Δ = R K1ᵀ (C0 + K1 K1ᵀ)⁻¹   (K1: keys of the new facts as columns, R: what the layer output still lacks for each fact, C0: covariance of the keys the layer already stores)"]
 
 [[papers]]

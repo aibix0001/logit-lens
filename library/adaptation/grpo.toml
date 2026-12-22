@@ -9,7 +9,7 @@ body = """
 
 Group relative policy optimization (GRPO) replaces the value function with a comparison. For each question the old policy samples a group of `G` answers, and a [[reward-model]] or a rule scores each one. The advantage of an answer is its reward minus the mean of the group, divided by the standard deviation of the group. Every token of the answer gets this number. With rewards 1, 0, 0, 1 the mean is 0.5: two answers get a positive advantage, two a negative one. If all answers get the same reward, the differences are zero and the question teaches nothing.
 
-The rest is close to PPO: the ratio of new to old token probability, clipped to the range from `1 - ε` to `1 + ε`, times the advantage. A penalty on the [[kl-divergence]] from a reference model is added to the loss, not to the reward of each token as in [[rlhf]].
+The rest is close to PPO: the ratio of new to old token probability, clipped to the range from `1 - ε` to `1 + ε`, times the advantage. A penalty on the [[kl-divergence]] from a reference model is added to the loss, not to each token's reward as in [[rlhf]].
 
 For DeepSeek-R1-Zero the authors sampled 16 answers for each of 32 questions per step (see [[verifiable-rewards]]).
 """

@@ -36,6 +36,14 @@ url = "https://arxiv.org/html/2103.00020#S2.SS3"
 paper = "Learning Transferable Visual Models From Natural Language Supervision"
 authors = "Radford et al."
 year = 2021
+section = "2.4 Choosing and Scaling a Model"
+covers = "The two kinds of image encoder, a modified ResNet and a vision transformer, and the text encoder, a transformer whose top-layer state at the end token is normalised and linearly projected into the shared space."
+url = "https://arxiv.org/html/2103.00020#S2.SS4"
+
+[[papers]]
+paper = "Learning Transferable Visual Models From Natural Language Supervision"
+authors = "Radford et al."
+year = 2021
 section = "3.1.2 Using CLIP for Zero-Shot Transfer"
 covers = "Zero-shot classification: the class names are encoded as texts, and the class with the highest scaled cosine similarity to the image wins; each pre-training step is like a classification task with 32,768 classes described in natural language."
 url = "https://arxiv.org/html/2103.00020#S3.SS1.SSS2"

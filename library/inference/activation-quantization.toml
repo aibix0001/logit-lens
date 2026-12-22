@@ -13,7 +13,7 @@ LLM.int8() splits the multiplication: dimensions with a value above 6 are comput
 
 SmoothQuant divides each input channel of the activations by a factor `s_j` and multiplies the matching weights by the same factor, so the output of the layer stays the same. With the factor below, activations and weights of a channel get a similar maximum, and both are easy to quantize. The factors come from calibration samples and are folded into the weights offline. For OPT with 175 billion parameters the authors match the 16-bit accuracy.
 """
-why = "Integer arithmetic on both weights and activations is what makes a quantized model faster and not only smaller. The outlier dimensions found here also matter for interpretability and for training stability."
+why = "Integer arithmetic on both weights and activations lets a quantized model use the fast integer units of the hardware, so it is not only smaller. The outlier dimensions found here are also important for the quality of the model."
 formula = ["Y = (X diag(s)⁻¹) (diag(s) W)   (the scaling cancels: the output Y does not change)", "s_j = max(|X_j|)^α / max(|W_j|)^(1 - α)   (X_j: activations of input channel j, W_j: its weights, α: migration strength, 0.5 for most models)"]
 
 [[papers]]

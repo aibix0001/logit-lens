@@ -6,13 +6,13 @@ summary = "Detection of generated text tries to decide from a text alone whether
 body = """
 Without [[watermarking]], a detector has only the text. Text from a language model does not surprise a language model: its [[perplexity]] is low, and that of human text is higher. The simplest detector sets a threshold on perplexity.
 
-DetectGPT (Mitchell and colleagues) compares with rewrites. A second model replaces a few words of the passage, many times. For text that the source model wrote, the rewrites have a clearly lower log probability than the original. For human text the difference is near zero. The method needs no training, but it needs the log probabilities of the source model.
+DetectGPT (Mitchell and colleagues) compares with rewrites. A second model replaces a few words of the passage, many times. For text that the source model wrote, the rewrites have a clearly lower log probability than the original. For human text the difference is smaller. The method needs no training, but it needs the log probabilities of the source model.
 
 Binoculars (Hans and colleagues) deals with the unknown prompt. A text about a capybara that is an astrophysicist looks surprising, and so human, to a detector that does not see the prompt. Binoculars divides the perplexity of the text by a cross-perplexity: how much the predictions of a second model surprise the first.
 
-Liang and colleagues ran seven detectors on English essays by non-native writers: on average 61% were flagged as generated, while essays by US pupils passed. A prompt that asked ChatGPT for more literary language lowered the detection of its essays from 100% to 13%. Sadasivan and colleagues prove a bound: the closer the model's text distribution comes to the human one, the closer the best possible detector comes to chance.
+Liang and colleagues ran seven detectors on English essays by non-native writers: on average 61% were flagged as generated, against almost none by US pupils. A prompt that asked ChatGPT for more literary language lowered the detection of its essays from 100% to 13%. Sadasivan and colleagues prove a bound: the closer the model's text distribution comes to the human one, the closer the best possible detector comes to chance.
 """
-why = "Schools, publishers and platforms want to know whether a text was generated, but no current detector is reliable enough to accuse a person on its result alone. The errors fall more often on people who write in a second language."
+why = "Schools, publishers and platforms want to know whether a text was generated, but no current detector is reliable enough to accuse a person on its result alone. In one study the errors fell more often on people who write in a second language."
 formula = ["DetectGPT: d(x) = log p(x) - mean_i log p(x_i)   (x_i: rewrites of x; p: the source model)", "Binoculars: B(s) = log PPL_M1(s) / log X-PPL_M1,M2(s)   (PPL: perplexity; X-PPL: cross-perplexity of models M1 and M2)"]
 
 [[papers]]

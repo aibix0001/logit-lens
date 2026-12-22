@@ -12,7 +12,7 @@ In code the layer is often named `ln_f`. After the loop over the blocks come two
 
 The layer matters when one reads the stream before the end. The unembedding has only ever seen normalised vectors. The [[logit-lens]] therefore applies the final normalisation to the vector of a middle layer before it multiplies by the unembedding.
 """
-why = "Every current decoder-only model has this layer, and every method that maps hidden vectors to tokens must apply it first."
+why = "Most current decoder-only models have this layer, and methods that map hidden vectors to tokens, such as the logit lens, apply it first."
 formula = ["logits = Unembed(LayerNorm(x_L))  (x_L: residual stream after the last block)"]
 
 [[papers]]

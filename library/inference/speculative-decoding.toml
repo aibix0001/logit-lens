@@ -13,7 +13,7 @@ Leviathan and colleagues prove that the output has the same distribution as [[sa
 
 Rejected guesses are wasted work. [[early-exit]] can supply the draft from the early layers of the target itself.
 """
-why = "It is one of the few speedups that provably leave the output distribution unchanged. Serving engines and libraries offer it under names such as draft model or assisted generation."
+why = "It is a speedup that provably leaves the output distribution unchanged. Serving engines and libraries offer it under names such as draft model or assisted generation."
 formula = ["keep draft token x with probability min(1, p(x) / q(x))   (p: target model, q: draft model)", "after a rejection, sample from norm(max(0, p(x) − q(x)))", "E(tokens per target pass) = (1 − α^(γ+1)) / (1 − α)   (α: acceptance rate, γ: number of draft tokens)"]
 
 [[papers]]

@@ -27,3 +27,19 @@ year = 2018
 section = "3.1 Lossless Tokenization"
 covers = "Defines lossless tokenization and explains the treatment of the space as a normal symbol."
 url = "https://arxiv.org/html/1808.06226#S3.SS1"
+
+[[papers]]
+paper = "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing"
+authors = "Kudo and Richardson"
+year = 2018
+section = "3.3 Vocabulary id management"
+covers = "States that the user gives the final vocabulary size and not a number of merge operations, because the number of merges applies to BPE only."
+url = "https://arxiv.org/html/1808.06226#S3.SS3"
+
+[[papers]]
+paper = "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing"
+authors = "Kudo and Richardson"
+year = 2018
+section = "3.5 Self-contained models"
+covers = "Explains that the model file holds the vocabulary, the segmentation parameters and the normalization rules, so that the same file reproduces the same behavior."
+url = "https://arxiv.org/html/1808.06226#S3.SS5"

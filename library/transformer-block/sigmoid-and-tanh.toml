@@ -13,7 +13,7 @@ The two functions stayed where a bounded output is the point. A number between 0
 
 SiLU applies this gate to the number itself: `x * sigmoid(x)`. Hendrycks and Gimpel named it. Ramachandran and colleagues called it Swish and added an optional factor beta inside the sigmoid. For large inputs it behaves like ReLU, but it is smooth and dips below zero. Elfwing and colleagues give its minimum as about -0.28 at an input near -1.28. [[gelu]] replaces the sigmoid by the normal distribution function. SiLU is the activation inside [[swiglu]].
 """
-why = "Current open models use SiLU inside their MLP blocks, and gating by a sigmoid is the idea behind LSTM, GRU and the gated MLP blocks of today."
+why = "Many current open models use SiLU inside their MLP blocks, and gating by a sigmoid is the idea behind LSTM, GRU and the gated MLP blocks of today."
 formula = ["sigmoid(x) = 1 / (1 + exp(-x))", "tanh(x) = (exp(x) - exp(-x)) / (exp(x) + exp(-x))", "SiLU(x) = x * sigmoid(x);  Swish(x) = x * sigmoid(beta * x)"]
 
 [[papers]]

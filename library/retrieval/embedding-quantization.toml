@@ -7,7 +7,7 @@ summary = "Embedding quantization stores each number of an embedding with fewer 
 body = """
 [[dense-retrieval]] keeps one vector per passage in memory, usually as 32-bit floats: 65 GB for Wikipedia in the tests of Yamada and colleagues. Embedding quantization codes each dimension on its own with fewer bits. ([[product-quantization]] codes groups of dimensions with learned tables.)
 
-Binary quantization keeps one bit per dimension: 1 if the value is above 0, otherwise 0. Two binary vectors are compared by their Hamming distance, the number of positions in which the bits differ, a very fast operation. Scalar quantization to 8 bits maps each dimension to one of 256 levels between the smallest and the largest value that it takes on a calibration set.
+Binary quantization keeps one bit per dimension: 1 if the value is above 0, otherwise 0. Two binary vectors are compared by their Hamming distance, the number of positions where the bits differ, a very fast operation. Scalar quantization to 8 bits maps each dimension to one of 256 levels between the smallest and the largest value that it takes on a calibration set.
 
 The usual repair for the lost precision is a second step: find candidates by Hamming distance, then score them again with the float vector of the query against the binary vectors of the passages. The binary passage retriever of Yamada and colleagues trains its encoders for this, with a `tanh` that gets steeper during training in place of the sign function. Its index takes 2 GB, and its recall in the top 20 was close to the float model. For models not trained for it, Shakir and colleagues report about 96% of the float quality for binary vectors with rescoring and about 99.3% for 8-bit vectors.
 

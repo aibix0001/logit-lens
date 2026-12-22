@@ -9,7 +9,7 @@ Training a [[sparse-autoencoder]] for a large model costs far more than a [[prob
 
 Gao and colleagues released a full set of autoencoders for GPT-2 small with their training code. Gemma Scope, by Lieberum and colleagues, covers the open Gemma 2 models: every layer of the 2B and the 9B model and some layers of the 27B model. Each layer has autoencoders at three places: the attention output, the MLP output and the [[residual-stream]]. All use the JumpReLU design (see [[sae-variants]]). The main release holds more than 400 autoencoders, or over 2,000 counting every sparsity setting. One series has the same place at widths from about 16 thousand to 524 thousand features, for the study of [[feature-splitting]].
 
-The usual measure of quality is reconstruction at a given sparsity. SAEBench, by Karvonen and colleagues, has eight measures for four abilities: detecting concepts, interpretability, reconstruction, and keeping independent concepts apart. The authors scored more than 200 autoencoders. The ranking by reconstruction did not predict the other rankings. One design that reconstructs worse was best on several measures, and absorption grew with the size of the dictionary for most designs.
+The usual measure of quality is reconstruction at a given sparsity. SAEBench, by Karvonen and colleagues, has eight measures for four abilities: detecting concepts, interpretability, reconstruction, and keeping independent concepts apart. The authors scored over 200 autoencoders. The ranking by reconstruction did not reliably predict the other rankings. One design that reconstructs worse was best on several measures, and absorption grew with the size of the dictionary for most designs.
 """
 why = "Open suites made research with sparse autoencoders possible outside the few laboratories that can train them. Much published work on features and circuits in open models uses these dictionaries."
 
@@ -44,6 +44,14 @@ year = 2024
 section = "1 Introduction"
 covers = "Lists the contributions, among them the release of code, a full suite of GPT-2 small autoencoders and a feature visualizer."
 url = "https://arxiv.org/html/2406.04093#S1"
+
+[[papers]]
+paper = "SAEBench: A Comprehensive Benchmark for Sparse Autoencoders in Language Model Interpretability"
+authors = "Karvonen et al."
+year = 2025
+section = "1 Introduction"
+covers = "States the problem: most work on better SAEs measures reconstruction at a given sparsity, a proxy with known problems. Lists the contributions, among them the training and evaluation of over 200 SAEs."
+url = "https://arxiv.org/html/2503.09532#S1"
 
 [[papers]]
 paper = "SAEBench: A Comprehensive Benchmark for Sparse Autoencoders in Language Model Interpretability"

@@ -9,7 +9,7 @@ In 2019 tasks had different output formats: a class label, a span of the input, 
 
 A short prefix in the input names the task. For translation the model receives `translate English to German: That is good.` and must produce `Das ist gut.` For a classification task it produces the label as a word, for example `entailment`. The model is trained with the same maximum likelihood objective for every task, in pretraining and in fine-tuning. The authors found that the exact wording of a prefix had limited impact.
 
-The model is an [[encoder-decoder]] transformer close to the original design. It is pretrained with [[span-corruption]]: 15% of the tokens are dropped in spans, each span is replaced by a numbered sentinel token, and the decoder outputs only the missing spans. The final models come in several sizes, from about 220 million parameters in the base model up to about 11 billion.
+The model is an [[encoder-decoder]] transformer close to the original design. It is pretrained with [[span-corruption]]: 15% of the tokens are dropped in spans, each span is replaced by a numbered sentinel token, and the decoder outputs only the missing spans. The final models come in several sizes, from about 60 million parameters in the small model up to about 11 billion.
 
 The prefixes are fixed strings from training, not free instructions. The framing itself, any task as a continuation of text, is the one that [[gpt-3]] used with a [[prompt]] and that [[instruction-tuning]] made general.
 """

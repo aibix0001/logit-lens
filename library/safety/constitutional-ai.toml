@@ -3,7 +3,7 @@ aka = ["RLAIF"]
 needs = ["rlhf"]
 order = 200
 status = "card"
-summary = "Constitutional AI trains an assistant to be harmless with feedback from a model instead of from people. The only human input for harmlessness is a short list of principles in plain language, the constitution."
+summary = "Constitutional AI trains an assistant to be harmless with feedback from a model instead of from people. The only human input for harmlessness is a short list of principles in plain language, the constitution, plus a few examples."
 body = """
 [[rlhf]] needs people who compare many pairs of answers. Constitutional AI (Bai and colleagues) replaces these labels, for harmlessness, with the judgments of a model that reads written principles.
 
@@ -11,7 +11,7 @@ The first stage is supervised. A model trained only for helpfulness answers prom
 
 The second stage is reinforcement learning. The model from the first stage writes two answers to each prompt. A feedback model gets both answers and a principle as a multiple-choice question, and its probabilities for (A) and (B) become the label. These labels, mixed with human labels for helpfulness, train a preference model (a [[reward-model]]), and training goes on as in RLHF. The authors call this reinforcement learning from AI feedback (RLAIF). They use 16 principles and draw one for each label.
 
-In comparisons by crowdworkers, the authors find the resulting models more harmless than their RLHF models. Trained too long, the models become harsh or add stock phrases such as "you are valid, valued, and cared for" to most answers, a case of [[specification-gaming]].
+In crowdworker comparisons, the authors find these models more harmless than their RLHF models. Trained too long, the models can turn harsh or add stock phrases such as "you are valid, valued, and cared for" to most red-teaming answers, a case of [[specification-gaming]].
 """
 why = "Feedback from a model costs far less than human labels, and the rules that shape the assistant can be read and changed as text. Model-written feedback and published model principles have since become common in assistant training."
 
@@ -30,6 +30,14 @@ year = 2022
 section = "3.1 Method"
 covers = "The supervised stage step by step with the wifi example: a helpful model answers a red-teaming prompt, critiques its answer on request and revises it; the critique and revision instructions form a principle, and 16 principles are sampled at random."
 url = "https://arxiv.org/html/2212.08073#S3.SS1"
+
+[[papers]]
+paper = "Constitutional AI: Harmlessness from AI Feedback"
+authors = "Bai et al."
+year = 2022
+section = "3.3 Main Results"
+covers = "How the models are compared: Elo scores for helpfulness and harmlessness from the preferences of crowdworkers in model comparison tests; the model of the supervised stage is more harmless than the helpful RLHF model and more harmful than the RLHF model trained for both."
+url = "https://arxiv.org/html/2212.08073#S3.SS3"
 
 [[papers]]
 paper = "Constitutional AI: Harmlessness from AI Feedback"

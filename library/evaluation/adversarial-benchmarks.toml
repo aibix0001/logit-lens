@@ -11,7 +11,7 @@ Nie and colleagues built Adversarial NLI this way. A writer gets a text and a ta
 
 Dynabench, by Kiela and colleagues, is a platform that runs such rounds for several tasks. A benchmark becomes a process with people and models in the loop, and the measure is how often people manage to fool the model.
 
-The authors name the risks: examples written to fool one model are not natural inputs, and a model trained only on such data got worse on ordinary data. They advise to keep earlier rounds and static test sets in the evaluation. [[red-teaming]] applies the same idea to safety.
+The authors name the risks: examples written to fool one model are not natural inputs, and in one study a model trained only on such data got worse on ordinary data. They advise to keep earlier rounds and static test sets in the evaluation. [[red-teaming]] applies the same idea to safety.
 """
 why = "Tests that are written against the current best model do not saturate as fast as fixed ones. The same loop of people who attack a model and developers who train on the attacks is now standard practice in safety work."
 

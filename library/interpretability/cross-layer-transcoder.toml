@@ -9,7 +9,7 @@ A [[transcoder]] replaces one [[mlp-block]] by sparse features. With one transco
 
 Every feature belongs to one layer, and its encoder reads the [[residual-stream]] there. It has a separate decoder vector for this layer and for every later one, so the output of an MLP is rebuilt from the features of its own and earlier layers. All layers are trained jointly on reconstruction error plus a sparsity penalty.
 
-The authors compare with per-layer transcoders of the same total size. For one example prompt the average path from input to output had 2.3 steps against 3.7, and a chain of seven "Copenhagen" features became features of a single layer. In place of all MLP layers of an 18-layer model, a CLT gave the same top token as the model on about 50% of test prompts.
+The authors compare with per-layer transcoders of the same total size. For one example prompt the average path from input to output had 2.3 steps against 3.7, and a chain of seven "Copenhagen" features became features of a single layer. In place of all MLP layers of an 18-layer model, the largest CLT gave the model's top token on about 50% of test prompts.
 
 The price is a causal structure that differs from the model: features of a chain may influence each other in ways that the CLT hides. A feature also needs about half as many decoder vectors as there are layers. The CLT is the basis of an [[attribution-graph]].
 """

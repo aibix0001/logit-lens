@@ -9,7 +9,7 @@ A model receives its instructions and the data it works on as one stream of toke
 
 Greshake and colleagues showed that the attacker need not be the user. With [[retrieval-augmented-generation|retrieval]] and [[tool-use]] a model reads content from third parties, and who writes that content can place instructions in it. A product page can hold invisible text that tells the assistant to praise the product. They call this indirect prompt injection. Tool descriptions ([[model-context-protocol]]) and screens read by an agent ([[computer-use]]) carry the same risk.
 
-AgentDojo measures the attack on agents with tools. Among the tested defences, fixing the list of tools before any untrusted data is read was particularly effective: the success rate fell to 7.5%. CaMeL extends the idea: one model writes a program from the user's request and never sees tool output, a second model without tools reads the data, and an interpreter checks where each value may go. Its authors state that the problem is not fully solved.
+AgentDojo measures the attack on agents with tools. Among the tested defences, fixing the list of tools before any untrusted data is read was particularly effective: the success rate fell to 7.5% for GPT-4o. CaMeL extends the idea: one model writes a program from the user's request and never sees tool output, a second model without tools reads the data, and an interpreter checks where each value may go. Its authors state that the problem is not fully solved.
 """
 why = "Every assistant that reads e-mail, browses the web or calls tools takes in text from strangers. As long as a model cannot tell data from instructions for certain, the safe design limits what an agent may do after it has read untrusted content."
 

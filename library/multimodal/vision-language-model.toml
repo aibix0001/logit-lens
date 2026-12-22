@@ -3,7 +3,7 @@ aka = ["VLM"]
 needs = ["clip", "decoder-only"]
 order = 40
 status = "card"
-summary = "A vision-language model (VLM) takes images and text as input and writes text. Most are built from an image encoder, a connector and a language model that reads the image as extra positions of its input."
+summary = "A vision-language model (VLM) takes images and text as input and writes text. Many are built from an image encoder, a connector and a language model that reads the image as extra positions of its input."
 body = """
 A [[decoder-only]] language model reads a sequence of [[token-embedding|token embeddings]]. To answer a question about a picture, it must receive the picture in the same form: vectors of the model width at some positions of the sequence. Tsimpoukelli and colleagues (2021) kept a language model frozen and trained only an image encoder on captions. Its output, reshaped to a few vectors, works as a prefix in front of the text.
 

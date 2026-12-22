@@ -11,7 +11,7 @@ This relation can be read backwards. Any model defines a reward: `β` times the 
 
 The data is a list of triples: prompt, chosen answer, rejected answer. Training computes the log-probability of both answers under the model and under a frozen copy of its starting state. The gradient raises the probability of the chosen answer and lowers that of the rejected one, with more weight on pairs that the model ranks wrongly. No text is sampled during training.
 
-On a summarization task, the authors report, DPO's summaries beat the reference summaries about 61% of the time and those of [[ppo]] 57%. They leave open how DPO generalizes outside its training data.
+On a summarization task DPO's summaries beat the reference summaries about 61% of the time; with [[ppo]] it was 57%. They leave open how DPO generalizes outside its training data.
 """
 why = "DPO made preference tuning as simple as supervised fine-tuning. It is the usual method for aligning open models with preference data."
 formula = ["L_DPO = -E[ log σ( β * log(πθ(y_w | x) / π_ref(y_w | x)) - β * log(πθ(y_l | x) / π_ref(y_l | x)) ) ]   (y_w: preferred answer, y_l: rejected answer, π_ref: frozen reference model, σ: logistic function)"]

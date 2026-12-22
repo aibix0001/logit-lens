@@ -36,3 +36,11 @@ year = 2022
 section = "3.4 Choice of Amateur"
 covers = "Discusses how to choose the amateur: the smallest model of the same family, its temperature, and a shortened context."
 url = "https://arxiv.org/html/2210.15097#S3.SS4"
+
+[[papers]]
+paper = "Contrastive Decoding: Open-ended Text Generation as Optimization"
+authors = "Li et al."
+year = 2022
+section = "3.3 Full Method"
+covers = "Combines the objective and the constraint into one score per token and states that beam search is used to optimize this score."
+url = "https://arxiv.org/html/2210.15097#S3.SS3"

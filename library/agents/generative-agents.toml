@@ -11,9 +11,9 @@ The memory stream lists everything the agent saw and did, as sentences with time
 
 For reflection, when recent events have enough total importance, the agent asks itself questions about them, retrieves evidence and stores the insights as new memories. Planning works from the top down: a rough plan of the day, then hours, then steps of 5 to 15 minutes, changed when something happens.
 
-One agent was given the wish to hold a party. Within two simulated days the news reached 13 of the 25 agents, and five came. Human raters found the full architecture most believable. At times the agents retrieved wrong memories, and they were overly polite and cooperative.
+One agent was given the wish to hold a party. Within two simulated days 13 of the 25 agents knew of it, and five came. Human raters found the full architecture most believable. At times the agents retrieved wrong memories, and they were overly polite and cooperative.
 """
-why = "Scoring memories by recency, importance and relevance, and reflecting on them from time to time, are reused in many agents with long-term memory. The work also opened the use of language models to simulate people."
+why = "Scoring memories by recency, importance and relevance, and reflecting on them from time to time, are reused in many agents with long-term memory. The work also drew attention to the use of language models to simulate people."
 formula = ["score = a_rec * recency + a_imp * importance + a_rel * relevance   (each term scaled to the range 0 to 1; all weights a are 1 in the paper)"]
 
 [[papers]]

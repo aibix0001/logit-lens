@@ -28,3 +28,11 @@ path = "src/encoder.py"
 lines = [55, 94]
 symbol = "def bpe"
 shows = "Encoding of one pre-split piece of text: the learned merges are applied in the order of their rank until no known pair is left."
+
+[[code]]
+repo = "openai/tiktoken"
+commit = "79dc2c0533685b893616c78160b5d9e40876e724"
+path = "tiktoken_ext/openai_public.py"
+lines = [17, 30]
+symbol = "def gpt2"
+shows = "The GPT-2 encoding has 50,257 entries; one of them is the special token for the end of a text, with the id 50256."

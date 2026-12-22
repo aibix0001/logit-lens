@@ -10,9 +10,7 @@ Shokri and colleagues built the first general attack. The attacker trains shadow
 
 Carlini and colleagues frame the attack as a hypothesis test: is the loss on this example more typical for models trained with it or without it? An average accuracy hides whether any record is identified with confidence, so they judge an attack by its true-positive rate at a very low false-positive rate.
 
-For large language models the attacks are weak so far. Duan and colleagues tested them on models with public training data. Almost all stayed below an AUC of 0.6, where 0.5 is chance. Their reasons: the training corpus is very large, and text outside the training set often overlaps with text inside it. More epochs made them stronger.
-
-The attack measures [[memorization]] and is the filter step in [[training-data-extraction]].
+For large language models the attacks are weak so far. Duan and colleagues tested them on models with public training data. Almost all stayed below an AUC of 0.6, where 0.5 is chance. Their reasons: the training corpus is very large, and text outside the training set often overlaps with text inside it. More epochs made them stronger. The attack measures [[memorization]] and is the filter step in [[training-data-extraction]].
 """
 why = "Membership inference is the standard test of how much a model reveals about its training data. It is also proposed as a tool to show that a text, for example a copyrighted book or a benchmark, was used for training."
 

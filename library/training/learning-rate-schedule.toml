@@ -12,7 +12,7 @@ Three shapes are common after the [[warmup]]. Linear decay goes down in a straig
 
 Linear and cosine decay stretch their shape over the whole run, so the total number of steps must be known in advance. A run that is stopped early or made longer does not follow the planned curve. The peak value, the final value and the length of the warmup are settings to tune.
 """
-why = "The schedule is part of every training recipe. With too high a rate at the end the model does not settle; with too low a rate too early it stops improving and compute is wasted."
+why = "The schedule is part of almost every training recipe. With too high a rate at the end the model does not settle; with too low a rate too early it stops improving and compute is wasted."
 formula = ["cosine: lr(t) = lr_min + 0.5 * (lr_max - lr_min) * (1 + cos(pi * t / T))  (t: step; T: number of decay steps)", "inverse square root: lr(t) proportional to 1 / sqrt(t)"]
 
 [[papers]]

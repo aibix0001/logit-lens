@@ -45,3 +45,11 @@ path = "examples/research_projects/distillation/distiller.py"
 lines = [410, 421]
 symbol = "self.temperature"
 shows = "The distillation loss of DistilBERT: the KL divergence between student and teacher logits, both divided by the temperature, multiplied by the temperature squared, plus the weighted normal language modelling loss."
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "fe861e578f50dc9c06de33cd361d2f625017e624"
+path = "examples/research_projects/distillation/distiller.py"
+lines = [110, 111]
+symbol = "self.ce_loss_fct"
+shows = "The two loss functions of the training step: the distillation term is a KL divergence, the language modelling term a normal cross-entropy."

@@ -30,6 +30,14 @@ section = "3.4 Implementation Details"
 covers = "Says that the threshold is computed after temperature scaling, recommends a base threshold of 0.05 to 0.1 and advises to use min-p as the main truncation method."
 url = "https://arxiv.org/html/2407.01082#S3.SS4"
 
+[[papers]]
+paper = "Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs"
+authors = "Nguyen et al."
+year = 2024
+section = "1 Introduction"
+covers = "States the aim: a truncation that balances creativity and coherence, particularly at high temperatures, where raising the temperature otherwise costs coherence."
+url = "https://arxiv.org/html/2407.01082#S1"
+
 [[code]]
 repo = "huggingface/transformers"
 commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"

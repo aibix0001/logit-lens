@@ -13,7 +13,7 @@ The rule does not depend on A and B: the heads also work on repeated random toke
 
 Olsson and colleagues link the heads to [[in-context-learning]]. In their models the ability to use earlier context appears abruptly early in training, when induction heads form. In large models some heads pass the test and also match more loosely, for example between a sentence and its translation.
 """
-why = "Induction heads are the best understood mechanism by which a transformer uses its context instead of its weights. They are also a standard test case for interpretability methods."
+why = "Induction heads are a well understood mechanism by which a transformer uses its context instead of its weights. They are also a standard test case for interpretability methods."
 formula = ["… A B … A  →  B   (attend from the second A to the token after the first A, then copy it)"]
 
 [[papers]]

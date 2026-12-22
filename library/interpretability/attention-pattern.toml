@@ -11,7 +11,7 @@ The pattern is easy to draw as a heat map, and many heads show simple patterns. 
 
 A pattern says where a head reads, not what it moves or how that changes the output. Elhage and colleagues write a head as two independent parts: the pattern `A`, set by the [[qk-circuit]], and a matrix that fixes what is copied, the [[ov-circuit]]. The pattern is the only non-linear part: with `A` held fixed, the head is a linear function of its input. Whether a pattern explains a prediction is a separate question: [[attention-as-explanation]].
 """
-why = "Attention patterns are the most direct view into a running transformer and the first thing most tools show. Head types such as the [[previous-token-head]] and the [[induction-head]] are recognised by their patterns."
+why = "Attention patterns are a direct view into a running transformer, and many tools show them first. Head types such as the [[previous-token-head]] and the [[induction-head]] are recognised by their patterns."
 formula = ["A = softmax(scores)   (row i: weights of position i over all positions j)", "output_i = W_O ( sum_j A[i, j] · W_V x_j )   (x_j: residual stream at position j)"]
 
 [[papers]]

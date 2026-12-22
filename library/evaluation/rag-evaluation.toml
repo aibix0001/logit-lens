@@ -11,9 +11,9 @@ RAGAS, by Es and colleagues, defines three scores that need no reference. Faithf
 
 All three depend on an [[llm-as-judge|LLM as a judge]] and its errors. ARES, by Saad-Falcon and colleagues, scores the same three qualities with small classifiers trained on synthetic examples. About 150 examples labelled by people then serve to correct the judges statistically and to give a confidence interval for each score (see [[evaluation-statistics]]).
 
-Faithfulness is close to the [[factuality-metrics]] for [[hallucination]]. The retriever alone can be measured with ranking metrics (see [[embedding-benchmarks]]).
+Faithfulness is close to the [[factuality-metrics]] for [[hallucination]]. The retriever alone can be measured with [[ranking-metrics|ranking metrics]].
 """
-why = "Most company applications of language models are retrieval-augmented systems. Separate scores for retrieval and generation show which part to improve, and they can be computed without a hand-made test set."
+why = "Many company applications of language models are retrieval-augmented systems. Separate scores for retrieval and generation show which part to improve, and they can be computed without a hand-made test set."
 formula = ["faithfulness = statements supported by the context / all statements of the answer", "context relevance = sentences needed for the answer / all sentences of the context"]
 
 [[papers]]

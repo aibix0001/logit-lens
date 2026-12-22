@@ -9,11 +9,11 @@ Weights are normally stored as floating-point numbers with 16 or 32 bits (see [[
 
 The common scheme is uniform. A tensor gets two constants: the scale `s`, which is the distance between two levels, and the zero-point `z`, the integer that stands for the real number 0. To quantize, a value is divided by `s`, rounded, shifted by `z` and clamped to the range of the integers. To use it, the integer is mapped back with `s · (x_int − z)`.
 
-Two errors arise. Rounding moves a value by up to half a step. Clamping cuts off values outside the range. A wider range clips less but makes every step larger, so a few extreme weights can make all others imprecise. Nagel and colleagues show that a separate range for each channel of a weight matrix gives clearly higher accuracy at few bits.
+Two errors arise. Rounding moves a value by up to half a step. Clamping cuts off values outside the range. A wider range clips less but makes every step larger, so a few extreme weights can make all others imprecise. Nagel and colleagues show for two image models that a separate range for each channel of a weight matrix gives clearly higher accuracy at few bits.
 
 Fewer bits mean less memory and less data to move, and integer arithmetic costs less energy than floating-point arithmetic. A finished model is quantized with [[post-training-quantization]]. [[quantization-aware-training]] rounds already during training. [[qlora]] fine-tunes on top of a 4-bit model.
 """
-why = "Quantization is the most used way to make a model fit on smaller hardware. Most open models that run on laptops and single GPUs are 4-bit or 8-bit versions."
+why = "Quantization is a widely used way to make a model fit on smaller hardware. Many open models that run on laptops and single GPUs are 4-bit or 8-bit versions."
 formula = ["x_int = clamp(round(x / s) + z, 0, 2^b − 1)   (s: scale, z: zero-point, b: number of bits)", "x ≈ s · (x_int − z)"]
 
 [[papers]]

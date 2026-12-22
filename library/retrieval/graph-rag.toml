@@ -11,7 +11,7 @@ GraphRAG by Edge and colleagues prepares the collection in advance. A language m
 
 A global question is answered in map-reduce style. From each batch of community summaries the model writes a partial answer and scores its helpfulness from 0 to 100; the best partial answers are combined into the final answer.
 
-On two collections of one to two million tokens, a language model judged pairs of answers. GraphRAG beat vector RAG on comprehensiveness in 72 to 83% of the comparisons; vector RAG gave the more direct answers. The index is costly: the model must read the whole collection before the first question.
+On two collections of one to two million tokens, a language model compared answers. GraphRAG and map-reduce over raw text beat vector RAG on comprehensiveness in 72 to 83% of the comparisons; vector RAG gave the more direct answers. The index is costly: the model must read the whole collection before the first question.
 """
 why = "GraphRAG extends retrieval from lookup questions to questions about a whole body of text, and it made knowledge graphs built by language models a common part of retrieval systems."
 

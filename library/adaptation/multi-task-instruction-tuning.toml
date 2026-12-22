@@ -7,7 +7,7 @@ summary = "This form of instruction tuning rewrites many existing data sets as i
 body = """
 Writing data for [[instruction-tuning]] from nothing is costly. But research already has data sets for translation, sentiment, question answering and more. Wei and colleagues took 62 of them, sorted them into twelve clusters by type of task, and wrote ten templates per data set that state the task as an instruction. Up to three templates turn the task around and ask, for example, to write a film review instead of rating one. Every training example gets a template at random. The model trained this way is FLAN.
 
-The test is strict. A task counts as unseen only if its whole cluster was left out of training: to test textual entailment, no entailment data set is used. On such held-out tasks FLAN, used without examples in the prompt (see [[zero-shot-prompting]]), beat GPT-3 on 20 of 25 data sets. More clusters in training gave better results, with no limit in sight at seven.
+The test is strict. A task counts as unseen only if its whole cluster was left out of training: to test textual entailment, no entailment data set is used. On such held-out tasks FLAN, used without examples in the prompt (see [[zero-shot-prompting]]), beat zero-shot GPT-3 on 20 of 25 data sets. More clusters in training gave better results, with no limit visible at seven.
 
 Chung and colleagues scaled the mixture to 1,836 tasks and tuned models of up to 540 billion parameters with it. The public Flan-T5 models (see [[t5]]) come from this work. The gain over the model without this tuning was 9.4 to 15.5 percentage points, and most of it was reached with 282 tasks. The authors suggest that the model mainly learns to express what it already knows from [[pretraining]].
 """

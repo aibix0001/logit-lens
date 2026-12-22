@@ -8,7 +8,7 @@ Claude models are large language models that Anthropic trains as chat assistants
 
 Training has the usual stages. Pretraining on a large and varied body of text gives the language ability. Then follow methods with human feedback (see [[rlhf]] and [[instructgpt]]) and [[constitutional-ai]]. There a list of principles in plain language, the constitution, replaces human labels for harmlessness. The model criticises and revises its own answers by a principle, and a model, not a person, judges which of two answers follows the principles better. The method dates from 2022; the model card says that it is used during reinforcement learning.
 
-Claude 3 came in three sizes: Opus, the most capable, Sonnet and Haiku, the fastest. All three read images as well as text (see [[vision-language-model]]) and can call tools ([[tool-use]]). The context window was 200,000 tokens at release, and the card shows results for inputs of up to one million tokens (see [[long-context]]).
+Claude 3 came as three models: Opus, the most capable, Sonnet and Haiku, the fastest. All three read images as well as text (see [[vision-language-model]]) and can call tools ([[tool-use]]). The context window was 200,000 tokens at release, and the card shows results for inputs of up to one million tokens (see [[long-context]]).
 
 The card does not state the architecture or the number of parameters.
 """

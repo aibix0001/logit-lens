@@ -10,7 +10,7 @@ Neurons often have several meanings (see [[polysemanticity]]), so research needs
 
 Bricken and colleagues say when such a unit is useful: one can describe the inputs on which it is active, and its effect on later layers fits that description. One feature of Claude 3 Sonnet is active on mentions of the Golden Gate Bridge. When Templeton and colleagues fixed it at 10 times its highest normal value, the model began to describe itself as the bridge (see [[feature-steering]]).
 
-Features are not fixed objects. With a larger dictionary one feature splits into several narrower ones. In a one-layer model the authors counted one feature for base64 text among 512 features, three among 4,096, and many more among 16,384. The set is also incomplete. Claude 3 Sonnet can list all London boroughs, but the dictionary with 34 million features had a feature for only about 60% of them.
+Features are not fixed objects. With a larger dictionary one feature splits into several narrower ones. In a one-layer model Bricken and colleagues counted one feature for base64 text among 512 features, three among 4,096, and many more among 16,384. The set is also incomplete. Claude 3 Sonnet can list all London boroughs, but the dictionary with 34 million features had a feature for only about 60% of them.
 
 [[automated-interpretability]] writes descriptions of features. An [[attribution-graph]] connects them.
 """

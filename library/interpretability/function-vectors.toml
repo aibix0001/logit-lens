@@ -9,7 +9,7 @@ With [[in-context-learning]] a model reads examples like "hot → cold, big → 
 
 Hendel and colleagues propose that the first layers compress the examples into a task vector at the last token and that the later layers apply it to the new input. To test this, they take the vector from a prompt with examples and patch it into a run that sees only a new input. This kept 80 to 90% of the accuracy of normal in-context learning, against 10 to 20% without the patch.
 
-Todd and colleagues look for its source. In prompts with shuffled labels they replace the output of one attention head with its average on correct prompts (see [[activation-patching]]). A few heads restore the answer best, ten of them in GPT-J. The sum of their average outputs is the function vector of the task. Added to the [[residual-stream]] at about a third of the depth, it makes the model do the task on a bare input. In late layers it has almost no effect: it starts a computation and does not hold the answer itself.
+Todd and colleagues look for its source. In prompts with shuffled labels they replace the output of one attention head with its average on correct prompts (see [[activation-patching]]). The authors keep the heads that restore the answer best, ten in GPT-J. The sum of their average outputs is the function vector of the task. Added to the [[residual-stream]] at about a third of the depth, it can make the model do the task on a bare input. In late layers the effect drops sharply, so it seems to start a computation, not to hold the answer.
 
 It is used like a [[steering-vector]], but stands for a task.
 """

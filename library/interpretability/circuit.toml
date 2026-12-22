@@ -6,7 +6,7 @@ summary = "A circuit is a part of a network that carries out one identifiable co
 body = """
 A whole network is too large to understand at once. The circuit idea is to cut out the small part that does one job and explain that. Olah and colleagues introduced it for vision models: a circuit is a subgraph of the network, made of [[feature|features]] and the weights between them. Their first example is a curve detector, built mainly from earlier detectors of lines and simpler curves.
 
-For language models, Wang and colleagues use a coarser definition. The model is a graph whose nodes are components, such as [[attention-head|attention heads]] and MLP layers, and whose edges are the ways in which one component feeds another. A circuit is a subgraph that is responsible for a behaviour. Their example is the [[ioi-circuit]] in GPT-2 small.
+For language models, Wang and colleagues use a coarser definition. The model is a graph whose nodes are components, such as [[attention-head|attention heads]] and neurons, and whose edges are the ways in which one component feeds another. A circuit is a subgraph that is responsible for a behaviour. Their example is the [[ioi-circuit]] in GPT-2 small.
 
 Such a claim needs a test. The authors turn a circuit into a function: [[ablation|knock out]] every node outside it and look at the output. They ask for three properties. The circuit alone performs like the full model (faithfulness). It still matches the model when parts are knocked out in both (completeness). And every node is needed (minimality). Their circuit reaches 87% of the model's score.
 

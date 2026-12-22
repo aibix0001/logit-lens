@@ -6,7 +6,7 @@ summary = "The time horizon of a model is the length of the tasks, measured by t
 body = """
 A score such as "62% on benchmark X" cannot be compared across benchmarks. Kwa and colleagues propose a scale with no upper end: how long are the tasks that a model can do?
 
-They use software tasks in three groups: 66 single steps of a few seconds, 97 tasks from one minute to 30 hours, and 7 research tasks of eight hours. The length of a task is the geometric mean of the times that skilled people needed in successful attempts. Each model then runs as an agent on the tasks (see [[agent-benchmarks]]). A logistic curve is fitted to its successes against the logarithm of the task length, and the time horizon is the length at which this curve crosses 50%.
+They use software tasks in three groups: 66 single steps of 1 to 30 seconds, 97 tasks from one minute to 30 hours, and 7 research tasks of eight hours. The length of a task is the geometric mean of the times that skilled people needed in successful attempts. Each model runs as an agent on the tasks (see [[agent-benchmarks]]). A logistic curve is fitted to its successes against the logarithm of the task length, and the time horizon is the length at which this curve crosses 50%.
 
 The authors report a horizon of 2 seconds for [[gpt-2]] and of 110 minutes for the model o3. From 2019 to early 2025 the horizon doubled about every seven months (207 days, confidence interval 166 to 240 days).
 

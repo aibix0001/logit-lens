@@ -5,13 +5,13 @@ order = 155
 status = "card"
 summary = "A research agent answers a question with many rounds of searching and reading instead of one retrieval. It decides what to look up next, collects sources and writes a report with references."
 body = """
-[[retrieval-augmented-generation]] searches once and answers from what it found. A research agent works on a question over many steps of an [[agent-loop]]: it chooses queries, reads pages, follows up on what it learned and then writes.
+[[retrieval-augmented-generation]] searches once and answers from what it found. A research agent works on a question over many steps of an [[agent-loop]]: it chooses queries, reads pages, follows up on what it learned, then writes.
 
 WebGPT by Nakano and colleagues is an early form. A fine-tuned GPT-3 works in a text browser with a few commands: search, click a link, find text in the page, scroll, quote. Every quote is stored with the title and domain of its page. When browsing ends, the model writes the answer from the question and the quotes, which serve as references.
 
 STORM by Shao and colleagues writes Wikipedia-like articles and puts most of the work before the writing. It collects perspectives on the topic from the tables of contents of related articles. For each perspective it simulates a conversation: a writer model asks questions, each question is split into search queries, and an expert model answers from the filtered results. From the conversations STORM builds an outline and writes section by section with citations. Wikipedia editors preferred its article in 26 of 40 comparisons with a retrieval baseline, but 7 of 10 editors noted a tone carried over from the sources.
 
-References make an answer easier to check. But the WebGPT authors warn that a model learns to pick references that look convincing (see [[attributed-generation]]).
+References make an answer easier to check. The WebGPT authors warn that a model learns to pick references that look convincing (see [[attributed-generation]]).
 """
 why = "The research modes of current assistants are agents of this kind. Their reports rest on the pages they happened to find, which is why the references matter as much as the text."
 

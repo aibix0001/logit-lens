@@ -11,7 +11,7 @@ Miller treats the questions as draws from a large population. The standard error
 
 Several questions on one text are not independent, and the error is then usually larger than the simple formula says. Two models that answered the same questions are compared by their differences per question: both tend to find the same questions hard, so this paired comparison has a smaller error. Sampled answers add their own noise, which shrinks when each question is asked several times.
 
-A small test set cannot show a small gain. Card and colleagues estimate that for the three smallest [[glue]] test sets the improvements reported in papers were below the smallest effect that the test set can detect reliably.
+A small test set cannot show a small gain. Card and colleagues estimate that for the three smallest [[glue]] test sets the average reported improvement was below the smallest effect that the test set can detect reliably.
 """
 why = "Many model comparisons rest on differences of one or two points on a few hundred questions. Error bars show which of these differences mean something, and reports on new models have started to include them."
 formula = ["SE = sqrt(p · (1 - p) / n)   (p: accuracy, n: number of independent questions)", "95% confidence interval = score ± 1.96 · SE", "paired comparison: SE = standard deviation of (score_A,i - score_B,i) / sqrt(n)"]

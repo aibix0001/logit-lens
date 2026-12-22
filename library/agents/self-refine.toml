@@ -9,7 +9,7 @@ The first output of a model is often not its best: the code works but is slow. S
 
 The feedback prompt asks for criticism that is specific (it points at a part of the output) and actionable (it says what to do). For code that adds the numbers from 1 to n in a loop, the feedback may say that the loop is slow and that a closed formula exists. The refine prompt gets the input, all earlier drafts and their feedback, and the model writes a new draft. The rounds end after a fixed number or when the feedback contains a stop signal.
 
-With GPT-4 the authors report that the share of programs made faster rose from 27.3% to 36.0%. Across tasks, most of the gain came in the first rounds. Vague feedback helped less: in a task that reverses the sentiment of a text, the score fell from 43.2 to 31.2 with generic feedback.
+With GPT-4 the authors report that the share of programs made faster rose from 27.3% to 36.0%. In three analysed tasks, most of the gain came in the first rounds. Vague feedback helped less: in a task that reverses the sentiment of a text, the score fell from 43.2 to 31.2 with generic feedback.
 
 The same model judges its own work. On math problems the gain was small: the feedback of ChatGPT said that everything looks good in 94% of the cases. [[reflexion]] adds an outside signal such as a test. [[self-consistency]] instead samples many answers and votes.
 """

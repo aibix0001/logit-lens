@@ -10,7 +10,7 @@ A head does one kind of work: it moves information from some positions to others
 
 Heads specialise. In translation models, Voita and colleagues found heads that attend to the neighbouring token, heads that follow a syntactic relation such as verb and subject, and heads that attend to the rarest words. Many heads are not needed after training: Michel and colleagues report that most single heads can be switched off at test time without a clear loss in quality. Head types found in language models include the [[previous-token-head]] and the [[induction-head]].
 """
-why = "Heads are the parts of a transformer that are easiest to inspect, because their attention patterns can be shown directly. Most circuits found in language models are described as chains of heads."
+why = "Heads are the parts of a transformer that are easiest to inspect, because their attention patterns can be shown directly. Many circuits found in language models are described as chains of heads."
 
 [[papers]]
 paper = "A Mathematical Framework for Transformer Circuits"
@@ -19,6 +19,14 @@ year = 2021
 section = "Attention Heads are Independent and Additive"
 covers = "Shows that concatenating the head results and multiplying by one output matrix equals running the heads independently, each with its own output matrix, and adding their outputs into the residual stream."
 url = "https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-independent"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Attention Heads as Information Movement"
+covers = "Describes a head as moving information from the residual stream of one token to that of another: the attention pattern, computed from queries and keys, decides between which tokens, and the value and output matrices decide what is read and how it is written."
+url = "https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-as-movement"
 
 [[papers]]
 paper = "Analyzing Multi-Head Self-Attention: Specialized Heads Do the Heavy Lifting, the Rest Can Be Pruned"

@@ -7,7 +7,7 @@ summary = "Local runtimes such as llama.cpp run a model on a personal computer. 
 body = """
 Running a model on a personal computer needs a runtime program, weights that fit into the memory (see [[quantization]]) and a file format that loads fast.
 
-llama.cpp is a widely used runtime, written in C and C++. Its file format is GGUF, a binary format made for quick loading. One GGUF file holds the tensors and a standard set of metadata. Other tools read the same files, among them Ollama and LM Studio. The tensors can have many types, from 32-bit floats down to about 2 bits per weight. The type `Q4_K` stores a 4-bit number per weight and, for each block of 32 weights, a scale and a minimum, which gives 4.5 bits per weight. A model with 13 billion weights takes about 26 GB in 16-bit floats and about 7 GB in this type.
+llama.cpp is a widely used runtime, written in C and C++. Its file format is GGUF, a binary format made for quick loading. One GGUF file holds the tensors and a standard set of metadata. Other tools read the same files, among them Ollama and LM Studio. The tensors can have many types, from 32-bit floats to under 2 bits per weight. The type `Q4_K` stores a 4-bit number per weight and, for each block of 32 weights, a scale and a minimum, which gives 4.5 bits per weight. A model with 13 billion weights takes about 26 GB in 16-bit floats and about 7 GB in this type.
 
 Safetensors is a format that stores tensors only. Its documentation names two aims: loading is safe, unlike Python pickle files, which can run code when opened, and fast, because the data is used without a copy.
 
@@ -44,7 +44,7 @@ paper = "GGUF"
 authors = "Hugging Face"
 year = 2026
 section = "Quantization Types"
-covers = "The table of tensor types in GGUF files, from 64-bit floats to 2-bit quantization. Q4_K: super-blocks of 8 blocks with 32 weights each, a 6-bit scale and a 6-bit minimum per block, 4.5 bits per weight."
+covers = "The table of tensor types in GGUF files, from 64-bit floats to 1-bit quantization. Q4_K: super-blocks of 8 blocks with 32 weights each, a 6-bit scale and a 6-bit minimum per block, 4.5 bits per weight."
 url = "https://huggingface.co/docs/hub/gguf#quantization-types"
 
 [[papers]]

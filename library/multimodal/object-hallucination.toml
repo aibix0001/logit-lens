@@ -7,7 +7,7 @@ summary = "Object hallucination means that a model names an object that is not i
 body = """
 A [[vision-language-model]] can describe an image and still mention things that are not in it. This form of [[hallucination]] is easy to measure, because the image decides what is true. CHAIR (Rohrbach and colleagues, 2018) does it for captions of MSCOCO images, in which 80 kinds of objects are annotated. A program finds the objects that a caption mentions and checks them against the annotations. CHAIRi is the share of mentioned objects that are not in the image. CHAIRs is the share of captions with at least one such object. In the authors' test this was 7.4% to 17.7% of the captions.
 
-Li and colleagues (2023) applied CHAIR to instruction-tuned models and found more hallucination than in smaller models: 32.7 for LLaVA against 13.0 for OSCAR on CHAIRs. But a second instruction with the same meaning could double the values.
+Li and colleagues (2023) applied CHAIR to instruction-tuned models, and most hallucinated more than smaller models: 32.7 for LLaVA against 13.0 for OSCAR on CHAIRs. But a second instruction with a similar meaning could double the values.
 
 Their test POPE avoids captions. It asks "Is there a <object> in the image?", half the time about an object that is there. The absent objects are picked at random, from the most frequent objects of the dataset, or from objects that often appear together with those in the image. The scores fall in this order. LLaVA and two other models said yes to about 99% of the questions.
 

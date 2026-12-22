@@ -13,7 +13,7 @@ Another way looks for traces in the model. Oren and colleagues use the fact that
 
 Defences are private or newly written test sets and markers such as the canary string of [[big-bench]].
 """
-why = "Every public benchmark ends up on the web, and with it in training data. A reader of a score must ask whether the model could have seen the test, most of all for old and popular benchmarks."
+why = "Every public benchmark ends up on the web, and from there it can get into training data. A reader of a score must ask whether the model could have seen the test, most of all for old and popular benchmarks."
 
 [[papers]]
 paper = "NLP Evaluation in trouble: On the Need to Measure LLM Data Contamination for each Benchmark"

@@ -7,7 +7,7 @@ summary = "Model merging combines the weights of several fine-tuned models into 
 body = """
 Suppose several models were fine-tuned from one pretrained model. Because they share a starting point, their weights can be combined position by position, and the result is a working model.
 
-The simplest merge is the average. Wortsman and colleagues call it a model soup. A search over training settings normally keeps the best model and throws the rest away. Their greedy soup adds the models one by one, best first, and keeps a model only if accuracy on held-out data improves. Out of 72 fine-tuned image models, a soup of 5 beat the best single model by 0.7 percentage points at the inference cost of one model.
+The simplest merge is the average. Wortsman and colleagues call it a model soup. A search over training settings normally keeps the best model and discards the rest. Their greedy soup adds the models one by one, best first, and keeps a model only if accuracy on held-out data improves. Out of 72 fine-tuned image models, a soup of 5 beat the best single model by 0.7 percentage points at the inference cost of one.
 
 Ilharco and colleagues merge models for different tasks. A task vector is the difference between fine-tuned and pretrained weights. Adding the task vectors of two image tasks to the pretrained model gave one model with 98.9% of the accuracy of the two specialists. A task vector can also be subtracted: taking away the vector of a GPT-2 model fine-tuned on toxic text reduced toxic outputs from 4.8% to 0.8%.
 

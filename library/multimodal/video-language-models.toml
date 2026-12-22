@@ -4,15 +4,13 @@ order = 150
 status = "card"
 summary = "A video-language model answers questions about a video. It picks some frames, encodes each frame like an image, and reduces the many frame features to a number of vectors that a language model can read."
 body = """
-A [[vision-language-model]] spends hundreds of positions on one image, so it cannot read every frame of a video in this way. Video models choose frames and compress them.
+A [[vision-language-model]] spends hundreds of positions on one image, so it cannot read every frame of a video. Video models choose frames and compress them.
 
 Choosing: Flamingo (see [[interleaved-image-text]]) takes one frame for each second, adds learned time embeddings to the frame features, and lets its resampler reduce them to a fixed set of 64 vectors. Video-LLaVA (Lin and colleagues, 2023) takes 8 frames, spread evenly over the video.
 
 Compressing: Video-ChatGPT (Maaz and colleagues, 2023) encodes `T` frames one by one with a [[clip]] image encoder. This gives `N` patch features for each frame. The average over the patches of one frame gives `T` vectors, which describe the change over time. The average over the frames gives `N` vectors, which describe where things are. A [[linear-layer]] projects the `T + N` vectors into the language model, as in [[visual-projection]]. Only this layer is trained, on 100,000 pairs of a video and an instruction.
 
-Video-LLaVA uses encoders for images and for videos that were both aligned with the same text space before. One projection then serves both, and the model learns from images and videos together.
-
-Both papers report limits with long videos. Video-ChatGPT has difficulty with relations in time in videos of more than 2 minutes and with small objects. Video-LLaVA loses detail because it sees only 8 frames.
+Video-LLaVA uses encoders for images and for videos that were both aligned with the same text space before. One projection then serves both, and the model learns from images and videos together. Both papers report limits with long videos. Video-ChatGPT has difficulty with relations in time in videos of more than 2 minutes and with small objects. Video-LLaVA loses detail because it sees only 8 frames.
 """
 why = "Questions about a video are a test of how well a model handles very long visual input. The answer in these models is to sample and to average, which costs detail."
 

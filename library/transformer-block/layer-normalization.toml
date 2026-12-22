@@ -13,7 +13,7 @@ Example: `[2, 4, 6]` has mean 4 and standard deviation of about 1.63, and become
 
 The statistics come from a single vector. Ba and colleagues designed the method to replace batch normalization, which takes its statistics over the examples of a batch and therefore depends on the batch size. In a transformer every position is normalised on its own. [[pre-norm-and-post-norm]] describes where the step stands in a block. [[rmsnorm]] is a cheaper variant.
 """
-why = "Every transformer normalises its vectors once or twice per block. Interpretability methods have to account for the step, because it changes the residual stream before a layer reads it."
+why = "Transformers normalise their vectors in every block. Interpretability methods have to account for the step, because it changes the residual stream before a layer reads it."
 formula = ["LayerNorm(v) = g * (v - μ) / σ + b  (μ, σ: mean and standard deviation of the numbers in v; g, b: learned vectors)"]
 
 [[papers]]

@@ -10,7 +10,7 @@ A plain quantizer replaces each vector by the nearest of K typical vectors, foun
 
 For a query, the distances from each of its sub-vectors to the 256 centroids of that position are computed once. The squared distance to a stored vector is then a sum of b lookups.
 
-PQ is usually combined with an inverted file (see [[approximate-nearest-neighbor]]): a coarse k-means assigns each vector to a cluster, and PQ encodes the difference between the vector and its cluster centre. Johnson, Douze and Jégou call this index IVFADC; it is the core of their Faiss library. Because the distances are estimates, a shortlist is often reranked with exact distances.
+PQ is usually combined with an inverted file (see [[approximate-nearest-neighbor]]): a coarse k-means assigns each vector to a cluster, and PQ encodes the difference between the vector and its cluster centre. Johnson, Douze and Jégou call this index IVFADC; their open implementation is the Faiss library. Because the distances are estimates, a shortlist is often reranked with exact distances.
 """
 why = "Compression decides whether a billion vectors need a cluster or one machine. IVF with product quantization is the standard index for collections too large to keep as full vectors."
 

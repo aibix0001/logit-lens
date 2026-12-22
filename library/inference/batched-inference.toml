@@ -13,7 +13,7 @@ Memory sets the upper limit. Every request in the batch has its own [[kv-cache]]
 
 [[continuous-batching]] removes the waiting, and [[paged-attention]] fits more requests into the same memory.
 """
-why = "Batching is the main reason a hosted model costs far less per token than the same model serving one user alone. Most later serving techniques exist to make batches larger or more flexible."
+why = "Batching is a main reason a hosted model costs far less per token than the same model serving one user alone. Many later serving techniques exist to make batches larger or more flexible."
 
 [[papers]]
 paper = "Orca: A Distributed Serving System for Transformer-Based Generative Models"

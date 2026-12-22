@@ -11,7 +11,7 @@ The replacement matters. Zero ablation sets the output to zero. Wang and colleag
 
 Two traps are known. A replaced value may be one that the model never produces. Zhang and Nanda warn that results can be unreliable for any intervention that takes a model off its usual distribution. And a model can compensate: when Wang and colleagues ablated the three [[name-mover-head|name mover heads]], other heads took over and the score fell by only 5%. A small effect does not prove that a part is unused.
 """
-why = "Ablation is the basic experiment behind every causal claim about a model's parts. Circuit studies define what a circuit does by ablating everything outside it."
+why = "Ablation is the basic experiment behind causal claims about a model's parts. Circuit studies define what a circuit does by ablating everything outside it."
 
 [[papers]]
 paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"

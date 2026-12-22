@@ -12,7 +12,7 @@ The third part, the activations of the running pass, is small next to the other 
 
 [[quantization]] and [[pruning]] shrink the weights, [[grouped-query-attention]] and [[kv-cache-compression]] shrink the cache, and [[model-parallelism]] spreads a model over several devices when one is not enough.
 """
-why = "Memory decides which model fits on which hardware and how many users it can serve at once. Most efficiency methods for inference attack one of these three parts."
+why = "Memory decides which model fits on which hardware and how many users it can serve at once. Many efficiency methods for inference attack one of these three parts."
 formula = ["weight memory = parameters × bytes per parameter", "KV cache per token = 2 × layers × hidden size × bytes per number   (2: one key and one value vector)"]
 
 [[papers]]

@@ -7,11 +7,11 @@ summary = "A model is calibrated if its probabilities match how often it is righ
 body = """
 A model outputs probabilities (see [[next-token-distribution]]), and a user would like to read them as confidence. This works only if they are calibrated. A model that says 99% and is right in 70% of these cases is overconfident. Calibration is not accuracy: a model can be accurate and badly calibrated.
 
-To measure it, take many predictions, each with its confidence (the probability of the chosen answer) and whether it was right. Sort them into bins by confidence, for example ten bins, and compare the average confidence of each bin with its accuracy. A reliability diagram plots the two against each other; a perfect model lies on the diagonal. The expected calibration error (ECE) is the mean gap, weighted by the number of predictions in each bin.
+To measure it, take many predictions, each with its confidence (the probability of the chosen answer) and whether it was right. Sort them into bins by confidence, for example ten, and compare the average confidence of each bin with its accuracy. A reliability diagram plots the two against each other; a perfect model lies on the diagonal. The expected calibration error (ECE) is the mean gap, weighted by the number of predictions in each bin.
 
-Guo and colleagues found that deeper and wider networks had a lower error but a worse calibration. Their repair is temperature scaling: divide the [[logits]] by one number T, fitted on validation data, before the [[softmax]]. The confidence changes, the chosen answer does not. It is the [[temperature]] of sampling in another role.
+For ResNets on CIFAR-100, Guo and colleagues found that deeper and wider networks had lower error but worse calibration. Their repair is temperature scaling: divide the [[logits]] by one number T, fitted on validation data, before the [[softmax]]. The confidence changes, the chosen answer does not. It is the [[temperature]] of sampling in another role.
 
-For language models, Kadavath and colleagues report that large pre-trained models are well calibrated on multiple-choice questions when the options are shown with letters. Models after [[rlhf]] training looked badly calibrated, and one fixed temperature of 2.5 repaired most of it.
+Kadavath and colleagues report that large language models are well calibrated on multiple-choice questions when the options are shown with letters. Models after [[rlhf]] training looked badly calibrated; in a quick test one temperature of 2.5 repaired most of it.
 """
 why = "A system that acts on model outputs must know when an answer is uncertain, to ask again, to retrieve more or to hand over to a person. That is possible only if the confidence of the model means something."
 formula = ["ECE = sum over bins m of (|B_m| / n) · |acc(B_m) - conf(B_m)|   (B_m: predictions in bin m, n: all predictions)", "temperature scaling: confidence = max over classes k of softmax(z / T)_k"]

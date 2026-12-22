@@ -13,7 +13,7 @@ Belrose and colleagues prove when the goal is reached: exactly when every class 
 
 The LEACE authors suspect that erasure against every nonlinear classifier is intractable.
 """
-why = "Erasure turns a probing result into a causal test: if the behaviour survives the removal of a concept, the model did not need it. It is also a tool against the use of protected attributes."
+why = "Erasure turns a probing result into a causal test: if the behaviour survives the removal of a concept, the model did not need it in the form that was erased. It is also a tool against the use of protected attributes."
 formula = ["linearly guarded  ⇔  mean(x | class i) = mean(x) for every class i"]
 
 [[papers]]

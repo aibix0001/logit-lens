@@ -2,13 +2,13 @@ title = "DeepSeek"
 needs = ["llama", "mixture-of-experts"]
 order = 337
 status = "card"
-summary = "DeepSeek-V3 (2024) is an openly released mixture-of-experts model with 671 billion parameters, of which 37 billion are active for each token. DeepSeek-R1 (2025) is a reasoning model trained from it with reinforcement learning."
+summary = "DeepSeek-V3 (2024) is an openly released mixture-of-experts model with 671 billion parameters, of which 37 billion are active for each token. DeepSeek-R1 (2025) is a reasoning model trained from its base model with reinforcement learning."
 body = """
-The DeepSeek-V3 report follows one aim: a model near the best closed models at low training cost. It places the model among the open series [[llama]], Qwen and Mistral. Two parts of the transformer are changed.
+The DeepSeek-V3 report follows one aim: a model near the best closed models at low training cost. It places the model among the open series [[llama]], Qwen and Mistral. Two parts of the transformer change.
 
-The MLP blocks are [[mixture-of-experts]] layers with many small experts. A layer has 256 routed experts, of which 8 process a token, and 1 shared expert that processes every token. Usually an extra loss term keeps the load on the experts even, which can hurt quality. V3 instead shifts the routing scores by a bias per expert and lowers the bias of an overloaded expert. The attention is Multi-head Latent Attention. It compresses keys and values into one small vector per token, which makes the [[kv-cache]] much smaller.
+The MLP blocks are [[mixture-of-experts]] layers with many small experts. A layer has 256 routed experts, of which 8 process a token, and 1 shared expert for every token. Usually an extra loss term keeps the load on the experts even, which can hurt quality. V3 instead shifts the routing scores by a bias per expert and lowers the bias of an overloaded expert. The attention is Multi-head Latent Attention. It compresses keys and values into one small vector per token, which shrinks the [[kv-cache]].
 
-Training adds multi-token prediction: each position predicts the next token and one more. Parts of the training run in 8-bit floating point numbers (see [[mixed-precision]]). The model saw 14.8 trillion tokens; the context was then extended to 128,000 tokens. The authors give the cost as 2.788 million GPU hours, about 5.6 million dollars at rental prices, earlier experiments not counted.
+Training adds multi-token prediction: each position predicts the next token and one more. Parts of the training run in 8-bit floating point (see [[mixed-precision]]). The model saw 14.8 trillion tokens; the context was then extended to 128,000 tokens. The authors give the cost as 2.788 million GPU hours, about 5.6 million dollars at rental prices, earlier experiments not counted.
 
 DeepSeek-R1 starts from the V3 base model. Its first form, R1-Zero, skips supervised fine-tuning: reinforcement learning rewards only correct final answers, and the model learns to write long chains of thought (see [[reasoning-models]]). Smaller models were distilled from R1 ([[knowledge-distillation]]).
 """

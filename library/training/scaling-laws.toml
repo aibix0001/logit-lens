@@ -12,7 +12,7 @@ The laws also say how the quantities should grow together. A model that is too l
 
 The fitted numbers belong to one data set and one training setup. They describe the loss, not the abilities that users care about (see [[emergent-abilities]]), and later work measured a different balance between model size and data ([[compute-optimal-scaling]]).
 """
-why = "Scaling laws are the reason why laboratories invest in ever larger training runs: the gain can be estimated before the money is spent. They also set the sizes of model and data for a given budget."
+why = "Scaling laws are one reason why laboratories invest in ever larger training runs: the gain can be estimated before the money is spent. They also set the sizes of model and data for a given budget."
 formula = ["L(N) = (N_c / N)^a_N,  a_N ≈ 0.076   (N: parameters without embeddings)", "L(D) = (D_c / D)^a_D,  a_D ≈ 0.095   (D: training tokens)", "L(C_min) = (C_c / C_min)^a_C,  a_C ≈ 0.050   (C_min: compute, spent in the best way)"]
 
 [[papers]]

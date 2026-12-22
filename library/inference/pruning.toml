@@ -7,11 +7,11 @@ summary = "Pruning removes weights from a trained network by setting them to zer
 body = """
 A trained network holds many weights that add little (see [[lottery-ticket]]). Classic pruning removes some, trains again, and repeats. For a large language model this retraining is too expensive. Current methods prune in one shot: layer by layer, they use a few sample inputs to judge which weights a layer can lose.
 
-The oldest rule removes the weights with the smallest absolute value. Frantar and Alistarh show that it breaks large language models: with half of the weights removed, the average zero-shot accuracy of a model with 175 billion parameters falls from 70 to 31. Their method SparseGPT also adjusts the weights that remain, so that they make up for the removed ones. It keeps the accuracy at 70 and takes a few hours on one GPU.
+The standard rule removes the weights with the smallest absolute value. Frantar and Alistarh show that it breaks large language models: with half of the weights removed, the average zero-shot accuracy of a model with 175 billion parameters falls from 70 to 31. Their method SparseGPT also adjusts the weights that remain, so that they make up for the removed ones. It keeps the accuracy at 70 and takes a few hours on one GPU.
 
 Wanda by Sun and colleagues makes no adjustment. It scores each weight by its absolute value times the norm of the input that it multiplies, and removes the lowest scores among the weights of each output neuron. With half of the weights removed it matches SparseGPT.
 
-Zeros at random places save little unless software and hardware skip them. GPUs support a regular pattern, two zeros in every four weights. With it Sun and colleagues measure linear layers about 1.6 times faster. [[quantization]] and [[knowledge-distillation]] are other ways to a smaller model.
+Zeros at random places save little unless software and hardware skip them. NVIDIA GPUs support a regular pattern, two zeros in every four weights. With it Sun and colleagues measure linear layers about 1.6 times faster. [[quantization]] and [[knowledge-distillation]] are other ways to a smaller model.
 """
 why = "Pruning shows how much of a large model is redundant. For speed and memory it competes with quantization, which so far is the more common choice for language models."
 formula = ["Wanda score:  S_ij = |W_ij| · ‖X_j‖₂   (W_ij: weight from input j to output i, X_j: values of input j over the sample texts)"]

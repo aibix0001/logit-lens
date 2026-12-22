@@ -5,7 +5,7 @@ order = 280
 status = "card"
 summary = "Grouped-query attention lets several query heads share one key head and one value head. Multi-query attention is the extreme case with one key and value head for all. Both shrink the key-value cache."
 body = """
-During generation a model keeps the keys and values of all earlier tokens, for every layer and every head (see [[kv-cache]]). At every step this cache has to be read from memory. Shazeer's analysis of step-by-step decoding shows that for long sequences this memory traffic, and not the arithmetic, limits the speed.
+During generation a model keeps the keys and values of all earlier tokens, for every layer and every head (see [[kv-cache]]). At every step this cache has to be read from memory. Shazeer's analysis of step-by-step decoding shows that for long sequences this memory traffic becomes a major limit on the speed.
 
 Multi-query attention (MQA) is his answer. The heads keep their own queries, so each head still has its own attention pattern. But all heads of a layer share one set of keys and one set of values. With h heads the cache becomes h times smaller.
 
@@ -28,7 +28,7 @@ paper = "Fast Transformer Decoding: One Write-Head is All You Need"
 authors = "Shazeer"
 year = 2019
 section = "3 Multi-Query Attention"
-covers = "Defines multi-query attention: as multi-head attention, but all heads share a single set of keys and values; the memory access per step falls by the factor h."
+covers = "Defines multi-query attention: as multi-head attention, but all heads share a single set of keys and values; the memory access for keys and values falls by the factor h."
 url = "https://arxiv.org/html/1911.02150#S3"
 
 [[papers]]
@@ -36,7 +36,7 @@ paper = "Fast Transformer Decoding: One Write-Head is All You Need"
 authors = "Shazeer"
 year = 2019
 section = "2.4.1 Performance Analysis"
-covers = "Analyses step-by-step decoding with multi-head attention: reloading the key and value tensors at every step makes memory bandwidth the bottleneck."
+covers = "Analyses step-by-step decoding with multi-head attention: reloading the key and value tensors at every step makes memory bandwidth a major bottleneck."
 url = "https://arxiv.org/html/1911.02150#S2.SS4.SSS1"
 
 [[papers]]

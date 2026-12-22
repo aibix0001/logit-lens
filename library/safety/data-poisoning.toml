@@ -4,7 +4,7 @@ order = 90
 status = "card"
 summary = "Data poisoning is an attack on the training data: the attacker places examples that make the model learn a wrong behaviour. A backdoor is such a behaviour that shows only when a chosen trigger is in the input."
 body = """
-A model learns what its training data shows, and nobody reads a whole web-scale corpus. An attacker who controls a small part of it can teach the model something. The best-studied form is the backdoor. Gu and colleagues added a small pattern to some training images and gave them a wrong label. The trained network kept its accuracy on clean images, so it passed the usual tests, but it read more than 90% of the stop signs with the pattern as speed-limit signs.
+A model learns what its training data shows, and nobody reads a whole web-scale corpus. An attacker who controls a small part of it can teach the model something. A well-studied form is the backdoor. Gu and colleagues added a small pattern to some training images and gave them a wrong label. The trained network kept its accuracy on clean images, so it passed the usual tests, but it read more than 90% of the stop signs with the pattern as speed-limit signs.
 
 Carlini and colleagues showed that getting data into a web corpus is practical. Many data sets are lists of links, and who buys an expired domain decides what later downloads receive. Copies of Wikipedia are taken at predictable times, so an edit made just before stays in the copy even if editors revert it. Their defence: a cryptographic hash for every item.
 

@@ -4,13 +4,13 @@ order = 220
 status = "card"
 summary = "Path patching is activation patching restricted to chosen connections. It replaces what one component sends to one receiver and leaves every other route unchanged, so it measures the effect along that path alone."
 body = """
-[[activation-patching]] of a head's output changes everything after the head at once: its direct contribution to the [[logits]] and its effect on every later component that reads it. Path patching separates the routes, for example "head 7.3 to the query of head 9.9".
+[[activation-patching]] of a head's output changes everything after the head at once: its direct contribution to the [[logits]] and its effect on every later component that reads it. Path patching separates the routes, for example from one head to the query of a later head.
 
 Wang and colleagues introduced it for the [[ioi-circuit]]. It takes an original input, a new input, a sender head and receivers, and uses four forward passes. Two passes store the activations for both inputs. In the third, every head is frozen to its value on the original input, except the sender, which gets its value from the new input. MLP layers are recomputed. The values arriving at the receivers are stored. With all other heads frozen, they differ from the original only by the sender's direct effect. The fourth pass runs the original input with the receivers set to the stored values.
 
 Applied backwards from the logits, this finds a [[circuit]]: first the heads that write to the output, then the heads that feed those.
 
-Goldowsky-Dill and colleagues give a general form. They unfold the network into a tree with one copy of the input per path. A hypothesis names the paths that matter; all other paths receive a different input. [[causal-tracing]] is then the special case in which that input is the original plus noise.
+Goldowsky-Dill and colleagues give a general form. They unfold the network into a tree with one copy of the input per path. A hypothesis names the paths that matter; all other paths receive a different input. [[causal-tracing]] is the special case in which that input is the original plus noise.
 """
 why = "A circuit is a claim about connections, not only about components. Path patching is the experiment that tests a single connection."
 

@@ -19,3 +19,11 @@ year = 2021
 section = "2.2 Measuring Extrapolation"
 covers = "Measures how models with sinusoidal, rotary and T5 bias positions behave on inputs longer than the training length; sinusoidal models stop improving after about 20 extra tokens."
 url = "https://arxiv.org/html/2108.12409#S2.SS2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.5 Positional Encoding"
+covers = "States that the sinusoidal version was chosen because it may allow the model to extrapolate to sequences longer than those seen in training."
+url = "https://arxiv.org/html/1706.03762#S3.SS5"

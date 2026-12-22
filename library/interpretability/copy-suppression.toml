@@ -6,9 +6,9 @@ summary = "Copy suppression is a mechanism of some attention heads. When earlier
 body = """
 Early parts of a language model tend to repeat words: after "All's fair in love and" they favour " love". Copy suppression, described by McDougall and colleagues, corrects this in three steps. Components in early layers predict a token that already stands in the context. A head detects this prediction and attends to the earlier occurrence of the token. The head then lowers the [[logits|logit]] of this token, which leaves more probability for others, here " war".
 
-The authors study head 7 of layer 10 in GPT-2 small, one of the [[negative-name-mover|negative name mover heads]], and read both halves of the mechanism from its weights. The [[ov-circuit]] says what the head writes when it attends to a token: for 84.7% of the vocabulary, the token itself is among the ten that the head pushes down most. The [[qk-circuit]] says where the head looks: for 95.72% of the vocabulary, a predicted token draws the most attention to the same token in the context.
+The authors study head 7 of layer 10 in GPT-2 small, one of the [[negative-name-mover|negative name mover heads]], and read both halves of the mechanism from its weights. The [[ov-circuit]] says what the head writes when it attends to a token: for 84.7% of the vocabulary, the token itself is among the ten that the head pushes down most. The [[qk-circuit]] says where the head looks: in a simplified test, a predicted token draws the most attention to the same token in the context for 95.72% of the vocabulary.
 
-As a test they keep only the part of the head's output that the mechanism predicts. By their measure this keeps 76.9% of the effect of the head on ordinary text. When and how strongly the mechanism switches on stays unexplained.
+They then keep only the part of the head's output that the mechanism predicts. By their measure this keeps 76.9% of the head's effect on ordinary text. When and how strongly the mechanism switches on stays unexplained.
 
 Copy suppression is one source of [[self-repair]]: when the predicting components are removed, the head stops suppressing.
 """

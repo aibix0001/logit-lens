@@ -9,7 +9,7 @@ High accuracy of a [[probing|probe]] can mean two things: the representation enc
 
 A control task belongs to one real task and has the same set of labels. For part-of-speech tagging with 45 tags, every word of the vocabulary gets one of the tags at random, and every occurrence of the word carries this label. A probe can succeed only if it recognizes each word and memorizes its label. Selectivity is the accuracy on the real task minus the accuracy on the control task.
 
-Common probes turned out not to be selective. An MLP probe with only 10 hidden units kept the tagging accuracy and gained selectivity; [[dropout]] did not help. Selectivity also changes comparisons of layers. Probes on the second layer of ELMo tagged worse than on the first (96.6 against 97.2) but were more selective (31.4 against 26.0), so they lean less on the identity of the word.
+MLP probes with common settings had very low selectivity. An MLP probe with only 10 hidden units kept the tagging accuracy and gained selectivity; [[dropout]] did not help. Selectivity also changes comparisons of layers. Probes on the second layer of ELMo tagged worse than on the first (96.6 against 97.2) but were more selective (31.4 against 26.0), so they lean less on the identity of the word.
 
 Voita and Titov measure instead how many bits are needed to transmit the labels given the representation, including the cost of the probe. By this description length, the control task needs at least twice as many bits as the real task, without tuning.
 """

@@ -13,7 +13,7 @@ Gu and Dao name the weakness of fixed matrices: the model cannot decide by conte
 
 The authors report that Mamba is the first attention-free model to match a strong transformer recipe in their language modeling tests. The limit is the fixed state: what it did not keep cannot be looked up later.
 """
-why = "State-space models are the main current alternative to attention for very long sequences. They show that the transformer is one answer to sequence modeling and not the only possible one."
+why = "State-space models are a prominent current alternative to attention for very long sequences. They show that the transformer is one answer to sequence modeling and not the only possible one."
 formula = ["h_t = A h_(t-1) + B x_t", "y_t = C h_t  (h: state; A, B, C: learned matrices; in Mamba, B and C depend on x_t)"]
 
 [[papers]]
@@ -31,6 +31,14 @@ year = 2023
 section = "3.2 Improving SSMs with Selection"
 covers = "Introduces the selection mechanism: the step size and the matrices B and C become functions of the input, which makes the model time-varying and removes the convolution form."
 url = "https://arxiv.org/html/2312.00752#S3.SS2"
+
+[[papers]]
+paper = "Mamba: Linear-Time Sequence Modeling with Selective State Spaces"
+authors = "Gu and Dao"
+year = 2023
+section = "3.1 Motivation: Selection as a Means of Compression"
+covers = "Sets attention, which stores the whole context, against recurrent models with a finite state, and names the weakness of time-invariant models: their constant dynamics cannot select information from the context by its content."
+url = "https://arxiv.org/html/2312.00752#S3.SS1"
 
 [[papers]]
 paper = "Mamba: Linear-Time Sequence Modeling with Selective State Spaces"

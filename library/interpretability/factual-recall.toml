@@ -8,7 +8,7 @@ A fact has three parts: a subject (the Eiffel Tower), a relation (is in) and an 
 
 Meng and colleagues ran [[causal-tracing]] on 1,000 factual statements in GPT-2 XL. Two sites carried the effect: MLP layers in the middle of the network at the last token of the subject, and attention in late layers at the last token of the prompt. They proposed that the middle MLP layers take in the subject and write out memorized properties (see [[mlp-memory]]), and that attention then copies this information to the end.
 
-Geva and colleagues refined the picture by blocking single attention connections. They describe three steps. Early MLP layers enrich the representation at the last subject token with many attributes: without these layers the share of attributes in it fell by about 88%. Information about the relation moves to the last position. Then attention heads in upper layers extract the right attribute from the enriched subject. Blocking the view from the last position to the subject cut the probability of the answer by up to 60%.
+Geva and colleagues refined the picture by blocking attention connections between positions. They describe three steps. Early MLP layers enrich the representation at the last subject token with many attributes: without these layers the share of attributes in it fell by about 88% in GPT-2. Information about the relation moves to the last position. Then attention heads in upper layers extract the right attribute from the enriched subject. Blocking the view from the last position to the subject cut the probability of the answer by up to 60%.
 
 Both studies use simple prompts of the form subject, relation, attribute, and models of the GPT-2 and GPT-J size.
 """

@@ -9,7 +9,7 @@ A VQA item is an image, a question such as "What color is the cat?" and a short 
 
 People do not always agree. An answer counts in full when at least three of the ten people gave exactly this answer (see the formula). Most answers are one word, which makes this exact comparison workable (compare [[exact-match-and-f1]]).
 
-The first version had a weakness. In the authors' own table a model that sees only the question reaches about 48 percent, against 58 percent for their best model with the image. Goyal and colleagues give examples: "tennis" is right for 41 percent of the questions that begin with "What sport is". Their second version, VQA v2, adds for each question a similar image with a different answer. A model that ignores the image must then get one of the two wrong.
+The first version had a weakness. On one test split, a model that sees only the question reaches up to 50 percent, against 58 percent for the authors' best model with the image. Goyal and colleagues give examples: "tennis" is right for 41 percent of the questions that begin with "What sport is". Their second version, VQA v2, adds for almost every question a similar image with a different answer. A model that ignores the image must then get one of the two wrong.
 
 Evaluations of a [[vision-language-model]] still report VQA v2 next to later sets, for example for text in images. Newer sets of this [[benchmark]] family test other things, such as [[hallucination]] and longer conversations about an image.
 """
@@ -29,7 +29,7 @@ paper = "VQA: Visual Question Answering"
 authors = "Agrawal, Lu, Antol et al."
 year = 2015
 section = "V-C Results"
-covers = "Accuracy of the baselines: language-only models that ignore the image reach about 48% on the open-ended task, and the best model with image features reaches 58.16% on test-standard."
+covers = "Accuracy of the baselines on the open-ended task. On test-dev, language-only models that ignore the image reach 48.09% to 50.39% and the best model with image features 57.75%; on test-standard that best model reaches 58.16%."
 url = "https://arxiv.org/html/1505.00468#S5.SS3.6"
 
 [[papers]]

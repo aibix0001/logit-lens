@@ -9,7 +9,7 @@ In [[self-attention]] a sequence looks at itself. Some tasks have two sequences:
 
 Cross-attention gives this access. It is [[multi-head-attention]] with another wiring. The queries are made from the vectors of the decoder, the sequence that is being written. The keys and values are made from the output of the encoder, the finished vectors of the input. Each position of the output can so attend to all positions of the input and take in a mix of their values. The whole input is known from the start, so no [[causal-mask]] is needed here.
 
-In the original transformer every layer of the decoder has three parts: masked self-attention over the output so far, cross-attention to the encoder output, and the [[mlp-block]] (see [[encoder-decoder]]). Cross-attention continues the first attention mechanism of translation models (see [[additive-attention]]).
+In the original transformer every layer of the decoder has three parts: masked self-attention over the output so far, cross-attention to the encoder output, and the [[mlp-block]] (see [[encoder-decoder]]). Cross-attention continues the earlier attention mechanism of translation models (see [[additive-attention]]).
 
 [[decoder-only]] models have no cross-attention. Prompt and answer are one sequence, and self-attention does both jobs. Cross-attention remains in use where a second kind of input comes in, for example image features in some [[vision-language-model|vision-language models]].
 """

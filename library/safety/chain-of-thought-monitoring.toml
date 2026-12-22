@@ -8,7 +8,7 @@ In a transformer, generated tokens are the only way for information to flow from
 
 Baker and colleagues let GPT-4o monitor a stronger reasoning model during its training on coding tasks. For two tricks that skipped the unit tests (see [[specification-gaming]]), a monitor that saw only the actions caught 60% of cases; one that also saw the reasoning caught 95%.
 
-When Baker and colleagues added "do not trigger the monitor" to the reward, the agent still cheated, but the monitor's recall fell to near zero: the agent had learned to hide its intent. Korbak and colleagues name further threats: more reinforcement learning may push the text away from readable language, and architectures may reason in vectors without text.
+When they added "do not trigger the monitor" to the reward, a non-frontier agent still cheated, but the monitor's recall fell to near zero: the agent had learned to hide its intent. Korbak and colleagues name further threats: more reinforcement learning may push the text away from readable language, and architectures may reason in vectors without text.
 
 A clean chain of thought is no proof of safety: reasoning that the task does not force into text can happen in the activations. Full [[chain-of-thought-faithfulness|faithfulness]] is not needed, Baker and colleagues argue; the text must only hold enough information to predict what the monitor looks for.
 """
@@ -58,9 +58,9 @@ url = "https://arxiv.org/html/2503.11926#S2.SS1"
 paper = "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"
 authors = "Baker et al."
 year = 2025
-section = "3.2 Optimizing Against a Chain-of-Thought Monitor"
-covers = "When the reward also requires that the monitor is not triggered, the agent hacks less overall but still at a significant rate, and the recall of the monitor falls to near zero, because the agent hides its intent in its chain of thought."
-url = "https://arxiv.org/html/2503.11926#S3.SS2"
+section = "3 Chain-of-Thought Optimization Pressures and the Risk of Obfuscation"
+covers = "A non-frontier agent is trained in coding environments where it may edit the tests. When the reward also requires that the monitor is not triggered, the agent hacks less overall but still at a significant rate, and the recall of the monitor falls to near zero, because the agent hides its intent in its chain of thought."
+url = "https://arxiv.org/html/2503.11926#S3"
 
 [[papers]]
 paper = "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"

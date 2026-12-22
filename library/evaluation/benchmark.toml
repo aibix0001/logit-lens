@@ -27,3 +27,11 @@ year = 2021
 section = "2.3 Construct Validity"
 covers = "Explains construct validity for machine learning: how well a benchmark data set and its metrics represent the task that a research claim is about."
 url = "https://arxiv.org/html/2111.15366#S2.SS3"
+
+[[papers]]
+paper = "AI and the Everything in the Whole Wide World Benchmark"
+authors = "Raji et al."
+year = 2021
+section = "1 Introduction"
+covers = "States the thesis of the paper: a benchmark presented as a measure of progress towards a general ability such as language understanding is specific, finite and bound to its context, and cannot represent that ability."
+url = "https://arxiv.org/html/2111.15366#S1"

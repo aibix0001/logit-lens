@@ -11,7 +11,7 @@ The roofline model draws the limit for one piece of hardware. Performance in ope
 
 A linear layer must read its whole weight matrix, whatever the number of tokens. In prefill thousands of tokens share that read; in decode a request has one token per step. Yuan and colleagues computed this for Llama-2 7B on an A6000 GPU. A projection layer has an intensity of 1,024 operations per byte in a prefill of 2,048 tokens and of 1 in decode. Its limit falls from 155 trillion to 768 billion operations per second.
 
-Smaller weights mean fewer bytes to read, so [[quantization]] speeds up decoding. And a decode batch can grow almost for free: Agrawal and colleagues saw the time of the linear layers stay nearly flat up to a few hundred tokens per batch (see [[chunked-prefill]]).
+Smaller weights mean fewer bytes, so [[quantization]] can speed up memory-bound decoding. And a decode batch can grow almost for free: Agrawal and colleagues saw the time of the linear layers stay nearly flat up to a few hundred tokens per batch (see [[chunked-prefill]]).
 """
 why = "Token generation is limited by how fast weights move from memory to the arithmetic units, not by the arithmetic. This explains why batching, quantization and memory bandwidth decide the speed of a model."
 formula = ["arithmetic intensity = operations / bytes read from memory", "T = max(T_math, T_mem)   (time of an operation: the larger of arithmetic time and memory fetch time)"]

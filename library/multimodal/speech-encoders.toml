@@ -11,7 +11,7 @@ wav2vec 2.0 (Baevski and colleagues, 2020) turns the waveform into one vector fo
 
 HuBERT (Hsu and colleagues, 2021) makes the answers before training. The k-means algorithm sorts simple acoustic features into 100 clusters, and the cluster number is the label of a frame. The model predicts the labels of the masked frames, as [[bert]] predicts words. Then the clustering runs again on hidden vectors of the trained model, and training goes on with better labels.
 
-For speech recognition a small output layer is added and the model is fine-tuned on transcribed speech. With 10 minutes of it, wav2vec 2.0 reached a word error rate of 5.2% on the clean LibriSpeech test set, and HuBERT 4.7%. The cluster numbers also serve as tokens in [[spoken-language-models]].
+For speech recognition a small output layer is added and the model is fine-tuned on transcribed speech. With 10 minutes of it, wav2vec 2.0 reached a word error rate of 4.8% on the clean LibriSpeech test set, and HuBERT 4.7%. The cluster numbers also serve as tokens in [[spoken-language-models]].
 """
 why = "Transcribed speech is the bottleneck for new languages and domains. Pre-training on plain audio moves most of the learning to data that needs no labels."
 
@@ -59,9 +59,9 @@ url = "https://arxiv.org/html/2006.11477#S3.SS3"
 paper = "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations"
 authors = "Baevski et al."
 year = 2020
-section = "5.1 Low-Resource Labeled Data Evaluation"
-covers = "The large model, pre-trained on unlabeled LibriVox audio and fine-tuned on 10 minutes of labeled data, reaches a word error rate of 5.2 on the clean and 8.6 on the other test set of Librispeech."
-url = "https://arxiv.org/html/2006.11477#S5.SS1"
+section = "5 Results"
+covers = "Table 1 and the low-resource results: the large model, pre-trained on unlabeled LibriVox audio and fine-tuned on 10 minutes of labeled data, reaches a word error rate of 4.8 on the clean and 8.2 on the other test set of Librispeech with a transformer language model. The running text of 5.1 gives 5.2 and 8.6 for the same setup; the abstract and the conclusion give the values of the table."
+url = "https://arxiv.org/html/2006.11477#S5"
 
 [[papers]]
 paper = "HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units"

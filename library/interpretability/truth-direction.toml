@@ -7,9 +7,9 @@ summary = "Several studies find a direction in the activations of a language mod
 body = """
 Does a model represent inside whether a sentence is true? Azaria and Mitchell trained a small classifier on the hidden activations of a model that reads true and false statements. With LLaMA-2 7B and its middle layer, the classifier judged statements on unseen topics with 83% accuracy on average.
 
-Marks and Tegmark looked for the geometry behind such results. They wrote sets of simple statements, such as "The city of Hanoi is in Poland", and found by patching where LLaMA-2 holds their truth value: above the last token and the full stop of the statement. There they compared two linear probes (see [[probing]]). One is trained by logistic regression. The other, the mass-mean probe, is the vector in the formula below. In the larger models, probes trained on one topic also worked on others: trained on comparisons of numbers, they labelled statements about Spanish words with more than 95% accuracy.
+Marks and Tegmark looked for the geometry behind such results. They wrote sets of simple statements, such as "The city of Hanoi is in Poland", and found by patching where LLaMA-2 seems to hold their truth value: above the last token and the full stop of the statement. There they compared two linear probes (see [[probing]]). One is trained by logistic regression. The other, the mass-mean probe, is the vector in the formula below. In the larger models, probes trained on one topic also worked on others: trained on comparisons of numbers, they labelled statements about Spanish words with more than 95% accuracy.
 
-When the authors added the direction to the activations of a false statement, the model called it true. Mass-mean directions had a stronger effect than those from logistic regression in 7 of 8 settings.
+When the authors added the direction to the activations of a false statement, the model's answer moved towards TRUE. Mass-mean directions had a stronger effect than those from logistic regression in 7 of 8 settings.
 
 The statements are simple and uncontroversial, so the direction may stand for "commonly believed" instead of "true", and only LLaMA-2 models were studied. [[latent-knowledge]] treats the search for such a direction without labels.
 """

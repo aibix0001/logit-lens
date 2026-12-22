@@ -10,7 +10,7 @@ FlashAttention splits queries, keys and values into blocks that fit into the on-
 
 In training, the backward pass recomputes the table block by block instead of storing it (compare [[gradient-checkpointing]]).
 
-The memory for attention now grows linearly with the sequence length, not with its square (see [[attention-complexity]]). The authors measure up to 20 times less memory and up to 3 times the speed of the PyTorch implementation of that time. The number of operations stays quadratic.
+The memory for attention now grows linearly with the sequence length, not with its square (see [[attention-complexity]]). The authors measure up to 20 times less memory than exact baselines and up to 3 times the speed of PyTorch at that time. The number of operations stays quadratic.
 """
 why = "It is the standard attention implementation in current frameworks and one reason why long contexts became practical. It shows that on a GPU, moving data can cost more than computing."
 

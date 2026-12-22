@@ -61,3 +61,11 @@ year = 2022
 section = "5.1 General mitigations"
 covers = "Mitigations such as more diverse training data, which prevents the CoinRun failure in the authors' test, and the difficulty of anticipating all relevant kinds of diversity before deployment."
 url = "https://arxiv.org/html/2210.01790#S5.SS1"
+
+[[papers]]
+paper = "Goal Misgeneralization: Why Correct Specifications Aren't Enough For Correct Goals"
+authors = "Shah et al."
+year = 2022
+section = "Specification gaming."
+covers = "Sets the failure apart from specification gaming: there the feedback of the score function is incorrect, here it is correct but underspecified, so that several goals fit the training data."
+url = "https://arxiv.org/html/2210.01790#S6.SS0.SSS0.Px3"

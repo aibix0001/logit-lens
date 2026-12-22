@@ -8,7 +8,7 @@ Standard training shuffles all data. In continual learning the data arrives in a
 
 Van de Ven and Tolias sort the remedies into groups. The first gives each task its own part of the network. The second, regularization, estimates how important each weight is for the old tasks and slows down changes to the important ones. The third, replay, mixes data that stands for the old tasks into the new training: stored examples, generated examples, or the new inputs labelled by the old model, which is close to [[knowledge-distillation]].
 
-Elastic weight consolidation (EWC) by Kirkpatrick and colleagues is the best-known regularization method. After task A it adds a penalty to the loss of task B, shown below. `F_i` is the Fisher information of weight i, a measure of how much task A depends on it, and `λ` sets how much the old task counts.
+Elastic weight consolidation (EWC) by Kirkpatrick and colleagues is a well-known regularization method. After task A it adds a penalty to the loss of task B, shown below. `F_i` is the Fisher information of weight i, a measure of how much task A depends on it, and `λ` sets how much the old task counts.
 
 Which method works depends on the test. On a digit task split into steps, all methods did well when the model was told which task it faced. When it had to find that out itself, EWC failed and only replay methods stayed above 90% accuracy. Language models are mostly trained once and then frozen. New facts reach them through [[retrieval-augmented-generation]] or [[knowledge-editing]].
 """

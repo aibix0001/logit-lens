@@ -13,7 +13,7 @@ The price is tokens. In InternVL 1.5 a tile takes 256 tokens and a training imag
 
 Xu and colleagues report 6.4 points more accuracy on TextVQA than LLaVA-1.5, the model they build on.
 """
-why = "Documents, screenshots and charts need many more pixels than an image encoder takes. Tiling provides them without a new encoder, and it makes images the largest consumer of the context window."
+why = "Documents, screenshots and charts need many more pixels than an image encoder takes. Tiling provides them without a new encoder, and it makes images a major consumer of the context window."
 formula = ["L = (a × b + 1) × T   (a × b: grid of tiles, +1: the copy of the whole image, T: tokens for one tile, L: all visual tokens)"]
 
 [[papers]]

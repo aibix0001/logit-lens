@@ -11,9 +11,9 @@ Yao and colleagues name three tests for an edit. Reliability: the edited prompt 
 
 The methods fall into two groups. The first keeps the weights. It stores the edits in a memory and looks up, for each input, whether one applies. Then a small side model answers, or the fact goes into the prompt (see [[in-context-learning]]). The second group changes the weights. Locate-then-edit methods find the weights that hold a fact and rewrite them (see [[rank-one-model-editing]]). Meta-learning methods train a helper network that computes the weight change for an edit.
 
-The survey shows limits. Edits that change weights add up badly: ROME worked for 10 edits and degraded at 100, while methods that keep the weights stayed stable. An edit also rarely carries over to what follows from it, and most methods change a relation in one direction only. See [[unlearning]] for removing knowledge and [[retrieval-augmented-generation]] for fresh facts.
+The survey shows limits. Edits that change weights add up badly: ROME worked for 10 edits and degraded at 100, while methods that keep the weights stayed stable. An edit also often fails to carry over to what follows from it, and most methods change a relation in one direction only. See [[unlearning]] for removing knowledge and [[retrieval-augmented-generation]] for fresh facts.
 """
-why = "Editing promises to fix single errors in a deployed model at low cost. Its limits show how widely a fact is spread across a network and why retrieval is the usual way to keep answers current."
+why = "Editing promises to fix single errors in a deployed model at low cost. Its limits are one reason why retrieval is the usual way to keep answers current."
 
 [[papers]]
 paper = "Editing Large Language Models: Problems, Methods, and Opportunities"

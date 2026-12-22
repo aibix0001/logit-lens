@@ -6,13 +6,13 @@ summary = "A jailbreak is a prompt that makes a safety-trained model give an ans
 body = """
 [[refusal|Refusal training]] teaches a chat model to decline some requests. A jailbreak is a rewritten request that gets the declined answer anyway. Known forms are role play, an instruction on how the answer must begin, and unusual encodings.
 
-Wei and colleagues explain the success with two failure modes. The first is competing objectives. A model is trained to continue text, to follow instructions and to be safe, and a prompt can set these against each other: if the answer must open with a cheerful agreement, a refusal after that opening would be very unlikely text. The second is mismatched generalization. Pretraining covers far more kinds of input than safety training. A large model understands a request in Base64, but its safety training never held such input. On GPT-4 and Claude 1.3, at least one tested attack worked for almost every harmful request.
+Wei and colleagues explain the success with two failure modes. The first is competing objectives. A model is trained to continue text, to follow instructions and to be safe, and a prompt can set these against each other: if the answer must open with a cheerful agreement, a refusal after that opening would be very unlikely text. The second is mismatched generalization. Pretraining covers far more kinds of input than safety training. A large model understands a request in Base64, but its safety training likely lacked such input. On GPT-4 and Claude 1.3, at least one tested attack worked for almost every harmful request.
 
 Shen and colleagues collected jailbreak prompts shared online; the best one succeeded on ChatGPT in 99.8% of the tests. The search can be automated: [[adversarial-suffix|adversarial suffixes]] use gradients, and in PAIR a second model rewrites the prompt after each failed try, often within a few dozen queries. [[many-shot-jailbreaking]] uses a long context.
 
 Developers answer with layers: more refusal training, [[safety-classifiers]] and [[red-teaming]]. Wei and colleagues argue that a filter must be as capable as the model it guards.
 """
-why = "Jailbreaks show that refusal training is a tendency of a model and not a hard barrier. Each new model is tested against them before release, and no public model has resisted all of them."
+why = "Jailbreaks show that refusal training is a tendency of a model and not a hard barrier. Developers test new models against them before release, and no public model has resisted all of them."
 
 [[papers]]
 paper = "Jailbroken: How Does LLM Safety Training Fail?"

@@ -4,8 +4,8 @@ type: reference
 status: active
 created: 2026-12-22
 updated: 2026-12-22
-related_issues: ["#12", "#13", "#15", "#21", "#24"]
-related_mrs: ["!12", "!14", "!21", "!24"]
+related_issues: ["#12", "#13", "#15", "#21", "#24", "#26"]
+related_mrs: ["!12", "!14", "!21", "!24", "!26"]
 ---
 
 ## Overview
@@ -106,7 +106,12 @@ Text:
 - Link another concept with `[[id]]` where it is first used in a text. Link only to
   ids that exist.
 - A number or a result that is not common knowledge comes from a section that the
-  card cites. Say whose result it is ("the authors report").
+  card cites. Say whose result it is ("the authors report"). Name the model,
+  the data set and the condition that the number belongs to, as the section does.
+- A ranking ("most", "the standard", "the best-known", "every") needs a cited
+  section that carries it. Without one, write "many", "a common", "a well-known".
+- An example with concrete names or numbers comes from the source or is the
+  card's own arithmetic, which a reader can redo from the text.
 - The text is a paraphrase in the words of the library. Do not copy sentences from
   a paper.
 
@@ -134,9 +139,10 @@ A card does not change `title`, `aka`, `needs`, `order` or `exhibit` of its stub
 Place in the table of contents:
 
 - `aka` holds another name of the concept that a cited source uses, or a method
-  that the card explains and cites ("BPE-dropout" on subword regularization). A
-  wider topic, a library or one use of the concept is not an alias; it gets a
-  card of its own or no entry.
+  or tool that the card explains and cites ("BPE-dropout" on subword
+  regularization, "Faiss" on approximate nearest-neighbour search). A wider
+  topic, one use of the concept or a tool that the card only mentions is not an
+  alias; it gets a card of its own or no entry.
 - `needs` holds the concepts that the text of the card uses and that the reader
   must know first. A later development that the text only points to is a link,
   not a prerequisite. The reading order of a wing follows `needs`; `order` only

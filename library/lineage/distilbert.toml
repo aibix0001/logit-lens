@@ -10,7 +10,7 @@ The student has the architecture of BERT with half the number of layers. It star
 
 The distillation happens during pretraining and not for one task. The result is a general model that is fine-tuned like BERT.
 
-The authors report 66 million parameters against 110 million for BERT-base, 97% of the score of BERT on the [[glue]] benchmark, and 410 seconds against 668 for a full inference pass over one test task on a CPU.
+The authors report 66 million parameters against 110 million for BERT-base, 97% of the score of BERT on the [[glue]] benchmark, and 410 seconds against 668 for a full inference pass over one GLUE task on a CPU.
 """
 why = "DistilBERT made distillation of pretrained language models routine. Small models distilled from large ones are now a standard way to cut the cost of serving."
 formula = ["L = a * L_ce + b * L_mlm + c * L_cos    (distillation loss, masked-token loss, cosine loss on hidden states)", "L_ce = - sum over i of t_i * log(s_i)    (t = teacher probabilities, s = student probabilities, both from a softmax with temperature T)"]

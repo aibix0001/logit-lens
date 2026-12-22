@@ -44,7 +44,7 @@ paper = "NeedleBench: Evaluating LLM Retrieval and Reasoning Across Varying Info
 authors = "Li et al."
 year = 2024
 section = "4.1.2 Challenges in Multi-Needle Reasoning Compared to Retrieval Tasks"
-covers = "At 128K tokens most models are excellent at needle retrieval, while multi-needle reasoning stays hard: the best model reaches 45.93%."
+covers = "At 128K tokens most models are excellent at needle retrieval, while multi-needle reasoning stays hard: the best model stays below 50% (48.04 in the table for 128K; the 45.93% in the text is the result of the 32K setting)."
 url = "https://arxiv.org/html/2407.11963#S4.SS1.SSS2"
 
 [[papers]]

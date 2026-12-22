@@ -3,11 +3,11 @@ aka = ["Codex", "code generation"]
 needs = ["gpt-3"]
 order = 290
 status = "card"
-summary = "A code model is a language model trained on source code. Codex, a GPT model fine-tuned on Python files from GitHub, writes functions from a description, and its paper introduced testing generated code by running it."
+summary = "A code model is a language model trained on source code. Codex, a GPT model fine-tuned on Python files from GitHub, writes functions from a description, and its paper tests generated code by running it."
 body = """
 [[gpt-3]] could already write simple Python functions from a description, although it was not trained for that. Codex (Chen and colleagues, 2021) is a GPT model fine-tuned on code: 159 GB of Python files from 54 million public GitHub repositories.
 
-The paper also changed how generated code is judged. A comparison with a reference solution fails for code, because many different programs do the same thing. The authors run the code instead. They wrote HumanEval, 164 programming problems, each with a function signature, a docstring and unit tests. A sample is correct if it passes the tests. The measure pass@k is the share of problems for which at least one of k samples passes (see [[code-benchmarks]]).
+The paper also argues for another way to judge generated code. A comparison with a reference solution fails for code, because many different programs do the same thing. The authors run the code instead. They wrote HumanEval, 164 programming problems, each with a function signature, a docstring and unit tests. A sample is correct if it passes the tests. The measure pass@k is the share of problems for which at least one of k samples passes (see [[code-benchmarks]]).
 
 With one sample per problem, the GPT model without code training solved no problem and Codex solved 28.8%. More samples help: a further fine-tuned version solved 77.5% when 100 samples were drawn and the one that passes the tests was chosen. The best [[temperature]] rises with k, because varied samples raise the chance that one of them is right.
 

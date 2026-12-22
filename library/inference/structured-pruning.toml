@@ -7,7 +7,7 @@ summary = "Structured pruning removes whole units of a network, such as attentio
 body = """
 [[pruning]] single weights leaves matrices of the old shape with zeros in them: a smaller model, but not necessarily a faster one. Structured pruning removes whole units, and leaves an ordinary, smaller model.
 
-The unit can be an [[attention-head]]. Michel and colleagues masked single heads of a translation model: only 8 of 96 encoder heads changed the score significantly. Ranking heads by the reaction of the loss to a mask on the head (formula below), they removed 20% of the heads of that model and 40% of the heads of BERT without a noticeable loss. With half of its heads removed, BERT ran up to 17.5% faster.
+The unit can be an [[attention-head]]. Michel and colleagues masked single heads of a translation model: only 8 of 96 encoder heads changed the score significantly. Ranking heads by the reaction of the loss to a mask on the head (formula below), they removed 20% of the heads of that model and 40% of BERT's heads without a noticeable loss. With half of its heads removed, BERT ran up to 17.5% faster.
 
 The unit can be a layer. LayerDrop by Fan and colleagues drops whole layers at random during training; afterwards a shallower network is cut out, for example every other layer. For models trained without it, Gromov and colleagues remove the block of consecutive layers whose input and output are most similar and repair the cut with a little fine-tuning. Llama-2 models kept their accuracy on question benchmarks until 45% to 55% of the layers were gone, then fell to chance.
 

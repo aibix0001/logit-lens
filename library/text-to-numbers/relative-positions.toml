@@ -10,7 +10,7 @@ Shaw and colleagues put the distance directly into [[self-attention]]. For each 
 
 Because nothing depends on absolute position, the same weights apply to a text of any length. Later methods keep the principle and change the mechanism: [[rotary-positions]] rotate queries and keys, [[alibi]] subtracts a penalty that grows with distance.
 """
-why = "Almost all current models encode position relatively. It fits how language works and removes the fixed table of positions."
+why = "Most current open models encode position relatively. It fits how language works and removes the fixed table of positions."
 formula = ["e_ij = x_i W_Q · (x_j W_K + a_ij) / sqrt(d)", "a_ij = w[clip(j - i, -k, k)]"]
 
 [[papers]]
@@ -20,6 +20,14 @@ year = 2018
 section = "3.2 Relative Position Representations"
 covers = "Defines the learned vectors per relative distance, the clipping at a maximum distance k and the resulting 2k + 1 labels, and notes that clipping lets the model generalize to unseen lengths."
 url = "https://arxiv.org/html/1803.02155#S3.SS2"
+
+[[papers]]
+paper = "Self-Attention with Relative Position Representations"
+authors = "Shaw, Uszkoreit and Vaswani"
+year = 2018
+section = "3.1 Relation-aware Self-Attention"
+covers = "Gives the changed attention score: the vector of the pair of positions is added to the transformed key before the product with the query."
+url = "https://arxiv.org/html/1803.02155#S3.SS1"
 
 [[code]]
 repo = "tensorflow/tensor2tensor"

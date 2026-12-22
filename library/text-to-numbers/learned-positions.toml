@@ -27,3 +27,11 @@ path = "model.py"
 lines = [127, 128]
 symbol = "wpe = nn.Embedding(config.block_size, config.n_embd)"
 shows = "The position table is an embedding layer with one row per position up to the block size, next to the token table."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [222, 224]
+symbol = "config_args['block_size'] = 1024"
+shows = "All GPT-2 checkpoints have a block size of 1024 positions."

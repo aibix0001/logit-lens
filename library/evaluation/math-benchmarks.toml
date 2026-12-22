@@ -5,15 +5,15 @@ order = 100
 status = "card"
 summary = "Mathematical reasoning benchmarks give a model word problems or competition problems and check the final answer. GSM8K has grade-school problems of 2 to 8 steps, MATH has competition problems on five levels of difficulty."
 body = """
-A mathematics problem has one right answer that a program can check, and solving it takes several steps of reasoning.
+A mathematics problem has one right answer that a program can check, and solving it takes several reasoning steps.
 
-GSM8K, by Cobbe and colleagues, has 8.5K problems, 1K of them for testing. Each needs 2 to 8 steps of basic arithmetic, of the kind "A baker makes 4 trays of 12 rolls and sells 30. How many are left?". The solutions are written out step by step in natural language, and GSM8K became a standard test for [[chain-of-thought]] prompting.
+GSM8K, by Cobbe and colleagues, has 8.5K problems, 1K of them for testing. Each needs 2 to 8 steps of basic arithmetic, of the kind "A baker makes 4 trays of 12 rolls and sells 30. How many are left?". The solutions are written step by step in natural language, and GSM8K became a standard test for [[chain-of-thought]] prompting.
 
-MATH, by Hendrycks and colleagues, is harder: 12,500 competition problems in seven subjects, each with a difficulty level from 1 to 5. The final answer is compared by exact match after normalisation, so that `1/2` and `0.5` count as equal. In the paper a GPT-2 model with 1.5 billion parameters reached 6.9%.
+MATH, by Hendrycks and colleagues, is harder: 12,500 competition problems in seven subjects, each with a difficulty level from 1 to 5. The final answer is compared by exact match after normalisation, so `1/2` and `0.5` count as equal. In the paper a GPT-2 model with 1.5 billion parameters reached 6.9%.
 
-A high score can come partly from known test problems. Mirzadeh and colleagues turned GSM8K problems into templates and changed only names and numbers. The scores varied between versions. The score on the original problems was often more than one standard deviation from the centre of the scores on the new versions, and frequently above it; the authors report this for 21 of 25 models (see [[data-contamination]]). The FrontierMath authors call GSM8K and MATH close to [[benchmark-saturation|saturation]]; on their own harder problems, checked by scripts, no model in the paper solved 2%.
+A high score can come partly from known test problems. Mirzadeh and colleagues turned GSM8K problems into templates and changed only names and numbers. The scores varied between versions. The score on the original problems was often more than one standard deviation from the centre of the scores on the new versions, and frequently above it; the authors report this for 21 of 25 models (see [[data-contamination]]). The FrontierMath authors call GSM8K and MATH close to [[benchmark-saturation|saturation]]; on their harder problems, checked by scripts, no model in the paper solved 2%.
 """
-why = "Mathematics scores are a common measure of the reasoning of a model, and the gains from chain-of-thought and from reasoning models were first shown on them. The history of GSM8K also shows how a benchmark ages."
+why = "Mathematics scores are a common measure of the reasoning of a model, and the gains from chain-of-thought and from reasoning models were shown on them. The history of GSM8K also shows how a benchmark ages."
 
 [[papers]]
 paper = "Training Verifiers to Solve Math Word Problems"
@@ -54,3 +54,11 @@ year = 2024
 section = "4.2 Results"
 covers = "No tested model reaches a 2% success rate on FrontierMath, in contrast to GSM8K and MATH, which the authors describe as closer to saturation."
 url = "https://arxiv.org/html/2411.04872#S4.SS2"
+
+[[papers]]
+paper = "FrontierMath: A Benchmark for Evaluating Advanced Mathematical Reasoning in AI"
+authors = "Glazer et al."
+year = 2024
+section = "2.2 Automated verification"
+covers = "How answers are checked: the model saves its answer as a Python object and a script verifies it, by exact match for an integer, by symbolic comparison, or by a script written for the problem."
+url = "https://arxiv.org/html/2411.04872#S2.SS2"

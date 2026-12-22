@@ -8,13 +8,13 @@ summary = "Post-training quantization converts a finished model to few bits with
 body = """
 Post-training quantization converts a trained model directly. It needs no training run, at most a small set of sample inputs for calibration. The simplest form, round-to-nearest (RTN), rounds every weight to the nearest level of the grid (see [[quantization]]).
 
-Better methods keep the output of each layer close to the original, not the single weights. GPTQ by Frantar and colleagues works layer by layer. For each layer it searches quantized weights `Ŵ` such that `Ŵ X` differs as little as possible from `W X`, where `X` are the inputs of the layer for the samples. It quantizes one column of the matrix after another and each time shifts the weights that are still unrounded so that they make up for the error. For a model with 175 billion parameters this takes a few GPU hours. At 4 bits the authors report a loss of 0.03 points of perplexity where RTN loses 2.2. At 3 bits RTN collapses and GPTQ does not.
+Better methods keep the output of each layer close to the original, not the single weights. GPTQ by Frantar and colleagues works layer by layer. For each layer it searches quantized weights `Ŵ` such that `Ŵ X` differs as little as possible from `W X`, where `X` are the inputs of the layer for the samples. It quantizes one column of the matrix after another and each time shifts the weights that are still unrounded so that they make up for the error. For a model with 175 billion parameters this takes a few GPU hours. At 4 bits this model loses 0.03 points of perplexity where RTN loses 2.2. At 3 bits RTN collapses and GPTQ does not.
 
 AWQ by Lin and colleagues starts from the finding that the weights which meet large input activations matter most. AWQ multiplies these weights by a factor before rounding and divides their inputs by the same factor, which lowers their relative rounding error.
 
 At 1 bit per weight rounding afterwards no longer works, and training has to help (see [[quantization-aware-training]]).
 """
-why = "It is how nearly all small versions of open models are made: a model with billions of parameters is cut to 4 bits per weight in hours on one GPU, with little loss."
+why = "It is how most small versions of open models are made: a model with billions of parameters is cut to 4 bits per weight in hours on one GPU, with little loss."
 formula = ["minimize over Ŵ:  ‖W X − Ŵ X‖²   (W: weights of one layer, Ŵ: quantized weights, X: layer inputs for the calibration data)"]
 
 [[papers]]

@@ -14,7 +14,7 @@ The price is memory. The cache grows by one entry per token in every layer. Kwon
 
 Several methods deal with this memory: [[grouped-query-attention]] stores fewer keys and values, [[kv-cache-compression]] drops entries, [[paged-attention]] allocates the cache in blocks, and [[prompt-caching]] reuses it across requests.
 """
-why = "Every serving system generates with a KV cache. It makes long outputs affordable, and its size is what limits how many requests one GPU can serve at the same time."
+why = "Serving systems usually generate with a KV cache. It makes long outputs affordable, and its size is what limits how many requests one GPU can serve at the same time."
 
 [[papers]]
 paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"

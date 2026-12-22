@@ -8,7 +8,7 @@ BIG-bench, by Srivastava and many co-authors, answers the fast [[benchmark-satur
 
 About 80% of the tasks are a JSON file with pairs of input and target. The score comes from a comparison of the generated text with the target, or from the probabilities that the model gives to the options of a multiple-choice question. The other tasks are programs that can query the model over several rounds. Models are tested as they are, with zero or a few examples in the prompt ([[few-shot-prompting]]), so a task can be small.
 
-Every task names one metric with a low and a high value. Its score is rescaled so that 0 is poor and 100 is very good, then averaged over the tasks. The authors report that the best models stayed below 20, far below expert human raters. On many tasks the score rises steadily with model size, on about 5% it jumps at a certain size (see [[emergent-abilities]]).
+Every task names one metric with a low and a high value. Its score is rescaled so that 0 is poor and 100 is very good, then averaged over the tasks. The authors report that the best models stayed below 20, far below expert human raters. On some tasks the score rises steadily with model size, on about 5% it jumps at a certain size (see [[emergent-abilities]]).
 
 Every task file carries a canary string, a fixed unique ID, so that the files can be filtered out of training data (see [[data-contamination]]).
 """

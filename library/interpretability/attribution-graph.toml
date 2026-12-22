@@ -5,9 +5,7 @@ order = 400
 status = "card"
 summary = "An attribution graph shows for one prompt which features caused which other features and, in the end, the output token. Its nodes are features of a transcoder that replaces the MLP layers, its edges their direct linear effects."
 body = """
-An attribution graph describes the computation for one prompt as a [[circuit]] of readable features. Ameisen and colleagues build it in three steps.
-
-First, a cross-layer [[transcoder]] replaces all MLP layers. Each of its features reads the [[residual-stream]] at one layer and writes to the MLP outputs of this layer and all later ones.
+An attribution graph describes the computation for one prompt as a [[circuit]] of readable features. Ameisen and colleagues build it in three steps. First, a cross-layer [[transcoder]] replaces all MLP layers. Each of its features reads the [[residual-stream]] at one layer and writes to the MLP outputs of this layer and all later ones.
 
 Second, for the prompt under study the attention patterns and the normalization are frozen at the values of the real forward pass. An error term adds whatever the transcoder failed to rebuild. This local replacement model gives exactly the output of the real model, and with the frozen parts the effect of one feature on another is linear.
 

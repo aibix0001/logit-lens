@@ -12,7 +12,7 @@ The original model had two stacks, built for translation: an encoder that reads 
 
 The cost of attention grows with the square of the input length (see [[attention-complexity]]).
 """
-why = "The language models in use today are transformers, and so are most models for images, audio and code. The other cards of this wing describe its parts."
+why = "Most language models in use today are transformers, and so are many models for images and audio. The other cards of this wing describe its parts."
 
 [[papers]]
 paper = "Attention Is All You Need"

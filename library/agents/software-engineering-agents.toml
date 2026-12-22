@@ -9,11 +9,11 @@ Fixing a bug in a real project is harder than writing one function: the agent mu
 
 Their main point: a model is a new kind of user and needs its own interface, the agent-computer interface: the commands it has and the form of what comes back. A plain shell serves a model badly: chains of `cd`, `ls` and `cat` waste steps, and an edit with `sed` gives no feedback. SWE-agent adds search commands that return a short summary and refuse a query with more than 50 hits, a file viewer that shows 100 numbered lines, and an `edit` command that replaces a range of lines, shows the result and rejects an edit that a linter flags.
 
-With GPT-4 Turbo the authors report 12.47% of the 2,294 SWE-bench issues resolved, 64% more in relative terms than the same model with the shell alone. On a subset, the rate fell from 18.0% to 10.3% without the edit command.
+With GPT-4 Turbo the authors report 12.47% of the 2,294 SWE-bench issues resolved. On a subset the rate was 18.0%, a relative 64% above the same model with the shell alone, and it fell to 10.3% without the edit command.
 
-Newer models cope better with a plain shell. The principle remains: tools for a model are designed and tested like an interface for a user.
+The principle: tools for a model are designed and tested like an interface for a user.
 """
-why = "Coding agents are the most used kind of agent, and resolving real issues is a main test of new models. The lesson reaches beyond code: the tools given to a model decide much of what it can do."
+why = "Coding agents are among the most used agents, and resolving real issues is a main test of new models. The lesson reaches beyond code: the tools given to a model decide much of what it can do."
 
 [[papers]]
 paper = "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"

@@ -13,7 +13,7 @@ This is the mechanism of the [[causal-mask]], which hides later positions; the t
 
 Libraries call the list of flags the attention mask. The mask is an input that the caller must supply together with the token ids.
 """
-why = "Every batched run of a transformer, in training and in serving, pads its sequences. A wrong or missing mask raises no error, but the model then reads the padding as if it were text."
+why = "Batched runs of a transformer, in training and in serving, often pad their sequences. A wrong or missing mask raises no error, but the model then reads the padding as if it were text."
 
 [[papers]]
 paper = "Attention Is All You Need"

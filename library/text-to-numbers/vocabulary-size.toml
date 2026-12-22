@@ -8,7 +8,7 @@ With [[byte-pair-encoding]] the size is set by the number of merges. Few merges 
 
 The sequence length of a subword tokenizer therefore lies between the length in characters and the length in words, and the size moves it between the two.
 
-The size also costs parameters. The [[token-embedding]] table and the [[unembedding]] have one row per entry, and every generation step computes one score per entry. Models for many languages need larger vocabularies than models for one. Typical values range from about 30,000 to about 250,000.
+The size also costs parameters. The [[token-embedding]] table and the [[unembedding]] have one row per entry, and every generation step computes one score per entry. Models for many languages need larger vocabularies than models for one. Values range from 30,000 in BERT to 256,000 in PaLM, which reads many languages.
 """
 why = "The vocabulary size changes how much text fits into the context window and how well rare tokens are learned. It cannot be changed after training."
 
@@ -19,6 +19,22 @@ year = 2020
 section = "2.3 Choosing the Vocabulary Size Systematically"
 covers = "Explains how the number of BPE merges changes the sequence length and the balance of token frequencies, between the extremes of character and whitespace segmentation."
 url = "https://arxiv.org/html/2004.02334#S2.SS3"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Input/Output Representations"
+covers = "States that BERT uses WordPiece embeddings with a vocabulary of 30,000 tokens."
+url = "https://arxiv.org/html/1810.04805#S3.SS0.SSS0.Px2"
+
+[[papers]]
+paper = "PaLM: Scaling Language Modeling with Pathways"
+authors = "Chowdhery et al."
+year = 2022
+section = "2 Model Architecture"
+covers = "States that PaLM uses a SentencePiece vocabulary of 256k tokens, chosen to support the many languages of the training data."
+url = "https://arxiv.org/html/2204.02311#S2"
 
 [[code]]
 repo = "karpathy/minbpe"

@@ -13,7 +13,7 @@ The gated and the TopK paper each report a better trade-off between sparsity and
 
 These results measure reconstruction, a stand-in for interpretable features.
 """
-why = "Published dictionaries for open models use these designs instead of the plain ReLU autoencoder. Their names appear wherever features of a language model are reported."
+why = "Many published dictionaries for open models use these designs instead of the plain ReLU autoencoder. Their names often appear where features of a language model are reported."
 formula = ["Gated: f = 1[W_gate x + b_gate > 0] · ReLU(W_mag x + b_mag)", "JumpReLU: f_i = z_i if z_i > θ_i, else 0   (z = W_enc x + b_enc, θ_i: learned threshold of feature i)", "TopK: f = the k largest entries of z, all others set to 0"]
 
 [[papers]]

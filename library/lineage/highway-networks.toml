@@ -12,8 +12,16 @@ In their experiments plain networks trained worse with growing depth, while high
 
 [[residual-networks]] appeared in the same year. He and colleagues name highway networks as concurrent work and point to the difference: their own shortcut has no gate and no parameters, and it is never closed. This simpler form is the [[residual-connection]] of every transformer block.
 """
-why = "Highway networks link the LSTM to the transformer. The gated path through time became a gated path through depth, and then the plain skip connection of the residual stream."
+why = "Highway networks link the LSTM to the transformer. The gated path through time became a gated path through depth, and the plain skip connection of the residual stream is that path without the gate."
 formula = ["y = H(x) * T(x) + x * (1 - T(x))", "T(x) = sigmoid(W_T x + b_T)"]
+
+[[papers]]
+paper = "Highway Networks"
+authors = "Srivastava, Greff and Schmidhuber"
+year = 2015
+section = "1 Introduction"
+covers = "Presents the architecture as a learned gating mechanism inspired by the LSTM, names the paths that carry information across layers information highways, and reports that networks as deep as 900 layers could be optimized in preliminary experiments."
+url = "https://arxiv.org/html/1505.00387#S1"
 
 [[papers]]
 paper = "Highway Networks"

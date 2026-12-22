@@ -29,6 +29,14 @@ section = "3 Our Approach: BPE-Dropout"
 covers = "Introduces BPE-dropout: the merge table stays the same, but during segmentation each merge is dropped with probability p. Gives the algorithm."
 url = "https://arxiv.org/html/1910.13267#S3"
 
+[[papers]]
+paper = "BPE-Dropout: Simple and Effective Subword Regularization"
+authors = "Provilkov, Emelianenko and Voita"
+year = 2019
+section = "5.1 Main results"
+covers = "Table 2 and its discussion: on all 12 translation data sets BPE-dropout gives a significantly higher BLEU score than standard BPE."
+url = "https://arxiv.org/html/1910.13267#S5.SS1"
+
 [[code]]
 repo = "rsennrich/subword-nmt"
 commit = "92d6139d07d30e12735a0af9e7f7f925ebe62c54"

@@ -45,7 +45,7 @@ commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
 path = "model.py"
 lines = [170, 193]
 symbol = "def forward"
-shows = "The forward pass of a GPT: it turns the input tokens into logits for the next token at every position and, when targets are given, computes the cross-entropy between these logits and the targets."
+shows = "The forward pass of a GPT: it turns the input tokens into logits for the next token and, when targets are given, computes the cross-entropy between the logits at every position and the targets."
 
 [[code]]
 repo = "karpathy/nanoGPT"

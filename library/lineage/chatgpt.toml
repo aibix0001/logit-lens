@@ -10,7 +10,7 @@ OpenAI calls ChatGPT a sibling model of InstructGPT, trained with the same metho
 
 The announcement also lists limits: answers that sound plausible and are wrong (see [[hallucination]]), different answers after small changes of the wording ([[prompt-sensitivity]]), verbose answers, and a guess where a question to the user would be better. OpenAI explains the first: the reinforcement learning has no source of truth, and a more cautious model declines questions that it can answer.
 """
-why = "The chat form of ChatGPT became the usual way to use a language model. The Qwen2 report names its appearance as the start of the worldwide enthusiasm for large language models."
+why = "The chat form of ChatGPT became the usual way to use a language model. The Qwen2 report says that after its appearance the enthusiasm for large language models escalated worldwide."
 
 [[papers]]
 paper = "Introducing ChatGPT"

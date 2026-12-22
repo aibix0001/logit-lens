@@ -38,3 +38,11 @@ path = "torch/nn/utils/clip_grad.py"
 lines = [37, 124]
 symbol = "clip_coef = max_norm / (total_norm + 1e-6)"
 shows = "The function itself: compute the norm over the gradients of all parameters, form the factor max_norm / total_norm, cap it at 1, and multiply every gradient by it."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [63, 63]
+symbol = "grad_clip = 1.0"
+shows = "The default threshold of nanoGPT: the gradient norm is clipped at 1.0, and a value of 0.0 turns clipping off."

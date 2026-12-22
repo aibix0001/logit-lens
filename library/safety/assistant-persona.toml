@@ -7,11 +7,11 @@ summary = "The assistant persona is the character that a chat model plays: helpf
 body = """
 A pretrained language model continues any text in the voice of any author. A chat product needs one voice. Shanahan and colleagues describe how it arises: a hidden prompt announces a dialogue and describes one participant, and [[fine-tuning]] adds to this. The most likely continuation is then what such a character would say. The model plays the assistant as a role (see [[system-prompt]], [[role-prompting]]).
 
-The authors add that the model does not commit to one character. At each step it holds a distribution over all characters that fit the conversation so far, and every token narrows it. So a conversation can move the model to another character. A sentence about its own survival may be a line of a role that is frequent in the training text.
+They add that the model does not commit to one character. At each step it holds a distribution over all characters that fit the conversation, and every token narrows it. So a conversation can move the model to another character. A sentence about its own survival may be a line of a role frequent in the training text.
 
-Chen and colleagues look for such characters in the activations. For a trait such as sycophancy they collect answers with and without the trait and take the difference of the mean [[residual-stream]] activations. This persona vector is a [[steering-vector]]: adding it makes the trait stronger. The projection of the last prompt token onto it predicts the trait before the answer is written. After fine-tuning, the shift along the vector correlates with the trait (r between 0.76 and 0.97), also for data like that of [[emergent-misalignment]]. The trait must be named in advance.
+Chen and colleagues look for such characters in the activations. For a trait such as sycophancy they collect answers with and without the trait and take the difference of the mean [[residual-stream]] activations. This persona vector is a [[steering-vector]]: adding it makes the trait stronger. The projection of the last prompt token onto it predicts the trait before the answer is written, mainly across clearly different prompts. After fine-tuning, the shift along the vector correlates with the trait (r between 0.76 and 0.97), also for data like that of [[emergent-misalignment]]. The trait must be named in advance.
 """
-why = "All safety training of a chat model is training of this character. If the character can shift through a long conversation or a fine-tuning run, the trained behaviour shifts with it, so developers need ways to see the shift."
+why = "Safety training of a chat model shapes this character. If the character can shift through a long conversation or a fine-tuning run, the trained behaviour shifts with it, so developers need ways to see the shift."
 
 [[papers]]
 paper = "Role-Play with Large Language Models"
@@ -65,9 +65,9 @@ url = "https://arxiv.org/html/2507.21509#S3.SS3"
 paper = "Persona Vectors: Monitoring and Controlling Character Traits in Language Models"
 authors = "Chen et al."
 year = 2025
-section = "4.2 Activation shift along persona vector predicts trait expression"
+section = "4 Monitoring persona shifts during finetuning"
 covers = "After fine-tuning on trait-eliciting and on narrowly flawed datasets, the shift of activations along a persona vector correlates strongly (r = 0.76 to 0.97) with how much the model shows the trait."
-url = "https://arxiv.org/html/2507.21509#S4.SS2"
+url = "https://arxiv.org/html/2507.21509#S4"
 
 [[papers]]
 paper = "Persona Vectors: Monitoring and Controlling Character Traits in Language Models"

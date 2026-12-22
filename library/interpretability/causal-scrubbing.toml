@@ -12,7 +12,7 @@ The authors tested hypotheses about an [[induction-head]] in a two-layer model. 
 
 The method has limits that the authors name. It cannot tell apart two properties that always occur together in the data, and a hypothesis that passes can still be wrong or incomplete. [[automated-circuit-discovery]] uses the same criterion to search for circuits.
 """
-why = "Causal scrubbing set the standard that an explanation of a circuit must be stated exactly enough to be tested. The share of performance that an explanation keeps is now a common measure of how faithful it is."
+why = "Causal scrubbing asks that an explanation of a circuit is stated exactly enough to be tested. The share of performance that an explanation keeps is now a common measure of how faithful it is."
 
 [[papers]]
 paper = "Causal Scrubbing: a method for rigorously testing interpretability hypotheses"

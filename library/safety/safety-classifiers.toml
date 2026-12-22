@@ -9,11 +9,11 @@ body = """
 
 Llama Guard (Inan and colleagues) is a Llama 2 model with 7 billion parameters, fine-tuned for this task. Its prompt holds the policy as numbered categories with descriptions, the conversation, and whether to judge the user message or the reply. It writes `safe` or `unsafe` and the numbers of the violated categories. Because the policy is part of the prompt, an operator can change the categories without new training.
 
-Constitutional classifiers (Sharma and colleagues) start from a constitution, a list of permitted and restricted content in plain language. A model without refusal training writes examples for every category, and translation, paraphrase and jailbreak styles widen them. The output classifier gives a score at every token and stops the stream when the score passes a threshold, which also catches attacks such as an [[adversarial-suffix]] or [[many-shot-jailbreaking]]. In the authors' automated tests the classifiers lower the jailbreak success rate from 86% to under 5%.
+Constitutional classifiers (Sharma and colleagues) start from a constitution, a list of permitted and restricted content in plain language. A model without refusal training writes examples for every category, and translation, paraphrase and jailbreak styles widen them. The output classifier gives a score at every token and stops the stream when the score passes a threshold, which also helps against attacks such as an [[adversarial-suffix]] or [[many-shot-jailbreaking]]. In the authors' automated tests on Claude 3.5 Sonnet the classifiers lower the jailbreak success rate from 86% to under 5%.
 
 The price is extra computation for every request, and false positives that block harmless users; the authors see more of them for chemistry questions.
 """
-why = "Deployed assistants usually do not rely on refusal training alone. A classifier can be retrained or given a new policy when a new attack appears, without touching the main model."
+why = "Deployed assistants often do not rely on refusal training alone. A classifier can be retrained or given a new policy when a new attack appears, without touching the main model."
 
 [[papers]]
 paper = "Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations"

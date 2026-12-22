@@ -10,7 +10,7 @@ If a model represents concepts as directions (see [[linear-representation]]), th
 
 Nothing is trained. The user chooses the layer and the strength; the authors found middle layers most effective.
 
-A vector from one pair of prompts is noisy. Panickssery and colleagues average over many pairs. Each pair is a multiple-choice question that ends once with the answer that shows a behaviour and once with the opposite answer. The mean difference of the activations at the answer letter is the vector. In Llama 2 7B Chat it worked best around layer 13 and moved every tested behaviour in both directions, with little change on a general knowledge test.
+A vector from one pair of prompts is noisy. Panickssery and colleagues average over many pairs. Each pair is a multiple-choice question that ends once with the answer that shows a behaviour and once with the opposite answer. The mean difference of the activations at the answer letter is the vector. In Llama 2 7B Chat it worked best around layer 13 and moved every tested behaviour in both directions; in the 13B model a general knowledge test changed little.
 
 Steering needs access to the activations, which an API usually does not give. [[representation-engineering]] widens the idea, [[feature-steering]] takes the direction from a sparse autoencoder, and [[refusal-direction]] treats the direction of one behaviour.
 """

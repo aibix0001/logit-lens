@@ -6,7 +6,7 @@ summary = "Abstention is a model's decision not to answer a query: it says that 
 body = """
 A model that always answers will sometimes produce a [[hallucination]]. The alternative is to abstain. Wen and colleagues define abstention as the refusal to answer a query and give three grounds for it. The query: it is ambiguous, or the given context does not hold the answer. The model's knowledge: the model is not confident that its answer is correct. Human values: an answer may cause harm (see [[refusal]]). Abstention can be partial, for example an answer with a stated doubt.
 
-SQuAD 2.0 tests the first ground. Crowdworkers wrote questions that look answerable from a paragraph and are not; in the test set about half of the questions are of this kind. The best system of 2018 reached 66.3 F1, humans 89.5, and a system that always abstains 48.9.
+SQuAD 2.0 tests the first ground. Crowdworkers wrote questions that look answerable from a paragraph and are not; in the test set about half of the questions are of this kind. The best tested system reached 66.3 F1, humans 89.5, and a system that always abstains 48.9.
 
 R-Tuning addresses the second ground by [[fine-tuning]]. The model first answers the training questions. Where its answer is right, the example gets the ending "I am sure", otherwise "I am unsure", and the model is trained on these examples. Zhang and colleagues report higher accuracy on the questions that the model is willing to answer.
 

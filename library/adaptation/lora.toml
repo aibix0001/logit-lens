@@ -8,7 +8,7 @@ summary = "LoRA freezes a pretrained weight matrix and learns its change as the 
 body = """
 [[fine-tuning]] changes a weight matrix `W0` into `W0 + ΔW`, and `ΔW` is as large as `W0`. Hu and colleagues assume that the change needed for a new task has a low rank: it can be written as a product `B A` of two thin matrices. LoRA trains only `A` and `B` and keeps `W0` frozen. For a matrix of 4096 by 4096 and rank `r = 8`, the two matrices hold 65,536 values against 16.8 million.
 
-The formula below shows the forward pass. `A` starts with random values and `B` with zeros, so the product is zero at first and training begins exactly at the pretrained model. The constant `α / r` scales the update. The authors apply LoRA only to the query and value matrices of the attention layers (see [[query-key-value]]).
+The formula below shows the forward pass. `A` starts with random values and `B` with zeros, so the product is zero at first and training begins exactly at the pretrained model. The constant `α / r` scales the update. The authors apply LoRA only to attention weights, mostly to the query and value matrices (see [[query-key-value]]).
 
 For GPT-3 with 175 billion parameters the authors report training memory of 350 GB instead of 1.2 TB, and a file of 35 MB per task instead of 350 GB. A rank between 1 and 8 was enough in their tests. They do not expect so small a rank to work for every task.
 

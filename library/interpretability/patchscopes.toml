@@ -1,5 +1,5 @@
 title = "Patchscopes"
-aka = ["self-interpretation"]
+aka = []
 needs = ["logit-lens", "activation-patching"]
 order = 40
 status = "card"

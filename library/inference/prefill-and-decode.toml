@@ -38,6 +38,14 @@ section = "2.2. LLM Service & Autoregressive Generation"
 covers = "Describes the same two phases under the names prompt phase and autoregressive generation phase: the first is parallel over the prompt tokens, the second is sequential and causes most of the latency of a request."
 url = "https://arxiv.org/html/2309.06180#S2.SS2"
 
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "2.4 Performance Metrics"
+covers = "Defines time-to-first-token as the time from the arrival of a request to its first output token, and notes that scheduling delays under load raise it."
+url = "https://arxiv.org/html/2403.02310#S2.SS4"
+
 [[code]]
 repo = "meta-llama/llama"
 commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"

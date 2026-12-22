@@ -63,3 +63,11 @@ year = 2019
 section = "5.1 Why Are Multiple Iterations Necessary?"
 covers = "Independent predictions cause the multi-modality problem, visible as repeated tokens; on WMT'14 EN-DE their share falls from 16.72% with one iteration to 0.72% with five while BLEU rises."
 url = "https://arxiv.org/html/1904.09324#S5.SS1"
+
+[[papers]]
+paper = "Non-Autoregressive Neural Machine Translation"
+authors = "Gu et al."
+year = 2017
+section = "Non-causal self-attention"
+covers = "The decoder needs no causal mask in self-attention, because later positions no longer have to be hidden; each position is masked only from attending to itself."
+url = "https://arxiv.org/html/1711.02281#S3.SS2.SSS0.Px2"

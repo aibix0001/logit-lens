@@ -5,15 +5,15 @@ order = 125
 status = "card"
 summary = "In the orchestrator-workers pattern one model splits a task into subtasks, gives each to a worker agent with its own context, and combines the results. The subtasks are not fixed in advance but chosen for each input."
 body = """
-In a [[multi-agent]] system something must decide who does what. In the orchestrator-workers pattern one model, the orchestrator, breaks the task into subtasks, hands each to a worker and combines what comes back. Schluntz and Zhang set the pattern apart from a fixed set of parallel calls: the orchestrator derives the subtasks from the input, as in a code change where the number of files to edit depends on the task.
+In a [[multi-agent]] system something must decide who does what. In the orchestrator-workers pattern one model, the orchestrator, breaks the task into subtasks, hands each to a worker and combines what comes back. Authors at Anthropic set the pattern apart from a fixed set of parallel calls: the orchestrator derives the subtasks from the input, as in a code change where the number of files to edit depends on the task.
 
 Magentic-One by Fourney and colleagues shows the parts. Its Orchestrator directs four workers: WebSurfer drives a browser, FileSurfer reads files, Coder writes code, ComputerTerminal runs it. The Orchestrator keeps two records. The task ledger holds known facts, guesses and the plan (see [[planning]]). The progress ledger is rewritten every round from five questions, among them: is the task done, is the team going in circles, which agent acts next. If progress stalls, the Orchestrator rewrites the plan, and all agents start again with empty contexts.
 
 The split has two effects. The orchestrator chooses among a few workers instead of dozens of low-level actions. And each worker has its own context: it may use tens of thousands of tokens and return a short summary (see [[context-management]]).
 
-In the authors' ablation on the GAIA benchmark, an orchestrator without ledgers lowered the performance by 31%, and removing any single worker by 21% to 39%.
+In an ablation on the GAIA benchmark, an orchestrator without ledgers lowered performance by 31%, and removing any single worker by 21% to 39%.
 """
-why = "Coding assistants and research products delegate searches and subtasks to subagents in this way. The pattern is the usual answer when one context window is too small for a whole task."
+why = "Coding assistants and research products delegate searches and subtasks to subagents in this way. The pattern is one answer when one context window is too small for a whole task."
 
 [[papers]]
 paper = "Building effective agents"

@@ -11,7 +11,7 @@ The usual baseline is a learned value function `V(s)`: a prediction of the retur
 
 The one-step estimate `δ_t` below uses one real reward and then trusts `V`: low variance, but biased where `V` is wrong. The full return minus `V(s_t)` has no such bias and a high variance. Generalized advantage estimation (GAE) by Schulman and colleagues averages the estimates over all step counts, with weights that shrink by a factor `λ` per step. `λ = 0` gives the one-step estimate, `λ = 1` the full return minus the baseline.
 
-[[ppo]] uses GAE. For a language model the critic is typically a second model as large as the policy, and it is hard to train when only the last token gets a reward. [[grpo]] drops it.
+[[ppo]] uses GAE. For a language model the critic is typically a second model as large as the policy, hard to train when only the last token gets a reward. [[grpo]] drops it.
 """
 why = "The advantage is the number that tells a reinforcement learning step which sampled answers to make more probable. How it is estimated separates PPO, with a critic model, from GRPO, without one."
 formula = ["δ_t = r_t + γ V(s_t+1) - V(s_t)   (r_t: reward at step t, γ: discount factor, V: value function)", "A_t = sum over l ≥ 0 of (γ λ)^l * δ_t+l   (GAE; λ between 0 and 1)"]

@@ -24,6 +24,14 @@ covers = "Defines the three parts of the pattern: sliding window with cost n tim
 url = "https://arxiv.org/html/2004.05150#S3.SS1"
 
 [[papers]]
+paper = "Longformer: The Long-Document Transformer"
+authors = "Beltagy, Peters and Cohan"
+year = 2020
+section = "1 Introduction"
+covers = "Gives the aim: self-attention that scales linearly with the sequence length, so that long documents need not be cut to the typical limit of 512 tokens of BERT-style pretrained models; the new attention can replace the self-attention of a pretrained model."
+url = "https://arxiv.org/html/2004.05150#S1"
+
+[[papers]]
 paper = "Big Bird: Transformers for Longer Sequences"
 authors = "Zaheer et al."
 year = 2020

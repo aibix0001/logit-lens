@@ -10,7 +10,7 @@ In every training step, each unit of a layer is kept with probability p and set 
 
 The original transformer applies dropout with a rate of 0.1 to the output of every sub-layer and to the sum of [[token-embedding|token embeddings]] and positions. nanoGPT sets the rate to 0 for [[pretraining]] and recommends 0.1 or more for [[fine-tuning]], where the data is small.
 """
-why = "Dropout is the standard regularizer of the transformer and a setting in almost every training configuration. It also explains why a model must be switched to evaluation mode before it is used."
+why = "Dropout is a standard regularizer of the transformer and a setting in almost every training configuration. It also explains why a model must be switched to evaluation mode before it is used."
 formula = ["r_j ~ Bernoulli(p)   (1: keep unit j, 0: drop it)", "y_thinned = r * y   (element by element)", "W_test = p * W"]
 
 [[papers]]
