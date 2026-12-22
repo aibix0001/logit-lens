@@ -2,6 +2,7 @@ title = "Learning-rate schedule"
 aka = ["cosine decay", "linear decay"]
 needs = ["stochastic-gradient-descent"]
 order = 180
+exhibit = "training"
 status = "card"
 summary = "A learning-rate schedule changes the learning rate during training by a fixed plan. The common plan is a short rise at the start, then a slow fall to a small value at the end."
 body = """

@@ -1,6 +1,7 @@
 title = "Overfitting and generalization"
 needs = ["cross-entropy-loss"]
 order = 230
+exhibit = "training"
 status = "card"
 summary = "A model overfits when it keeps getting better on its training data but not on new data. Generalization is the opposite: what the model learned also holds for data it has not seen."
 body = """

@@ -1,6 +1,7 @@
 title = "Learning-rate warmup"
 needs = ["learning-rate-schedule", "adam"]
 order = 190
+exhibit = "training"
 status = "card"
 summary = "Warmup starts training with a very small learning rate and raises it over the first steps to its full value. It prevents large, badly aimed steps while the model and the optimizer are not yet settled."
 body = """

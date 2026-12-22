@@ -1,6 +1,7 @@
 title = "Gradient descent"
 needs = ["cross-entropy-loss"]
 order = 100
+exhibit = "training"
 status = "card"
 summary = "Gradient descent lowers a loss step by step: compute the gradient, which says how the loss changes with every parameter, and move all parameters a small step in the opposite direction."
 body = """

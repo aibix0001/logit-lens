@@ -1,6 +1,11 @@
 <script lang="ts">
   import AttentionExhibit from './lib/exhibits/AttentionExhibit.svelte'
   import KvCacheExhibit from './lib/exhibits/KvCacheExhibit.svelte'
+  import LoraExhibit from './lib/exhibits/LoraExhibit.svelte'
+  import PromptingExhibit from './lib/exhibits/PromptingExhibit.svelte'
+  import QuantExhibit from './lib/exhibits/QuantExhibit.svelte'
+  import SteeringExhibit from './lib/exhibits/SteeringExhibit.svelte'
+  import TrainingExhibit from './lib/exhibits/TrainingExhibit.svelte'
   import LensExhibit from './lib/exhibits/LensExhibit.svelte'
   import TokenizerExhibit from './lib/exhibits/TokenizerExhibit.svelte'
   import CardPage from './lib/library/CardPage.svelte'
@@ -48,6 +53,16 @@
   <AttentionExhibit />
 {:else if page === 'x' && route.parts.length === 2 && route.parts[1] === 'kvcache'}
   <KvCacheExhibit />
+{:else if page === 'x' && route.parts.length === 2 && route.parts[1] === 'quant'}
+  <QuantExhibit />
+{:else if page === 'x' && route.parts.length === 2 && route.parts[1] === 'lora'}
+  <LoraExhibit />
+{:else if page === 'x' && route.parts.length === 2 && route.parts[1] === 'training'}
+  <TrainingExhibit />
+{:else if page === 'x' && route.parts.length === 2 && route.parts[1] === 'steering'}
+  <SteeringExhibit />
+{:else if page === 'x' && route.parts.length === 2 && route.parts[1] === 'prompting'}
+  <PromptingExhibit />
 {:else if page === 'settings' && route.parts.length === 1}
   <Settings />
 {:else}

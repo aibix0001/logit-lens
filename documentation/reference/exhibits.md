@@ -4,8 +4,8 @@ type: reference
 status: active
 created: 2026-12-22
 updated: 2026-12-22
-related_issues: ["#12", "#17"]
-related_mrs: ["!15"]
+related_issues: ["#12", "#17", "#18", "#20"]
+related_mrs: ["!15", "!17", "!18"]
 ---
 
 ## Overview
@@ -24,6 +24,11 @@ computation is from what the model or the tokenizer produced.
 | `tokenizer` | A text as tokens, and the byte-pair merges of every word | `lens/x/tokenizer.py` | `POST api/x/tokenizer` |
 | `attention` | The attention weights of one head from its queries and keys | `lens/x/attention.py` | `POST api/x/attention` |
 | `kvcache` | Greedy generation with and without the key-value cache, timed | `lens/x/kvcache.py` | `POST api/x/kvcache` |
+| `quant` | The prediction of the model with its weights rounded to 16 down to 2 bits | `lens/x/quant.py` | `POST api/x/quant` |
+| `lora` | A low-rank adapter trained on a few lines, with the answers before and after | `lens/x/lora.py` | `POST api/x/lora` |
+| `training` | A small character-level transformer trained from scratch on the library texts | `lens/x/tiny.py` | `GET`, `POST`, `DELETE api/x/training` |
+| `steering` | A direction from two prompts added to the residual stream while the model writes | `lens/x/steering.py` | `POST api/x/steering` |
+| `prompting` | One question in three prompt forms, answered by a model of a remote provider | `lens/x/prompting.py` | `POST api/x/prompting` |
 
 ## Usage
 
@@ -61,14 +66,100 @@ The time ratio on this host is small (about 1.1 to 1.5 for 48 tokens) because a
 fixed cost per call dominates a model of this size on a GPU. The page therefore
 also shows the token positions computed, which differ by a large factor.
 
+### Quantisation
+
+`{prompt, per_row}` rounds every weight matrix of the model to a symmetric grid of
+2^b - 1 values (round to nearest; the step is the largest absolute weight of a row
+or of the matrix, divided by the number of positive values) for each width in
+`quant.BITS`, and runs the prompt through each rounded model. Per width it returns
+the size, the relative error of the weights, the KL divergence from the original
+next-token distribution, the probability that the original first choice keeps, and
+the most probable tokens. Biases and normalisation weights are not rounded.
+
+The rounded weights exist only for one forward pass
+(`torch.func.functional_call`); the model keeps its weights.
+
+### LoRA
+
+`{lines, probe, control, rank, steps}` trains a low-rank addition to the matrix
+that makes queries, keys and values (`attn.c_attn.weight`) in every layer, on the
+given lines as one batch, with AdamW. The base weights get no gradient. It returns
+the loss before every step and after the last, the number of trainable and of all
+weights, and for the probe and the control prompt the most probable next tokens
+and a greedy continuation before and after. The adapter is discarded after the
+request.
+
+The control prompt is there to show the side effect: an adapter trained on a few
+lines also changes answers that the lines say nothing about.
+
+### Training a tiny model
+
+`POST` with `{layers, width, context, steps}` starts a run in a thread of the
+server and returns at once; `GET` returns the state of the current or last run
+(losses on training and held-out text at about 60 points, samples of generated text
+at 6 points); `DELETE` stops a run. There is one run at a time for the whole
+server: a second `POST` while one is in progress is refused with status 409.
+
+The model is a decoder-only transformer with 4 heads, built new for every run. The
+training text is the title, summary, text and reason of every written card
+(`tiny.corpus`), so it grows with the library; the last tenth is held out.
+
+### Steering
+
+`{prompt, plus, minus, layer, strength}`. The direction is the mean residual vector
+of `plus` minus that of `minus`, read at `blocks.<layer>.hook_resid_pre` over all
+tokens after the start token. A hook adds `strength` times the direction at the
+same place, to every token after the start token, in every forward pass of the
+continuation. The answer holds the greedy continuation and the next-token
+prediction for the strengths `-s`, 0 and `+s`; the KL divergence of the next-token
+prediction from the unsteered one for nine strengths from `-2s` to `+2s`; the
+length of the direction and the mean length of a residual vector of the prompt at
+that layer; and the tokens that the direction pushes up and down most when it is
+multiplied with the unembedding directly (a rough reading: the layers in between
+and the final norm are left out).
+
+### Prompting
+
+`{provider, question, expected}` sends the question to the model of a stored
+provider in three forms: the question alone, after three solved examples as
+earlier turns, and with a request to reason step by step. The three calls run at
+the same time. Per form the answer holds the messages as sent, the answer text,
+the token counts and the model name that the provider reports, the time, and
+whether `expected` stands in the final answer (the text after the last "Answer:",
+or the whole text). This is the only exhibit that runs on a remote provider; the
+page names the provider, its host and the model.
+
+The call is `providers.chat`: `POST <base_url>/chat/completions` with `model`,
+`messages`, `max_tokens` and `temperature` 0, and the key as bearer token. It reads
+`choices[0].message.content`, `choices[0].finish_reason`, `usage.prompt_tokens`,
+`usage.completion_tokens` and `model`. The field names were checked against the
+OpenRouter API reference on 2026-12-22. That reference marks `max_tokens` as
+deprecated in favour of `max_completion_tokens` but still accepts it; `max_tokens`
+is sent because other OpenAI-compatible servers know only that name.
+
+The page does not call the provider when it opens: a call can cost money.
+
+### The plain copy of the model
+
+Quantisation and LoRA replace weights by name. TransformerBridge rewires the model
+it loads (its attention has separate query, key and value layers next to the
+original joint one), so these two exhibits use a second, unwrapped copy of the same
+weights (`lens/x/plain.py`). It is loaded when one of them runs for the first time
+and takes about 500 MB of GPU memory. A test checks that it predicts what the
+bridge predicts.
+
 ## Configuration
 
 The limits are constants of the modules (`tokenizer.MAX_CHARS`,
-`kvcache.MAX_NEW_TOKENS`, `kvcache.REPEATS`) and are sent to the page in
+`kvcache.MAX_NEW_TOKENS`, `kvcache.REPEATS`, `quant.BITS`, `lora.RANKS`,
+`lora.MAX_STEPS`, `lora.MAX_LINES`, `lora.MAX_LINE_TOKENS`, `tiny.LIMITS`,
+`steering.MAX_STRENGTH`, `prompting.MAX_QUESTION_CHARS`, `prompting.MAX_TOKENS`) and are sent to the page in
 `api/meta` under `exhibits`. Prompts follow the default token limit (`max_tokens`).
 
 ## Technical Details
 
+- A training run does not take the lock: it has its own model and runs for up to
+  about two minutes (125 s measured for the largest setting). While it runs, the timings of the KV-cache exhibit are disturbed.
 - The routes that run the model take the same lock as `api/run`, so a timing is not
   disturbed by another request of this server. Other programs on the GPU can still
   disturb it.

@@ -34,3 +34,28 @@ blurb = "The attention weights of one head, recomputed from its real queries and
 id = "kvcache"
 title = "KV cache"
 blurb = "The same generation with and without the key-value cache: time per token, work per token, and proof that the result is the same."
+
+[[exhibits]]
+id = "quant"
+title = "Quantisation"
+blurb = "The weights of GPT-2 rounded to 16 down to 2 bits: how far the prediction for your prompt moves, and how small the model gets."
+
+[[exhibits]]
+id = "lora"
+title = "LoRA"
+blurb = "A low-rank adapter trained on a few lines while the model stays frozen: the loss, the share of weights that learn, and the answers before and after."
+
+[[exhibits]]
+id = "training"
+title = "Training a tiny model"
+blurb = "A small transformer learns to write from the texts of this library, one character at a time, while you watch its loss and its samples."
+
+[[exhibits]]
+id = "steering"
+title = "Steering"
+blurb = "A direction made from two prompts is added inside GPT-2 while it writes: the same prompt continued without it, with it, and with its opposite."
+
+[[exhibits]]
+id = "prompting"
+title = "Prompting"
+blurb = "One question in three prompt forms, answered by a model of a remote provider: the prompts as sent, the answers, the tokens and the time."

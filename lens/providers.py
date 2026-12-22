@@ -13,6 +13,7 @@ import json
 import os
 import re
 import threading
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -104,6 +105,61 @@ def _request(provider: dict, path: str, timeout: float = 20) -> dict:
     request = urllib.request.Request(provider["base_url"] + path, headers=headers)
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.loads(response.read())
+
+
+def _post(provider: dict, path: str, body: dict, timeout: float = 90) -> dict:
+    headers = {"Accept": "application/json", "Content-Type": "application/json", "User-Agent": "lens"}
+    if provider.get("api_key"):
+        headers["Authorization"] = f"Bearer {provider['api_key']}"
+    request = urllib.request.Request(provider["base_url"] + path, data=json.dumps(body).encode(), headers=headers, method="POST")
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.loads(response.read())
+
+
+class ChatError(RuntimeError):
+    """A chat request that gave no answer. The message is shown to the user."""
+
+
+def chat(provider: dict, messages: list[dict], max_tokens: int, post=_post) -> dict:
+    """One chat completion in the OpenAI format, without sampling (temperature 0).
+
+    Returns the answer text, the token counts the provider reports (None when it
+    reports none), the model name the provider answered with, and the time.
+    """
+    if not provider.get("model"):
+        raise ChatError("This provider has no model name. Add one on the settings page.")
+    body = {"model": provider["model"], "messages": messages, "max_tokens": max_tokens, "temperature": 0}
+    start = time.perf_counter()
+    try:
+        data = post(provider, "/chat/completions", body)
+        choice = data["choices"][0]
+        text = choice["message"]["content"]
+        if not isinstance(text, str):
+            raise TypeError("content is not text")
+    except urllib.error.HTTPError as exc:
+        raise ChatError(f"The provider answered {exc.code} {exc.reason}{_error_text(exc)}.") from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise ChatError(f"The provider did not answer ({getattr(exc, 'reason', exc)}).") from exc
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        raise ChatError("The answer was not a chat completion in the OpenAI format.") from exc
+    usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
+    return {
+        "text": text,
+        "finish_reason": choice.get("finish_reason"),
+        "prompt_tokens": usage.get("prompt_tokens"),
+        "completion_tokens": usage.get("completion_tokens"),
+        "model": data.get("model") or provider["model"],
+        "ms": (time.perf_counter() - start) * 1000,
+    }
+
+
+def _error_text(exc: urllib.error.HTTPError) -> str:
+    """The message of an error body in the OpenAI format, if there is one."""
+    try:
+        message = json.loads(exc.read())["error"]["message"]
+    except Exception:
+        return ""
+    return f": {str(message)[:300]}" if message else ""
 
 
 def test(provider: dict, request=_request) -> dict:

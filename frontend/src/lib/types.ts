@@ -103,7 +103,14 @@ export interface Meta {
   /** the smallest limit a request may ask for */
   min_tokens: number
   /** limits of the smaller exhibits */
-  exhibits: { tokenizer_max_chars: number; kvcache_max_new_tokens: number }
+  exhibits: {
+    tokenizer_max_chars: number
+    kvcache_max_new_tokens: number
+    steering: { max_strength: number }
+    prompting: { max_question_chars: number }
+    lora: { ranks: number[]; max_steps: number; max_lines: number; max_line_tokens: number }
+    training: { limits: Record<'layers' | 'width' | 'context' | 'steps', [number, number]>; heads: number }
+  }
   lenses: string[]
   classes: string[]
   thresholds: {
@@ -299,4 +306,132 @@ export interface KvCacheResult {
   cache_bytes: number
   cache_bytes_per_token: number
   tokens: string[]
+}
+
+export interface TopToken {
+  token_id: number
+  text: string
+  probability: number
+}
+
+export interface QuantRow {
+  bits: number
+  bytes: number
+  /** root mean square error of the rounded weights, relative to the root mean square of the weights */
+  weight_error: number
+  /** KL divergence from the original distribution to the rounded model's, in nats */
+  kl: number
+  /** the probability the rounded model gives to the first choice of the original */
+  p_top: number
+  same_top: boolean
+  top: TopToken[]
+}
+
+export interface QuantResult {
+  per_row: boolean
+  original: { bits: number; bytes: number; top: TopToken[] }
+  rows: QuantRow[]
+  matrix_share: number
+  parameters: number
+  tokens: string[]
+}
+
+export interface LoraAnswer {
+  top: TopToken[]
+  continuation: string
+}
+
+export interface LoraResult {
+  rank: number
+  steps: number
+  alpha: number
+  learning_rate: number
+  layers: number
+  lines: number
+  tokens: number
+  /** the loss before each step, and after the last one */
+  losses: number[]
+  trainable: number
+  total: number
+  adapter_bytes: number
+  model_bytes: number
+  seconds: number
+  before: { probe: LoraAnswer; control: LoraAnswer }
+  after: { probe: LoraAnswer; control: LoraAnswer }
+}
+
+export interface TrainingConfig {
+  layers: number
+  width: number
+  context: number
+  steps: number
+}
+
+export interface TrainingRun {
+  status: 'running' | 'done' | 'stopped' | 'error'
+  step: number
+  points: { step: number; train: number; held_out: number }[]
+  samples: { step: number; text: string }[]
+  seconds: number
+  error: string
+  config: TrainingConfig
+  heads: number
+  batch: number
+  peak_learning_rate: number
+  eval_batches: number
+  parameters: number
+  vocab: number
+  train_chars: number
+  held_out_chars: number
+  /** the loss of a model that gives every character the same probability */
+  uniform_loss: number
+  device: string
+}
+
+export interface TrainingState {
+  corpus_chars: number
+  cards: number
+  run: TrainingRun | null
+}
+
+export interface SteeringResult {
+  layer: number
+  strength: number
+  vector_norm: number
+  /** the usual length of a residual vector of the prompt at this layer */
+  stream_norm: number
+  rows: { strength: number; top: TopToken[]; text: string }[]
+  sweep: { strength: number; kl: number; top: TopToken }[]
+  up: { token_id: number; text: string; push: number }[]
+  down: { token_id: number; text: string; push: number }[]
+  tokens: string[]
+}
+
+export interface ChatMessage {
+  role: string
+  content: string
+}
+
+export interface PromptForm {
+  id: string
+  title: string
+  concept: string
+  what: string
+  messages: ChatMessage[]
+  /** empty when the provider answered */
+  error: string
+  text?: string
+  finish_reason?: string | null
+  prompt_tokens?: number | null
+  completion_tokens?: number | null
+  model?: string
+  ms?: number
+  /** whether the expected answer stands in the final answer; null when none was given */
+  matches?: boolean | null
+}
+
+export interface PromptingResult {
+  provider: { id: string; name: string; base_url: string; model: string }
+  max_tokens: number
+  forms: PromptForm[]
 }

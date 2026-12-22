@@ -2,6 +2,7 @@ title = "Cross-entropy loss"
 aka = ["negative log-likelihood"]
 needs = ["language-modeling", "softmax"]
 order = 30
+exhibit = "training"
 status = "card"
 summary = "The cross-entropy loss is the negative logarithm of the probability that the model gave to the correct answer, averaged over all examples. Language models are trained to make it small."
 body = """

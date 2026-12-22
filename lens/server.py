@@ -19,6 +19,12 @@ from lens.model import LensModel
 from lens.payload import build_payload
 from lens.x import attention as x_attention
 from lens.x import kvcache as x_kvcache
+from lens.x import lora as x_lora
+from lens.x import prompting as x_prompting
+from lens.x import quant as x_quant
+from lens.x import steering as x_steering
+from lens.x import tiny as x_tiny
+from lens.x.plain import plain_model
 from lens.x import tokenizer as x_tokenizer
 
 
@@ -55,6 +61,40 @@ class AttentionRequest(BaseModel):
 class KvCacheRequest(BaseModel):
     prompt: str
     new_tokens: int = 32
+
+
+class QuantRequest(BaseModel):
+    prompt: str
+    per_row: bool = True
+
+
+class LoraRequest(BaseModel):
+    lines: list[str]
+    probe: str
+    control: str
+    rank: int = 4
+    steps: int = 60
+
+
+class SteeringRequest(BaseModel):
+    prompt: str
+    plus: str
+    minus: str
+    layer: int = 6
+    strength: float = 2.0
+
+
+class PromptingRequest(BaseModel):
+    provider: str
+    question: str
+    expected: str = ""
+
+
+class TrainingRequest(BaseModel):
+    layers: int
+    width: int
+    context: int
+    steps: int
 
 
 class StepRequest(RunRequest):
@@ -95,6 +135,8 @@ class State:
         self._runs: OrderedDict[tuple[str, tuple[int, ...]], tuple[dict, torch.Tensor]] = OrderedDict()
         self._lock = threading.Lock()
         self.bpe = x_tokenizer.Bpe(self.model.bridge.tokenizer)
+        self.training: x_tiny.Job | None = None  # one run at a time, shared by all visitors
+        self._training_lock = threading.Lock()
 
     def limit(self, requested: int | None) -> int:
         """The token limit of a request: the default, or what the request asks for up to the cap."""
@@ -213,6 +255,65 @@ class State:
         result["tokens"] = [self.model.token_text(int(t)) for t in tokens]
         return result
 
+    def plain(self):
+        """The unwrapped copy of the model for the exhibits that change weights; loaded at first use."""
+        return plain_model(self.settings.model_name, self.settings.device)
+
+    def quant(self, prompt: str, per_row: bool) -> dict:
+        tokens = self.prompt_tokens(prompt)
+        with self._lock:
+            result = x_quant.compare(self.plain(), self.model.bridge.tokenizer, tokens, per_row)
+        result["tokens"] = [self.model.token_text(int(t)) for t in tokens]
+        return result
+
+    def lora(self, lines: list[str], probe: str, control: str, rank: int, steps: int) -> dict:
+        if rank not in x_lora.RANKS:
+            raise ValueError(f"rank must be one of {', '.join(map(str, x_lora.RANKS))}")
+        if not 1 <= steps <= x_lora.MAX_STEPS:
+            raise ValueError(f"the number of steps must be between 1 and {x_lora.MAX_STEPS}")
+        lines = [line.strip() for line in lines if line.strip()]
+        if not 1 <= len(lines) <= x_lora.MAX_LINES:
+            raise ValueError(f"give 1 to {x_lora.MAX_LINES} lines of training text")
+        rows = [self.model.to_tokens(line) for line in lines]
+        for i, row in enumerate(rows):
+            if len(row) > x_lora.MAX_LINE_TOKENS:
+                raise ValueError(
+                    f"line {i + 1} has {len(row)} tokens including the start token; the limit is {x_lora.MAX_LINE_TOKENS}"
+                )
+        probe_tokens, control_tokens = self.prompt_tokens(probe), self.prompt_tokens(control)
+        with self._lock:
+            return x_lora.train(
+                self.plain(), self.model.bridge.tokenizer, rows, probe_tokens, control_tokens, rank, steps
+            )
+
+    def steering(self, prompt: str, plus: str, minus: str, layer: int, strength: float) -> dict:
+        m = self.model
+        if not 0 <= layer < m.n_layers:
+            raise ValueError(f"layer must be 0 to {m.n_layers - 1}")
+        if not 0 < strength <= x_steering.MAX_STRENGTH:
+            raise ValueError(f"strength must be above 0 and at most {x_steering.MAX_STRENGTH:g}")
+        tokens = self.prompt_tokens(prompt)
+        if len(tokens) + x_steering.CONTINUATION > self.settings.max_tokens_cap:
+            raise PromptTooLong("the prompt is too long to be continued")
+        plus_tokens, minus_tokens = self.prompt_tokens(plus), self.prompt_tokens(minus)
+        with self._lock:
+            result = x_steering.explain(m, plus_tokens, minus_tokens, tokens, layer, strength)
+        result["tokens"] = [m.token_text(int(t)) for t in tokens]
+        return result
+
+    def training_start(self, text: str, config: dict) -> dict:
+        with self._training_lock:
+            if self.training and self.training.snapshot()["status"] == "running":
+                raise RuntimeError("a training run is in progress; stop it or wait until it ends")
+            self.training = x_tiny.Job(text, config, self.settings.device)
+            self.training.start()
+            return self.training.snapshot()
+
+    def training_stop(self) -> None:
+        with self._training_lock:
+            if self.training:
+                self.training.stop()
+
     def meta(self) -> dict:
         m = self.model
         return {
@@ -230,6 +331,15 @@ class State:
             "exhibits": {
                 "tokenizer_max_chars": x_tokenizer.MAX_CHARS,
                 "kvcache_max_new_tokens": x_kvcache.MAX_NEW_TOKENS,
+                "lora": {
+                    "ranks": list(x_lora.RANKS),
+                    "max_steps": x_lora.MAX_STEPS,
+                    "max_lines": x_lora.MAX_LINES,
+                    "max_line_tokens": x_lora.MAX_LINE_TOKENS,
+                },
+                "steering": {"max_strength": x_steering.MAX_STRENGTH},
+                "prompting": {"max_question_chars": x_prompting.MAX_QUESTION_CHARS},
+                "training": {"limits": {k: list(v) for k, v in x_tiny.LIMITS.items()}, "heads": x_tiny.HEADS},
             },
             "min_tokens": MIN_TOKENS,  # the smallest limit a request may ask for
             "lenses": [t.name for t in self.translators],
@@ -310,6 +420,71 @@ def create_app(settings: Settings, state: State | None = None) -> FastAPI:
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    @app.post("/api/x/quant")
+    def quant(request: QuantRequest) -> dict:
+        check(request)
+        try:
+            return state.quant(request.prompt, request.per_row)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/x/lora")
+    def lora(request: LoraRequest) -> dict:
+        if not request.probe or not request.control:
+            raise HTTPException(status_code=422, detail="the probe prompt and the control prompt must not be empty")
+        try:
+            return state.lora(request.lines, request.probe, request.control, request.rank, request.steps)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/x/steering")
+    def steering(request: SteeringRequest) -> dict:
+        check(request)
+        if not request.plus or not request.minus:
+            raise HTTPException(status_code=422, detail="both contrast prompts must have text")
+        try:
+            return state.steering(request.prompt, request.plus, request.minus, request.layer, request.strength)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/x/prompting")
+    def prompting(request: PromptingRequest) -> dict:
+        """One question in three prompt forms, answered by the model of a stored provider."""
+        question = request.question.strip()
+        if not question:
+            raise HTTPException(status_code=422, detail="the question is empty")
+        if len(question) > x_prompting.MAX_QUESTION_CHARS:
+            raise HTTPException(status_code=422, detail=f"the question is longer than {x_prompting.MAX_QUESTION_CHARS} characters")
+        provider = store.get(request.provider)
+        if provider is None:
+            raise HTTPException(status_code=404, detail="There is no provider with this id.")
+        return {
+            # where the numbers come from; never the key
+            "provider": {"id": provider["id"], "name": provider["name"], "base_url": provider["base_url"], "model": provider["model"]},
+            "max_tokens": x_prompting.MAX_TOKENS,
+            "forms": x_prompting.ask(provider, question, request.expected),
+        }
+
+    @app.get("/api/x/training")
+    def training() -> dict:
+        """The current or last training run, and the size of the training text."""
+        job = state.training
+        return {"corpus_chars": len(training_text), "cards": written, "run": job.snapshot() if job else None}
+
+    @app.post("/api/x/training")
+    def training_start(request: TrainingRequest) -> dict:
+        try:
+            return state.training_start(training_text, request.model_dump())
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.delete("/api/x/training")
+    def training_stop() -> dict:
+        state.training_stop()
+        return training()
+
     @app.get("/api/concepts")
     def concepts() -> dict:
         return json.loads(settings.concepts_path.read_text())
@@ -317,6 +492,8 @@ def create_app(settings: Settings, state: State | None = None) -> FastAPI:
     # ---- the library: read once, the files do not change while the server runs
     lib = library.load(settings.library_dir)
     lib_index = library.index(lib)
+    training_text = x_tiny.corpus(lib.cards)
+    written = sum(1 for c in lib.cards.values() if c.get("status") == "card")
 
     @app.get("/api/library")
     def library_index() -> dict:

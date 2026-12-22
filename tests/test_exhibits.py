@@ -104,7 +104,8 @@ def test_exhibit_endpoints(client, model, settings):
     kv = client.post("/api/x/kvcache", json={"prompt": IOI_PROMPT, "new_tokens": 3}).json()
     assert len(kv["steps"]) == 3 and kv["steps"][0]["text"] == " Mary"
     meta = client.get("/api/meta").json()
-    assert meta["exhibits"] == {"tokenizer_max_chars": tokenizer.MAX_CHARS, "kvcache_max_new_tokens": kvcache.MAX_NEW_TOKENS}
+    limits = meta["exhibits"]
+    assert limits["tokenizer_max_chars"] == tokenizer.MAX_CHARS and limits["kvcache_max_new_tokens"] == kvcache.MAX_NEW_TOKENS
 
 
 def test_exhibit_endpoints_refuse_bad_input(client, model, settings):

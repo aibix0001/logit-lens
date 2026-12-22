@@ -53,6 +53,7 @@
 
   // the name of each series at the end of its line; names that would collide are moved apart
   const ends = $derived.by(() => {
+    if (series.length < 2) return [] // one line needs no name
     const items = series
       .filter((s) => s.values.length)
       .map((s) => ({ name: s.name, y: sy(s.values[s.values.length - 1]) }))
@@ -74,15 +75,21 @@
     const from = at ?? x.length - 1
     at = Math.max(0, Math.min(x.length - 1, from + (event.key === 'ArrowLeft' ? -1 : 1)))
   }
+  // a new set of values can be shorter than the one the crosshair was on
+  $effect(() => {
+    if (at !== null && at >= x.length) at = null
+  })
   const flip = $derived(at !== null && sx(x[at]) > width - pad.r - 190)
 </script>
 
 <figure>
-  <ul class="legend small" aria-hidden="true">
-    {#each series as s (s.name)}
-      <li><span class="stroke" style:background={s.color}></span>{s.name}</li>
-    {/each}
-  </ul>
+  {#if series.length > 1}
+    <ul class="legend small" aria-hidden="true">
+      {#each series as s (s.name)}
+        <li><span class="stroke" style:background={s.color}></span>{s.name}</li>
+      {/each}
+    </ul>
+  {/if}
   <div class="plot" bind:clientWidth={width}>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
     <svg

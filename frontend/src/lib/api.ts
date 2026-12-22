@@ -4,13 +4,20 @@ import type {
   Concept,
   KvCacheResult,
   LibraryIndex,
+  LoraResult,
   Meta,
   Payload,
+  PromptingResult,
   Provider,
+  QuantResult,
   Sampling,
   SettingsData,
+  SteeringResult,
   StepResult,
   TokenizerResult,
+  TrainingConfig,
+  TrainingRun,
+  TrainingState,
 } from './types'
 
 /** The server did not answer at all (not running, restarting, or no network). */
@@ -77,3 +84,13 @@ export const xTokenizer = (text: string) => post<TokenizerResult>('api/x/tokeniz
 export const xAttention = (prompt: string, layer: number, head: number, position: number | null) =>
   post<AttentionResult>('api/x/attention', { prompt, layer, head, position })
 export const xKvCache = (prompt: string, new_tokens: number) => post<KvCacheResult>('api/x/kvcache', { prompt, new_tokens })
+export const xQuant = (prompt: string, per_row: boolean) => post<QuantResult>('api/x/quant', { prompt, per_row })
+export const xLora = (body: { lines: string[]; probe: string; control: string; rank: number; steps: number }) =>
+  post<LoraResult>('api/x/lora', body)
+export const xSteering = (body: { prompt: string; plus: string; minus: string; layer: number; strength: number }) =>
+  post<SteeringResult>('api/x/steering', body)
+export const xPrompting = (provider: string, question: string, expected: string) =>
+  post<PromptingResult>('api/x/prompting', { provider, question, expected })
+export const xTraining = () => json<TrainingState>('api/x/training')
+export const xTrainingStart = (config: TrainingConfig) => post<TrainingRun>('api/x/training', config)
+export const xTrainingStop = () => json<TrainingState>('api/x/training', { method: 'DELETE' })
