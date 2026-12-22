@@ -302,3 +302,47 @@ def test_bad_steps_are_rejected(client, model):
     ]
     for body in bad:
         assert client.post("/api/step", json=body).status_code == 422, body
+
+
+# ---- library and settings
+
+
+@pytest.fixture
+def library_client(settings, state, tmp_path):
+    """The app with its own library and data folder, on the session's model."""
+    import dataclasses
+
+    from tests.test_library import PAPER, make
+
+    (tmp_path / "library").mkdir()
+    card = 'title = "Attention"\nneeds = ["token"]\nstatus = "card"\nsummary = "S."\nbody = "B."\n' + PAPER
+    make(tmp_path / "library", {"a/token": 'title = "Token"\n', "b/attention": card})
+    changed = dataclasses.replace(settings, library_dir=tmp_path / "library", cache_dir=tmp_path / "data")
+    return TestClient(create_app(changed, state))
+
+
+def test_library_index_and_card(library_client):
+    index = library_client.get("/api/library").json()
+    assert [w["concepts"] for w in index["wings"]] == [["token"], ["attention"]]
+    assert index["concepts"]["attention"]["status"] == "card"
+    card = library_client.get("/api/library/token").json()
+    assert card["leads_to"] == ["attention"] and card["status"] == "stub"
+    missing = library_client.get("/api/library/nothing")
+    assert missing.status_code == 404 and "no concept nothing" in missing.json()["detail"]
+
+
+def test_settings_name_the_host_and_never_return_a_key(library_client, model):
+    settings = library_client.get("/api/settings").json()
+    assert settings["local"]["model"] == model.name and settings["providers"] == []
+
+    body = {"name": "Router", "base_url": "https://router.example/v1", "model": "", "api_key": "sk-secret"}
+    saved = library_client.put("/api/settings/providers/router", json=body)
+    assert saved.status_code == 200 and saved.json()["key_set"] is True
+    listed = library_client.get("/api/settings")
+    assert "sk-secret" not in listed.text and listed.json()["providers"][0]["id"] == "router"
+
+    bad = library_client.put("/api/settings/providers/router", json={**body, "base_url": "ftp://x"})
+    assert bad.status_code == 422 and "https://" in bad.json()["detail"]
+    assert library_client.post("/api/settings/providers/nobody/test").status_code == 404
+    assert library_client.delete("/api/settings/providers/router").json() == {"deleted": "router"}
+    assert library_client.delete("/api/settings/providers/router").status_code == 404

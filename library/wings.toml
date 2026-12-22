@@ -1,0 +1,71 @@
+# The wings of the library, in the order of the home page.
+
+[[wings]]
+id = "text-to-numbers"
+title = "Text to numbers"
+blurb = "How text becomes tokens and tokens become vectors, and how a position gets its place."
+
+[[wings]]
+id = "transformer-block"
+title = "The transformer block"
+blurb = "Attention, the MLP, the residual stream and the normalisation that hold a model together."
+
+[[wings]]
+id = "decoding"
+title = "Decoding"
+blurb = "From the scores of the last layer to the next token: temperature, filters, search and constraints."
+
+[[wings]]
+id = "training"
+title = "Training"
+blurb = "The objective, the optimiser and the regularities that appear when models and data grow."
+
+[[wings]]
+id = "lineage"
+title = "Lineage"
+blurb = "From counting word pairs to the transformer and the model families that followed."
+
+[[wings]]
+id = "adaptation"
+title = "Adaptation"
+blurb = "Changing a trained model: fine-tuning, small adapters, feedback from people and edits of single facts."
+
+[[wings]]
+id = "prompting"
+title = "Prompting and in-context learning"
+blurb = "What a model does with the text it is given, without any change of its weights."
+
+[[wings]]
+id = "retrieval"
+title = "Retrieval and memory"
+blurb = "Giving a model text it was not trained on: embeddings, search and long contexts."
+
+[[wings]]
+id = "agents"
+title = "Agents and tools"
+blurb = "Models that call functions, plan over several steps and act in an environment."
+
+[[wings]]
+id = "inference"
+title = "Inference engineering"
+blurb = "Making generation fast and cheap: caches, batching, smaller numbers and smaller models."
+
+[[wings]]
+id = "interpretability"
+title = "Interpretability"
+blurb = "Reading what a model computes: lenses, circuits, patching, features and steering."
+
+[[wings]]
+id = "evaluation"
+title = "Evaluation"
+blurb = "Measuring what a model can do, and the ways such measurements go wrong."
+
+[[wings]]
+id = "safety"
+title = "Safety and alignment"
+blurb = "Failures and attacks, and the methods that try to make a model behave as intended."
+
+[[wings]]
+id = "multimodal"
+title = "Multimodal"
+blurb = "Images, sound and other inputs in the same model as text."

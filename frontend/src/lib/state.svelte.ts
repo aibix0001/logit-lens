@@ -360,7 +360,7 @@ export async function run() {
   }
 }
 
-export async function init() {
+async function init() {
   try {
     ;[app.meta, app.concepts] = await Promise.all([getMeta(), getConcepts()])
     app.limit = app.meta.max_tokens
@@ -371,3 +371,17 @@ export async function init() {
   }
   await run()
 }
+
+let started = false
+
+/** Load the model data and run the first prompt, once. Called when an experiment page opens. */
+export function start() {
+  if (started) return
+  started = true
+  init().then(() => {
+    if (!app.meta) started = false // the server did not answer: the next visit tries again
+  })
+}
+
+/** Stop playing, for example when the page is left. */
+export const pause = () => stop()

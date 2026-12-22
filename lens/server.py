@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from lens import classify
+from lens import classify, library, providers
 from lens.config import Settings, load_thresholds
 from lens.engine import Engine, PromptTooLong
 from lens.lenses import IdentityTranslator, load_tuned_translator
@@ -29,6 +29,13 @@ MIN_TOKENS = 2
 class RunRequest(BaseModel):
     prompt: str
     limit: int | None = None  # tokens allowed for prompt plus generated; the server default when absent
+
+
+class ProviderBody(BaseModel):
+    name: str
+    base_url: str
+    model: str = ""
+    api_key: str | None = None  # absent: keep the stored key (it is dropped when the address changes)
 
 
 class StepRequest(RunRequest):
@@ -226,6 +233,56 @@ def create_app(settings: Settings, state: State | None = None) -> FastAPI:
     @app.get("/api/concepts")
     def concepts() -> dict:
         return json.loads(settings.concepts_path.read_text())
+
+    # ---- the library: read once, the files do not change while the server runs
+    lib = library.load(settings.library_dir)
+    lib_index = library.index(lib)
+
+    @app.get("/api/library")
+    def library_index() -> dict:
+        return lib_index
+
+    @app.get("/api/library/{cid}")
+    def library_card(cid: str) -> dict:
+        found = library.card(lib, cid)
+        if found is None:
+            raise HTTPException(status_code=404, detail=f"The library has no concept {cid}.")
+        return found
+
+    # ---- settings: where experiments run
+    store = providers.ProviderStore(settings.cache_dir / "providers.json")
+
+    @app.get("/api/settings")
+    def get_settings() -> dict:
+        on_gpu = settings.device.startswith("cuda") and torch.cuda.is_available()
+        return {
+            "local": {
+                "device": settings.device,
+                "gpu": torch.cuda.get_device_name(0) if on_gpu else None,
+                "model": state.model.name,
+            },
+            "providers": store.public(),
+        }
+
+    @app.put("/api/settings/providers/{pid}")
+    def save_provider(pid: str, body: ProviderBody) -> dict:
+        try:
+            return store.save(pid, body.name, body.base_url, body.model, body.api_key)
+        except providers.Invalid as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.delete("/api/settings/providers/{pid}")
+    def delete_provider(pid: str) -> dict:
+        if not store.delete(pid):
+            raise HTTPException(status_code=404, detail=f"There is no provider {pid}.")
+        return {"deleted": pid}
+
+    @app.post("/api/settings/providers/{pid}/test")
+    def test_provider(pid: str) -> dict:
+        provider = store.get(pid)
+        if provider is None:
+            raise HTTPException(status_code=404, detail=f"There is no provider {pid}.")
+        return providers.test(provider)
 
     if settings.frontend_dir.is_dir():
         app.mount("/", StaticFiles(directory=settings.frontend_dir, html=True), name="frontend")

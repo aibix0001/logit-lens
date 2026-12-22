@@ -1,0 +1,21 @@
+# Live experiments. The id is also the address of the page: #/x/<id>.
+
+[[exhibits]]
+id = "lens/heads"
+title = "Attention heads"
+blurb = "Where each head of GPT-2 small looks from a token, and what the tokens it reads push up or down in the output."
+
+[[exhibits]]
+id = "lens/lens"
+title = "Logit lens"
+blurb = "The next-token prediction read off the residual stream after every layer, with the logit lens or a tuned lens."
+
+[[exhibits]]
+id = "lens/gen"
+title = "Generation, step by step"
+blurb = "One token per step: attention and MLP of every layer, decode, pick with temperature and filters, append."
+
+[[exhibits]]
+id = "lens/visual"
+title = "Generation, animated"
+blurb = "The same steps as a moving picture for readers who do not know the model yet."

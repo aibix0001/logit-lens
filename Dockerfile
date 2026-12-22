@@ -37,6 +37,7 @@ COPY pyproject.toml uv.lock ./
 COPY lens/ lens/
 COPY config/ config/
 COPY data/ data/
+COPY library/ library/
 COPY --from=frontend /src/dist frontend/dist
 
 USER lens

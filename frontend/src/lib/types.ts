@@ -135,3 +135,90 @@ export interface Concept {
   definition: string
   references: Reference[]
 }
+
+// ---- the library
+
+export interface Wing {
+  id: string
+  title: string
+  blurb: string
+  /** concept ids in reading order: prerequisites first */
+  concepts: string[]
+}
+
+export interface ExhibitInfo {
+  /** also the address of the page: #/x/<id> */
+  id: string
+  title: string
+  blurb: string
+}
+
+export interface ConceptInfo {
+  title: string
+  aka: string[]
+  wing: string
+  summary: string
+  status: 'stub' | 'card'
+  needs: string[]
+  exhibit: string | null
+  /** 0 = needs nothing from its own wing */
+  depth: number
+}
+
+export interface LibraryIndex {
+  wings: Wing[]
+  exhibits: ExhibitInfo[]
+  concepts: Record<string, ConceptInfo>
+}
+
+export interface PaperRef {
+  paper: string
+  authors: string
+  year: number
+  section: string
+  covers: string
+  url: string
+}
+
+export interface CodeRef {
+  repo: string
+  commit: string
+  path: string
+  lines: [number, number]
+  symbol: string
+  shows: string
+  url: string
+}
+
+export interface Card {
+  id: string
+  wing: string
+  title: string
+  aka: string[]
+  status: 'stub' | 'card'
+  summary: string
+  body: string
+  why: string
+  formula: string[]
+  needs: string[]
+  leads_to: string[]
+  exhibit: string | null
+  papers: PaperRef[]
+  code: CodeRef[]
+}
+
+// ---- settings
+
+export interface Provider {
+  id: string
+  name: string
+  base_url: string
+  model: string
+  /** the key itself never leaves the server */
+  key_set: boolean
+}
+
+export interface SettingsData {
+  local: { device: string; gpu: string | null; model: string }
+  providers: Provider[]
+}

@@ -8,7 +8,8 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 | Title | Status | Updated |
 |---|---|---|
 | [Head classification and the IOI reproduction](reference/head-classification.md) | active | 2026-12-20 |
-| [Lens architecture](reference/architecture.md) | active | 2026-12-21 |
+| [Lens architecture](reference/architecture.md) | active | 2026-12-22 |
+| [The library: content, checker, pages, settings](reference/library.md) | active | 2026-12-22 |
 
 ## Worklog
 
@@ -23,6 +24,7 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 | [Generation pages, finer temperature, token limit](worklog/2026-12-21-generation-pages.md) | record | 2026-12-21 |
 | [Lens view: decode attention-layer and MLP outputs](worklog/2026-12-20-decode-layer-outputs.md) | record | 2026-12-20 |
 | [Lens view: function switch and temperature](worklog/2026-12-20-logit-functions-and-temperature.md) | record | 2026-12-20 |
+| [Library shell](worklog/2026-12-22-library-shell.md) | record | 2026-12-22 |
 | [Sampling filters: top-k, top-p, min-p](worklog/2026-12-21-sampling-filters.md) | record | 2026-12-21 |
 
 ## Decisions
@@ -30,3 +32,4 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 | Title | Status | Updated |
 |---|---|---|
 | [ADR: TransformerLens bridge, direct tuned-lens weights, Svelte front end](decisions/2026-12-20-hook-library-and-stack.md) | accepted | 2026-12-20 |
+| [ADR: library content as TOML files, provider keys on the server](decisions/2026-12-22-library-content-and-provider-keys.md) | accepted | 2026-12-22 |

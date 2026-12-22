@@ -1,0 +1,163 @@
+---
+title: "The library: content, checker, pages, settings"
+type: reference
+status: active
+created: 2026-12-22
+updated: 2026-12-22
+related_issues: ["#12", "#13"]
+related_mrs: ["!12"]
+---
+
+## Overview
+
+Lens is a library of how large language models work. A **card** explains one
+concept: what it is, what to know first, and the paper section and the code where
+it is shown. An **exhibit** is a live experiment on a real model; a card links to
+one where a run is possible. The four pages on GPT-2 small are the first exhibits.
+
+| Part | File | Job |
+|---|---|---|
+| Content | `library/` | Wings, exhibits and one TOML file per concept |
+| Loader | `lens/library.py` | Reads the files, checks the structure, builds the index and the cards |
+| Reference checker | `lens/refcheck.py` | Checks paper and code references against their sources; helpers for writing them |
+| Providers | `lens/providers.py` | Store for remote providers with an OpenAI-compatible API |
+| Pages | `frontend/src/lib/library/` | Home, wing with map, card, search, exhibits list, settings |
+| Routing | `frontend/src/lib/router.svelte.ts` | The page comes from the address after `#/` |
+
+## Usage
+
+### Content files
+
+```text
+library/wings.toml                 [[wings]] id, title, blurb; the order of the home page
+library/exhibits.toml              [[exhibits]] id, title, blurb; the id is the address #/x/<id>
+library/<wing>/<concept>.toml      one concept; the file name is its id
+```
+
+A concept file:
+
+```toml
+title = "Scaled dot-product attention"
+aka = ["self-attention"]           # other names; found by the search
+needs = ["residual-stream"]        # ids of concepts to know first, from any wing
+order = 10                         # optional: earlier among concepts that are equally ready
+status = "card"                    # "stub" (default) or "card"
+exhibit = "lens/heads"             # optional: id from exhibits.toml
+summary = "One or two sentences."
+body = """Paragraphs, separated by an empty line."""
+why = """Why it matters."""
+formula = ["Attention(Q, K, V) = softmax(Q Kᵀ / sqrt(d_k)) V"]   # plain text, one line each
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.2.1 Scaled Dot-Product Attention"    # the heading, exactly as on the page
+covers = "What this section shows."
+url = "https://arxiv.org/html/1706.03762v7#S3.SS2.SSS1"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"   # full hash, never a branch
+path = "model.py"
+lines = [29, 76]
+symbol = "class CausalSelfAttention"              # text that stands within those lines
+shows = "What these lines show."
+```
+
+In `summary`, `body` and `why`, `[[concept-id]]` and `[[concept-id|words]]` link to
+another card and backticks set code. A **stub** needs only a title; it fixes the
+place of a concept (wing and prerequisites) before its card is written. A **card**
+needs summary, body and at least one paper reference.
+
+### Writing a reference
+
+A reference is written from the source, not from memory:
+
+```bash
+uv run python -m lens ref-toc https://arxiv.org/html/1706.03762v7        # anchors and headings
+uv run python -m lens ref-text "https://arxiv.org/html/1706.03762v7#S3.SS2.SSS1"   # the text of one section
+uv run python -m lens ref-pdf https://example.org/paper.pdf "3.2 Byte Pair Encoding"   # pages of a PDF that hold a text
+uv run python -m lens code-ls karpathy/nanoGPT '\.py$'                   # prints the commit, then the files
+uv run python -m lens code-grep karpathy/nanoGPT model.py '^class ' --commit <hash>   # line numbers
+```
+
+Take the anchor and the heading from `ref-toc`, read the section with `ref-text`
+before writing `covers`, and take commit and line numbers from `code-ls` and
+`code-grep`. A PDF without section anchors is linked with `#page=N`.
+
+### Checking
+
+```bash
+uv run python -m lens verify-library --offline     # structure only
+uv run python -m lens verify-library               # structure, then every reference (needs internet)
+uv run python -m lens verify-library attention     # the references of some concepts only
+```
+
+Fetched pages are kept under `.cache/refs` for 30 days (`--fresh` fetches again);
+files at a pinned commit are kept for ever.
+
+## Technical Details
+
+### What the checker proves
+
+- Structure: ids, known wings and exhibits, prerequisites that exist and form no
+  loop, links in the texts that resolve, complete references.
+- Paper reference: the page loads and the heading at the anchor equals `section`
+  exactly. For `#page=N` of a PDF: that page contains `section` (white space ignored).
+- Code reference: the file at the pinned commit contains `symbol` within `lines`.
+
+It does not prove that the explanation of a card is right. `covers` and `shows` say
+what the source shows, so that a statement can be traced to it.
+
+`ref-toc` prints, for every heading, an anchor that the checker resolves to that
+heading: an id on the heading, or else the nearest id before it (the enclosing
+section on arXiv pages).
+
+### Reading order and the map
+
+Inside a wing a concept comes after its prerequisites from the same wing; among
+concepts that are ready at the same time, `order` and then the title decide. The
+depth of a concept is 0 when it needs nothing from its wing, otherwise one more
+than its deepest prerequisite there. The wing page draws one column per depth and a
+line from every prerequisite to the concept that needs it.
+
+### API
+
+| Route | Returns |
+|---|---|
+| `GET api/library` | Wings with their concept ids in reading order, exhibits, and per concept: title, other names, wing, summary, status, prerequisites, exhibit, depth |
+| `GET api/library/{id}` | One concept in full, the concepts that build on it, the links of its code references. 404 for an unknown id |
+| `GET api/settings` | The host (device, GPU, model) and the providers without their keys |
+| `PUT api/settings/providers/{id}` `{name, base_url, model?, api_key?}` | Creates or changes a provider. 422 with a sentence for an entry that cannot be stored |
+| `DELETE api/settings/providers/{id}` | Removes a provider |
+| `POST api/settings/providers/{id}/test` | `{ok, message}`: asks the provider for its list of models |
+
+The library is read once at the start of the server.
+
+### Pages
+
+| Address | Page |
+|---|---|
+| `#/` | Library home: wings and exhibits |
+| `#/wing/<wing>` | Map and reading order of one wing |
+| `#/c/<concept>` | Card |
+| `#/x` | List of exhibits |
+| `#/x/lens/heads`, `lens`, `gen`, `visual` | The GPT-2 small exhibits |
+| `#/settings` | Settings |
+
+The model data is loaded and the first prompt is run when an exhibit page is opened
+for the first time, not when the library is read.
+
+### Remote providers
+
+A provider is a name, the address of an OpenAI-compatible API, an optional default
+model and an optional key, kept in `providers.json` in the data folder (mode 600).
+No exhibit uses a provider yet; the store, the settings page and the test exist so
+that an exhibit that does not fit the host can run elsewhere.
+
+The app has no sign-in. Two rules protect a stored key from the other users of the
+app: it is never part of an answer to the browser, and it is dropped when the
+address of its provider changes, so that nobody can make the server send it to
+another address. Everybody who can open the app can still use a stored key through
+an exhibit; see the decision record.

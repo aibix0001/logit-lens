@@ -16,6 +16,7 @@ dev = [
     "pytest>=8",
     "httpx>=0.27",
     "transformers",  # tests compare the sampling filters with its warpers; the version comes with transformer-lens
+    "pypdf>=7.4.2",
 ]
 
 # torch build for this machine: aarch64, NVIDIA driver 580.178.04, CUDA 13.0.
