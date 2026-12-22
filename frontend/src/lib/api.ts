@@ -15,6 +15,10 @@ import type {
   SteeringResult,
   StepResult,
   TokenizerResult,
+  SaeConfig,
+  SaeFeature,
+  SaeRun,
+  SaeState,
   TrainingConfig,
   TrainingRun,
   TrainingState,
@@ -94,3 +98,7 @@ export const xPrompting = (provider: string, question: string, expected: string)
 export const xTraining = () => json<TrainingState>('api/x/training')
 export const xTrainingStart = (config: TrainingConfig) => post<TrainingRun>('api/x/training', config)
 export const xTrainingStop = () => json<TrainingState>('api/x/training', { method: 'DELETE' })
+export const xSae = () => json<SaeState>('api/x/sae')
+export const xSaeStart = (config: SaeConfig) => post<SaeRun>('api/x/sae', config)
+export const xSaeStop = () => json<SaeState>('api/x/sae', { method: 'DELETE' })
+export const xSaeFeature = (index: number) => json<SaeFeature>(`api/x/sae/features/${index}`)

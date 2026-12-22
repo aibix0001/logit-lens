@@ -22,6 +22,7 @@ from lens.x import kvcache as x_kvcache
 from lens.x import lora as x_lora
 from lens.x import prompting as x_prompting
 from lens.x import quant as x_quant
+from lens.x import sae as x_sae
 from lens.x import steering as x_steering
 from lens.x import tiny as x_tiny
 from lens.x.plain import plain_model
@@ -97,6 +98,13 @@ class TrainingRequest(BaseModel):
     steps: int
 
 
+class SaeRequest(BaseModel):
+    layer: int = 6
+    features: int = 2048
+    steps: int = 3000
+    penalty: float = 2.0
+
+
 class StepRequest(RunRequest):
     generated: list[int] = []  # token ids generated so far, after the prompt
     temperature: float = 0.0  # 0 = greedy
@@ -137,6 +145,8 @@ class State:
         self.bpe = x_tokenizer.Bpe(self.model.bridge.tokenizer)
         self.training: x_tiny.Job | None = None  # one run at a time, shared by all visitors
         self._training_lock = threading.Lock()
+        self.sae: x_sae.Job | None = None  # one run at a time, shared by all visitors
+        self._sae_lock = threading.Lock()
 
     def limit(self, requested: int | None) -> int:
         """The token limit of a request: the default, or what the request asks for up to the cap."""
@@ -314,6 +324,20 @@ class State:
             if self.training:
                 self.training.stop()
 
+    def sae_start(self, text: str, config: dict) -> dict:
+        with self._sae_lock:
+            if self.sae and self.sae.snapshot()["status"] == "running":
+                raise RuntimeError("a run is in progress; stop it or wait until it ends")
+            self.sae = None  # drops the autoencoder of the last run before the new one is built
+            self.sae = x_sae.Job(self.model, self._lock, text, config)
+            self.sae.start()
+            return self.sae.snapshot()
+
+    def sae_stop(self) -> None:
+        with self._sae_lock:
+            if self.sae:
+                self.sae.stop()
+
     def meta(self) -> dict:
         m = self.model
         return {
@@ -340,6 +364,7 @@ class State:
                 "steering": {"max_strength": x_steering.MAX_STRENGTH},
                 "prompting": {"max_question_chars": x_prompting.MAX_QUESTION_CHARS},
                 "training": {"limits": {k: list(v) for k, v in x_tiny.LIMITS.items()}, "heads": x_tiny.HEADS},
+                "sae": {"limits": {k: list(v) for k, v in x_sae.LIMITS.items()}, "penalty": list(x_sae.PENALTY)},
             },
             "min_tokens": MIN_TOKENS,  # the smallest limit a request may ask for
             "lenses": [t.name for t in self.translators],
@@ -484,6 +509,34 @@ def create_app(settings: Settings, state: State | None = None) -> FastAPI:
     def training_stop() -> dict:
         state.training_stop()
         return training()
+
+    @app.get("/api/x/sae")
+    def sae() -> dict:
+        """The current or last run of the sparse autoencoder."""
+        job = state.sae
+        return {"cards": written, "run": job.snapshot() if job else None}
+
+    @app.post("/api/x/sae")
+    def sae_start(request: SaeRequest) -> dict:
+        try:
+            return state.sae_start(training_text, request.model_dump())
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.delete("/api/x/sae")
+    def sae_stop() -> dict:
+        state.sae_stop()
+        return sae()
+
+    @app.get("/api/x/sae/features/{index}")
+    def sae_feature(index: int) -> dict:
+        job = state.sae
+        found = job.feature(index) if job else None
+        if found is None:
+            raise HTTPException(status_code=404, detail="There is no such feature in a finished run.")
+        return found
 
     @app.get("/api/concepts")
     def concepts() -> dict:

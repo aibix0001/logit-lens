@@ -110,6 +110,7 @@ export interface Meta {
     prompting: { max_question_chars: number }
     lora: { ranks: number[]; max_steps: number; max_lines: number; max_line_tokens: number }
     training: { limits: Record<'layers' | 'width' | 'context' | 'steps', [number, number]>; heads: number }
+    sae: { limits: Record<'features' | 'steps', [number, number]>; penalty: [number, number] }
   }
   lenses: string[]
   classes: string[]
@@ -434,4 +435,74 @@ export interface PromptingResult {
   provider: { id: string; name: string; base_url: string; model: string }
   max_tokens: number
   forms: PromptForm[]
+}
+
+export interface SaeConfig {
+  layer: number
+  features: number
+  steps: number
+  penalty: number
+}
+
+export interface SaePoint {
+  step: number
+  /** share of the variation of the vectors that the rebuilt vectors miss */
+  train_unexplained: number
+  held_unexplained: number
+  /** mean number of features that are active for one token */
+  train_active: number
+  held_active: number
+}
+
+export interface SaeFeatureRow {
+  index: number
+  /** share of all tokens for which the feature is active */
+  rate: number
+  peak: number
+  /** the tokens most frequent among its strongest ones */
+  label: string[]
+  /** share of the strongest tokens that are the most frequent one */
+  same: number
+}
+
+export interface SaeResult {
+  explained: number
+  explained_train: number
+  active: number
+  dead: number
+  loss_clean: number
+  loss_rebuilt: number
+  loss_zero: number
+  loss_recovered: number
+  features: SaeFeatureRow[]
+}
+
+export interface SaeRun {
+  status: 'running' | 'done' | 'stopped' | 'error'
+  phase: 'reading' | 'training' | 'measuring' | 'done'
+  step: number
+  points: SaePoint[]
+  seconds: number
+  error: string
+  result: SaeResult | null
+  config: SaeConfig
+  width: number
+  tokens: number
+  held_out_tokens: number
+  chunk: number
+  batch: number
+  learning_rate: number
+}
+
+export interface SaeState {
+  cards: number
+  run: SaeRun | null
+}
+
+export interface SaeFeature {
+  index: number
+  rate: number
+  peak: number
+  contexts: { before: string; token: string; after: string; activation: number; held_out: boolean }[]
+  up: { token_id: number; text: string; push: number }[]
 }
