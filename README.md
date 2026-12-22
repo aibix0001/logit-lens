@@ -1,7 +1,12 @@
 # Lens
 
-A local logit-lens and attention-head explorer for GPT-2 small. Every number on
-screen comes from a real forward pass on your prompt. There is no sample data.
+A library of how large language models work, with live experiments. Every concept
+has a card: what it is, what to know first, and the paper section and the code
+where it is shown. Every reference is checked against its source. Where a real run
+is possible, an exhibit shows the concept on a model: every number there comes from
+a real forward pass on your prompt. There is no sample data.
+
+The exhibits today run on GPT-2 small:
 
 - **Heads view**: where a head looks from a token (QK), and what each attended
   token pushes up or down in the output (OV), with automatic head classes.
@@ -94,10 +99,12 @@ uv run python -m lens serve             # backend + front end
 uv run python -m lens classify          # measure the head scores again, print the classes
 uv run python -m lens ioi-report        # compare the classes with the IOI paper
 uv run python -m lens verify-concepts   # check every paper link and section heading (needs internet)
+uv run python -m lens verify-library    # check the library: structure and every reference (needs internet)
 uv run pytest                           # needs the GPU
 ```
 
 Front-end development with hot reload: `npm --prefix frontend run dev` (proxies
 `/api` to `LENS_BACKEND`, default `http://127.0.0.1:8700`).
 
+How to write and check a card: [documentation/reference/library.md](documentation/reference/library.md).
 More: [documentation/](documentation/README.md).

@@ -3,14 +3,18 @@ title: "Lens architecture"
 type: reference
 status: active
 created: 2026-12-20
-updated: 2026-12-21
-related_issues: ["#1", "#2", "#4", "#5", "#6", "#7", "#8", "#9", "#10", "#11"]
+updated: 2026-12-22
+related_issues: ["#1", "#2", "#4", "#5", "#6", "#7", "#8", "#9", "#10", "#11", "#13"]
 related_mrs: ["!1", "!2", "!4", "!5", "!6", "!7", "!8", "!9", "!10", "!11"]
 ---
 
 ## Overview
 
-Lens shows what GPT-2 small does on one prompt. A Python backend runs the model on
+This document covers the GPT-2 small exhibits: the model code and the four pages
+under `#/x/lens/`. The library around them (cards, checker, pages, settings) is
+described in [library.md](library.md).
+
+The exhibits show what GPT-2 small does on one prompt. A Python backend runs the model on
 the GPU and caches everything one forward pass produces. A browser front end reads
 that cache and never causes a forward pass by itself, except when the prompt changes
 or when the user generates one more token.
@@ -31,7 +35,7 @@ browser (Svelte)  --POST api/run {prompt}-->  FastAPI  -->  Engine  -->  GPT-2 s
 | Payload | `lens/payload.py` | Turns one cached run into the JSON the front end reads |
 | Server | `lens/server.py` | `api/meta`, `api/run`, `api/step`, `api/concepts`, static front end, cache of runs |
 | Concept map | `data/concepts.json`, `lens/concepts.py` | Paper references as data, and their verifier |
-| Front end | `frontend/src` | Four views and the papers sidebar |
+| Front end | `frontend/src/lib/exhibits/LensExhibit.svelte` and the components beside it | Four pages and the papers sidebar |
 
 ## Usage
 

@@ -1,4 +1,4 @@
-import type { Concept, Meta, Payload, Sampling, StepResult } from './types'
+import type { Card, Concept, LibraryIndex, Meta, Payload, Provider, Sampling, SettingsData, StepResult } from './types'
 
 /** The server did not answer at all (not running, restarting, or no network). */
 export class Unreachable extends Error {}
@@ -44,3 +44,16 @@ export async function stepPrompt(prompt: string, generated: number[], sampling: 
   prepared(result.payload)
   return result
 }
+
+// ---- the library and the settings
+
+export const getLibrary = () => json<LibraryIndex>('api/library')
+export const getCard = (id: string) => json<Card>(`api/library/${encodeURIComponent(id)}`)
+export const getSettings = () => json<SettingsData>('api/settings')
+
+const providerUrl = (id: string) => `api/settings/providers/${encodeURIComponent(id)}`
+/** `api_key` undefined keeps the stored key; an empty string removes it. */
+export const saveProvider = (id: string, body: { name: string; base_url: string; model: string; api_key?: string }) =>
+  json<Provider>(providerUrl(id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+export const deleteProvider = (id: string) => json<{ deleted: string }>(providerUrl(id), { method: 'DELETE' })
+export const testProvider = (id: string) => json<{ ok: boolean; message: string }>(`${providerUrl(id)}/test`, { method: 'POST' })

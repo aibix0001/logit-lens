@@ -24,6 +24,7 @@ class Settings:
     cache_dir: Path = ROOT / ".cache"
     thresholds_path: Path = ROOT / "config" / "thresholds.toml"
     concepts_path: Path = ROOT / "data" / "concepts.json"
+    library_dir: Path = ROOT / "library"
     frontend_dir: Path = ROOT / "frontend" / "dist"
 
     @classmethod
