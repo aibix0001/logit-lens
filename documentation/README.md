@@ -24,6 +24,7 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 | [Clarity fixes from the black-box test](worklog/2026-12-21-clarity-fixes.md) | record | 2026-12-21 |
 | [Container image for the Lens server](worklog/2026-12-21-container-image.md) | record | 2026-12-21 |
 | [Counter and Generate hint while a field is invalid](worklog/2026-12-21-invalid-field-texts.md) | record | 2026-12-21 |
+| [Exhibit: features of a sparse autoencoder](worklog/2026-12-22-exhibit-sae.md) | record | 2026-12-22 |
 | [Exhibits: quantisation, LoRA, training a tiny model](worklog/2026-12-22-exhibits-quant-lora-training.md) | record | 2026-12-22 |
 | [Exhibits: steering, prompting on a remote model](worklog/2026-12-22-exhibits-steering-prompting.md) | record | 2026-12-22 |
 | [Exhibits: tokenizer, attention from scratch, KV cache](worklog/2026-12-22-exhibits-tokenizer-attention-kvcache.md) | record | 2026-12-22 |

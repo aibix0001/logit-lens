@@ -112,7 +112,7 @@
         <text x={sx(t)} y={height - pad.b + 16} class="xtick">{xFormat(t)}</text>
       {/each}
       <text x={(pad.l + width - pad.r) / 2} y={height - 4} class="title">{xLabel}</text>
-      <text x={pad.l - 8} y={pad.t - 12} class="ytick">{yLabel}</text>
+      <text x={0} y={pad.t - 12} class="ytick ylabel">{yLabel}</text>
       {#each ends as e (e.name)}
         <text x={width - pad.r + 10} y={e.y} class="end">{e.name}</text>
       {/each}
@@ -150,6 +150,7 @@
   .dot { stroke: var(--bg); stroke-width: 2; }
   text { fill: var(--muted); font-size: 11px; }
   .ytick { text-anchor: end; dominant-baseline: middle; font-variant-numeric: tabular-nums; }
+  .ylabel { text-anchor: start; }
   .xtick, .title { text-anchor: middle; }
   .end { dominant-baseline: middle; }
   .tip { position: absolute; top: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); pointer-events: none; white-space: nowrap; }
