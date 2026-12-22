@@ -2,3 +2,39 @@ title = "Latency and throughput"
 aka = ["tokens per second"]
 needs = ["prefill-and-decode"]
 order = 30
+status = "card"
+summary = "Latency is the time one request has to wait: the time to the first token and the time between tokens. Throughput is the work that the whole system finishes per second. Serving systems trade one for the other."
+body = """
+A user who watches a text appear notices two delays. The time to first token (TTFT) runs from the arrival of the request to the first output token. It contains the waiting in the queue and the prefill (see [[prefill-and-decode]]). The time between tokens (TBT) is the gap between two output tokens and decides how fluent the stream feels. Tokens per second for one user is the inverse of TBT.
+
+The operator cares about throughput: tokens or requests per second over all users, because it sets the cost per request. Agrawal and colleagues measure it as capacity, the highest request rate that a system sustains while it still meets given latency targets.
+
+The two goals pull against each other. A larger batch raises throughput (see [[batched-inference]]). But when a system admits a new request at once, its prefill can take seconds, and the running requests produce no token in that time. The authors call this a generation stall. A system that finishes the running requests first keeps TBT low but lets new requests wait and wastes capacity.
+
+Load makes it worse. Kwon and colleagues show that latency rises slowly with the request rate and then explodes when the rate passes the capacity, because the queue grows without limit.
+"""
+why = "Speed claims for a model or a provider mean little without these terms. Time to first token, tokens per second and capacity measure different things, and tuning for one usually costs another."
+
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "2.4 Performance Metrics"
+covers = "Defines time-to-first-token and time-between-tokens as the two latency metrics, and capacity as the throughput metric: the largest request load a system sustains while it meets latency targets."
+url = "https://arxiv.org/html/2403.02310#S2.SS4"
+
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "3.2 Throughput-Latency Trade-off"
+covers = "Shows the trade-off: schedulers that admit prefills eagerly gain throughput but stall running decodes for up to seconds (generation stalls), while request-level batching keeps time between tokens low at the cost of throughput."
+url = "https://arxiv.org/html/2403.02310#S3.SS2"
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "6.2. Basic Sampling"
+covers = "Latency against request rate for several systems: latency grows gradually and then explodes when the request rate exceeds the capacity of the system and the queue keeps growing."
+url = "https://arxiv.org/html/2309.06180#S6.SS2"

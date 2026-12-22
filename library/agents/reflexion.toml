@@ -2,3 +2,47 @@ title = "Reflexion"
 aka = ["verbal self-reflection"]
 needs = ["agent-loop"]
 order = 70
+status = "card"
+summary = "Reflexion lets an agent learn from a failed attempt without a change to its weights. After a failure the model writes a short lesson in words, and the lesson is put into the prompt of the next attempt."
+body = """
+An [[agent-loop|agent]] that fails a task and tries again starts from nothing, so it can repeat the same mistake. Shinn and colleagues keep the weights fixed and store what the agent learned as text.
+
+The actor, for example a [[react]] agent, produces one attempt. The evaluator scores it with the known answer, a rule, unit tests or another model call. The self-reflection model reads the attempt and the score and writes what went wrong and what to do instead, for example "I searched the drawers first. Next time I check the countertop first." The last one to three reflections are part of the prompt of the next attempt. The loop ends when the evaluator accepts or a limit of attempts is reached.
+
+In a text game with 134 household tasks, the authors report that ReAct with Reflexion solved 130 within 12 attempts, while ReAct alone stopped improving after six or seven. For programming, the agent writes its own unit tests; with GPT-4 this reached 91.0% on the HumanEval benchmark, against 80.1% for GPT-4 alone.
+
+Everything depends on the evaluator. On a second coding benchmark Reflexion scored below plain GPT-4, where wrong solutions more often passed the self-written tests. [[self-refine]] applies the idea within one answer, and [[agent-tree-search]] combines reflections with search.
+"""
+why = "Coding agents that run the tests, read the failure and try again work in this loop. It is also a cheap form of learning: notes in the prompt instead of new weights."
+
+[[papers]]
+paper = "Reflexion: Language Agents with Verbal Reinforcement Learning"
+authors = "Shinn et al."
+year = 2023
+section = "3 Reflexion: reinforcement via verbal reflection"
+covers = "The three models (actor, evaluator, self-reflection), the memory of reflections bounded to usually one to three entries, and the algorithm: generate a trajectory, evaluate it, write a self-reflection, append it to memory, and repeat until the evaluator passes or the maximum number of trials is reached."
+url = "https://arxiv.org/html/2303.11366#S3"
+
+[[papers]]
+paper = "Reflexion: Language Agents with Verbal Reinforcement Learning"
+authors = "Shinn et al."
+year = 2023
+section = "4.1 Sequential decision making: ALFWorld"
+covers = "ReAct with Reflexion completes 130 of 134 ALFWorld tasks and keeps learning over 12 consecutive trials, while the ReAct-only baseline stops improving between trials 6 and 7; self-reflection is triggered by a simple heuristic or by a model that classifies the outcome."
+url = "https://arxiv.org/html/2303.11366#S4.SS1"
+
+[[papers]]
+paper = "Reflexion: Language Agents with Verbal Reinforcement Learning"
+authors = "Shinn et al."
+year = 2023
+section = "4.3 Programming"
+covers = "Programming with self-generated unit tests: 91.0% pass@1 on HumanEval in Python against 80.1% for GPT-4, but 77.1% against 80.1% on MBPP in Python, which the analysis links to a higher rate of wrong solutions that pass the internal tests."
+url = "https://arxiv.org/html/2303.11366#S4.SS3"
+
+[[code]]
+repo = "noahshinn/reflexion"
+commit = "218cf0ef1df84b05ce379dd4a8e47f17766733a0"
+path = "programming_runs/reflexion.py"
+lines = [8, 98]
+symbol = "def run_reflexion"
+shows = "The loop for programming: generate internal tests and a first implementation, execute the tests, and while they fail ask the model for a self-reflection on the feedback and generate a new implementation from the previous one, the feedback and the reflection."

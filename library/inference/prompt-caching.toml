@@ -2,3 +2,55 @@ title = "Prompt caching"
 aka = ["prefix caching"]
 needs = ["kv-cache"]
 order = 70
+status = "card"
+summary = "Prompt caching keeps the KV cache of a text that many requests begin with, such as a long system prompt. A new request with the same beginning skips the computation for that part."
+body = """
+Many requests start with the same text: a [[system-prompt]], a set of examples, a long document. Prefill computes the keys and values of this text again for every request (see [[prefill-and-decode]]).
+
+In a causal model the keys and values of a position depend only on the tokens up to that position. Two requests with the same first 5000 tokens therefore have the same [[kv-cache]] for these positions. Kwon and colleagues describe the direct use. The service stores the cache blocks of chosen prefixes, a request with such a prefix points to the stored blocks, and prefill runs only on the rest (see [[paged-attention]]). The condition is strict: the tokens must be equal from the first position on, because one different token changes the cache of everything behind it.
+
+Gim and colleagues loosen the condition. Their Prompt Cache lets a user declare reusable modules of a prompt with fixed positions and precomputes each module alone. This is an approximation: the modules do not attend to each other. The authors report that the time to first token falls by a factor of 5 to 10 on GPUs when the modules are kept in GPU memory.
+
+The cost is memory: about 2.5 GB for 1000 cached tokens of a Llama model with 70 billion parameters. Hosted APIs charge less for a cached prefix.
+"""
+why = "Agents and chat applications send the same long instructions and the growing conversation again with every call. Caching the prefix cuts the delay and the price of these repeated tokens."
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "4.4. Application to Other Decoding Scenarios"
+covers = "Paragraph on shared prefixes: the provider stores the KV cache of predefined prefixes such as system prompts, requests map their logical blocks to the stored ones, and the prompt phase runs only on the remaining input."
+url = "https://arxiv.org/html/2309.06180#S4.SS4"
+
+[[papers]]
+paper = "Prompt Cache: Modular Attention Reuse for Low-Latency Inference"
+authors = "Gim et al."
+year = 2023
+section = "3.1 Overview"
+covers = "Attention states can be reused only at the same positions; Prompt Cache makes reusable segments explicit as prompt modules with assigned position ids and reuses their precomputed states across prompts."
+url = "https://arxiv.org/html/2311.04934#S3.SS1"
+
+[[papers]]
+paper = "Prompt Cache: Modular Attention Reuse for Low-Latency Inference"
+authors = "Gim et al."
+year = 2023
+section = "3.3 Encoding Schema"
+covers = "Each module is encoded alone with its position ids, so attention is masked across modules; this can lower the quality when modules depend on each other."
+url = "https://arxiv.org/html/2311.04934#S3.SS3"
+
+[[papers]]
+paper = "Prompt Cache: Modular Attention Reuse for Low-Latency Inference"
+authors = "Gim et al."
+year = 2023
+section = "5.2.1 GPU Inference Latency"
+covers = "Time to first token falls by 1.5 to 3 times with modules in CPU memory and by 5 to 10 times with modules in GPU memory, on three GPUs."
+url = "https://arxiv.org/html/2311.04934#S5.SS2.SSS1"
+
+[[papers]]
+paper = "Prompt Cache: Modular Attention Reuse for Low-Latency Inference"
+authors = "Gim et al."
+year = 2023
+section = "5.5 Memory Overhead"
+covers = "Memory per cached token at 16-bit precision: about 180 MB for 1000 tokens of Falcon 1B and 2.5 GB for 1000 tokens of Llama 70B."
+url = "https://arxiv.org/html/2311.04934#S5.SS5"

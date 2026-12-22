@@ -2,3 +2,56 @@ title = "Grounding language in robot actions"
 aka = ["SayCan"]
 needs = ["planning"]
 order = 160
+status = "card"
+summary = "SayCan lets a language model plan for a robot. For each skill, the model scores how useful it is for the instruction, a value function scores whether it can succeed in the current scene, and the product decides."
+body = """
+A language model knows how tasks are done, but not what this robot can do or what stands in front of it. Asked how a robot could bring an apple, it may propose to buy one.
+
+SayCan by Ahn and colleagues grounds the plan in a fixed set of robot skills, each with a short description such as "find a sponge", a control policy and a value function. The language model writes no free text: it scores every skill description as the next step after the instruction and the steps so far (see [[logprobs]]), so a plan contains only known skills. Each value function estimates how likely its skill succeeds from the current state. The two numbers are multiplied, the best skill is executed and added to the prompt, until "done" wins. With no apple in view, "pick up the apple" gets a low value, however useful it sounds.
+
+With PaLM and 101 instructions in a mock kitchen, the authors report a correct plan in 84% and a successful run in 74% of the cases. The system is limited to its skills and does not notice when a skill fails despite a high value.
+
+Huang and colleagues earlier mapped each free step written by a model to the most similar allowed action. [[vision-language-action]] models output robot actions directly.
+"""
+why = "The pattern is general: a language model proposes, and a model of what is possible here and now filters. It was an early step towards robots that take instructions in plain language."
+formula = ["skill = argmax over skills π of p(c_π | s, l_π) * p(l_π | i)   (i: instruction, l_π: description of skill π, s: current state, c_π: skill π succeeds)"]
+
+[[papers]]
+paper = "Do As I Can, Not As I Say: Grounding Language in Robotic Affordances"
+authors = "Ahn et al."
+year = 2022
+section = "3 SayCan: Do As I Can, Not As I Say"
+covers = "The method: the language model scores the descriptions of a fixed set of skills as next steps for the instruction, a value function gives the probability that each skill succeeds from the current state, the product selects the skill, and the loop continues until a termination step is chosen. Includes the example of the apple bought in a store."
+url = "https://arxiv.org/html/2204.01691#S3"
+
+[[papers]]
+paper = "Do As I Can, Not As I Say: Grounding Language in Robotic Affordances"
+authors = "Ahn et al."
+year = 2022
+section = "4 Implementing SayCan in a Robotic System"
+covers = "Each skill needs a policy, a value function and a short language description; policies are trained with behavioral cloning or reinforcement learning, and value functions trained with temporal-difference learning serve as the affordance model."
+url = "https://arxiv.org/html/2204.01691#S4"
+
+[[papers]]
+paper = "Do As I Can, Not As I Say: Grounding Language in Robotic Affordances"
+authors = "Ahn et al."
+year = 2022
+section = "5.1 Results"
+covers = "PaLM-SayCan on 101 tasks: in the mock kitchen a planning success rate of 84% and an execution rate of 74%; in the real kitchen planning is 3% and execution 14% lower."
+url = "https://arxiv.org/html/2204.01691#S5.SS1"
+
+[[papers]]
+paper = "Do As I Can, Not As I Say: Grounding Language in Robotic Affordances"
+authors = "Ahn et al."
+year = 2022
+section = "8 Conclusions, Limitations and Future Work"
+covers = "Limitations: the system inherits the biases of the language model, the range and robustness of the skills is the main bottleneck, and it cannot easily react when a skill fails despite a high value."
+url = "https://arxiv.org/html/2204.01691#S8"
+
+[[papers]]
+paper = "Language Models as Zero-Shot Planners: Extracting Actionable Knowledge for Embodied Agents"
+authors = "Huang et al."
+year = 2022
+section = "3.2 Admissible Action Parsing by Semantic Translation"
+covers = "Free-form plan steps from a language model often cannot be executed; each generated step is mapped to the admissible action whose sentence embedding has the highest cosine similarity to it."
+url = "https://arxiv.org/html/2201.07207#S3.SS2"

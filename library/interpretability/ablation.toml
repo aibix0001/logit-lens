@@ -2,3 +2,53 @@ title = "Ablation"
 aka = ["zero ablation", "mean ablation", "resample ablation"]
 needs = ["residual-stream"]
 order = 200
+status = "card"
+summary = "Ablation removes a part of a network, for example a head or a neuron, by overwriting its output, and measures how the behaviour changes. The variants differ in the replacement: zeros, a mean value, or values from another input."
+body = """
+The simplest causal question about a component is: what happens without it? Ablation runs the model with the output of the component replaced and everything after it computed as usual. If the behaviour gets worse, the component was needed. The component can be an [[attention-head]], an MLP layer or a single neuron.
+
+The replacement matters. Zero ablation sets the output to zero. Wang and colleagues name the problem: zero is arbitrary, later components may rely on the average output as a constant, and the results were noisy. Mean ablation uses the average output over reference inputs. It removes what differs between them and keeps what is constant. In the [[ioi-circuit]] study the reference sentences have three unrelated names, so the fact that a name repeats is removed too. Resample ablation uses the output on another, corrupted input. It is [[activation-patching]] from corrupted to clean.
+
+Two traps are known. A replaced value may be one that the model never produces. Zhang and Nanda warn that results can be unreliable for any intervention that takes a model off its usual distribution. And a model can compensate: when Wang and colleagues ablated the three [[name-mover-head|name mover heads]], other heads took over and the score fell by only 5%. A small effect does not prove that a part is unused.
+"""
+why = "Ablation is the basic experiment behind every causal claim about a model's parts. Circuit studies define what a circuit does by ablating everything outside it."
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "2.1 Circuits and Knockouts"
+covers = "Defines a knockout, explains why zero ablation is arbitrary and noisy, and introduces mean ablation over a reference distribution of sentences with three unrelated names, computed per template."
+url = "https://arxiv.org/html/2211.00593#S2.SS1"
+
+[[papers]]
+paper = "How to use and interpret activation patching"
+authors = "Heimersheim and Nanda"
+year = 2024
+section = "2.5 Comparison to ablations and other patching techniques"
+covers = "Places zero and mean ablation among the patching techniques that use a single prompt, and notes that patching from a corrupted prompt tends to bring the model less out of distribution than ablation."
+url = "https://arxiv.org/html/2404.15255#S2.SS5"
+
+[[papers]]
+paper = "How to use and interpret activation patching"
+authors = "Heimersheim and Nanda"
+year = 2024
+section = "2.3 Noising and Denoising"
+covers = "The table of techniques lists resample ablation as another name for noising: activations from a run on a corrupted prompt are patched into the run on the clean prompt, to see what breaks the behaviour."
+url = "https://arxiv.org/html/2404.15255#S2.SS3"
+
+[[papers]]
+paper = "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods"
+authors = "Zhang and Nanda"
+year = 2023
+section = "6 Discussion and recommendations"
+covers = "Warns that interventions which put the model or its internal layers out of distribution, ablations included, may give unreliable results."
+url = "https://arxiv.org/html/2309.16042#S6"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "3.4 Did we miss anything? The Story of the Backup Name Movers Heads"
+covers = "The example of compensation: after all Name Mover Heads are knocked out, the logit difference drops by only 5%, because other heads replace them."
+url = "https://arxiv.org/html/2211.00593#S3.SS4"

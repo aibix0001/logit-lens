@@ -3,3 +3,64 @@ aka = ["activation addition"]
 needs = ["linear-representation"]
 order = 420
 exhibit = "steering"
+status = "card"
+summary = "A steering vector is a direction that is added to the activations of a model while it generates text. It pushes the output towards a property such as a topic, a mood or a behaviour, and no weights change."
+body = """
+If a model represents concepts as directions (see [[linear-representation]]), then adding a direction to its activations should change what it writes. Turner and colleagues show a simple recipe, activation addition. Take two prompts, one for the wanted property and one for its opposite, for example "Love" and "Hate". Run the model on both and record the [[residual-stream]] at one layer. The difference of the two recordings is the steering vector. During generation it is multiplied by a strength `c` and added to the residual stream at the same layer.
+
+Nothing is trained. The user chooses the layer and the strength; the authors found middle layers most effective.
+
+A vector from one pair of prompts is noisy. Panickssery and colleagues average over many pairs. Each pair is a multiple-choice question that ends once with the answer that shows a behaviour and once with the opposite answer. The mean difference of the activations at the answer letter is the vector. In Llama 2 7B Chat it worked best around layer 13 and moved every tested behaviour in both directions, with little change on a general knowledge test.
+
+Steering needs access to the activations, which an API usually does not give. [[representation-engineering]] widens the idea, [[feature-steering]] takes the direction from a sparse autoencoder, and [[refusal-direction]] treats the direction of one behaviour.
+"""
+why = "Steering changes the behaviour of a model at run time without any training. It is also the direct test of whether a direction that a probe found is one that the model uses."
+formula = ["v = h(p+) − h(p−)   (h: residual stream at one layer for the positive and the negative prompt)", "h ← h + c · v   (during generation, at the same layer; c: strength)"]
+
+[[papers]]
+paper = "Steering Language Models With Activation Engineering"
+authors = "Turner et al."
+year = 2023
+section = "3 How Activation Addition works"
+covers = "Defines activation addition: run a pair of contrasting prompts, take the difference of their activations at one layer, scale it by an injection coefficient and add it to the input of that layer during the forward pass of the user prompt. Middle layers are most effective."
+url = "https://arxiv.org/html/2308.10248#S3"
+
+[[papers]]
+paper = "Steering Language Models With Activation Engineering"
+authors = "Turner et al."
+year = 2023
+section = "Limitations"
+covers = "The user must choose the coefficient and the layer, some steering vectors fail, and the method needs a model that exposes its intermediate activations, which APIs generally do not."
+url = "https://arxiv.org/html/2308.10248#S5.SS0.SSS0.Px2"
+
+[[papers]]
+paper = "Steering Llama 2 via Contrastive Activation Addition"
+authors = "Panickssery et al."
+year = 2023
+section = "3 Method"
+covers = "Builds the steering vector as the mean difference of activations at the answer letter between multiple-choice prompts that end with the behaviour's answer and with the opposite answer."
+url = "https://arxiv.org/html/2312.06681#S3"
+
+[[papers]]
+paper = "Steering Llama 2 via Contrastive Activation Addition"
+authors = "Panickssery et al."
+year = 2023
+section = "4.1 Multiple-choice question datasets"
+covers = "A sweep over layers: the effect is largest at layer 13 and its neighbours in Llama 2 7B Chat, and the vectors steer all tested behaviours on held-out questions."
+url = "https://arxiv.org/html/2312.06681#S4.SS1"
+
+[[papers]]
+paper = "Steering Llama 2 via Contrastive Activation Addition"
+authors = "Panickssery et al."
+year = 2023
+section = "7 Effect of CAA on general capabilities"
+covers = "Under steering, the probability of the correct answer on sampled MMLU questions does not change significantly."
+url = "https://arxiv.org/html/2312.06681#S7"
+
+[[code]]
+repo = "nrimsky/CAA"
+commit = "5dabbbd9a0bca5f25e174501e959de378806aa48"
+path = "generate_vectors.py"
+lines = [95, 118]
+symbol = "vec = (all_pos_layer - all_neg_layer).mean(dim=0)"
+shows = "For every pair of prompts the activations at the answer position are recorded for the positive and the negative version. Per layer, the steering vector is the mean of the differences."

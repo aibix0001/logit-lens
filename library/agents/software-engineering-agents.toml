@@ -2,3 +2,55 @@ title = "Software engineering agents"
 aka = ["SWE-agent", "agent-computer interface"]
 needs = ["agent-loop", "code-execution"]
 order = 140
+status = "card"
+summary = "A software engineering agent works in a real code repository: it searches, reads and edits files and runs commands until an issue is fixed. Its success depends much on the interface through which it sees and changes the code."
+body = """
+Fixing a bug in a real project is harder than writing one function: the agent must find the right place among thousands of files, change it without breaking the syntax and check the result. SWE-agent by Yang and colleagues is a [[react]]-style [[agent-loop]] on a Linux shell, tested on the GitHub issues of [[swe-bench]].
+
+Their main point: a model is a new kind of user and needs its own interface, the agent-computer interface: the commands it has and the form of what comes back. A plain shell serves a model badly: chains of `cd`, `ls` and `cat` waste steps, and an edit with `sed` gives no feedback. SWE-agent adds search commands that return a short summary and refuse a query with more than 50 hits, a file viewer that shows 100 numbered lines, and an `edit` command that replaces a range of lines, shows the result and rejects an edit that a linter flags.
+
+With GPT-4 Turbo the authors report 12.47% of the 2,294 SWE-bench issues resolved, 64% more in relative terms than the same model with the shell alone. On a subset, the rate fell from 18.0% to 10.3% without the edit command.
+
+Newer models cope better with a plain shell. The principle remains: tools for a model are designed and tested like an interface for a user.
+"""
+why = "Coding agents are the most used kind of agent, and resolving real issues is a main test of new models. The lesson reaches beyond code: the tools given to a model decide much of what it can do."
+
+[[papers]]
+paper = "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"
+authors = "Yang et al."
+year = 2024
+section = "2 The Agent-Computer Interface"
+covers = "Defines the agent-computer interface as the commands available to the model and the way the environment state is reported back, argues that language model agents are a new kind of end user, and gives four design principles: simple actions, compact actions, informative but concise feedback, and guardrails against errors."
+url = "https://arxiv.org/html/2405.15793#S2"
+
+[[papers]]
+paper = "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"
+authors = "Yang et al."
+year = 2024
+section = "3 SWE-agent: Designing an ACI for Software Engineering"
+covers = "The components: search commands that return at most 50 results, a file viewer with a window of 100 lines, an edit command with an integrated linter that discards invalid edits, and context management that collapses observations older than the last five into one line each."
+url = "https://arxiv.org/html/2405.15793#S3"
+
+[[papers]]
+paper = "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"
+authors = "Yang et al."
+year = 2024
+section = "5 Results"
+covers = "SWE-agent with GPT-4 Turbo resolves 12.47% (286 of 2,294) of the full SWE-bench test set and 18.00% of the Lite split, a 64% relative increase over the shell-only agent with the same model."
+url = "https://arxiv.org/html/2405.15793#S5"
+
+[[papers]]
+paper = "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"
+authors = "Yang et al."
+year = 2024
+section = "5.1 Analysis of ACI Design"
+covers = "Ablations of the interface: weaknesses of plain shell search and of editing with redirection or sed; without the file editor the resolved rate falls to 10.3%, without linting to 15.0%, and a viewer of 30 lines or of the whole file is worse than 100 lines."
+url = "https://arxiv.org/html/2405.15793#S5.SS1"
+
+[[code]]
+repo = "SWE-agent/SWE-agent"
+commit = "3ea751c087f32b16e039a2233dd6eefecef325d5"
+path = "tools/search/config.yaml"
+lines = [1, 37]
+symbol = "search_dir:"
+shows = "The three search commands as the model sees them: for find_file, search_dir and search_file a signature, a one-sentence description and the arguments with their types."

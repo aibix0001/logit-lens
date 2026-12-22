@@ -2,3 +2,64 @@ title = "Probing classifiers"
 aka = ["linear probe"]
 needs = ["residual-stream"]
 order = 290
+status = "card"
+summary = "A probe is a small classifier trained on the activations of a frozen model to predict a property, such as the part of speech of a word. High accuracy shows that the property can be read from the activations."
+body = """
+Does a model represent the part of speech of a word or the truth of a statement? A probe gives a first answer. The activations of one layer, for example the [[residual-stream]], are the input of a small second model, and the property is its label. The original model is not changed.
+
+Alain and Bengio introduced the linear probe: one [[linear-layer]] and a [[softmax]], trained with the [[cross-entropy-loss]]. Its accuracy measures how well flat boundaries separate the classes at that layer.
+
+A probe has two weak points. First, a strong probe may learn the task itself instead of reading it from the activations. Hewitt and Liang built control tasks for this: every word gets a random label, so a probe can only succeed by memorizing. They call the gap between the accuracy on the real task and on the control task selectivity. In their test, linear probes and MLP probes reached about the same accuracy for part-of-speech tags (97.2 and 97.3), but the selectivity was 26.0 for the linear probe and 4.5 for the MLP probe.
+
+Second, a probe shows that information is present, not that the model uses it. Belinkov's survey names this as a main limit. The remedy is to change the activations and watch the output (see [[activation-patching]]).
+"""
+why = "Probes are the cheapest tool to ask what a model knows inside. Work on directions for truth, on game boards inside models and on the [[linear-representation]] hypothesis starts with them."
+formula = ["probe(h) = softmax(W h + b)   (h: activations of one layer of the frozen model; W and b: the only trained weights)"]
+
+[[papers]]
+paper = "Understanding intermediate layers using linear classifier probes"
+authors = "Alain and Bengio"
+year = 2016
+section = "3.2 Linear classifier probes"
+covers = "Defines the probe as a linear classifier with softmax on the features of one layer, trained with cross-entropy without affecting the model. The probes measure the linear separability of the features, and their training is a convex problem."
+url = "https://arxiv.org/html/1610.01644#S3.SS2"
+
+[[papers]]
+paper = "Designing and Interpreting Probes with Control Tasks"
+authors = "Hewitt and Liang"
+year = 2019
+section = "1 Introduction"
+covers = "Argues that a good probe should be selective, with high accuracy on the linguistic task and low accuracy on a control task, and defines selectivity as the difference between the two accuracies."
+url = "https://arxiv.org/html/1909.03368#S1"
+
+[[papers]]
+paper = "Designing and Interpreting Probes with Control Tasks"
+authors = "Hewitt and Liang"
+year = 2019
+section = "2 Control Tasks"
+covers = "Constructs control tasks: the output for each word type is sampled at random, so the task has structure but can only be solved by memorizing the label of every word type."
+url = "https://arxiv.org/html/1909.03368#S2"
+
+[[papers]]
+paper = "Designing and Interpreting Probes with Control Tasks"
+authors = "Hewitt and Liang"
+year = 2019
+section = "3.5 Results"
+covers = "Linear probes reach part-of-speech accuracy similar to MLP probes (97.2 against 97.3) with much higher selectivity (26.0 against 4.5)."
+url = "https://arxiv.org/html/1909.03368#S3.SS5"
+
+[[papers]]
+paper = "Probing Classifiers: Promises, Shortcomings, and Advances"
+authors = "Belinkov"
+year = 2021
+section = "4.3 Correlation vs. causation"
+covers = "Names the disconnect between probe and model as a main limitation: a probe shows a correlation between representations and a property, not that the model uses the property. Reviews work that intervenes on the representations instead."
+url = "https://arxiv.org/html/2102.12452#S4.SS3"
+
+[[code]]
+repo = "saprmarks/geometry-of-truth"
+commit = "5d1c630c44f7e50bda7ad86d601ccadf9abc5ddb"
+path = "probes.py"
+lines = [3, 35]
+symbol = "class LRProbe"
+shows = "A linear probe for a yes-or-no property: one linear layer without bias and a sigmoid, trained on stored activations and labels with binary cross-entropy. The weight vector of the layer is the direction that the probe found."

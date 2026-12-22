@@ -1,3 +1,63 @@
 title = "Multi-agent debate"
 needs = ["multi-agent"]
 order = 130
+status = "card"
+summary = "In multi-agent debate, several copies of a model answer the same question, read each other's answers and revise their own over a few rounds. The answer they settle on is more often correct than a single answer."
+body = """
+A single answer of a model can contain a slip in a calculation or an invented fact, and a model that checks itself often confirms the error (see [[self-refine]]). Du and colleagues let several instances check each other.
+
+First every agent answers alone. Then every agent gets the answers of the others, with the instruction to use them as additional information and give an updated answer. This repeats for a few rounds. The agents are copies of one model with the same prompt; their answers differ because of [[sampling]]. Most experiments used three agents and two rounds. Prompts that made the agents more stubborn gave longer debates and better final answers.
+
+With ChatGPT, the authors report that debate beat a single agent, also one that reflects on its own answer, on arithmetic, math word problems and chess moves. On the MMLU knowledge benchmark the accuracy was 71.1% against 63.9% for a single agent. In some debates all agents started wrong and still reached the right answer.
+
+Agreement is not correctness. Some debates ended in a shared wrong answer that every agent confirmed with confidence, and the authors call the agents agreeable (see [[sycophancy]]). [[self-consistency]] votes over independent samples without an exchange. [[ai-safety-via-debate]] is a different method, in which two models argue opposite sides before a judge.
+"""
+why = "Debate is a simple way to buy accuracy with more model calls, and review of one agent's work by another is a common part of multi-agent systems. Its failure matters as much: copies of one model can agree on the same mistake."
+
+[[papers]]
+paper = "Improving Factuality and Reasoning in Language Models through Multiagent Debate"
+authors = "Du et al."
+year = 2023
+section = "2.1 Multiagent Language Generation"
+covers = "The procedure: each agent, a copy of a language model, first answers independently; then each receives the concatenated answers of the other agents in a consensus prompt and gives an updated answer, repeated over several rounds."
+url = "https://arxiv.org/html/2305.14325#S2.SS1"
+
+[[papers]]
+paper = "Improving Factuality and Reasoning in Language Models through Multiagent Debate"
+authors = "Du et al."
+year = 2023
+section = "2.2 Consensus in Debates"
+covers = "Convergence is not guaranteed but observed in practice; prompts that make agents more stubborn give longer debates and better final solutions, and the authors describe the agents as relatively agreeable."
+url = "https://arxiv.org/html/2305.14325#S2.SS2"
+
+[[papers]]
+paper = "Improving Factuality and Reasoning in Language Models through Multiagent Debate"
+authors = "Du et al."
+year = 2023
+section = "3.1 Improving Reasoning with Multiagent Debate"
+covers = "Tasks (arithmetic, GSM8K, chess moves), baselines (single agent, reflection, majority vote) and the setup of mainly three agents and two rounds with a chatGPT model; debate gives the largest gain, also in cases where all agents start wrong. Table 2, placed in this part of the page, gives MMLU accuracy of 63.9 for a single agent and 71.1 for debate."
+url = "https://arxiv.org/html/2305.14325#S3.SS1"
+
+[[papers]]
+paper = "Improving Factuality and Reasoning in Language Models through Multiagent Debate"
+authors = "Du et al."
+year = 2023
+section = "3.3 Analysis: Understanding Multiagent Debate"
+covers = "On arithmetic, accuracy rises with the number of agents and with the number of rounds up to about four; different personas raise MMLU from 71.1 to 74.2; summarising the other answers helps when there are many agents."
+url = "https://arxiv.org/html/2305.14325#S3.SS3"
+
+[[papers]]
+paper = "Improving Factuality and Reasoning in Language Models through Multiagent Debate"
+authors = "Du et al."
+year = 2023
+section = "5 Limitations and Discussion"
+covers = "Limitations: higher computational cost, trouble with long debates in the context, and debates that converge on an incorrect answer which the agents confidently affirm."
+url = "https://arxiv.org/html/2305.14325#S5"
+
+[[code]]
+repo = "composable-models/llm_multiagent_debate"
+commit = "9846749350eb917ae5bfaaff4c645fc705b8d3af"
+path = "gsm/gen_gsm.py"
+lines = [6, 61]
+symbol = "def construct_message"
+shows = "The whole debate for math word problems: three agent contexts start with the same question; in every later round construct_message() gives each agent the last answers of the other agents and asks for an updated answer."

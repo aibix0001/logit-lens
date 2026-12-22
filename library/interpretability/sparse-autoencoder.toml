@@ -2,3 +2,65 @@ title = "Sparse autoencoder"
 aka = ["SAE", "dictionary learning"]
 needs = ["superposition"]
 order = 350
+exhibit = "sae"
+status = "card"
+summary = "A sparse autoencoder rewrites the activations of a model as a sum of many learned directions, of which only a few are active at a time. It is trained to rebuild the activations while keeping most directions switched off."
+body = """
+With [[superposition]], the features of a model are not lined up with its neurons. To find them one searches for a large set of directions, a dictionary, so that every activation vector is a sum of few of them. The sparse autoencoder (SAE) is the usual way to learn such a dictionary.
+
+An SAE has two layers. The encoder is a [[linear-layer]] with a [[relu]]. It maps an activation vector of size D to a much larger number F of feature activations. A linear decoder maps them back. Column i of the decoder is the direction of feature i. The loss has two parts: the error of the rebuilt vector, and an L1 penalty, the sum of all feature activations times a coefficient `λ`. The penalty pushes most features to zero for any one input.
+
+Templeton and colleagues trained SAEs with up to 34 million features on the middle of the [[residual-stream]] of Claude 3 Sonnet. Fewer than 300 features were active per token on average, and the rebuilt vectors explained at least 65% of the variance.
+
+The loss is only a stand-in for interpretability, the authors note, because nothing says what the correct features are. In the largest SAE, 65% of the features were dead: they never fired on a sample of 10 million tokens. See [[feature]] and [[sae-variants]].
+"""
+why = "Sparse autoencoders are the main tool for finding units of meaning inside large language models. Feature steering, attribution graphs and model diffing build on them."
+formula = ["f = ReLU(W_enc x + b_enc)   (x: activation vector of size D, f: F feature activations, F much larger than D)", "x̂ = W_dec f + b_dec   (column i of W_dec: direction of feature i)", "loss = ||x − x̂||² + λ · sum_i f_i"]
+
+[[papers]]
+paper = "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning"
+authors = "Bricken et al."
+year = 2023
+section = "Using Sparse Autoencoders To Find Good Decompositions"
+covers = "Motivates the search for a sparse and overcomplete decomposition of activations and identifies it with sparse dictionary learning."
+url = "https://transformer-circuits.pub/2023/monosemantic-features/index.html#setup-autoencoder-motivation"
+
+[[papers]]
+paper = "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning"
+authors = "Bricken et al."
+year = 2023
+section = "Sparse Autoencoder Setup"
+covers = "Describes the autoencoder: a linear encoder with bias and ReLU, a linear decoder, trained with mean squared error plus an L1 penalty on 8 billion activation samples, with resampling of neurons that stopped firing."
+url = "https://transformer-circuits.pub/2023/monosemantic-features/index.html#setup-autoencoder"
+
+[[papers]]
+paper = "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet"
+authors = "Templeton et al."
+year = 2024
+section = "Sparse Autoencoders"
+covers = "Gives the two-layer architecture with its formulas, the loss of reconstruction error plus an L1 penalty, and the reading of decoder columns as feature directions."
+url = "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html#scaling-sparse-autoencoders"
+
+[[papers]]
+paper = "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet"
+authors = "Templeton et al."
+year = 2024
+section = "Our SAE experiments"
+covers = "Three SAEs with about 1 million, 4 million and 34 million features on the middle-layer residual stream: fewer than 300 active features per token on average, at least 65% of variance explained, and 65% dead features in the largest."
+url = "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html#scaling-sae-experiments"
+
+[[papers]]
+paper = "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet"
+authors = "Templeton et al."
+year = 2024
+section = "Limitations, Challenges, and Open Problems"
+covers = "Among the limits: the training objective of reconstruction and sparsity is only a proxy for interpretability, and features may be spread over several layers."
+url = "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html#discussion-limitations"
+
+[[code]]
+repo = "openai/sparse_autoencoder"
+commit = "4965b941e9eb590b00b253a2c406db1e1b193942"
+path = "sparse_autoencoder/model.py"
+lines = [16, 109]
+symbol = "latents = activation(encoder(x - pre_bias) + latent_bias)"
+shows = "A sparse autoencoder as a module: a bias subtracted from the input, a linear encoder with a bias per latent and an activation function (ReLU by default), and a linear decoder that adds the input bias back."

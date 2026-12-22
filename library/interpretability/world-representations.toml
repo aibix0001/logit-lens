@@ -2,3 +2,79 @@ title = "Emergent world representations"
 aka = ["Othello-GPT"]
 needs = ["probing"]
 order = 320
+status = "card"
+summary = "A model trained only to predict the next move of a board game can build an internal picture of the board. Othello-GPT is the standard example: probes read the board from its activations, and editing them changes its moves."
+body = """
+Does a model that only predicts the next token learn more than surface statistics? Li and colleagues trained a GPT model on lists of moves from the game Othello. It never saw rules or a board. Trained on synthetic games, its top prediction was illegal in only 0.01% of cases.
+
+The authors then trained probes (see [[probing]]) to predict the state of every square (black, white or empty) from the activations. Linear probes failed: their error stayed above 20%, hardly better than on an untrained model. A probe with one hidden layer reached 1.7%. The authors then changed the activations until the probe read a different board. The model then predicted moves legal on the changed board, even for boards that cannot occur in a real game.
+
+Nanda and colleagues found that the board is linear after all. The model does not encode black and white but "mine" and "yours", seen from the player who moves. With these labels linear probes were accurate from layer 4 on, and adding a direction to the [[residual-stream]] changed a square as well as the earlier editing did. So linearity depends on the features one looks for (see [[linear-representation]]).
+
+Othello-GPT is a small model on a game with exact rules. It shows that such representations can emerge, not that large language models have them.
+"""
+why = "Othello-GPT is a much-cited piece of evidence against the claim that next-token prediction can only produce surface statistics. It also warns that a failed linear probe may only mean a wrong choice of labels."
+
+[[papers]]
+paper = "Emergent world representations: Exploring a sequence model trained on a synthetic task"
+authors = "Li et al."
+year = 2022
+section = "2.3 Othello-GPT Usually Predicts Legal Moves"
+covers = "The top-1 prediction is illegal in 0.01% of cases for the model trained on synthetic games, against 93.29% for an untrained model. A test with a part of the game tree removed from training argues against memorization."
+url = "https://arxiv.org/html/2210.13382#S2.SS3"
+
+[[papers]]
+paper = "Emergent world representations: Exploring a sequence model trained on a synthetic task"
+authors = "Li et al."
+year = 2022
+section = "3.1 Linear Probes Have High Error Rates"
+covers = "Linear probes for the board state never get below 20% error and are only marginally better than probes on a randomly initialized network."
+url = "https://arxiv.org/html/2210.13382#S3.SS1"
+
+[[papers]]
+paper = "Emergent world representations: Exploring a sequence model trained on a synthetic task"
+authors = "Li et al."
+year = 2022
+section = "3.2 Nonlinear Probes Have Lower Error Rates"
+covers = "A two-layer MLP probe reaches error rates down to 1.7% on the model trained on synthetic games, while the same probe on a randomized network stays near 26%."
+url = "https://arxiv.org/html/2210.13382#S3.SS2"
+
+[[papers]]
+paper = "Emergent world representations: Exploring a sequence model trained on a synthetic task"
+authors = "Li et al."
+year = 2022
+section = "4.2 Evidence for a Causal Role for the Representation"
+covers = "After the activations are edited to encode another board state, the predicted moves follow the edited board, for natural positions and for positions that legal play cannot reach."
+url = "https://arxiv.org/html/2210.13382#S4.SS2"
+
+[[papers]]
+paper = "Emergent Linear Representations in World Models of Self-Supervised Sequence Models"
+authors = "Nanda, Lee and Wattenberg"
+year = 2023
+section = "3.1 Experiment Setup"
+covers = "The model encodes each tile relative to the current player (Mine, Yours, Empty) and not by colour; linear probes are trained with these labels, one per layer."
+url = "https://arxiv.org/html/2309.00941#S3.SS1"
+
+[[papers]]
+paper = "Emergent Linear Representations in World Models of Self-Supervised Sequence Models"
+authors = "Nanda, Lee and Wattenberg"
+year = 2023
+section = "3.2 Results"
+covers = "The linear probes reach high accuracy by layer 4, which shows that the board state is linearly encoded."
+url = "https://arxiv.org/html/2309.00941#S3.SS2"
+
+[[papers]]
+paper = "Emergent Linear Representations in World Models of Self-Supervised Sequence Models"
+authors = "Nanda, Lee and Wattenberg"
+year = 2023
+section = "4.3 Results"
+covers = "Interventions that add the linear directions to the residual stream are as effective as the gradient-based editing of the earlier paper."
+url = "https://arxiv.org/html/2309.00941#S4.SS3"
+
+[[code]]
+repo = "likenneth/othello_world"
+commit = "f23bb5696cf30b93bd8af8a391ee33fc3aac417e"
+path = "mingpt/probe_model.py"
+lines = [8, 26]
+symbol = "class BatteryProbeClassification"
+shows = "The linear probe of the Othello paper: one linear layer maps an activation vector to class scores for all 64 squares at once, trained with cross-entropy against the true board."

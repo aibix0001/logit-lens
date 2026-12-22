@@ -3,3 +3,55 @@ aka = ["key-value cache"]
 needs = ["autoregressive-generation", "self-attention"]
 order = 10
 exhibit = "kvcache"
+status = "card"
+summary = "The KV cache stores the key and value vectors of all earlier tokens while a model generates. Each new step then computes these vectors only for the newest token and reuses the rest."
+body = """
+[[autoregressive-generation]] runs the model once for every new token. Without a cache, each run would process the whole text again. That work is wasted: with a [[causal-mask]] a position sees only earlier positions, so what the model computed for an old token never changes when new tokens follow.
+
+What a new token needs from the old tokens is, in every layer, their keys and values (see [[query-key-value]]). The KV cache keeps exactly these. A step feeds only the newest token into the model. Each layer computes its query, key and value, appends the key and the value to the cache, and attends over all cached keys. The output is the same as without the cache. Gim and colleagues count the matrix operations of one step: for a text of n tokens they fall by about the factor n.
+
+The price is memory. The cache grows by one entry per token in every layer. Kwon and colleagues compute 800 KB per token for a model with 13 billion parameters, and up to 1.6 GB for one request of 2048 tokens.
+
+Several methods deal with this memory: [[grouped-query-attention]] stores fewer keys and values, [[kv-cache-compression]] drops entries, [[paged-attention]] allocates the cache in blocks, and [[prompt-caching]] reuses it across requests.
+"""
+why = "Every serving system generates with a KV cache. It makes long outputs affordable, and its size is what limits how many requests one GPU can serve at the same time."
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "2.2. LLM Service & Autoregressive Generation"
+covers = "Explains that generation needs the key and value vectors of all earlier tokens, that these are cached as the KV cache, and that each generation step computes only the key and value of the newest token."
+url = "https://arxiv.org/html/2309.06180#S2.SS2"
+
+[[papers]]
+paper = "Prompt Cache: Modular Attention Reuse for Low-Latency Inference"
+authors = "Gim et al."
+year = 2023
+section = "2.2 Key-Value Cache"
+covers = "Describes generation with and without the KV cache and counts the operations per step: about 6nd² + 4n²d without it and 6d² + 4nd with it. With a causal model the cache does not change the output."
+url = "https://arxiv.org/html/2311.04934#S2.SS2"
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "3. Memory Challenges in LLM Serving"
+covers = "Computes the cache size for the 13B OPT model: 2 × 5120 × 40 × 2 bytes = 800 KB per token, and up to 1.6 GB for a request of 2048 tokens."
+url = "https://arxiv.org/html/2309.06180#S3"
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/model.py"
+lines = [285, 289]
+symbol = "self.cache_k[:bsz, start_pos : start_pos + seqlen] = xk"
+shows = "The cache inside an attention layer: the keys and values of the new positions are written into cache_k and cache_v, and attention then reads all entries from position 0 to the newest one."
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/generation.py"
+lines = [186, 210]
+symbol = "self.model.forward(tokens[:, prev_pos:cur_pos], prev_pos)"
+shows = "The generation loop that uses the cache: each pass feeds only the tokens from prev_pos on, which after the first pass is the one token that was produced last."

@@ -2,3 +2,55 @@ title = "PagedAttention"
 aka = ["vLLM"]
 needs = ["continuous-batching"]
 order = 60
+status = "card"
+summary = "PagedAttention stores the KV cache of a request in blocks of fixed size that can lie anywhere in memory, as an operating system does with pages. Memory is handed out block by block while the text grows."
+body = """
+Nobody knows in advance how long an output will be. Earlier serving systems stored the [[kv-cache]] of a request as one contiguous tensor and therefore reserved room for the longest possible text, for example 2048 tokens. Most of that room stayed empty. Kwon and colleagues measure that in such systems as little as 20.4% of the cache memory held real token states.
+
+PagedAttention cuts the cache into KV blocks, each with the keys and values of a fixed number of tokens. A block table per request maps its logical blocks, in text order, to physical blocks at any address. The attention code fetches the blocks one after another. A new physical block is allocated only when the last one is full, so a request wastes less than one block.
+
+The table also allows sharing. Physical blocks carry a reference count and are copied only when a request writes to a shared one. Several samples from one prompt, the candidates of [[beam-search]], and requests with the same [[system-prompt]] (see [[prompt-caching]]) can then use the same blocks.
+
+More requests then fit into memory. On a trace of chat conversations the authors report that their engine vLLM sustains 1.7 to 2.7 times the request rate of their Orca baseline with ideal reservation, at similar latency.
+"""
+why = "The KV cache, not the arithmetic, limits how many requests fit on a GPU. vLLM, built on this idea, is one of the most used open serving engines."
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "4.1. PagedAttention"
+covers = "Defines PagedAttention: the KV cache is split into KV blocks for a fixed number of tokens, the blocks need not be contiguous, and attention is computed block by block."
+url = "https://arxiv.org/html/2309.06180#S4.SS1"
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "3.1. Memory Management in Existing Systems"
+covers = "Earlier systems reserve a contiguous chunk for the maximum sequence length; the three kinds of waste (reserved slots, internal and external fragmentation) leave as little as 20.4% of the memory in effective use."
+url = "https://arxiv.org/html/2309.06180#S3.SS1"
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "4.3. Decoding with PagedAttention and vLLM"
+covers = "Walks through one request: blocks are filled from left to right, a new physical block is allocated only when the previous ones are full, and so the waste of a request stays within one block."
+url = "https://arxiv.org/html/2309.06180#S4.SS3"
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "4.4. Application to Other Decoding Scenarios"
+covers = "Sharing of physical blocks with reference counts and copy-on-write for parallel sampling, beam search and shared prompt prefixes."
+url = "https://arxiv.org/html/2309.06180#S4.SS4"
+
+[[papers]]
+paper = "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+authors = "Kwon et al."
+year = 2023
+section = "6.2. Basic Sampling"
+covers = "On the ShareGPT trace vLLM sustains 1.7 to 2.7 times higher request rates than Orca (Oracle) and 2.7 to 8 times higher than Orca (Max) at similar latency."
+url = "https://arxiv.org/html/2309.06180#S6.SS2"

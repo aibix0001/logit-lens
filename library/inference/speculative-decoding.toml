@@ -2,3 +2,64 @@ title = "Speculative decoding"
 aka = ["draft model", "assisted generation"]
 needs = ["autoregressive-generation", "sampling"]
 order = 180
+status = "card"
+summary = "In speculative decoding a small, fast draft model guesses several next tokens, and the large model checks all guesses in one parallel pass. The accepted tokens follow exactly the distribution of the large model."
+body = """
+[[autoregressive-generation]] costs one pass of the large model per token, although many tokens are easy to guess. Chen and colleagues observe that a large model scores a short run of given tokens in about the time of one token.
+
+The draft model generates γ tokens one after another. The large model, the target, then runs once over the text plus the guesses and returns its own distribution at every position. The guesses are checked from left to right. A token `x` is kept if the target gives it at least the probability that the draft gave it. Otherwise it is kept only with probability `p(x) / q(x)`. At the first rejection the token is drawn again from an adjusted distribution, and the later guesses are dropped. Each target pass yields 1 to γ + 1 tokens.
+
+Leviathan and colleagues prove that the output has the same distribution as [[sampling]] from the target alone. The speed depends on the acceptance rate α. With a draft model of 77 million parameters for a target of 11 billion they measure α = 0.75 for translation with γ = 7. Their formula gives about 3.6 tokens per pass, and they report 3.4 times the speed.
+
+Rejected guesses are wasted work. [[early-exit]] can supply the draft from the early layers of the target itself.
+"""
+why = "It is one of the few speedups that provably leave the output distribution unchanged. Serving engines and libraries offer it under names such as draft model or assisted generation."
+formula = ["keep draft token x with probability min(1, p(x) / q(x))   (p: target model, q: draft model)", "after a rejection, sample from norm(max(0, p(x) − q(x)))", "E(tokens per target pass) = (1 − α^(γ+1)) / (1 − α)   (α: acceptance rate, γ: number of draft tokens)"]
+
+[[papers]]
+paper = "Fast Inference from Transformers via Speculative Decoding"
+authors = "Leviathan, Kalman and Matias"
+year = 2022
+section = "2.1 Overview"
+covers = "The idea in three steps: the efficient model generates γ completions, the target model evaluates them in parallel and accepts those that keep the distribution identical, and one more token is sampled from an adjusted distribution; each run yields 1 to γ + 1 tokens."
+url = "https://arxiv.org/html/2211.17192#S2.SS1"
+
+[[papers]]
+paper = "Fast Inference from Transformers via Speculative Decoding"
+authors = "Leviathan, Kalman and Matias"
+year = 2022
+section = "2.3 Speculative Sampling"
+covers = "The acceptance rule (keep x if q(x) ≤ p(x), else reject with probability 1 − p(x)/q(x) and resample from norm(max(0, p − q))), the statement that the result is distributed as p, and Algorithm 1."
+url = "https://arxiv.org/html/2211.17192#S2.SS3"
+
+[[papers]]
+paper = "Fast Inference from Transformers via Speculative Decoding"
+authors = "Leviathan, Kalman and Matias"
+year = 2022
+section = "3.1 Number of Generated Tokens"
+covers = "Defines the acceptance rate and derives the expected number of tokens per run, (1 − α^(γ+1)) / (1 − α)."
+url = "https://arxiv.org/html/2211.17192#S3.SS1"
+
+[[papers]]
+paper = "Fast Inference from Transformers via Speculative Decoding"
+authors = "Leviathan, Kalman and Matias"
+year = 2022
+section = "4.1 Empirical Walltime Improvement"
+covers = "T5-XXL (11B) with smaller T5 models as drafts: with T5-small (77M), γ = 7 and argmax sampling, α is 0.75 and translation is 3.4 times faster; summarization gains 2.3 to 3.1 times."
+url = "https://arxiv.org/html/2211.17192#S4.SS1"
+
+[[papers]]
+paper = "Accelerating Large Language Model Decoding with Speculative Sampling"
+authors = "Chen et al."
+year = 2023
+section = "4 Speculative Sampling"
+covers = "Explains why scoring K tokens in parallel takes about as long as sampling one token in a large model, and gives the modified rejection sampling that recovers the distribution of the target model."
+url = "https://arxiv.org/html/2302.01318#S4"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/utils.py"
+lines = [4504, 4544]
+symbol = "probability_ratio = p_i / q_i"
+shows = "The check of the draft tokens: the ratio of the two probabilities, a random number per token, the count of tokens before the first rejection, and the adjusted distribution for the token after it."

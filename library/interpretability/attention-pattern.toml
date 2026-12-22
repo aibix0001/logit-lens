@@ -2,3 +2,54 @@ title = "Attention pattern"
 needs = ["attention-head"]
 order = 60
 exhibit = "lens/heads"
+status = "card"
+summary = "An attention pattern is the table of weights that one attention head computes for one input: for every position, how much it reads from each position. Every row is a probability distribution."
+body = """
+An [[attention-head]] decides two things: from which positions to read, and what to copy from them. The attention pattern is the first decision in numbers: for n tokens, a table `A` of n by n weights. Row i holds the weights with which position i reads from every position j. A row comes out of a [[softmax]], so its weights are positive and sum to 1. With a [[causal-mask]] the table is a lower triangle.
+
+The pattern is easy to draw as a heat map, and many heads show simple patterns. Clark and colleagues counted in [[bert]]: four heads put more than half of their weight on the previous token and five on the next one, and in layers 6 to 10 more than half of all attention goes to the separator token. In one head, direct objects attend to their verbs.
+
+A pattern says where a head reads, not what it moves or how that changes the output. Elhage and colleagues write a head as two independent parts: the pattern `A`, set by the [[qk-circuit]], and a matrix that fixes what is copied, the [[ov-circuit]]. The pattern is the only non-linear part: with `A` held fixed, the head is a linear function of its input. Whether a pattern explains a prediction is a separate question: [[attention-as-explanation]].
+"""
+why = "Attention patterns are the most direct view into a running transformer and the first thing most tools show. Head types such as the [[previous-token-head]] and the [[induction-head]] are recognised by their patterns."
+formula = ["A = softmax(scores)   (row i: weights of position i over all positions j)", "output_i = W_O ( sum_j A[i, j] · W_V x_j )   (x_j: residual stream at position j)"]
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Attention Heads as Information Movement"
+covers = "Writes a head as the attention pattern A, which mixes across positions, combined with the matrix W_O W_V, which acts on each vector. Which positions are read is separate from what is read and written, and A is the only non-linear part."
+url = "https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-as-movement"
+
+[[papers]]
+paper = "What Does BERT Look At? An Analysis of BERT's Attention"
+authors = "Clark et al."
+year = 2019
+section = "3.1 Relative Position"
+covers = "Counts how often heads of BERT attend to the current, previous or next token: four heads put more than 50% of their attention on the previous token and five on the next token, mostly in early layers."
+url = "https://arxiv.org/html/1906.04341#S3.SS1"
+
+[[papers]]
+paper = "What Does BERT Look At? An Analysis of BERT's Attention"
+authors = "Clark et al."
+year = 2019
+section = "3.2 Attending to Separator Tokens"
+covers = "Over half of the attention in layers 6 to 10 goes to the [SEP] token. The authors argue that heads attend there when their function does not apply, with head 8-10 (direct objects attend to their verbs) as the example."
+url = "https://arxiv.org/html/1906.04341#S3.SS2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [67, 69]
+symbol = "att = F.softmax(att, dim=-1)"
+shows = "The pattern of every head: scores from queries and keys, the causal mask, and the softmax over each row. After line 69 `att` holds one T by T table per head."
+
+[[code]]
+repo = "TransformerLensOrg/TransformerLens"
+commit = "589acd47c7a4e100754f16a840f73229d56e8196"
+path = "transformer_lens/components/abstract_attention.py"
+lines = [277, 280]
+symbol = "pattern = self.hook_pattern(pattern)"
+shows = "The same step in an interpretability library: after the softmax the pattern passes through a hook point, where a caller can read it or replace it."

@@ -4,8 +4,8 @@ type: reference
 status: active
 created: 2026-12-22
 updated: 2026-12-22
-related_issues: ["#12", "#13", "#15"]
-related_mrs: ["!12", "!14"]
+related_issues: ["#12", "#13", "#15", "#21"]
+related_mrs: ["!12", "!14", "!21"]
 ---
 
 ## Overview
@@ -139,6 +139,15 @@ uv run python -m lens verify-library attention     # the references of some conc
 Fetched pages are kept under `.cache/refs` for 30 days (`--fresh` fetches again);
 files at a pinned commit are kept for ever.
 
+```bash
+uv run python scripts/check_arxiv_fields.py agents inference   # the wings to check
+```
+
+compares the first author, the year and the start of the title of every arXiv
+reference of the named wings with the arXiv listing (one request per 80 papers; it
+waits and tries again when arXiv answers 429). The year may be up to two years after
+the submission. References to other hosts are not covered.
+
 ## Technical Details
 
 ### What the checker proves
@@ -149,7 +158,8 @@ files at a pinned commit are kept for ever.
   exactly. For `#page=N` of a PDF: that page contains `section` (white space ignored).
 - Code reference: the file at the pinned commit contains `symbol` within `lines`.
 
-It does not prove that the explanation of a card is right. `covers` and `shows` say
+It does not look at `authors`, `year` and `paper`; `scripts/check_arxiv_fields.py`
+does that for arXiv references. Neither proves that the explanation of a card is right. `covers` and `shows` say
 what the source shows, so that a statement can be traced to it.
 
 `ref-toc` prints, for every heading, an anchor that the checker resolves to that
@@ -196,8 +206,8 @@ for the first time, not when the library is read.
 
 A provider is a name, the address of an OpenAI-compatible API, an optional default
 model and an optional key, kept in `providers.json` in the data folder (mode 600).
-No exhibit uses a provider yet; the store, the settings page and the test exist so
-that an exhibit that does not fit the host can run elsewhere.
+The prompting exhibit uses a provider (see `documentation/reference/exhibits.md`);
+all other exhibits run on this host.
 
 The app has no sign-in. Two rules protect a stored key from the other users of the
 app: it is never part of an answer to the browser, and it is dropped when the

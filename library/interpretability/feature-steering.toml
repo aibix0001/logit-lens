@@ -1,3 +1,48 @@
 title = "Feature steering"
 needs = ["feature", "steering-vector"]
 order = 440
+status = "card"
+summary = "Feature steering changes the behaviour of a model by fixing one feature of a sparse autoencoder at a chosen value during the forward pass. In the best-known example a model began to describe itself as the Golden Gate Bridge."
+body = """
+A [[steering-vector]] is built from prompts that a person chose. A [[sparse-autoencoder]] offers ready-made directions with a description: its [[feature]]s. Feature steering takes one of them and forces its activation up or down.
+
+Templeton and colleagues describe the procedure for Claude 3 Sonnet. The activation in the [[residual-stream]] is split into the part that the autoencoder rebuilds and the remaining error. In the rebuilt part the chosen feature is clamped to a fixed value. The error is put back unchanged, and the forward pass goes on. The value is given as a multiple of the highest activation that the feature normally reaches.
+
+With the Golden Gate Bridge feature at 10 times this maximum, the model said that it was the bridge. For the authors such tests are evidence that a feature does what its description says. They note that interesting effects usually need values outside the normal range, and that very large values make the model produce nonsense.
+
+As a way to control a model, feature steering is weak so far. In the benchmark AxBench of Wu and colleagues, on Gemma 2 models, steering with autoencoder features scored 0.165 on average. A plain difference of mean activations reached 0.239, and writing the wish into the prompt reached 0.894. The benchmark adds the feature direction and does not clamp it.
+"""
+why = "Feature steering is the main causal test for features: if forcing a feature changes the output as its label predicts, the label means something. For control in practice, prompting and fine-tuning are still stronger."
+formula = ["x = SAE(x) + error(x)", "x' = SAE'(x) + error(x)   (SAE': the same reconstruction with feature i set to a fixed value)"]
+
+[[papers]]
+paper = "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet"
+authors = "Templeton et al."
+year = 2024
+section = "Feature Steering"
+covers = "The implementation: split the residual stream into SAE reconstruction and error, clamp one feature in the reconstruction, leave the error unchanged, and apply this at every token position. Interesting results need values beyond the observed range, and extreme values give nonsensical output."
+url = "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html#appendix-methods-steering"
+
+[[papers]]
+paper = "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet"
+authors = "Templeton et al."
+year = 2024
+section = "Influence on Behavior"
+covers = "Clamping the Golden Gate Bridge feature to 10 times its maximum makes the model identify itself as the bridge. The authors take such effects as evidence that their interpretations match how the model uses the features."
+url = "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html#assessing-tour-influence"
+
+[[papers]]
+paper = "AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders"
+authors = "Wu et al."
+year = 2025
+section = "5.2 S Model steering"
+covers = "Mean steering scores on Gemma-2-2B and 9B: prompting 0.894, difference-in-means 0.239, SAE 0.165. Prompting and fine-tuning beat all steering methods on average except one."
+url = "https://arxiv.org/html/2501.17148#S5.SS2.pic1"
+
+[[papers]]
+paper = "AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders"
+authors = "Wu et al."
+year = 2025
+section = "CS Sparse autoencoders (SAE)."
+covers = "How the benchmark uses SAEs: pretrained GemmaScope autoencoders, the encoder direction for detection and the decoder direction for steering by activation addition, not by clamping."
+url = "https://arxiv.org/html/2501.17148#S4.SS0.SSS0.Px8.pic1"

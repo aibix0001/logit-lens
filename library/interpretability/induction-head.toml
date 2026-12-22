@@ -2,3 +2,64 @@ title = "Induction head"
 needs = ["composition", "previous-token-head"]
 order = 150
 exhibit = "lens/heads"
+status = "card"
+summary = "An induction head completes repeated patterns. If the current token A occurred earlier in the text and was followed by B, the head attends to that B and raises the probability that B comes next."
+body = """
+A phrase that occurred once is likely to occur again. An induction head uses this: given `… A B … A`, it predicts `B`. Elhage and colleagues found such heads in attention-only models with two layers, not with one. The mechanism needs two heads in a row.
+
+The first, a [[previous-token-head]], writes into the [[residual-stream]] of every position which token came before. The induction head, in a later layer, uses this through K-[[composition]]. Its query stands for the current token A. Its keys come from the previous-token information, so the matching position is the one after the earlier A, which holds B. The head's [[ov-circuit]] then copies: it raises the [[logits|logit]] of the attended token. Without an earlier A, the head attends to the first token and does nothing.
+
+The rule does not depend on A and B: the heads also work on repeated random tokens. The usual test repeats a random sequence and measures the attention from each token of the second copy to the token after its first occurrence.
+
+Olsson and colleagues link the heads to [[in-context-learning]]. In their models the ability to use earlier context appears abruptly early in training, when induction heads form. In large models some heads pass the test and also match more loosely, for example between a sentence and its translation.
+"""
+why = "Induction heads are the best understood mechanism by which a transformer uses its context instead of its weights. They are also a standard test case for interpretability methods."
+formula = ["… A B … A  →  B   (attend from the second A to the token after the first A, then copy it)"]
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Function of Induction Heads"
+covers = "Describes what the heads do: search the context for an earlier copy of the present token, attend to the token after it and copy it, or attend to the first token and do nothing. They also work on repeated sequences of random tokens."
+url = "https://transformer-circuits.pub/2021/framework/index.html#function-of-induction-heads"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "How Induction Heads Work"
+covers = "The mechanism: the key is computed from tokens shifted one back, through K-composition with a previous-token head, so a query that searches for similar keys finds the next token."
+url = "https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work"
+
+[[papers]]
+paper = "In-context Learning and Induction Heads"
+authors = "Olsson et al."
+year = 2022
+section = "Induction Heads"
+covers = "Defines induction heads as a circuit of two heads in different layers that completes [A][B] ... [A] with [B], and stresses that the rule works for any A and B and is not a stored table of token statistics."
+url = "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#definition-of-induction-heads"
+
+[[papers]]
+paper = "In-context Learning and Induction Heads"
+authors = "Olsson et al."
+year = 2022
+section = "Argument 1: Transformer language models undergo a “phase change” during training, during which induction heads form and simultaneously in-context learning improves dramatically."
+covers = "In-context learning, measured as the loss at token 50 minus the loss at token 500, develops abruptly in a narrow window early in training (about 2.5 to 5 billion tokens), across dozens of models, together with the induction heads."
+url = "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#argument-phase-change"
+
+[[papers]]
+paper = "In-context Learning and Induction Heads"
+authors = "Olsson et al."
+year = 2022
+section = "Behavior 2: Translation"
+covers = "A head in layer 7 of a 40-layer model translates between English, French and German: it attends to the tokens of an earlier sentence in another language that come next in meaning. On repeated random tokens the same head copies the sequence like a plain induction head."
+url = "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#performing-translation"
+
+[[code]]
+repo = "TransformerLensOrg/TransformerLens"
+commit = "589acd47c7a4e100754f16a840f73229d56e8196"
+path = "transformer_lens/head_detector.py"
+lines = [201, 219]
+symbol = "def get_induction_head_detection_pattern"
+shows = "Builds the ideal pattern of an induction head: the duplicate-token pattern shifted one position to the right, so that each repeated token points at the token after its earlier occurrence."

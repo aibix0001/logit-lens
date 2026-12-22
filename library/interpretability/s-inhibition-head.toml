@@ -2,3 +2,47 @@ title = "S-inhibition head"
 needs = ["ioi-circuit"]
 order = 180
 exhibit = "lens/heads"
+status = "card"
+summary = "An S-inhibition head is an attention head in the middle of the IOI circuit. It tells the name mover heads which name is the repeated subject, so that they attend to the other name."
+body = """
+The [[name-mover-head|name mover heads]] of the [[ioi-circuit]] copy the name they attend to. Something must make them attend to the indirect object and not to the subject (S), which occurs twice. The S-inhibition heads do this.
+
+Wang and colleagues found them with [[path-patching]], as heads whose output changes the query of the name movers. Four heads of GPT-2 small do: 7.3, 7.9, 8.6 and 8.10 (layer.head). When their contribution to these queries is replaced by that from a sentence with three unrelated names, the name movers attend more to the first S and less to the indirect object. This is Q-[[composition]].
+
+The heads act at the last position and attend to the second S (average attention 0.51). What they carry from there holds two signals: which token S is, and at which position S first occurred. The authors separated the two with sentences in which one signal is inverted. Both matter, the position signal more.
+
+The second S does not hold the position of the first by itself. [[duplicate-token-head|Duplicate-token heads]] and [[induction-head|induction heads]] write it there, and the S-inhibition heads read it through their values. The authors call this communication with pointers: a head passes on where a piece of information is, not the information. They state that the attention patterns of the S-inhibition heads are not understood.
+"""
+why = "The heads are a clear case of one head steering another: their output is not an answer but an instruction for where later heads should look. The position signal shows that this instruction can be a pointer."
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "3.2 Which heads affect the Name Mover Heads’ attention? (S-Inhibition Heads)"
+covers = "Path patching into the queries of the Name Mover Heads finds heads 7.3, 7.9, 8.6 and 8.10. Patching them shifts the attention of the Name Movers towards S1. They attend to S2 (0.51 on average) and carry a token signal and a stronger position signal."
+url = "https://arxiv.org/html/2211.00593#S3.SS2"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "Appendix A Disentangling token and positional signal in the output of S-Inhibition Heads"
+covers = "The counterfactual data sets that separate the two signals: random name flips keep only the position signal, swapping the positions of IO and S1 inverts it, and making IO the subject inverts both."
+url = "https://arxiv.org/html/2211.00593#A1"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "5 Discussion"
+covers = "Names the use of pointers between heads as a finding (a head shares the location of information instead of copying it) and lists the attention patterns of the S-Inhibition Heads among the parts that are not understood."
+url = "https://arxiv.org/html/2211.00593#S5"
+
+[[code]]
+repo = "redwoodresearch/Easy-Transformer"
+commit = "ea15315dd24481e9e2ac5c3ef335d82907a1dc34"
+path = "easy_transformer/ioi_circuit_extraction.py"
+lines = [183, 183]
+symbol = '"s2 inhibition"'
+shows = "The four S-inhibition heads of the circuit as (layer, head) pairs."

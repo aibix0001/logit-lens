@@ -3,3 +3,53 @@ aka = ["copy suppression"]
 needs = ["name-mover-head"]
 order = 190
 exhibit = "lens/heads"
+status = "card"
+summary = "A negative name mover head attends to a name like a name mover head but lowers its logit. Later work explains such heads by copy suppression: they push down a token that earlier layers predict from the context."
+body = """
+In the [[ioi-circuit]], Wang and colleagues found two heads of GPT-2 small that work against the correct answer: 10.7 and 11.10 (layer.head). They behave like [[name-mover-head|name mover heads]] with the sign reversed. They attend to a name and write in the opposite direction; their [[ov-circuit]] copies with a negative sign in 98% of the test cases. The authors guessed that the heads let the model hedge, so that a confident mistake costs less.
+
+McDougall and colleagues studied head 10.7 on ordinary text and describe its work as copy suppression. Earlier layers predict that a token from the context comes next. The head detects this, attends to the earlier occurrence of that token and lowers its [[logits|logit]]. Their example is "All's fair in love and": earlier layers favour "love", and the suppression helps "war". By their measure this explains at least 76.9% of what the head does on the training distribution.
+
+In the IOI task the name movers predict the indirect object, so the negative heads attend to it and suppress it. This explains a part of a puzzle: when name movers are [[ablation|ablated]], the answer changes little. Without their prediction the negative heads stop suppressing, which makes up for a part of the loss. In one experiment the authors attribute 39% of the repair to the two negative heads.
+"""
+why = "Negative heads show that a component can serve the model by working against the output. Copy suppression is among the few cases in which most of a head's behaviour on ordinary text is explained."
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "3.1 Which heads directly affect the output? (Name Mover Heads)"
+covers = "Heads 10.7 and 11.10 contribute negatively to the logit difference. They share the properties of Name Mover Heads but write in the opposite direction of the names they attend to, with a negative copy score of 98% against 12% for an average head."
+url = "https://arxiv.org/html/2211.00593#S3.SS1"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "3 Discovering the Circuit"
+covers = "Lists the Negative Name Mover Heads as a fourth major family that decreases the confidence of the prediction, with the speculation that they help the model to hedge against a high loss on mistakes."
+url = "https://arxiv.org/html/2211.00593#S3"
+
+[[papers]]
+paper = "Copy Suppression: Comprehensively Understanding an Attention Head"
+authors = "McDougall et al."
+year = 2023
+section = "1 Introduction"
+covers = "Defines copy suppression by three steps (prior copying, attention, suppression) with the example 'All's fair in love and', and claims that it accounts for at least 76.9% of the role of head L10H7 on the training distribution of GPT-2 small."
+url = "https://arxiv.org/html/2310.04625#S1"
+
+[[papers]]
+paper = "Copy Suppression: Comprehensively Understanding an Attention Head"
+authors = "McDougall et al."
+year = 2023
+section = "4.1 Visualizing Self-repair"
+covers = "In the IOI task, ablating Name Mover Heads changes the effect of later heads. The two Negative Heads explain 39% of this self-repair: they attend more to a name when Name Movers copy it, so they suppress less when the Name Movers are gone."
+url = "https://arxiv.org/html/2310.04625#S4.SS1"
+
+[[code]]
+repo = "redwoodresearch/Easy-Transformer"
+commit = "ea15315dd24481e9e2ac5c3ef335d82907a1dc34"
+path = "easy_transformer/ioi_circuit_extraction.py"
+lines = [182, 182]
+symbol = '"negative": [(10, 7), (11, 10)]'
+shows = "The two negative name mover heads of the circuit as (layer, head) pairs."

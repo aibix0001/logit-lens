@@ -1,3 +1,47 @@
 title = "Universality"
 needs = ["circuit"]
 order = 120
+status = "card"
+summary = "Universality is the hypothesis that different neural networks learn analogous features and circuits when they are trained on similar tasks, even with different architectures or random seeds."
+body = """
+Explaining one [[circuit]] in one model takes much work. Whether the result says anything about another model depends on universality. Olah and colleagues state it as the third of their claims about neural networks: analogous [[feature|features]] and circuits form across models and tasks. They compare it with anatomy. If every species had unrelated organs, studying one animal would teach little about the others.
+
+Their evidence in 2020 was, in their own word, anecdotal. Curve detectors and high-low frequency detectors appear in several vision models (AlexNet, InceptionV1, VGG19, ResNetV2-50). The authors add that correlated neurons in two networks do not prove that the feature is the same; the same weights between the same features would.
+
+In language models the best known recurring parts are attention heads with a typical [[attention-pattern]]. Olsson and colleagues note that it is widely accepted that [[previous-token-head|previous-token heads]] form in many transformers, and they observe [[induction-head|induction heads]] forming in dozens of models of different sizes.
+
+A controlled test by Chughtai, Chan and Nanda gives a mixed answer. They trained small networks on group operations with several architectures and seeds. All of them used the same family of circuits, which the authors call weak universality. But the networks learned different representations within that family, so single features and circuits differed. This speaks against a strong form.
+"""
+why = "If universality holds, what is learned from small open models carries over to the large models in use. If it fails, every important model has to be studied on its own."
+
+[[papers]]
+paper = "Zoom In: An Introduction to Circuits"
+authors = "Olah et al."
+year = 2020
+section = "Claim 3: Universality"
+covers = "States the hypothesis, calls the evidence anecdotal (curve and high-low frequency detectors found in several vision architectures) and explains with the comparison to anatomy why the claim decides what kind of circuits research makes sense."
+url = "https://distill.pub/2020/circuits/zoom-in/#claim-3"
+
+[[papers]]
+paper = "In-context Learning and Induction Heads"
+authors = "Olsson et al."
+year = 2022
+section = "Universality"
+covers = "Related work on universality: from correlated neurons in retrained networks to recurring circuits, and the note that previous-token attention heads are widely accepted to form across many transformer language models."
+url = "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#universality"
+
+[[papers]]
+paper = "In-context Learning and Induction Heads"
+authors = "Olsson et al."
+year = 2022
+section = "Argument 1: Transformer language models undergo a “phase change” during training, during which induction heads form and simultaneously in-context learning improves dramatically."
+covers = "Induction heads form, together with a jump in in-context learning, in dozens of models of different sizes that were trained on different data sets."
+url = "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html#argument-phase-change"
+
+[[papers]]
+paper = "A Toy Model of Universality: Reverse Engineering how Networks Learn Group Operations"
+authors = "Chughtai, Chan and Nanda"
+year = 2023
+section = "6 Universality"
+covers = "Tests the hypothesis on MLPs and transformers trained on seven groups with four seeds each: all implement the same family of circuits (weak universality), but they learn different representations (evidence against strong universality)."
+url = "https://arxiv.org/html/2302.03025#S6"

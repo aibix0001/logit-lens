@@ -2,3 +2,56 @@ title = "Quantization"
 needs = ["memory-footprint"]
 order = 100
 exhibit = "quant"
+status = "card"
+summary = "Quantization stores the weights of a model, and sometimes its activations, in fewer bits: 8, 4 or even fewer instead of 16 or 32. Every number is rounded to the nearest point of a coarse grid."
+body = """
+Weights are normally stored as floating-point numbers with 16 or 32 bits (see [[floating-point-formats]]), and their total size is the fixed part of the [[memory-footprint]]. Quantization replaces each number by a small integer. With `b` bits there are `2^b` integers, so 4 bits give 16 levels.
+
+The common scheme is uniform. A tensor gets two constants: the scale `s`, which is the distance between two levels, and the zero-point `z`, the integer that stands for the real number 0. To quantize, a value is divided by `s`, rounded, shifted by `z` and clamped to the range of the integers. To use it, the integer is mapped back with `s · (x_int − z)`.
+
+Two errors arise. Rounding moves a value by up to half a step. Clamping cuts off values outside the range. A wider range clips less but makes every step larger, so a few extreme weights can make all others imprecise. Nagel and colleagues show that a separate range for each channel of a weight matrix gives clearly higher accuracy at few bits.
+
+Fewer bits mean less memory and less data to move, and integer arithmetic costs less energy than floating-point arithmetic. A finished model is quantized with [[post-training-quantization]]. [[quantization-aware-training]] rounds already during training. [[qlora]] fine-tunes on top of a 4-bit model.
+"""
+why = "Quantization is the most used way to make a model fit on smaller hardware. Most open models that run on laptops and single GPUs are 4-bit or 8-bit versions."
+formula = ["x_int = clamp(round(x / s) + z, 0, 2^b − 1)   (s: scale, z: zero-point, b: number of bits)", "x ≈ s · (x_int − z)"]
+
+[[papers]]
+paper = "A White Paper on Neural Network Quantization"
+authors = "Nagel et al."
+year = 2021
+section = "2.2 Uniform affine quantization"
+covers = "Defines uniform affine quantization by scale, zero-point and bit-width, with the formulas for quantizing and de-quantizing, and explains the trade-off between clipping error and rounding error."
+url = "https://arxiv.org/html/2106.08295#S2.SS2"
+
+[[papers]]
+paper = "A White Paper on Neural Network Quantization"
+authors = "Nagel et al."
+year = 2021
+section = "2.1 Hardware background"
+covers = "Why few-bit fixed-point numbers help: less data transfer and smaller, more energy-efficient multiply-accumulate operations than with 32-bit floats."
+url = "https://arxiv.org/html/2106.08295#S2.SS1"
+
+[[papers]]
+paper = "A White Paper on Neural Network Quantization"
+authors = "Nagel et al."
+year = 2021
+section = "3.1 Quantization range setting"
+covers = "Methods to choose the range of the grid; the min-max range is sensitive to outliers, and in Table 1 per-channel ranges keep much more accuracy than per-tensor ranges at 6 and 4 bits."
+url = "https://arxiv.org/html/2106.08295#S3.SS1"
+
+[[papers]]
+paper = "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference"
+authors = "Jacob et al."
+year = 2017
+section = "2.1 Quantization scheme"
+covers = "Defines the affine mapping r = S(q − Z) between integers q and real numbers r, with the scale S and the zero-point Z, which is the integer that represents the real value 0 exactly."
+url = "https://arxiv.org/html/1712.05877#S2.SS1"
+
+[[code]]
+repo = "IST-DASLab/gptq"
+commit = "2d65066eeb06a5c9ff5184d8cebdf33662c67faf"
+path = "quant.py"
+lines = [6, 10]
+symbol = "def quantize(x, scale, zero, maxq)"
+shows = "The uniform quantizer in two lines: divide by the scale, round, add the zero-point and clamp to 0..maxq, then map the integer back to a real value."

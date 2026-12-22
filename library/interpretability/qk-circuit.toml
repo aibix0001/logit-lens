@@ -2,3 +2,46 @@ title = "QK circuit"
 needs = ["attention-head"]
 order = 80
 exhibit = "lens/heads"
+status = "card"
+summary = "The QK circuit is the part of an attention head that decides where the head looks. It joins the query and key matrices into one matrix that gives an attention score for every pair of tokens."
+body = """
+An [[attention-head]] has four weight matrices, but two of them never act alone. A query is `W_Q x`, a key is `W_K y`, and the head uses only their dot product (see [[query-key-value]]). That dot product equals `xᵀ W_Qᵀ W_K y`. So one matrix, `W_QK = W_Qᵀ W_K`, holds everything the head knows about where to look. Elhage and colleagues conclude that queries and keys are by-products: other pairs of matrices with the same product give the same head.
+
+`W_QK` acts on [[residual-stream]] vectors, which are hard to read. In a model with one attention layer the stream holds [[token-embedding|token embeddings]], so the authors multiply the embedding matrix `W_E` onto both sides. The result, the QK circuit, is a table with one row and one column per vocabulary token. An entry says how strongly one token, as destination, wants to attend to another, as source. A [[softmax]] over the scores of the available sources gives the [[attention-pattern]].
+
+The table is large: with about 50,000 tokens it has 2.5 billion entries. One reads it by listing the largest entries for a chosen token. From the second layer on, queries and keys also read what earlier heads wrote, and the QK circuit gets more terms (see [[composition]]). What a head moves once it has chosen a source is the [[ov-circuit]].
+"""
+why = "The split into QK and OV circuit turns the four matrices of a head into two questions with separate answers: where does it look, and what does it do there. Analyses of attention heads are written in these terms."
+formula = ["score(x, y) = (W_Q x) · (W_K y) = xᵀ W_QK y   (x: stream at the destination, y: stream at the source, W_QK = W_Qᵀ W_K)", "QK circuit = W_Eᵀ W_QK W_E   (one attention layer; a vocabulary by vocabulary table of scores)"]
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Splitting Attention Head terms into Query-Key and Output-Value Circuits"
+covers = "Defines the QK circuit of a one-layer model as the matrix W_E^T W_QK W_E, which gives an attention score for every pair of query and key token, and the OV circuit as its separate counterpart."
+url = "https://transformer-circuits.pub/2021/framework/index.html#splitting-attention-head-terms-into-circuits"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Observations about Attention Heads"
+covers = "W_Q and W_K always act together, so they can be treated as one low-rank matrix W_QK. Keys and queries are intermediate by-products that could be parametrized differently with the same function."
+url = "https://transformer-circuits.pub/2021/framework/index.html#observations-about-attention-heads"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Interpretation as Skip-Trigrams"
+covers = "How to read the two circuits together: the QK circuit says which source token a destination token attends to, the OV circuit says how that changes the prediction. With about 50,000 tokens one expanded matrix has about 2.5 billion entries."
+url = "https://transformer-circuits.pub/2021/framework/index.html#interpretation-as-skip-trigrams"
+
+[[code]]
+repo = "TransformerLensOrg/TransformerLens"
+commit = "589acd47c7a4e100754f16a840f73229d56e8196"
+path = "transformer_lens/components/abstract_attention.py"
+lines = [173, 185]
+symbol = "def QK(self)"
+shows = "Returns the matrix W_QK of every head of a layer as a factored matrix: W_Q on the left and the transpose of W_K on the right, without multiplying them out."

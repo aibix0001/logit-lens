@@ -2,3 +2,46 @@ title = "Logit lens"
 needs = ["residual-stream", "unembedding"]
 order = 20
 exhibit = "lens/lens"
+status = "card"
+summary = "The logit lens decodes the residual stream after an intermediate layer with the model's own unembedding, as if that layer were the last. It shows which next token the model would predict at that depth."
+body = """
+The last step of a [[transformer]] turns the final [[residual-stream]] vector into [[logits]]: a [[layer-normalization]], then the [[unembedding]] matrix. Every layer writes into the same stream by addition, so the vector after layer 5 has the same size as the final one. The logit lens applies the last step to it early. In the formula, `h_l` is the stream after layer `l`. The lens leaves out everything that the later layers would add.
+
+The result is one next-token distribution per layer and position. The author of the method, nostalgebraist, showed it on GPT-2. Early layers give wrong but often sensible guesses. The guesses approach the final answer from layer to layer and are often close to it well before the end. The intermediate layers almost never look like the input token.
+
+The lens needs no training. It is not reliable for every model. Belrose and colleagues report that it fails on several newer models, for example BLOOM and OPT 125M, where its top prediction is often the input token. They also find that it favours some vocabulary items over others, compared with the final output. The [[tuned-lens]] corrects this with a learned map per layer. [[direct-logit-attribution]] applies the same projection to the output of one component instead of the whole stream.
+"""
+why = "The logit lens is the simplest way to watch a prediction form inside a model: one matrix product per layer, no training. Many later tools start from it."
+formula = ["LogitLens(h_l) = LayerNorm(h_l) W_U   (h_l: residual stream after layer l, W_U: unembedding matrix)"]
+
+[[papers]]
+paper = "interpreting GPT: the logit lens"
+authors = "nostalgebraist"
+year = 2020
+section = "overview"
+covers = "Summary of the method and its findings on GPT-2: the function that turns the final activations into predictions also gives sensible distributions on intermediate layers, these converge to the final one, and they almost never look like the input."
+url = "https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens#overview"
+
+[[papers]]
+paper = "interpreting GPT: the logit lens"
+authors = "nostalgebraist"
+year = 2020
+section = "the logit lens"
+covers = "Converts the vectors from the middle of GPT-2 to vocabulary space and shows the top guess of every layer for a text: early guesses are often wrong but sensible and are refined in later layers."
+url = "https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens#the_logit_lens"
+
+[[papers]]
+paper = "Eliciting Latent Predictions from Transformers with the Tuned Lens"
+authors = "Belrose et al."
+year = 2023
+section = "2 The Logit Lens"
+covers = "Writes the logit lens as a formula (set the residual updates of all later layers to zero) and shows two weaknesses: it fails on models such as BLOOM and OPT 125M, and it is biased towards some vocabulary items compared with the final output."
+url = "https://arxiv.org/html/2303.08112#S2"
+
+[[code]]
+repo = "AlignmentResearch/tuned-lens"
+commit = "abdac0c4de23d9f6d6c8459d576ad203aec15deb"
+path = "tuned_lens/nn/lenses.py"
+lines = [51, 93]
+symbol = "class LogitLens(Lens)"
+shows = "The logit lens as a class: `transform_hidden` returns the hidden state unchanged, and `forward` passes it to the unembed operation of the model (final layer norm, then unembedding matrix)."

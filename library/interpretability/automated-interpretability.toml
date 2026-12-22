@@ -2,3 +2,55 @@ title = "Automated interpretability"
 aka = ["autointerp"]
 needs = ["feature"]
 order = 410
+status = "card"
+summary = "Automated interpretability lets a language model write the descriptions of neurons or features. An explainer model reads examples where a feature is active and proposes a description, and a second step scores how well the description predicts the activations."
+body = """
+A [[sparse-autoencoder]] can produce millions of [[feature]]s, too many for people to label. So a language model does it. Bills and colleagues introduced the approach for neurons.
+
+There are two steps. In the first, an explainer model sees texts in which the feature is active, with the active tokens marked, and writes a short description. In the second, the description is tested. In simulation, a model receives only the description and predicts, token by token, how active the feature is on new text. The score is the correlation between predicted and real activations. Bricken and colleagues scored each feature in this way with 540 predictions.
+
+Simulation is expensive. Paulo and colleagues propose cheaper tests. In detection the model says whether a whole text activates the feature. In fuzzing some tokens are marked, and the model says whether the marks are right. By their estimate both cost at least 5 times less than simulation. Their explainer, Llama 3.1 70B, sees 40 examples per feature, and they estimate 200 dollars for describing 1 million features.
+
+The choice of examples matters: descriptions made from the strongest examples only are short and exact but miss the weaker activations. All these scores test when a feature is active, not what it does to the output. For that the authors add a score based on interventions.
+"""
+why = "Without automatic labels, a dictionary with millions of features would be a list of numbers. The scores are also used to compare sparse autoencoders with each other."
+
+[[papers]]
+paper = "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning"
+authors = "Bricken et al."
+year = 2023
+section = "Automated Interpretability – Activations"
+covers = "Follows the approach of Bills et al.: a language model writes an explanation of a feature from activating examples and then predicts activations on unseen tokens from the explanation alone. The score is the Spearman correlation over 540 predictions per feature."
+url = "https://transformer-circuits.pub/2023/monosemantic-features/index.html#global-analysis-interp-auto-acts"
+
+[[papers]]
+paper = "Automatically Interpreting Millions of Features in Large Language Models"
+authors = "Paulo et al."
+year = 2024
+section = "3.2 Generating interpretations"
+covers = "The explainer model, Llama 3.1 70b Instruct, sees 40 activating examples of 32 tokens with the activating tokens emphasized, at an estimated cost of 200 dollars per million features. Using only top examples gives concise interpretations that miss the rest of the distribution."
+url = "https://arxiv.org/html/2410.13928#S3.SS2"
+
+[[papers]]
+paper = "Automatically Interpreting Millions of Features in Large Language Models"
+authors = "Paulo et al."
+year = 2024
+section = "3.3 Scoring interpretations"
+covers = "Describes simulation scoring, introduced by Bills et al. for neurons: a model predicts the activation at each token from the interpretation, and the score is the correlation with the true activations. Defines the cheaper scores detection and fuzzing and an intervention score for the effect on the output."
+url = "https://arxiv.org/html/2410.13928#S3.SS3"
+
+[[papers]]
+paper = "Automatically Interpreting Millions of Features in Large Language Models"
+authors = "Paulo et al."
+year = 2024
+section = "4.1 Comparing scoring methods"
+covers = "A cost table for scoring one feature on 100 contexts: fuzzing and detection are at least 5 times cheaper than simulation in its cheapest form."
+url = "https://arxiv.org/html/2410.13928#S4.SS1"
+
+[[code]]
+repo = "openai/automated-interpretability"
+commit = "e4aa21bc8baf26ff141ccf2e6f4444dcf120193f"
+path = "neuron-explainer/neuron_explainer/explanations/scoring.py"
+lines = [25, 37]
+symbol = "def correlation_score"
+shows = "The score of a simulation: the correlation coefficient between the real activations of a neuron and the activations that the simulator predicted from the explanation."

@@ -1,3 +1,55 @@
 title = "FlashAttention"
 needs = ["scaled-dot-product-attention"]
 order = 160
+status = "card"
+summary = "FlashAttention computes exact attention in small blocks that fit into the fast on-chip memory of a GPU. It never writes the full n × n table of scores to the main GPU memory, which saves both time and memory."
+body = """
+The usual implementation of [[scaled-dot-product-attention]] stores what lies between its three steps. It computes the n × n table of scores and writes it to GPU memory, reads it back for the [[softmax]] and writes the weights, then reads those to multiply them with the values. Dao and colleagues point out that these reads and writes, not the arithmetic, take the time. A GPU has a large main memory and a small on-chip memory that is about ten times faster.
+
+FlashAttention splits queries, keys and values into blocks that fit into the on-chip memory, does all three steps there and writes only the output. The softmax needs all scores of a row at once, so the algorithm keeps two running numbers per row, the largest score and the sum of the exponentials so far, and rescales the partial output when a new block arrives. The result is exact attention, not an approximation like [[sparse-attention]] or [[linear-attention]].
+
+In training, the backward pass recomputes the table block by block instead of storing it (compare [[gradient-checkpointing]]).
+
+The memory for attention now grows linearly with the sequence length, not with its square (see [[attention-complexity]]). The authors measure up to 20 times less memory and up to 3 times the speed of the PyTorch implementation of that time. The number of operations stays quadratic.
+"""
+why = "It is the standard attention implementation in current frameworks and one reason why long contexts became practical. It shows that on a GPU, moving data can cost more than computing."
+
+[[papers]]
+paper = "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+authors = "Dao et al."
+year = 2022
+section = "2.2 Standard Attention Implementation"
+covers = "The standard implementation writes the n × n matrices of scores and of softmax weights to GPU main memory, which takes quadratic memory and many slow memory accesses."
+url = "https://arxiv.org/html/2205.14135#S2.SS2"
+
+[[papers]]
+paper = "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+authors = "Dao et al."
+year = 2022
+section = "2.1 Hardware Performance"
+covers = "The memory hierarchy of a GPU: large high-bandwidth memory and small on-chip SRAM that is an order of magnitude faster; operations are compute-bound or memory-bound."
+url = "https://arxiv.org/html/2205.14135#S2.SS1"
+
+[[papers]]
+paper = "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+authors = "Dao et al."
+year = 2022
+section = "3.1 An Efficient Attention Algorithm With Tiling and Recomputation"
+covers = "The algorithm: inputs are processed in blocks in SRAM, the softmax is decomposed with a running maximum and a running sum, and the backward pass recomputes the attention matrix from the blocks instead of storing it."
+url = "https://arxiv.org/html/2205.14135#S3.SS1"
+
+[[papers]]
+paper = "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+authors = "Dao et al."
+year = 2022
+section = "4.3 Benchmarking Attention"
+covers = "Runtime still grows quadratically with the sequence length but is up to 3 times lower than for the PyTorch implementation; memory grows linearly and is up to 20 times lower than for exact attention baselines."
+url = "https://arxiv.org/html/2205.14135#S4.SS3"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [62, 71]
+symbol = "torch.nn.functional.scaled_dot_product_attention"
+shows = "Both ways side by side: one call to the PyTorch function that uses the FlashAttention kernels, and below it the manual version that builds the full table of scores."

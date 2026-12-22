@@ -2,3 +2,38 @@ title = "Tuned lens"
 needs = ["logit-lens"]
 order = 30
 exhibit = "lens/lens"
+status = "card"
+summary = "The tuned lens reads a next-token prediction from an intermediate layer like the logit lens, but first passes the residual stream through a learned linear map for that layer. The map is trained to match the model's final output."
+body = """
+The [[logit-lens]] decodes an intermediate [[residual-stream]] vector with the final [[unembedding]]. This works only if every layer writes its vectors in the same form as the last one. Belrose and colleagues name two ways in which this fails. The later layers may add a constant offset, which the lens leaves out. And the distribution of the vectors drifts from layer to layer, so the last layer would misread the vectors of an early one.
+
+The tuned lens adds one affine map per layer, called a translator: a matrix `A_l` and a bias `b_l`. It moves the vector of layer `l` into the form that the final layer expects, and the usual decoding follows. The model stays frozen. Each translator is trained to bring the lens output close to the final output distribution of the model, measured by the [[kl-divergence]]. The target is the model's own output and not the true next token, so a translator is not rewarded for learning more than the model has learned.
+
+The authors report that tuned-lens predictions have lower [[perplexity]] than logit-lens predictions on the models they show, among them BLOOM, Pythia and GPT-NeoX-20B. The price is a training run per model. Like the logit lens, the tuned lens shows what can be decoded from a layer, not which component computed it.
+"""
+why = "The tuned lens makes layer-by-layer readouts usable on models where the plain logit lens gives nonsense, so that one can see at which depth a prediction is settled."
+formula = ["TunedLens_l(h_l) = LogitLens(A_l h_l + b_l)   (A_l, b_l: the learned translator of layer l)", "loss_l = KL( final output distribution || TunedLens_l(h_l) )"]
+
+[[papers]]
+paper = "Eliciting Latent Predictions from Transformers with the Tuned Lens"
+authors = "Belrose et al."
+year = 2023
+section = "3 The Tuned Lens"
+covers = "Derives the method: a learned bias replaces the missing residual updates, a learned matrix corrects the drift of representations between layers, and both are trained to minimize the KL divergence to the final-layer output. Perplexity plots compare it with the logit lens."
+url = "https://arxiv.org/html/2303.08112#S3"
+
+[[code]]
+repo = "AlignmentResearch/tuned-lens"
+commit = "abdac0c4de23d9f6d6c8459d576ad203aec15deb"
+path = "tuned_lens/nn/lenses.py"
+lines = [306, 316]
+symbol = "return h + self[idx](h)"
+shows = "The forward pass of the tuned lens: the translator of layer `idx` is applied to the hidden state and added to it, and the result is unembedded into logits."
+
+[[code]]
+repo = "AlignmentResearch/tuned-lens"
+commit = "abdac0c4de23d9f6d6c8459d576ad203aec15deb"
+path = "tuned_lens/nn/lenses.py"
+lines = [160, 169]
+symbol = "translator.weight.data.zero_()"
+shows = "One linear translator per layer, created with zero weights. Because its output is added to the hidden state, an untrained tuned lens is exactly the logit lens."

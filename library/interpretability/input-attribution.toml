@@ -2,3 +2,64 @@ title = "Input attribution"
 aka = ["saliency", "integrated gradients"]
 needs = ["backpropagation"]
 order = 460
+status = "card"
+summary = "Input attribution gives every part of an input, each pixel or each token, a score for how much it contributed to one output of the model. Most methods compute these scores from gradients."
+body = """
+Which words made a classifier call a review negative? Input attribution answers with one number per input element. The simplest score is the gradient of the output with respect to the input, computed by [[backpropagation]]. Simonyan and colleagues used it for images and called the result a saliency map: the size of the derivative shows which pixels change the class score most.
+
+The plain gradient has a blind spot. Sundararajan and colleagues give the example `f(x) = 1 − ReLU(1 − x)`. Between x = 0 and x = 2 the output rises from 0 to 1, but at x = 2 the function is flat, so the gradient is zero. Their method, integrated gradients, compares the input with a baseline. It averages the gradient along the straight line from baseline to input and multiplies by the difference of the two. The scores then add up to the change of the output. Dai and colleagues score neurons in the same way (see [[mlp-memory]]).
+
+A convincing map can still be wrong. Adebayo and colleagues replaced trained weights with random ones, which must change an honest map. The plain gradient passed. The maps of Guided Backprop stayed nearly the same until the lowest layers were randomized.
+
+Attribution describes the input, not the computation inside (see [[activation-patching]]).
+"""
+why = "Gradient scores are a common way to show which tokens a prediction depends on, and the same idea scores parts inside a model. The sanity checks are a reminder that such maps need testing."
+formula = ["IG_i(x) = (x_i − x'_i) · ∫ from α=0 to 1 of ∂F(x' + α (x − x')) / ∂x_i dα   (x': the baseline input)"]
+
+[[papers]]
+paper = "Deep Inside Convolutional Networks: Visualising Image Classification Models and Saliency Maps"
+authors = "Simonyan, Vedaldi and Zisserman"
+year = 2013
+section = "3 Image-Specific Class Saliency Visualisation"
+covers = "Ranks the pixels of an image by the derivative of the class score with respect to the image, motivated by a first-order Taylor expansion of the network around that image, and builds the saliency map from the magnitudes."
+url = "https://arxiv.org/html/1312.6034#S3"
+
+[[papers]]
+paper = "Axiomatic Attribution for Deep Networks"
+authors = "Sundararajan, Taly and Yan"
+year = 2017
+section = "2.1 Axiom: Sensitivity(a)"
+covers = "States the sensitivity axiom and shows with the function 1 − ReLU(1 − x) that gradients violate it: the function changes between baseline and input, but the gradient at the input is zero."
+url = "https://arxiv.org/html/1703.01365#S2.SS1"
+
+[[papers]]
+paper = "Axiomatic Attribution for Deep Networks"
+authors = "Sundararajan, Taly and Yan"
+year = 2017
+section = "3 Our Method: Integrated Gradients"
+covers = "Defines integrated gradients as the path integral of the gradients along the straight line from a baseline to the input, and states completeness: the attributions add up to the difference between the outputs at input and baseline."
+url = "https://arxiv.org/html/1703.01365#S3"
+
+[[papers]]
+paper = "Sanity Checks for Saliency Maps"
+authors = "Adebayo et al."
+year = 2018
+section = "3.1 Cascading Randomization"
+covers = "Randomizes the weights from the top layer down. The gradient map is sensitive to this, while Guided Backprop stays similar to the map of the trained model until the lowest layers are randomized; visual inspection alone can mislead."
+url = "https://arxiv.org/html/1810.03292#S3.SS1"
+
+[[papers]]
+paper = "Knowledge Neurons in Pretrained Transformers"
+authors = "Dai et al."
+year = 2021
+section = "3.2 Knowledge Attribution"
+covers = "Applies integrated gradients to neurons instead of inputs: the activation of an MLP neuron is scaled from 0 to its original value, the gradients of the answer probability are summed over 20 steps, and neurons with high scores are kept."
+url = "https://arxiv.org/html/2104.08696#S3.SS2"
+
+[[code]]
+repo = "pytorch/captum"
+commit = "fce5a926f93ee003f650e4d9e3dca76ae5c363aa"
+path = "captum/attr/_core/integrated_gradients.py"
+lines = [332, 408]
+symbol = "baseline + alpha * (input - baseline)"
+shows = "Integrated gradients as a sum: build the scaled inputs between baseline and input for a number of steps (50 by default), compute the gradients at all of them, add them up with the step sizes and multiply by input minus baseline."

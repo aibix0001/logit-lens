@@ -1,3 +1,56 @@
 title = "Linear representation hypothesis"
 needs = ["probing", "embedding-geometry"]
 order = 300
+status = "card"
+summary = "The linear representation hypothesis says that a model represents concepts as directions in its activation space. A concept can then be read with a dot product and changed by adding a vector."
+body = """
+The activations of a model are vectors with thousands of numbers. The hypothesis says how meaning is laid out in them: each concept, such as the language of a text or its tense, has its own direction. The further the activation reaches along that direction, the stronger the concept. Word embeddings gave early evidence, with arithmetic like `king − man + woman ≈ queen` (see [[embedding-geometry]]).
+
+Elhage and colleagues give a definition. A representation is linear if every feature `i` has a direction `W_i`, and several features that are present with strengths `x_i` are represented by the sum in the formula below. Only the step from features to activations is linear. The authors argue that this format suits neural networks: a neuron of the next layer can read such a feature in one step.
+
+Park and colleagues point out that "linear" is used in three senses: differences between word pairs like king and queen share one direction; a linear [[probing|probe]] can read the concept; adding a vector changes the concept and leaves others alone (see [[steering-vector]]). They define the first sense formally, prove how it connects to the other two, and test 27 concepts in LLaMA-2.
+
+It remains a hypothesis. A model can hold more features than it has dimensions, and then the directions overlap: see [[superposition]].
+"""
+why = "Most tools of interpretability rest on this assumption: probes, steering vectors and sparse autoencoders all look for directions. Where the hypothesis fails, these tools miss what the model represents."
+formula = ["activation ≈ x_1 · W_1 + x_2 · W_2 + ...   (W_i: direction of feature i, x_i: strength of feature i)"]
+
+[[papers]]
+paper = "Toy Models of Superposition"
+authors = "Elhage et al."
+year = 2022
+section = "Features as Directions"
+covers = "Defines a linear representation: each feature has a direction, and several active features are represented by the weighted sum of their directions. Gives reasons why networks use this format, among them that a later neuron can select a linear feature in a single step."
+url = "https://transformer-circuits.pub/2022/toy_model/index.html#motivation-directions"
+
+[[papers]]
+paper = "The Linear Representation Hypothesis and the Geometry of Large Language Models"
+authors = "Park, Choe and Veitch"
+year = 2023
+section = "1 Introduction"
+covers = "States the hypothesis and separates three interpretations of a linear representation: as a subspace, as something a linear probe can measure, and as something an added vector can change."
+url = "https://arxiv.org/html/2311.03658#S1"
+
+[[papers]]
+paper = "The Linear Representation Hypothesis and the Geometry of Large Language Models"
+authors = "Park, Choe and Veitch"
+year = 2023
+section = "2.2 Unembedding Representations and Measurement"
+covers = "Defines a concept direction in the unembedding space through pairs of words that differ only in the concept, and proves that this direction acts as a linear probe for the concept."
+url = "https://arxiv.org/html/2311.03658#S2.SS2"
+
+[[papers]]
+paper = "The Linear Representation Hypothesis and the Geometry of Large Language Models"
+authors = "Park, Choe and Veitch"
+year = 2023
+section = "2.3 Embedding Representations and Intervention"
+covers = "Defines a concept direction in the embedding space of contexts and proves that adding it changes the probability of the target concept and not of concepts that are causally separable from it."
+url = "https://arxiv.org/html/2311.03658#S2.SS3"
+
+[[papers]]
+paper = "The Linear Representation Hypothesis and the Geometry of Large Language Models"
+authors = "Park, Choe and Veitch"
+year = 2023
+section = "4 Experiments"
+covers = "Tests the definitions on LLaMA-2 with 7 billion parameters and 27 concepts: the differences of counterfactual word pairs align with the estimated concept direction far more than differences of random word pairs."
+url = "https://arxiv.org/html/2311.03658#S4"

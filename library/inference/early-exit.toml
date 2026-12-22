@@ -2,3 +2,63 @@ title = "Early exit"
 aka = ["layer skipping"]
 needs = ["transformer-block", "logits"]
 order = 150
+status = "card"
+summary = "Early exit stops the forward pass for a token after a middle layer and predicts from there instead of running all layers. Easy tokens then cost less computation than hard ones."
+body = """
+A model sends every token through all its layers (see [[transformer-block]]), whether the next token is hard or obvious. Often the prediction is settled before the last layer. Elhoushi and colleagues decode the state after each layer of a Llama model with the output head, as the [[logit-lens]] does. Most of the time the final token appears some layers before the end.
+
+Early exit needs a rule for stopping. Schuster and colleagues compute a confidence score after each layer and exit when it passes a threshold. They test three scores: the gap between the two largest probabilities, the similarity of the states of two successive layers, and a small trained classifier. They report up to about three times the speed within a quality bound that the user sets.
+
+Middle layers must also predict well. Elhoushi and colleagues train for this (LayerSkip): layers are dropped at random during training, later layers more often, and a loss term asks the one shared output head to predict the token from every layer.
+
+Two problems remain. A token that exits early leaves no keys and values in the upper layers for later tokens (see [[kv-cache]]); Schuster and colleagues copy the exit state upward as an approximation. And an exit can be wrong, so LayerSkip verifies the early prediction with the remaining layers (see [[speculative-decoding]]).
+"""
+why = "Depth is spent equally on every token today, although many tokens need little of it. Early exit is the direct attempt to make the cost of a token follow its difficulty."
+
+[[papers]]
+paper = "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding"
+authors = "Elhoushi et al."
+year = 2024
+section = "2.1 Exiting Earlier in LLMs"
+covers = "Projects the output of every layer of Llama1 7B on the LM head: early layers predict irrelevant tokens, later layers converge to the final prediction, most tokens are predicted some layers before the end, and middle layers sometimes change their prediction."
+url = "https://arxiv.org/html/2404.16710#S2.SS1"
+
+[[papers]]
+paper = "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding"
+authors = "Elhoushi et al."
+year = 2024
+section = "4.1 Training using Layer Dropout & Early Exit Loss"
+covers = "The training recipe: layer dropout with a rate that rises across the layers, and an early exit loss that supervises the shared LM head on the output of every layer."
+url = "https://arxiv.org/html/2404.16710#S4.SS1"
+
+[[papers]]
+paper = "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding"
+authors = "Elhoushi et al."
+year = 2024
+section = "4.3 Inference using Self-Speculative Decoding"
+covers = "Exiting early alone costs accuracy; the early layers therefore draft tokens and the remaining layers of the same model verify them."
+url = "https://arxiv.org/html/2404.16710#S4.SS3"
+
+[[papers]]
+paper = "Confident Adaptive Language Modeling"
+authors = "Schuster et al."
+year = 2022
+section = "3.2 Decoding with early exiting"
+covers = "Defines early exit per token: exit at the first layer whose confidence score reaches the threshold. Notes the problem of missing upper-layer states for later tokens and the approximation of copying the exit state upward."
+url = "https://arxiv.org/html/2207.07061#S3.SS2"
+
+[[papers]]
+paper = "Confident Adaptive Language Modeling"
+authors = "Schuster et al."
+year = 2022
+section = "3.5 Local confidence measures"
+covers = "The three confidence measures: softmax response (difference of the top two probabilities), hidden-state saturation (cosine similarity of successive layers) and a trained linear early-exit classifier."
+url = "https://arxiv.org/html/2207.07061#S3.SS5"
+
+[[papers]]
+paper = "Confident Adaptive Language Modeling"
+authors = "Schuster et al."
+year = 2022
+section = "6.1 Calibrated performance with guaranteed textual or risk consistency"
+covers = "Efficiency gains for chosen tolerance levels: fewer decoder layers per token and speedups of up to about three times."
+url = "https://arxiv.org/html/2207.07061#S6.SS1"

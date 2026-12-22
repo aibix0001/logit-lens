@@ -2,3 +2,55 @@ title = "Composition of heads"
 aka = ["Q-composition", "K-composition", "V-composition"]
 needs = ["qk-circuit", "ov-circuit"]
 order = 100
+status = "card"
+summary = "Composition means that an attention head reads what an earlier head wrote into the residual stream. There are three kinds, named after the input of the later head that is affected: query, key or value."
+body = """
+In the first layer every [[attention-head]] reads only the embeddings. From the second layer on, a head can also read what earlier heads added to the [[residual-stream]]. Elhage and colleagues call this composition. A head reads through three matrices, so there are three kinds.
+
+In Q-composition the query reads an earlier head's output, in K-composition the key does. Both change the [[attention-pattern]]: the later head can choose where to look by information from other positions. In V-composition the value reads the earlier output. This changes what is moved, not where. Two V-composed heads act like one virtual head, whose pattern and [[ov-circuit]] are the products of the two patterns and the two OV matrices.
+
+Moving information twice is again moving information. A pattern that depends on earlier heads cannot be reduced so. The [[induction-head]] is the standard example: K-composition with a [[previous-token-head]] lets it attend to the token after an earlier copy of the current token.
+
+Heads read and write small subspaces of the stream, so many pairs hardly interact. A score for a pair multiplies the OV matrix of the earlier head with the QK or OV matrix of the later one and compares the norm of the product with the norms of the factors. Without composition, a two-layer model is a one-layer model with more heads.
+"""
+why = "Composition is what depth adds to attention. Algorithms such as induction or the [[ioi-circuit]] exist only as chains of heads, and it is the reason why one attention pattern alone can mislead."
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Three Kinds of Composition"
+covers = "Defines Q-, K- and V-composition by the matrix that reads a subspace written by an earlier head. Q- and K-composition change the attention pattern, V-composition changes what is moved and makes two heads act like one unit."
+url = "https://transformer-circuits.pub/2021/framework/index.html#three-kinds-of-composition"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Virtual Attention Heads"
+covers = "V-composition of two heads gives a virtual head with its own attention pattern, the product of the two patterns, and its own OV matrix, the product of the two OV matrices."
+url = "https://transformer-circuits.pub/2021/framework/index.html#virtual-attention-heads"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "How Induction Heads Work"
+covers = "The example of K-composition: an induction head uses a previous-token head to shift its keys by one token, so that its query finds the token after an earlier copy of the current token."
+url = "https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work"
+
+[[code]]
+repo = "TransformerLensOrg/TransformerLens"
+commit = "589acd47c7a4e100754f16a840f73229d56e8196"
+path = "transformer_lens/HookedTransformer.py"
+lines = [2521, 2554]
+symbol = "def all_composition_scores"
+shows = "Computes a composition score for every pair of heads. The left matrix is the OV matrix of the earlier head, the right matrix is the QK matrix (Q), its transpose (K) or the OV matrix (V) of the later head. Pairs in the wrong layer order are set to zero."
+
+[[code]]
+repo = "TransformerLensOrg/TransformerLens"
+commit = "589acd47c7a4e100754f16a840f73229d56e8196"
+path = "transformer_lens/utils.py"
+lines = [901, 925]
+symbol = "def composition_scores"
+shows = "The score itself: the norm of the product of the two matrices divided by the norms of both factors."

@@ -1,3 +1,56 @@
 title = "Polysemantic neurons"
 needs = ["superposition"]
 order = 340
+exhibit = "sae"
+status = "card"
+summary = "A polysemantic neuron responds to several unrelated things, for example to cat faces and to the fronts of cars. Such neurons are common, which makes the single neuron a poor unit for explaining a network."
+body = """
+The simplest way to study a network is to take one neuron, collect the inputs that activate it and name what they share. For many neurons this fails. Olah and colleagues describe a neuron in the image model InceptionV1 that responds to cat faces, to the fronts of cars and to cat legs. It detects no hidden property that these share. It has several meanings.
+
+This blocks the study of a [[circuit]]: if a neuron with five meanings connects to another with five meanings, the authors note, that is in effect 25 connections that cannot be looked at one by one.
+
+The usual explanation is [[superposition]]: the network holds more features than it has neurons, so each feature is spread over many neurons and each neuron takes part in many features. The question only makes sense where neurons are special directions, as behind an [[activation-function]] in an [[mlp-block]]. The [[residual-stream]] has no such special directions.
+
+Polysemantic neurons are easy to miss. Bricken and colleagues note that many seem to have one meaning when only their strongest examples are shown. Their answer is a [[sparse-autoencoder]]. It found, for example, a [[feature]] for Arabic script that is a combination of many neurons, 27 of them with a weight of at least 0.1.
+"""
+why = "Polysemantic neurons are the reason why a list of what each neuron does cannot explain a language model. Current methods replace the neuron by learned features as the unit of analysis."
+
+[[papers]]
+paper = "Zoom In: An Introduction to Circuits"
+authors = "Olah et al."
+year = 2020
+section = "Polysemantic Neurons"
+covers = "Introduces polysemantic neurons with a neuron of InceptionV1 that responds to cat faces, fronts of cars and cat legs, and explains why they are a challenge: a connection between two neurons with five meanings each is in effect 25 connections."
+url = "https://distill.pub/2020/circuits/zoom-in/#claim-1-polysemantic"
+
+[[papers]]
+paper = "Toy Models of Superposition"
+authors = "Elhage et al."
+year = 2022
+section = "The Superposition Hypothesis"
+covers = "Offers superposition as an explanation of polysemantic neurons: networks represent more features than they have neurons, as almost-orthogonal directions in the space of neuron outputs."
+url = "https://transformer-circuits.pub/2022/toy_model/index.html#motivation-superposition"
+
+[[papers]]
+paper = "Toy Models of Superposition"
+authors = "Elhage et al."
+year = 2022
+section = "Privileged vs Non-privileged Bases"
+covers = "Explains that an activation function makes the basis directions of a layer special, and that it only makes sense to ask whether a neuron is interpretable in such a privileged basis."
+url = "https://transformer-circuits.pub/2022/toy_model/index.html#motivation-privileged"
+
+[[papers]]
+paper = "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning"
+authors = "Bricken et al."
+year = 2023
+section = "Manual Human Analysis"
+covers = "Notes that many polysemantic neurons appear monosemantic in their top examples and show other meanings lower in the activation range, so the authors score samples from the whole range."
+url = "https://transformer-circuits.pub/2023/monosemantic-features/index.html#global-analysis-interp-manual"
+
+[[papers]]
+paper = "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning"
+authors = "Bricken et al."
+year = 2023
+section = "The feature is not a neuron"
+covers = "Checks that the Arabic script feature is not one neuron in disguise: in the neuron basis its largest coefficients are negative, and 27 neurons have a coefficient of at least 0.1 in magnitude."
+url = "https://transformer-circuits.pub/2023/monosemantic-features/index.html#feature-arabic-neuron"

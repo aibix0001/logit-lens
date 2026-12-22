@@ -3,3 +3,71 @@ aka = ["IOI"]
 needs = ["circuit", "induction-head", "duplicate-token-head"]
 order = 160
 exhibit = "lens/heads"
+status = "card"
+summary = "The IOI circuit is a set of 26 attention heads with which GPT-2 small completes a sentence like 'When Mary and John went to the store, John gave a drink to' with 'Mary', the indirect object."
+body = """
+In indirect object identification (IOI), a sentence names two people, repeats one of them as the subject (S), and stops where the other one, the indirect object (IO), must follow. A simple rule solves it: find the names, drop the one that occurs twice, output the other. Wang and colleagues traced how GPT-2 small carries out this rule. The model prefers the right name in 99.3% of their sentences.
+
+The [[circuit]] has three steps. [[duplicate-token-head|Duplicate-token heads]] and [[induction-head|induction heads]], the latter helped by [[previous-token-head|previous-token heads]], notice at the second S that this name occurred before. [[s-inhibition-head|S-inhibition heads]] move this fact to the last position. [[name-mover-head|Name mover heads]] attend from there to the names, avoid S, and copy the remaining name into the output.
+
+Two more classes complicate this. [[negative-name-mover|Negative name mover heads]] write against the correct name. Backup name mover heads take over when the name movers are [[ablation|knocked out]].
+
+The authors found the heads backwards from the output with [[path-patching]]. Alone, the circuit reaches 87% of the model's logit difference between the two names. There are limits: the MLP layers were not studied, and a search found sets of heads whose removal affects circuit and model differently. From the mechanism the authors derived sentences that repeat both names. There the model prefers the wrong name in 23% of cases.
+"""
+why = "It is the most detailed account of how a pretrained language model carries out a task on natural text, and the standard test case for methods that find or check circuits."
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "1 Introduction"
+covers = "States the size of the result: a circuit of 26 attention heads in 7 categories that completes the bulk of the task."
+url = "https://arxiv.org/html/2211.00593#S1"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "2 Background"
+covers = "Defines the IOI task and its data set of 15 templates and the logit difference metric. GPT-2 small has a mean logit difference of 3.56 and predicts the indirect object over the subject 99.3% of the time."
+url = "https://arxiv.org/html/2211.00593#S2"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "3 Discovering the Circuit"
+covers = "States the three-step algorithm and the classes of heads that implement it: Duplicate Token, S-Inhibition and Name Mover Heads, the Negative Name Mover Heads, and the minor classes Previous Token, Induction and Backup Name Mover Heads. MLPs are not studied."
+url = "https://arxiv.org/html/2211.00593#S3"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "4 Experimental validation"
+covers = "Defines faithfulness: the circuit alone reaches 87% of the logit difference of the full model."
+url = "https://arxiv.org/html/2211.00593#S4"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "4.1 Completeness"
+covers = "Tests whether circuit and model stay similar when subsets of heads are knocked out in both. Random subsets and whole classes pass, but a greedy search finds subsets with a large difference."
+url = "https://arxiv.org/html/2211.00593#S4.SS1"
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "4.4 Designing adversarial examples"
+covers = "Sentences in which the indirect object is also repeated: the model predicts the subject over the indirect object 23% of the time, against 0.4% in a control set."
+url = "https://arxiv.org/html/2211.00593#S4.SS4"
+
+[[code]]
+repo = "redwoodresearch/Easy-Transformer"
+commit = "ea15315dd24481e9e2ac5c3ef335d82907a1dc34"
+path = "easy_transformer/ioi_circuit_extraction.py"
+lines = [168, 202]
+symbol = "CIRCUIT = {"
+shows = "The circuit as a table of (layer, head) pairs per class. The list of name movers also holds the eight backup name movers. The lists hold 26 heads in total."

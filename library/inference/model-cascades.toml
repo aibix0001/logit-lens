@@ -2,3 +2,55 @@ title = "Model cascades and routing"
 aka = ["FrugalGPT"]
 needs = ["latency-and-throughput"]
 order = 210
+status = "card"
+summary = "A cascade sends a request to a cheap model first and passes it on to a stronger, more expensive model only when the cheap answer looks unreliable. A router instead picks one model per request before any model runs."
+body = """
+Models differ widely in price, and many requests are easy. Ong and colleagues estimate $24.7 per million tokens for GPT-4 and $0.24 for the open model Mixtral.
+
+In FrugalGPT by Chen, Zaharia and Zou, a request goes through a list of models in order. After each answer a small scoring model rates how reliable the answer is for this question. If the score passes a threshold, the answer is returned. If not, the next model is asked. The list and the thresholds are learned for a given budget. In one test the learned chain is two cheap models and then GPT-4. The authors report the accuracy of the best single model at 50% to 98% lower cost on their datasets.
+
+A router decides before any answer exists. In RouteLLM, Ong and colleagues train a model that predicts, from the question alone, how likely the strong model would give the better answer. Above a threshold the request goes to the strong model. On one benchmark they report 95% of the quality of GPT-4 at a cost 3.66 times lower.
+
+A cascade judges a real answer, but a hard request pays for every model that it passes and waits longer (see [[latency-and-throughput]]). A router adds little delay but judges blind. [[speculative-decoding]] applies the cheap-first idea to single tokens.
+"""
+why = "Providers and applications that offer several model sizes use such rules to hold cost down. The quality of the whole system then depends on a small judge model that can be wrong."
+
+[[papers]]
+paper = "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance"
+authors = "Chen, Zaharia and Zou"
+year = 2023
+section = "Strategy 3: LLM cascade."
+covers = "Defines the LLM cascade: a query goes to a list of LLM APIs in sequence, a scoring function rates each answer, and the answer is returned when its score exceeds the threshold; list and thresholds are optimized under a budget."
+url = "https://arxiv.org/html/2305.05176#S3.SS0.SSS0.Px3"
+
+[[papers]]
+paper = "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance"
+authors = "Chen, Zaharia and Zou"
+year = 2023
+section = "A Case Study."
+covers = "The learned cascade for the HEADLINES dataset: GPT-J, then J1-L, then GPT-4, with a DistilBERT scoring function and the thresholds 0.96 and 0.37."
+url = "https://arxiv.org/html/2305.05176#S4.SS0.SSS0.Px2"
+
+[[papers]]
+paper = "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance"
+authors = "Chen, Zaharia and Zou"
+year = 2023
+section = "Cost Savings."
+covers = "Table 3: cost to reach the accuracy of the best individual LLM on three datasets; the savings range from 50% to 98%."
+url = "https://arxiv.org/html/2305.05176#S4.SS0.SSS0.Px4"
+
+[[papers]]
+paper = "RouteLLM: Learning to Route LLMs with Preference Data"
+authors = "Ong et al."
+year = 2024
+section = "3.1 Problem Formulation"
+covers = "Defines routing between a strong and a weak model: a win prediction model estimates from the query the probability that the strong model wins, and a threshold turns it into the routing decision."
+url = "https://arxiv.org/html/2406.18665#S3.SS1"
+
+[[papers]]
+paper = "RouteLLM: Learning to Route LLMs with Preference Data"
+authors = "Ong et al."
+year = 2024
+section = "5.4 Cost analysis"
+covers = "Estimated prices of $24.7 and $0.24 per million tokens for GPT-4 and Mixtral 8x7B, and cost savings of the best routers, up to 3.66 times on MT Bench at 95% of GPT-4 quality."
+url = "https://arxiv.org/html/2406.18665#S5.SS4"

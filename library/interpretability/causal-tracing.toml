@@ -1,3 +1,54 @@
 title = "Causal tracing"
 needs = ["activation-patching"]
 order = 240
+status = "card"
+summary = "Causal tracing locates the hidden states that a model needs to recall a fact. It hides the subject with noise on its embeddings and then restores single states to find those that bring the right answer back."
+body = """
+Given "The Space Needle is in downtown", a model should continue with "Seattle". Where does this fact come from? Meng and colleagues use three runs. A clean run stores the hidden states. In the corrupted run, Gaussian noise on the [[token-embedding|embeddings]] of the subject tokens hides the subject, and usually the answer is lost. The third run is corrupted too, but one hidden state, at one layer and token, is set back to its clean value. If the probability of "Seattle" rises, this state matters. The rise, the indirect effect, is averaged over many facts and drawn as a map over layers and tokens.
+
+On 1,000 facts in GPT-2 XL the authors find two sites with a strong effect. One lies late, at the last token of the prompt. The other lies in the middle layers at the last token of the subject. There the [[mlp-block|MLP layers]] carry most of the effect, 6.6% against 1.6% for attention. The authors conclude that mid-layer MLPs recall the fact (see [[mlp-memory]], [[factual-recall]]) and build [[rank-one-model-editing]] on this.
+
+Causal tracing is [[activation-patching]] with noise as corruption. Zhang and Nanda repeated the experiment with another subject in place of the noise. The peak in the MLP layers was then much weaker. They warn that noise puts the model into states it never saw in training.
+"""
+why = "Causal tracing gave an early map of where a large language model handles a fact, and it motivated direct edits of model weights. Since the later critique, token replacement is the recommended way to corrupt a prompt."
+formula = ["indirect effect of state h = P(answer | corrupted run with h restored) − P(answer | corrupted run)"]
+
+[[papers]]
+paper = "Locating and Editing Factual Associations in GPT"
+authors = "Meng et al."
+year = 2022
+section = "2.1 Causal Tracing of Factual Associations"
+covers = "Defines the three runs (clean, corrupted with Gaussian noise on the subject embeddings, corrupted with one state restored) and the total and indirect effect on the probability of the correct answer."
+url = "https://arxiv.org/html/2202.05262#S2.SS1"
+
+[[papers]]
+paper = "Locating and Editing Factual Associations in GPT"
+authors = "Meng et al."
+year = 2022
+section = "2.2 Causal Tracing Results"
+covers = "Results for GPT-2 XL over 1000 statements: strong effects at the last token of the prompt and, as the new finding, at the last subject token in middle layers, where MLP modules peak at 6.6% and attention reaches 1.6%."
+url = "https://arxiv.org/html/2202.05262#S2.SS2"
+
+[[papers]]
+paper = "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods"
+authors = "Zhang and Nanda"
+year = 2023
+section = "3 Corruption methods"
+covers = "Repeats the localization of factual recall in GPT-2 XL with two corruption methods: the clear peak of the MLP effect under Gaussian noise is not salient when the subject tokens are replaced by those of another subject."
+url = "https://arxiv.org/html/2309.16042#S3"
+
+[[papers]]
+paper = "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods"
+authors = "Zhang and Nanda"
+year = 2023
+section = "6 Discussion and recommendations"
+covers = "States the concern that Gaussian noise puts the model off distribution, since such noise was never seen in training, and recommends token replacement where possible."
+url = "https://arxiv.org/html/2309.16042#S6"
+
+[[code]]
+repo = "kmeng01/rome"
+commit = "0874014cd9837e4365f3e6f3c71400ef11509e04"
+path = "experiments/causal_trace.py"
+lines = [133, 229]
+symbol = "def trace_with_patch"
+shows = "One trace in a single batch: element 0 is the clean run, the other elements get noise on the embeddings of the subject tokens, and at the chosen layers and tokens their hidden states are overwritten with those of element 0. The function returns the probability of the answer."

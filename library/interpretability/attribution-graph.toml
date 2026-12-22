@@ -2,3 +2,81 @@ title = "Attribution graph"
 aka = ["circuit tracing"]
 needs = ["transcoder", "circuit"]
 order = 400
+status = "card"
+summary = "An attribution graph shows for one prompt which features caused which other features and, in the end, the output token. Its nodes are features of a transcoder that replaces the MLP layers, its edges their direct linear effects."
+body = """
+An attribution graph describes the computation for one prompt as a [[circuit]] of readable features. Ameisen and colleagues build it in three steps.
+
+First, a cross-layer [[transcoder]] replaces all MLP layers. Each of its features reads the [[residual-stream]] at one layer and writes to the MLP outputs of this layer and all later ones.
+
+Second, for the prompt under study the attention patterns and the normalization are frozen at the values of the real forward pass. An error term adds whatever the transcoder failed to rebuild. This local replacement model gives exactly the output of the real model, and with the frozen parts the effect of one feature on another is linear.
+
+Third, the graph is drawn. Its nodes are the token embeddings, the active features at every position, the error terms and the likely output tokens. The weight of an edge is the activation of the source feature times its linear effect on the target. To read a graph, the authors group related features into supernodes. They test a reading by changing a feature in the real model.
+
+The graph does not explain why attention looks where it does, which makes it useless for behaviours that rest on attention, such as an [[induction-head]]. The error nodes hide a part of the computation. And one graph explains one prompt.
+"""
+why = "Attribution graphs are a current method to follow a computation through a large language model feature by feature. Their limits say how far such an explanation can be trusted."
+
+[[papers]]
+paper = "Circuit Tracing: Revealing Computational Graphs in Language Models"
+authors = "Ameisen et al."
+year = 2025
+section = "Architecture"
+covers = "Defines the cross-layer transcoder: features read the residual stream at one layer through an encoder with JumpReLU and write to the MLP outputs of that layer and all later layers; it is trained on reconstruction error plus a sparsity penalty."
+url = "https://transformer-circuits.pub/2025/attribution-graphs/methods.html#building-architecture"
+
+[[papers]]
+paper = "Circuit Tracing: Revealing Computational Graphs in Language Models"
+authors = "Ameisen et al."
+year = 2025
+section = "The Local Replacement Model"
+covers = "For a fixed prompt, the transcoder replaces the MLP layers, attention patterns and normalization denominators are taken from the real forward pass, and an error adjustment makes all outputs match the model exactly. Feature-to-feature effects are then linear."
+url = "https://transformer-circuits.pub/2025/attribution-graphs/methods.html#building-local-replacement"
+
+[[papers]]
+paper = "Circuit Tracing: Revealing Computational Graphs in Language Models"
+authors = "Ameisen et al."
+year = 2025
+section = "Constructing an Attribution Graph for a Prompt"
+covers = "Defines the four node types (output tokens, active features, token embeddings, error nodes) and the edge weight: the activation of the source feature times its virtual weight to the target."
+url = "https://transformer-circuits.pub/2025/attribution-graphs/methods.html#graphs-constructing"
+
+[[papers]]
+paper = "Circuit Tracing: Revealing Computational Graphs in Language Models"
+authors = "Ameisen et al."
+year = 2025
+section = "Grouping Features into Supernodes"
+covers = "Features that share the facet that matters on a prompt are grouped into a supernode and treated as one unit for analysis."
+url = "https://transformer-circuits.pub/2025/attribution-graphs/methods.html#graphs-tutorial-supernodes"
+
+[[papers]]
+paper = "Circuit Tracing: Revealing Computational Graphs in Language Models"
+authors = "Ameisen et al."
+year = 2025
+section = "Validating Attribution Graph Hypotheses with Interventions"
+covers = "Claims of a graph are checked by perturbing features in the underlying model and comparing the effects on later features and outputs with the prediction."
+url = "https://transformer-circuits.pub/2025/attribution-graphs/methods.html#graphs-interventions"
+
+[[papers]]
+paper = "Circuit Tracing: Revealing Computational Graphs in Language Models"
+authors = "Ameisen et al."
+year = 2025
+section = "Missing Attention Circuits"
+covers = "Because attention patterns are fixed, the graphs do not explain how they were formed. The authors report many cases where this makes the graphs essentially useless, with induction as the example."
+url = "https://transformer-circuits.pub/2025/attribution-graphs/methods.html#limitations-attention"
+
+[[papers]]
+paper = "Circuit Tracing: Revealing Computational Graphs in Language Models"
+authors = "Ameisen et al."
+year = 2025
+section = "Reconstruction Errors & Dark Matter"
+covers = "The transcoders do not fully rebuild the activations. The rest appears as error nodes that cannot be interpreted and in some cases hide what the model does."
+url = "https://transformer-circuits.pub/2025/attribution-graphs/methods.html#limitations-reconstruction-error"
+
+[[code]]
+repo = "safety-research/circuit-tracer"
+commit = "61bb62fea3e1af47cb1a723a12057199ab1e7063"
+path = "circuit_tracer/attribution/attribute_transformerlens.py"
+lines = [1, 21]
+symbol = "Local replacement model"
+shows = "The module description of an open implementation, which lists the steps: let gradients flow only through the linear parts, record the active features in a forward pass, get the direct effects from backward passes, and assemble the graph."

@@ -1,3 +1,55 @@
 title = "Is attention an explanation?"
 needs = ["attention-pattern"]
 order = 70
+status = "card"
+summary = "Attention weights look like an explanation: the model looked at these tokens, so they caused the output. Experiments show that this reading is often wrong, and later work says under which conditions it holds."
+body = """
+An [[attention-pattern]] can be drawn as a heat map over the input, and it is tempting to read the dark cells as the reason for a prediction. Jain and Wallace tested this reading on text classifiers and question-answering models, mostly with a recurrent encoder and attention over its states. If attention explains a prediction, the weights should agree with other measures of token importance, and different weights should give a different prediction.
+
+Neither held in general. The weights agreed only weakly with importance measured by gradients or by leaving a token out. Shuffling the weights often changed the output little. And the authors could construct very different weights that gave nearly the same prediction.
+
+Wiegreffe and Pinter replied that attention weights are computed by a trained part of the model. Weights set from outside, separately for each input, are not something the model would produce. They trained whole models to keep the predictions while changing the attention, and found that how far this works differs between data sets. They also hold that attention gives an explanation, not the only one.
+
+For transformers, Elhage and colleagues give a structural answer. A head that acts alone can be read from its pattern. When heads build on each other ([[composition]]), the pattern alone misleads. Methods such as [[activation-patching]] test a causal claim directly.
+"""
+why = "Attention maps are still the picture most people see of a model at work. The debate is one reason why interpretability research asks for an intervention before it accepts that a component causes an output."
+
+[[papers]]
+paper = "Attention is not Explanation"
+authors = "Jain and Wallace"
+year = 2019
+section = "4.1 Correlation Between Attention and Feature Importance Measures"
+covers = "Measures the correlation between attention weights and two measures of feature importance, gradients and leave-one-out changes of the output. The section concludes that they do not agree strongly or consistently."
+url = "https://arxiv.org/pdf/1902.10186#page=4"
+
+[[papers]]
+paper = "Attention is not Explanation"
+authors = "Jain and Wallace"
+year = 2019
+section = "4.2 Counterfactual Attention Weights"
+covers = "Two tests with changed weights: randomly permuted attention often changes the output little even when the original weights were peaked, and adversarial weights that differ strongly from the original give almost the same prediction."
+url = "https://arxiv.org/pdf/1902.10186#page=7"
+
+[[papers]]
+paper = "Attention is not not Explanation"
+authors = "Wiegreffe and Pinter"
+year = 2019
+section = "2.1 Main Claim"
+covers = "Two objections to the counterfactual tests: attention weights come from a trained component and cannot be detached from the model, and the existence of another weighting does not show that the original one is no explanation."
+url = "https://arxiv.org/html/1908.04626#S2.SS1"
+
+[[papers]]
+paper = "Attention is not not Explanation"
+authors = "Wiegreffe and Pinter"
+year = 2019
+section = "4 Training an Adversary"
+covers = "Trains a full adversarial model that must give similar predictions with different attention distributions. How far such an adversary can be found varies across data sets."
+url = "https://arxiv.org/html/1908.04626#S4"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Criticism of Attention as Explanation"
+covers = "Relates the debate to transformer circuits: heads that act in isolation can be interpreted from their attention patterns, but the three kinds of composition between heads produce behaviour that a naive reading of the patterns does not capture."
+url = "https://transformer-circuits.pub/2021/framework/index.html#criticism-of-attention-as-explanation"

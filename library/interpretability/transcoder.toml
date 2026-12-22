@@ -1,3 +1,56 @@
 title = "Transcoder"
 needs = ["sparse-autoencoder", "mlp-block"]
 order = 380
+status = "card"
+summary = "A transcoder is built like a sparse autoencoder but does not rebuild its own input. It reads the input of an MLP layer and predicts the output of that layer, so it replaces the layer with sparse features."
+body = """
+A [[sparse-autoencoder]] describes the activations at one place in a model. It does not say how the model computes later features from earlier ones. Between them lies an [[mlp-block]], which is not linear and whose neurons are hard to read. A transcoder, as studied by Dunefsky and colleagues, puts the dictionary across the MLP.
+
+The architecture is that of an SAE: a linear encoder with a [[relu]] and a linear decoder. The training target is different. The input `x` is what goes into the MLP layer, and the output must match `MLP(x)`. An L1 penalty keeps the features sparse. Every feature has two vectors: an encoder vector that decides when it is active, and a decoder vector that it writes.
+
+The effect of an earlier transcoder feature on a later one is the activation of the earlier feature times the dot product of its decoder vector with the encoder vector of the later feature. The first factor depends on the input. The second is a fixed weight that describes the model in general.
+
+On GPT-2 small and two Pythia models, the authors report that transcoders match or beat SAEs in the trade-off between sparsity and faithfulness. In a blind test of 50 features each, both were about equally interpretable. Transcoders are the basis of an [[attribution-graph]].
+"""
+why = "Transcoders turn the MLP layers, the hardest part of a transformer to read, into units with a meaning and with plain weights between them. Circuit tracing in large models rests on them."
+formula = ["z = ReLU(W_enc x + b_enc),  TC(x) = W_dec z + b_dec   (x: the input of the MLP layer)", "loss = ||MLP(x) − TC(x)||² + λ · sum_i z_i"]
+
+[[papers]]
+paper = "Transcoders Find Interpretable LLM Feature Circuits"
+authors = "Dunefsky, Chlenski and Nanda"
+year = 2024
+section = "3.1 Architecture and training"
+covers = "Defines the transcoder with a ReLU encoder and a linear decoder, the encoder and decoder vector of each feature, and the loss: the squared error to the output of the MLP sublayer plus an L1 sparsity penalty."
+url = "https://arxiv.org/html/2406.11944#S3.SS1"
+
+[[papers]]
+paper = "Transcoders Find Interpretable LLM Feature Circuits"
+authors = "Dunefsky, Chlenski and Nanda"
+year = 2024
+section = "3.2.1 Attribution between transcoder feature pairs"
+covers = "The contribution of an earlier feature to a later one factorizes into an input-dependent term, the activation of the earlier feature, and an input-invariant term, the dot product of its decoder vector with the later encoder vector."
+url = "https://arxiv.org/html/2406.11944#S3.SS2.SSS1"
+
+[[papers]]
+paper = "Transcoders Find Interpretable LLM Feature Circuits"
+authors = "Dunefsky, Chlenski and Nanda"
+year = 2024
+section = "4.1 Blind interpretability comparison of transcoders to SAEs"
+covers = "A blind rating of 50 random features each from a transcoder and an SAE of Pythia-410M suggests that transcoder features are about as interpretable as SAE features."
+url = "https://arxiv.org/html/2406.11944#S4.SS1"
+
+[[papers]]
+paper = "Transcoders Find Interpretable LLM Feature Circuits"
+authors = "Dunefsky, Chlenski and Nanda"
+year = 2024
+section = "4.2.2 Results"
+covers = "On GPT2-small, Pythia-410M and Pythia-1.4B, transcoders are equal to or better than SAEs on the frontier of sparsity and accuracy. The authors note that their hyperparameter sweeps were limited."
+url = "https://arxiv.org/html/2406.11944#S4.SS2.SSS2"
+
+[[code]]
+repo = "jacobdunefsky/transcoder_circuits"
+commit = "8721ff06b64889e8cc50bb1c5e869c7f72b8303d"
+path = "sae_training/sparse_autoencoder.py"
+lines = [107, 149]
+symbol = "if self.cfg.is_transcoder:"
+shows = "One forward pass for both designs: encoder and ReLU give the feature activations, the decoder gives the output. For a transcoder the error is measured against a separate target, the output of the MLP, instead of the input."

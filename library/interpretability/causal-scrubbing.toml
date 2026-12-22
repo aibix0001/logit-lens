@@ -1,3 +1,47 @@
 title = "Causal scrubbing"
 needs = ["activation-patching", "circuit"]
 order = 260
+status = "card"
+summary = "Causal scrubbing tests a hypothesis about how a network produces a behaviour. It replaces every activation that the hypothesis calls unimportant or equivalent with one from another input and measures how much performance remains."
+body = """
+An explanation of a [[circuit]] claims which parts of a model matter for a behaviour and what each part computes. A single [[ablation]] checks one piece of such a claim. Causal scrubbing, by Chan and colleagues, tests the whole claim at once.
+
+A hypothesis has three parts: the model written as a computational graph, a smaller graph that states the supposed algorithm, and a mapping from the nodes of the small graph to nodes of the model. From this the method derives which swaps should be harmless. If the hypothesis says that an activation only encodes one property, the activation may be replaced by its value on any other input with the same property. If the hypothesis says that an activation does not matter, it may be replaced by its value on any other input at all. Causal scrubbing makes all allowed swaps together and compares the resulting performance with the original.
+
+The authors tested hypotheses about an [[induction-head]] in a two-layer model. A simple hypothesis kept 35% of the performance, a refined one 86%.
+
+The method has limits that the authors name. It cannot tell apart two properties that always occur together in the data, and a hypothesis that passes can still be wrong or incomplete. [[automated-circuit-discovery]] uses the same criterion to search for circuits.
+"""
+why = "Causal scrubbing set the standard that an explanation of a circuit must be stated exactly enough to be tested. The share of performance that an explanation keeps is now a common measure of how faithful it is."
+
+[[papers]]
+paper = "Causal Scrubbing: a method for rigorously testing interpretability hypotheses"
+authors = "Chan et al."
+year = 2022
+section = "3.1 An informal description: What activation replacements does a hypothesis imply are valid?"
+covers = "Explains the two kinds of replacement with a small example: activations that the hypothesis treats as equivalent are swapped between inputs that agree on the claimed property, and inputs that the hypothesis calls unimportant are resampled freely."
+url = "https://www.alignmentforum.org/posts/JvZhhzycHu2Yd57RN/causal-scrubbing-a-method-for-rigorously-testing#3_1_An_informal_description__What_activation_replacements_does_a_hypothesis_imply_are_valid_"
+
+[[papers]]
+paper = "Causal Scrubbing: a method for rigorously testing interpretability hypotheses"
+authors = "Chan et al."
+year = 2022
+section = "2 Setup"
+covers = "Defines a hypothesis as three things: a computational graph of the model, an interpretation graph, and a correspondence that maps nodes of the interpretation to nodes of the model."
+url = "https://www.alignmentforum.org/posts/JvZhhzycHu2Yd57RN/causal-scrubbing-a-method-for-rigorously-testing#2_Setup"
+
+[[papers]]
+paper = "Causal Scrubbing: a method for rigorously testing interpretability hypotheses"
+authors = "Chan et al."
+year = 2022
+section = "5.2 On induction"
+covers = "Applies the method to induction heads in a two-layer attention-only model: a naive hypothesis recovers 35% of the performance, a refined one 86%."
+url = "https://www.alignmentforum.org/posts/JvZhhzycHu2Yd57RN/causal-scrubbing-a-method-for-rigorously-testing#5_2_On_induction"
+
+[[papers]]
+paper = "Causal Scrubbing: a method for rigorously testing interpretability hypotheses"
+authors = "Chan et al."
+year = 2022
+section = "7 Limitations"
+covers = "Lists what the method cannot do: it allows only exact swaps, needs matching inputs in the data set, cannot separate perfectly correlated features, and does not guarantee to reject a hypothesis that is false or incomplete."
+url = "https://www.alignmentforum.org/posts/JvZhhzycHu2Yd57RN/causal-scrubbing-a-method-for-rigorously-testing#7_Limitations"

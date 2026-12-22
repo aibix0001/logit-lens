@@ -3,3 +3,80 @@ aka = ["GPTQ", "AWQ"]
 needs = ["quantization"]
 order = 110
 exhibit = "quant"
+status = "card"
+summary = "Post-training quantization converts a finished model to few bits without training it again. Methods such as GPTQ and AWQ use a small set of sample texts to keep the outputs of each layer close to the original."
+body = """
+Post-training quantization converts a trained model directly. It needs no training run, at most a small set of sample inputs for calibration. The simplest form, round-to-nearest (RTN), rounds every weight to the nearest level of the grid (see [[quantization]]).
+
+Better methods keep the output of each layer close to the original, not the single weights. GPTQ by Frantar and colleagues works layer by layer. For each layer it searches quantized weights `Ŵ` such that `Ŵ X` differs as little as possible from `W X`, where `X` are the inputs of the layer for the samples. It quantizes one column of the matrix after another and each time shifts the weights that are still unrounded so that they make up for the error. For a model with 175 billion parameters this takes a few GPU hours. At 4 bits the authors report a loss of 0.03 points of perplexity where RTN loses 2.2. At 3 bits RTN collapses and GPTQ does not.
+
+AWQ by Lin and colleagues starts from the finding that the weights which meet large input activations matter most. AWQ multiplies these weights by a factor before rounding and divides their inputs by the same factor, which lowers their relative rounding error.
+
+At 1 bit per weight rounding afterwards no longer works, and training has to help (see [[quantization-aware-training]]).
+"""
+why = "It is how nearly all small versions of open models are made: a model with billions of parameters is cut to 4 bits per weight in hours on one GPU, with little loss."
+formula = ["minimize over Ŵ:  ‖W X − Ŵ X‖²   (W: weights of one layer, Ŵ: quantized weights, X: layer inputs for the calibration data)"]
+
+[[papers]]
+paper = "A White Paper on Neural Network Quantization"
+authors = "Nagel et al."
+year = 2021
+section = "3 Post-training quantization"
+covers = "Defines post-training quantization: a pretrained network is converted directly, without the training pipeline, with no data or a small calibration set."
+url = "https://arxiv.org/html/2106.08295#S3"
+
+[[papers]]
+paper = "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers"
+authors = "Frantar et al."
+year = 2022
+section = "Layer-Wise Quantization."
+covers = "States the problem that GPTQ solves for each layer: find quantized weights that minimize the squared error of the layer output on a small set of data points."
+url = "https://arxiv.org/html/2210.17323#S3.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers"
+authors = "Frantar et al."
+year = 2022
+section = "4 The GPTQ Algorithm"
+covers = "The algorithm: all rows are quantized in the same fixed order, column by column, and the remaining weights are updated with inverse Hessian information to compensate for the error."
+url = "https://arxiv.org/html/2210.17323#S4"
+
+[[papers]]
+paper = "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers"
+authors = "Frantar et al."
+year = 2022
+section = "Language Generation."
+covers = "Perplexity of the OPT and BLOOM families at 3 and 4 bits: on OPT-175B at 4 bits GPTQ loses 0.03 and RTN 2.2; at 3 bits RTN collapses. Larger models are in general easier to quantize."
+url = "https://arxiv.org/html/2210.17323#S5.SS0.SSS0.Px6"
+
+[[papers]]
+paper = "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers"
+authors = "Frantar et al."
+year = 2022
+section = "Runtime."
+covers = "Quantization time on one A100 GPU: minutes for models with 1 to 3 billion parameters, a few hours for 175 billion."
+url = "https://arxiv.org/html/2210.17323#S5.SS0.SSS0.Px5"
+
+[[papers]]
+paper = "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration"
+authors = "Lin et al."
+year = 2023
+section = "3.1 Improving LLM Quantization by Preserving 1% Salient Weights"
+covers = "Keeping 0.1% to 1% of the weight channels in FP16 improves a 3-bit model strongly, but only when the channels are selected by activation magnitude and not by weight magnitude."
+url = "https://arxiv.org/html/2306.00978#S3.SS1"
+
+[[papers]]
+paper = "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration"
+authors = "Lin et al."
+year = 2023
+section = "3.2 Protecting Salient Weights by Activation-aware Scaling"
+covers = "Scaling a salient weight up by s and its input down by s reduces the relative quantization error of that weight; for OPT-6.7B at 3 bits the perplexity improves from 23.54 to 11.92 with s = 2."
+url = "https://arxiv.org/html/2306.00978#S3.SS2"
+
+[[code]]
+repo = "IST-DASLab/gptq"
+commit = "2d65066eeb06a5c9ff5184d8cebdf33662c67faf"
+path = "gptq.py"
+lines = [116, 138]
+symbol = "W1[:, i:] -= err1.unsqueeze(1).matmul(Hinv1[i, i:].unsqueeze(0))"
+shows = "The inner loop of GPTQ: column i is quantized, its error is divided by the diagonal entry of the inverse Hessian, and the remaining columns are corrected with that error."
