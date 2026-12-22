@@ -2,6 +2,7 @@ title = "Vocabulary"
 aka = ["token id"]
 needs = ["tokenization"]
 order = 30
+exhibit = "tokenizer"
 status = "card"
 summary = "The vocabulary is the fixed list of all tokens a model knows. The position of a token in the list is its token id."
 body = """

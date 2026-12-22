@@ -1,4 +1,17 @@
-import type { Card, Concept, LibraryIndex, Meta, Payload, Provider, Sampling, SettingsData, StepResult } from './types'
+import type {
+  AttentionResult,
+  Card,
+  Concept,
+  KvCacheResult,
+  LibraryIndex,
+  Meta,
+  Payload,
+  Provider,
+  Sampling,
+  SettingsData,
+  StepResult,
+  TokenizerResult,
+} from './types'
 
 /** The server did not answer at all (not running, restarting, or no network). */
 export class Unreachable extends Error {}
@@ -57,3 +70,10 @@ export const saveProvider = (id: string, body: { name: string; base_url: string;
   json<Provider>(providerUrl(id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 export const deleteProvider = (id: string) => json<{ deleted: string }>(providerUrl(id), { method: 'DELETE' })
 export const testProvider = (id: string) => json<{ ok: boolean; message: string }>(`${providerUrl(id)}/test`, { method: 'POST' })
+
+// ---- exhibits beyond the Lens pages
+
+export const xTokenizer = (text: string) => post<TokenizerResult>('api/x/tokenizer', { text })
+export const xAttention = (prompt: string, layer: number, head: number, position: number | null) =>
+  post<AttentionResult>('api/x/attention', { prompt, layer, head, position })
+export const xKvCache = (prompt: string, new_tokens: number) => post<KvCacheResult>('api/x/kvcache', { prompt, new_tokens })

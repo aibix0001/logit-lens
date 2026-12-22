@@ -1,5 +1,8 @@
 <script lang="ts">
+  import AttentionExhibit from './lib/exhibits/AttentionExhibit.svelte'
+  import KvCacheExhibit from './lib/exhibits/KvCacheExhibit.svelte'
   import LensExhibit from './lib/exhibits/LensExhibit.svelte'
+  import TokenizerExhibit from './lib/exhibits/TokenizerExhibit.svelte'
   import CardPage from './lib/library/CardPage.svelte'
   import Exhibits from './lib/library/Exhibits.svelte'
   import Home from './lib/library/Home.svelte'
@@ -39,6 +42,12 @@
   <Exhibits />
 {:else if page === 'x' && route.parts[1] === 'lens' && route.parts.length === 3}
   <LensExhibit view={route.parts[2]} />
+{:else if page === 'x' && route.parts.length === 2 && route.parts[1] === 'tokenizer'}
+  <TokenizerExhibit />
+{:else if page === 'x' && route.parts.length === 2 && route.parts[1] === 'attention'}
+  <AttentionExhibit />
+{:else if page === 'x' && route.parts.length === 2 && route.parts[1] === 'kvcache'}
+  <KvCacheExhibit />
 {:else if page === 'settings' && route.parts.length === 1}
   <Settings />
 {:else}
