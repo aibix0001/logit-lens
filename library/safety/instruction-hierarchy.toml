@@ -1,0 +1,3 @@
+title = "Instruction hierarchy"
+needs = ["system-prompt", "prompt-injection"]
+order = 165

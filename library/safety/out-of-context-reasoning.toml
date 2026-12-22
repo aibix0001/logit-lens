@@ -1,0 +1,3 @@
+title = "Out-of-context reasoning"
+needs = ["situational-awareness"]
+order = 252

@@ -1,0 +1,4 @@
+title = "Role prompting"
+aka = ["persona prompting"]
+needs = ["system-prompt"]
+order = 115

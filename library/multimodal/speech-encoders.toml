@@ -1,0 +1,4 @@
+title = "Self-supervised speech encoders"
+aka = ["wav2vec 2.0", "HuBERT"]
+needs = ["masked-language-modeling", "contrastive-learning"]
+order = 85

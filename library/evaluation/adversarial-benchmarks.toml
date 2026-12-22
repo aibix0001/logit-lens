@@ -1,7 +1,7 @@
 title = "Adversarial and dynamic benchmarks"
 aka = ["Dynabench"]
 needs = ["benchmark-saturation"]
-order = 200
+order = 210
 status = "card"
 summary = "An adversarial benchmark is built from examples that fool a current model, usually written by people who see the answer of the model. A dynamic benchmark repeats this in rounds, so the test gets harder as models improve."
 body = """

@@ -1,6 +1,6 @@
 title = "LLaMA"
 aka = ["Llama 2", "open-weight models"]
-needs = ["gpt-3", "rotary-positions", "rmsnorm", "swiglu"]
+needs = ["gpt-3", "rotary-positions", "rmsnorm", "swiglu", "grouped-query-attention"]
 order = 320
 status = "card"
 summary = "LLaMA is a family of decoder-only language models from Meta whose weights were released. Its layout of pre-normalization with RMSNorm, SwiGLU and rotary positions became the usual design of open models."

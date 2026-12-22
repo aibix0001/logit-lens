@@ -1,0 +1,4 @@
+title = "Epochs, steps and batches"
+aka = ["epoch", "iteration"]
+needs = ["stochastic-gradient-descent"]
+order = 125

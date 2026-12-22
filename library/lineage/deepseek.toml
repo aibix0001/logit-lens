@@ -1,0 +1,3 @@
+title = "DeepSeek"
+needs = ["llama", "mixture-of-experts"]
+order = 337

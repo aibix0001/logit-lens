@@ -1,0 +1,4 @@
+title = "Dot product"
+aka = ["inner product"]
+needs = []
+order = 5

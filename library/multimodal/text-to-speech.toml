@@ -1,0 +1,4 @@
+title = "Text-to-speech with language models"
+aka = ["TTS", "VALL-E"]
+needs = ["audio-tokens", "decoder-only"]
+order = 115

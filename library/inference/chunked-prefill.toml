@@ -1,0 +1,3 @@
+title = "Chunked prefill"
+needs = ["continuous-batching", "prefill-and-decode"]
+order = 55

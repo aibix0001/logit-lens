@@ -1,0 +1,4 @@
+title = "Batch normalization"
+aka = ["BatchNorm"]
+needs = ["activation-function"]
+order = 165

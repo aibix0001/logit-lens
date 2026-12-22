@@ -1,6 +1,6 @@
 title = "Reinforcement learning on verifiable rewards"
 aka = ["RLVR"]
-needs = ["policy-gradient", "chain-of-thought"]
+needs = ["policy-gradient", "chain-of-thought", "rlhf"]
 order = 200
 status = "card"
 summary = "Reinforcement learning on verifiable rewards trains a language model on tasks whose answers a program can check, such as math problems or code with tests. The check takes the place of the learned reward model of RLHF."

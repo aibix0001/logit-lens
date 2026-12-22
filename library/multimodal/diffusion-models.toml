@@ -1,6 +1,6 @@
 title = "Diffusion models"
 aka = ["latent diffusion"]
-needs = ["clip"]
+needs = ["clip", "cross-attention"]
 order = 140
 status = "card"
 summary = "A diffusion model learns to remove noise from data. To generate an image it starts from pure noise and removes a part of it in each of many steps, guided by a text prompt."

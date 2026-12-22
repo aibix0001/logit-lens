@@ -1,0 +1,4 @@
+title = "Denoiser architectures: U-Net and diffusion transformer"
+aka = ["DiT", "U-Net"]
+needs = ["diffusion-models", "vision-transformer"]
+order = 142

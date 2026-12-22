@@ -1,0 +1,4 @@
+title = "Scheming"
+aka = ["in-context scheming"]
+needs = ["situational-awareness", "alignment-faking"]
+order = 255

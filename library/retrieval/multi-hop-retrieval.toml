@@ -1,0 +1,4 @@
+title = "Multi-hop retrieval"
+aka = ["iterative retrieval", "IRCoT"]
+needs = ["retrieval-augmented-generation", "chain-of-thought"]
+order = 145

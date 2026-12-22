@@ -1,0 +1,4 @@
+title = "Next-sentence prediction"
+aka = ["NSP", "sentence-order prediction"]
+needs = ["masked-language-modeling"]
+order = 75

@@ -1,0 +1,3 @@
+title = "Logit difference"
+needs = ["direct-logit-attribution"]
+order = 55

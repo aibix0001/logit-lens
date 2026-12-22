@@ -1,0 +1,4 @@
+title = "Test-time compute"
+aka = ["inference-time scaling"]
+needs = ["self-consistency", "reasoning-models"]
+order = 185

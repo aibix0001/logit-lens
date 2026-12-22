@@ -1,6 +1,5 @@
 title = "AI safety via debate"
-aka = ["scalable oversight"]
-needs = ["multi-agent-debate"]
+needs = ["scalable-oversight"]
 order = 300
 status = "card"
 summary = "Debate lets two models argue for opposing answers before a judge who knows less than they do. The hope is that the judge can pick the true answer, because a lie is harder to defend than to refute."

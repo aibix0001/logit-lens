@@ -1,0 +1,4 @@
+title = "High-resolution images by tiling"
+aka = ["AnyRes", "dynamic resolution"]
+needs = ["visual-projection"]
+order = 55

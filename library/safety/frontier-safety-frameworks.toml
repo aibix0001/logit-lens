@@ -1,0 +1,4 @@
+title = "Safety frameworks of developers"
+aka = ["responsible scaling policy", "preparedness framework"]
+needs = ["dangerous-capability-evaluations"]
+order = 267

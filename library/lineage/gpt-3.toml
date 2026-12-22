@@ -1,5 +1,5 @@
 title = "GPT-3"
-needs = ["gpt-2", "few-shot-prompting"]
+needs = ["gpt-2", "few-shot-prompting", "in-context-learning"]
 order = 270
 status = "card"
 summary = "GPT-3 is a decoder-only language model with 175 billion parameters. Its paper showed that such a model can do many tasks from a description and a few examples in the prompt, without any change to its weights."

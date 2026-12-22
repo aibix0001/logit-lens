@@ -1,0 +1,4 @@
+title = "Multiple-choice evaluation"
+aka = ["option-order bias"]
+needs = ["mmlu", "logprobs"]
+order = 75

@@ -1,0 +1,4 @@
+title = "Group relative policy optimization"
+aka = ["GRPO"]
+needs = ["ppo", "advantage-estimation"]
+order = 165

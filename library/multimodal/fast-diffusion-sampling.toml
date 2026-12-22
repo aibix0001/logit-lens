@@ -1,0 +1,4 @@
+title = "Fast sampling from diffusion models"
+aka = ["DDIM", "consistency models"]
+needs = ["diffusion-models"]
+order = 144

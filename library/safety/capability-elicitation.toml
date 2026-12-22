@@ -1,0 +1,3 @@
+title = "Capability elicitation"
+needs = ["dangerous-capability-evaluations"]
+order = 265

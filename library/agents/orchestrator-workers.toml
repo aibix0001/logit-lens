@@ -1,0 +1,4 @@
+title = "Orchestrator and worker agents"
+aka = ["subagents", "hierarchical agents"]
+needs = ["multi-agent"]
+order = 125

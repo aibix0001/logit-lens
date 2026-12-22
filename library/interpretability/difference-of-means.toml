@@ -1,0 +1,4 @@
+title = "Difference-of-means directions"
+aka = ["mass-mean probing"]
+needs = ["linear-representation"]
+order = 305

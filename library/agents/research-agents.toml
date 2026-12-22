@@ -1,0 +1,4 @@
+title = "Research agents"
+aka = ["deep research"]
+needs = ["agent-loop", "retrieval-augmented-generation"]
+order = 155

@@ -1,0 +1,4 @@
+title = "Agreement between annotators"
+aka = ["inter-annotator agreement", "Cohen's kappa"]
+needs = ["human-evaluation"]
+order = 235

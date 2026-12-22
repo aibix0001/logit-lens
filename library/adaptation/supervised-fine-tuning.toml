@@ -1,0 +1,4 @@
+title = "Supervised fine-tuning on demonstrations"
+aka = ["SFT", "behaviour cloning"]
+needs = ["instruction-tuning"]
+order = 65

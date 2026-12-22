@@ -1,0 +1,3 @@
+title = "Final layer normalization"
+needs = ["pre-norm-and-post-norm", "unembedding"]
+order = 185

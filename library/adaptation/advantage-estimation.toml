@@ -1,0 +1,4 @@
+title = "Value function and advantage estimation"
+aka = ["baseline", "actor-critic", "GAE"]
+needs = ["policy-gradient"]
+order = 155

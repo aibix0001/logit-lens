@@ -1,6 +1,6 @@
 title = "Pruning"
 aka = ["SparseGPT", "Wanda"]
-needs = ["memory-footprint", "lottery-ticket"]
+needs = ["memory-footprint"]
 order = 140
 status = "card"
 summary = "Pruning removes weights from a trained network by setting them to zero. The aim is a sparse model that is smaller or faster and still gives nearly the same output."

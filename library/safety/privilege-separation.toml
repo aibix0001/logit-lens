@@ -1,0 +1,4 @@
+title = "Privilege separation for agents"
+aka = ["CaMeL", "dual LLM pattern"]
+needs = ["prompt-injection"]
+order = 167

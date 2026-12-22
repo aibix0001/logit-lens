@@ -1,0 +1,4 @@
+title = "Quantization of activations"
+aka = ["SmoothQuant"]
+needs = ["post-training-quantization"]
+order = 115

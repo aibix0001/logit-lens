@@ -1,0 +1,4 @@
+title = "Context management for long runs"
+aka = ["context engineering", "compaction"]
+needs = ["agent-loop", "context-window"]
+order = 55

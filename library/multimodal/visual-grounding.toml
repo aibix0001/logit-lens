@@ -1,0 +1,4 @@
+title = "Visual grounding"
+aka = ["referring expressions", "Kosmos-2"]
+needs = ["vision-language-model"]
+order = 75

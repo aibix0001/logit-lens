@@ -1,0 +1,4 @@
+title = "Backpropagation through time"
+aka = ["BPTT", "truncated BPTT"]
+needs = ["recurrent-neural-network", "backpropagation"]
+order = 75

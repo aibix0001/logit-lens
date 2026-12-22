@@ -1,5 +1,5 @@
 title = "Chain-of-thought prompting"
-aka = ["CoT", "scratchpad"]
+aka = ["CoT"]
 needs = ["few-shot-prompting"]
 order = 120
 exhibit = "prompting"

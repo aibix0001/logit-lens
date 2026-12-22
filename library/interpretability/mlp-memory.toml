@@ -1,5 +1,4 @@
 title = "MLP layers as key-value memories"
-aka = ["knowledge neurons"]
 needs = ["mlp-block"]
 order = 280
 status = "card"

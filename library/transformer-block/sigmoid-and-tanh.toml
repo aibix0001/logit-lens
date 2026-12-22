@@ -1,0 +1,4 @@
+title = "Sigmoid, tanh and SiLU"
+aka = ["logistic function", "Swish"]
+needs = ["activation-function"]
+order = 25

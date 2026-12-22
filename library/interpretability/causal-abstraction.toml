@@ -1,0 +1,4 @@
+title = "Causal abstraction"
+aka = ["distributed alignment search", "DAS"]
+needs = ["activation-patching"]
+order = 265

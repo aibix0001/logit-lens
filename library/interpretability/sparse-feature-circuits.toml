@@ -1,0 +1,3 @@
+title = "Sparse feature circuits"
+needs = ["feature", "attribution-patching"]
+order = 395

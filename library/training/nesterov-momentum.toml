@@ -1,0 +1,4 @@
+title = "Nesterov momentum"
+aka = ["Nesterov accelerated gradient", "NAG"]
+needs = ["momentum"]
+order = 145

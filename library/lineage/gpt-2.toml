@@ -1,5 +1,5 @@
 title = "GPT-2"
-needs = ["gpt-1", "byte-level-bpe"]
+needs = ["gpt-1", "byte-level-bpe", "zero-shot-prompting", "context-window"]
 order = 190
 status = "card"
 summary = "GPT-2 is the GPT architecture scaled up to 1.5 billion parameters and trained on 40 GB of web text. It was built to test whether a language model can do tasks without any task training."

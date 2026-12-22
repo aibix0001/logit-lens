@@ -1,6 +1,6 @@
 title = "Kullback-Leibler divergence"
 aka = ["KL divergence", "relative entropy"]
-needs = ["cross-entropy-loss"]
+needs = ["cross-entropy-loss", "entropy"]
 order = 40
 status = "card"
 summary = "The Kullback-Leibler divergence measures how far a probability distribution q is from a reference distribution p. It is zero when both are equal and large when q gives little probability to outcomes that are likely under p."

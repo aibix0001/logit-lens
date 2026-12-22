@@ -1,5 +1,4 @@
 title = "Negative name mover head"
-aka = ["copy suppression"]
 needs = ["name-mover-head"]
 order = 190
 exhibit = "lens/heads"

@@ -1,0 +1,4 @@
+title = "Variants of LoRA"
+aka = ["DoRA", "AdaLoRA", "rsLoRA"]
+needs = ["lora"]
+order = 115

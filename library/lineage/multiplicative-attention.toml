@@ -1,0 +1,4 @@
+title = "Global and local attention"
+aka = ["Luong attention", "multiplicative attention"]
+needs = ["additive-attention"]
+order = 115

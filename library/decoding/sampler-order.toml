@@ -1,0 +1,4 @@
+title = "Order of the sampling steps"
+aka = ["sampler chain", "logits processors"]
+needs = ["temperature", "top-k-sampling", "top-p-sampling"]
+order = 135

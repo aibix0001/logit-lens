@@ -1,5 +1,5 @@
 title = "Hypothetical document embeddings"
-aka = ["HyDE", "query rewriting"]
+aka = ["HyDE"]
 needs = ["retrieval-augmented-generation"]
 order = 130
 status = "card"

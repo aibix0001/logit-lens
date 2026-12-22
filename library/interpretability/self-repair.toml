@@ -1,0 +1,4 @@
+title = "Self-repair"
+aka = ["backup heads", "Hydra effect"]
+needs = ["ablation", "ioi-circuit"]
+order = 225

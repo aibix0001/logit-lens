@@ -1,0 +1,4 @@
+title = "Query rewriting"
+aka = ["query expansion"]
+needs = ["retrieval-augmented-generation"]
+order = 125

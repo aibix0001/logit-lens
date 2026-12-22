@@ -1,5 +1,4 @@
 title = "Product quantization"
-aka = ["IVF-PQ", "FAISS"]
 needs = ["approximate-nearest-neighbor"]
 order = 100
 status = "card"

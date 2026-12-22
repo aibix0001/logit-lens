@@ -1,0 +1,4 @@
+title = "Fine-tuning attacks"
+aka = ["harmful fine-tuning"]
+needs = ["refusal", "fine-tuning"]
+order = 155

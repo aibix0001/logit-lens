@@ -1,0 +1,4 @@
+title = "Video generation"
+aka = ["video diffusion"]
+needs = ["diffusion-models"]
+order = 146

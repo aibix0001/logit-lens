@@ -1,0 +1,4 @@
+title = "Learning rate"
+aka = ["step size"]
+needs = ["gradient-descent"]
+order = 105

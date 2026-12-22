@@ -1,0 +1,4 @@
+title = "The assistant persona"
+aka = ["persona vectors"]
+needs = ["system-prompt", "steering-vector"]
+order = 195

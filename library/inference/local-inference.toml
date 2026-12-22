@@ -1,0 +1,4 @@
+title = "Local runtimes and weight file formats"
+aka = ["llama.cpp", "GGUF", "safetensors", "offloading"]
+needs = ["quantization"]
+order = 135

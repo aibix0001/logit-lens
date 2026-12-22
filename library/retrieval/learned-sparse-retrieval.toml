@@ -1,0 +1,4 @@
+title = "Learned sparse retrieval"
+aka = ["SPLADE"]
+needs = ["sparse-retrieval", "masked-language-modeling"]
+order = 15

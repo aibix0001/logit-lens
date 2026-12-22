@@ -1,0 +1,4 @@
+title = "Adagrad and RMSProp"
+aka = ["adaptive learning rates"]
+needs = ["stochastic-gradient-descent"]
+order = 147

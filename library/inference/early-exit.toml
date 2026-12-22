@@ -1,6 +1,6 @@
 title = "Early exit"
 aka = ["layer skipping"]
-needs = ["transformer-block", "logits"]
+needs = ["transformer-block", "logits", "kv-cache"]
 order = 150
 status = "card"
 summary = "Early exit stops the forward pass for a token after a middle layer and predicts from there instead of running all layers. Easy tokens then cost less computation than hard ones."

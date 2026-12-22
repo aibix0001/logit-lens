@@ -1,0 +1,3 @@
+title = "PaLM"
+needs = ["gpt-3"]
+order = 295

@@ -1,0 +1,4 @@
+title = "Sandboxes and permissions for agents"
+aka = ["sandbox"]
+needs = ["agent-loop", "code-execution"]
+order = 145

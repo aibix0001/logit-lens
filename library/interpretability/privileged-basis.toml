@@ -1,0 +1,3 @@
+title = "Privileged basis"
+needs = ["residual-stream", "neuron"]
+order = 15

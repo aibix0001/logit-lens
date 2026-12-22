@@ -1,5 +1,5 @@
 title = "Reasoning models"
-aka = ["thinking tokens", "test-time compute"]
+aka = ["thinking tokens"]
 needs = ["chain-of-thought", "verifiable-rewards"]
 order = 180
 status = "card"

@@ -1,0 +1,4 @@
+title = "Ranking metrics for retrieval"
+aka = ["recall@k", "nDCG", "MRR"]
+needs = ["benchmark", "dense-retrieval"]
+order = 155

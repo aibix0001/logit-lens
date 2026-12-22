@@ -1,0 +1,4 @@
+title = "Structured pruning"
+aka = ["head pruning", "layer dropping"]
+needs = ["pruning"]
+order = 145

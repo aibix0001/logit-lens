@@ -1,6 +1,6 @@
 title = "Residual networks"
 aka = ["ResNet"]
-needs = ["vanishing-gradients"]
+needs = ["vanishing-gradients", "residual-connection"]
 order = 140
 status = "card"
 summary = "A residual network adds the input of a group of layers to their output, so the layers only have to learn a correction. This made it possible to train networks with far more than a hundred layers."

@@ -1,0 +1,4 @@
+title = "Object hallucination"
+aka = ["POPE", "CHAIR"]
+needs = ["vision-language-model", "hallucination"]
+order = 84

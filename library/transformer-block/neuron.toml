@@ -1,0 +1,4 @@
+title = "Neuron"
+aka = ["hidden unit"]
+needs = ["mlp-block"]
+order = 145

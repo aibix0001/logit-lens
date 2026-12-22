@@ -1,0 +1,4 @@
+title = "Prompt extraction"
+aka = ["prompt leaking"]
+needs = ["system-prompt", "prompt-injection"]
+order = 162

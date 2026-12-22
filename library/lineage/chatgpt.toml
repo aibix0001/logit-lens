@@ -1,0 +1,4 @@
+title = "ChatGPT"
+aka = ["GPT-3.5"]
+needs = ["instructgpt", "chat-template"]
+order = 305

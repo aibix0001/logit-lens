@@ -1,0 +1,4 @@
+title = "The transformer paper"
+aka = ["Attention Is All You Need"]
+needs = ["additive-attention", "transformer"]
+order = 145

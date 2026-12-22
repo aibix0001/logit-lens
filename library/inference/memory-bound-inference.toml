@@ -1,0 +1,4 @@
+title = "Compute-bound and memory-bound inference"
+aka = ["memory bandwidth", "roofline model"]
+needs = ["prefill-and-decode", "memory-footprint"]
+order = 95

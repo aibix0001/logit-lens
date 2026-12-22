@@ -1,0 +1,4 @@
+title = "Model collapse"
+aka = ["training on generated data"]
+needs = ["synthetic-data"]
+order = 355

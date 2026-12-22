@@ -1,0 +1,4 @@
+title = "Binary and scalar quantization of embeddings"
+aka = ["binary embeddings"]
+needs = ["dense-retrieval"]
+order = 105

@@ -1,6 +1,6 @@
 title = "Indirect object identification circuit"
 aka = ["IOI"]
-needs = ["circuit", "induction-head", "duplicate-token-head"]
+needs = ["circuit", "induction-head", "duplicate-token-head", "path-patching"]
 order = 160
 exhibit = "lens/heads"
 status = "card"

@@ -1,0 +1,4 @@
+title = "Why the most probable text is often poor"
+aka = ["MAP decoding", "beam search curse"]
+needs = ["beam-search"]
+order = 175

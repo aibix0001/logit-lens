@@ -1,6 +1,6 @@
 title = "Benchmark saturation"
 needs = ["benchmark"]
-order = 210
+order = 200
 status = "card"
 summary = "A benchmark is saturated when the best models score near its maximum or above the human reference, so that it no longer separates models. Today this happens within a few years after a benchmark appears."
 body = """

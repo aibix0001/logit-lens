@@ -1,0 +1,4 @@
+title = "Document understanding"
+aka = ["OCR-free models", "DocVQA"]
+needs = ["vision-language-model"]
+order = 82

@@ -1,0 +1,4 @@
+title = "Editing many facts at once"
+aka = ["MEMIT"]
+needs = ["rank-one-model-editing"]
+order = 235

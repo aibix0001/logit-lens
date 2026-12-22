@@ -1,0 +1,4 @@
+title = "AI control"
+aka = ["trusted monitoring"]
+needs = ["red-teaming", "scheming"]
+order = 285
