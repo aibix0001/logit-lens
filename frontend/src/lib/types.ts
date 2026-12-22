@@ -106,6 +106,8 @@ export interface Meta {
   exhibits: {
     tokenizer_max_chars: number
     kvcache_max_new_tokens: number
+    steering: { max_strength: number }
+    prompting: { max_question_chars: number }
     lora: { ranks: number[]; max_steps: number; max_lines: number; max_line_tokens: number }
     training: { limits: Record<'layers' | 'width' | 'context' | 'steps', [number, number]>; heads: number }
   }
@@ -390,4 +392,46 @@ export interface TrainingState {
   corpus_chars: number
   cards: number
   run: TrainingRun | null
+}
+
+export interface SteeringResult {
+  layer: number
+  strength: number
+  vector_norm: number
+  /** the usual length of a residual vector of the prompt at this layer */
+  stream_norm: number
+  rows: { strength: number; top: TopToken[]; text: string }[]
+  sweep: { strength: number; kl: number; top: TopToken }[]
+  up: { token_id: number; text: string; push: number }[]
+  down: { token_id: number; text: string; push: number }[]
+  tokens: string[]
+}
+
+export interface ChatMessage {
+  role: string
+  content: string
+}
+
+export interface PromptForm {
+  id: string
+  title: string
+  concept: string
+  what: string
+  messages: ChatMessage[]
+  /** empty when the provider answered */
+  error: string
+  text?: string
+  finish_reason?: string | null
+  prompt_tokens?: number | null
+  completion_tokens?: number | null
+  model?: string
+  ms?: number
+  /** whether the expected answer stands in the final answer; null when none was given */
+  matches?: boolean | null
+}
+
+export interface PromptingResult {
+  provider: { id: string; name: string; base_url: string; model: string }
+  max_tokens: number
+  forms: PromptForm[]
 }
