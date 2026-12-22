@@ -2,3 +2,48 @@ title = "Layer normalization"
 aka = ["LayerNorm"]
 needs = ["residual-stream"]
 order = 170
+status = "card"
+summary = "Layer normalization rescales a vector so that its numbers have mean 0 and variance 1, then applies a learned scale and shift. It keeps the size of the vectors in a deep network under control."
+body = """
+Every layer of a transformer adds something to the [[residual-stream]]. Without a check, the size of this vector could grow or shrink from layer to layer, and each layer would get inputs of a changing scale. Training then becomes unstable.
+
+Layer normalization fixes the scale. For one vector it computes the mean and the standard deviation of its numbers. It subtracts the mean from every number and divides by the standard deviation. The result has mean 0 and variance 1, whatever the input was. Then every dimension is multiplied by a learned gain and a learned bias is added, so the model can still set a scale for each dimension.
+
+Example: `[2, 4, 6]` has mean 4 and standard deviation of about 1.63, and becomes about `[-1.22, 0, 1.22]`. The vector `[20, 40, 60]` gives the same result. The overall size of the input is removed, the pattern is kept.
+
+The statistics come from a single vector. Ba and colleagues designed the method to replace batch normalization, which takes its statistics over the examples of a batch and therefore depends on the batch size. In a transformer every position is normalised on its own. [[pre-norm-and-post-norm]] describes where the step stands in a block. [[rmsnorm]] is a cheaper variant.
+"""
+why = "Every transformer normalises its vectors once or twice per block. Interpretability methods have to account for the step, because it changes the residual stream before a layer reads it."
+formula = ["LayerNorm(v) = g * (v - μ) / σ + b  (μ, σ: mean and standard deviation of the numbers in v; g, b: learned vectors)"]
+
+[[papers]]
+paper = "Layer Normalization"
+authors = "Ba, Kiros and Hinton"
+year = 2016
+section = "3 Layer normalization"
+covers = "Defines the method: mean and standard deviation are computed over all hidden units of one layer for one training case, so the result does not depend on the batch and works with batch size 1."
+url = "https://arxiv.org/html/1607.06450#S3"
+
+[[papers]]
+paper = "On Layer Normalization in the Transformer Architecture"
+authors = "Xiong et al."
+year = 2020
+section = "Residual connection and layer normalization"
+covers = "Gives the formula as it is used in a transformer: subtract the mean of the elements of a vector, divide by their standard deviation, multiply by a scale and add a bias."
+url = "https://arxiv.org/html/2002.04745#S3.SS1.SSS0.Px3"
+
+[[code]]
+repo = "harvardnlp/annotated-transformer"
+commit = "debc9fd747bb2123160a98046ad1c2d4da44a567"
+path = "the_annotated_transformer.py"
+lines = [315, 327]
+symbol = "class LayerNorm"
+shows = "The computation written out: mean and standard deviation over the last dimension, then the learned gain a_2 and bias b_2."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [18, 27]
+symbol = "F.layer_norm"
+shows = "Layer normalization of GPT-2 as a module with a learned weight and an optional bias; the computation is passed to the library function."

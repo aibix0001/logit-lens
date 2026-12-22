@@ -1,3 +1,37 @@
 title = "Self-attention"
 needs = ["scaled-dot-product-attention"]
 order = 90
+status = "card"
+summary = "Self-attention is attention in which queries, keys and values all come from the same sequence. Every position looks at the positions of its own sequence and takes in information from them."
+body = """
+In the first use of [[attention]], a decoder looked at another sequence, the input sentence. In self-attention a sequence looks at itself. The vector at each position is projected to a query, a key and a value (see [[query-key-value]]). Each query is compared with the keys of all positions, and the position receives a weighted mix of their values (see [[scaled-dot-product-attention]]). All positions do this at the same time. The result is one new vector per position that now carries information from its context.
+
+The transformer paper compares this layer with recurrent and convolutional layers. A [[recurrent-neural-network]] passes information from word to word, so a signal between two positions that are n words apart needs n steps. Self-attention connects any two positions in one step, and all positions are computed in parallel. The price is that every position is compared with every other one (see [[attention-complexity]]).
+
+Self-attention does not know the order of the tokens. The same vectors in another order give the same results in another order. The order has to be supplied by a [[positional-encoding]]. In a model that generates text, a [[causal-mask]] also hides the later positions from each position.
+"""
+why = "Self-attention is the layer through which the tokens of a prompt exchange information. Every way in which an answer depends on earlier text passes through it."
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.2.3 Applications of Attention in our Model"
+covers = "Defines a self-attention layer: keys, values and queries all come from the output of the previous layer, and each position can attend to all positions of that layer."
+url = "https://arxiv.org/html/1706.03762#S3.SS2.SSS3"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "4 Why Self-Attention"
+covers = "Compares self-attention with recurrent and convolutional layers by cost per layer, number of sequential operations and length of the path between two positions."
+url = "https://arxiv.org/html/1706.03762#S4"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [52, 76]
+symbol = "def forward"
+shows = "Self-attention of a GPT: queries, keys and values are all computed from the same input x, the attention is applied, and the result is projected back."

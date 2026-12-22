@@ -1,3 +1,40 @@
 title = "Gradient clipping"
 needs = ["vanishing-gradients"]
 order = 210
+status = "card"
+summary = "Gradient clipping limits the size of the gradient before each update. If the norm of the whole gradient is above a threshold, the gradient is scaled down so that its norm equals the threshold."
+body = """
+Now and then a training step produces a gradient that is far larger than usual (see [[vanishing-gradients]]). The cause can be an odd batch or a steep spot of the [[loss-landscape]]. One update with such a gradient can undo much of the earlier training, or push the weights to values from which the loss does not recover.
+
+Clipping by norm is the usual protection. After [[backpropagation]] the program computes the norm of the gradient over all parameters together, that is, the length of the gradient seen as one long vector. If the norm is below the threshold, nothing happens. If it is above, every entry is multiplied by threshold / norm. The direction of the step stays the same; only its length is cut. nanoGPT, for example, uses a threshold of 1.0.
+
+Pascanu, Mikolov and Bengio proposed this rule for recurrent networks. They note that it adds one setting, the threshold, that training is not very sensitive to its value, and that a good value can be found from the usual size of the norm during a run.
+
+Another form clips every entry of the gradient on its own to a fixed range, which changes the direction of the step. Clipping does nothing against vanishing gradients.
+"""
+why = "Clipping the gradient norm is part of most training recipes for language models. It lets a run survive rare bad batches without a lower learning rate for all steps."
+formula = ["if norm(g) > c:  g = g * c / norm(g)  (g: the gradient of all parameters as one vector; c: threshold)"]
+
+[[papers]]
+paper = "On the difficulty of training Recurrent Neural Networks"
+authors = "Pascanu, Mikolov and Bengio"
+year = 2012
+section = "3.2 Scaling down the gradients"
+covers = "Gives the rule as pseudo-code: when the norm of the gradient is above a threshold, rescale the gradient to that norm. Discusses how to choose the threshold and why the rule can handle sudden jumps of the norm."
+url = "https://arxiv.org/html/1211.5063#S3.SS2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [306, 311]
+symbol = "clip_grad_norm_"
+shows = "Where clipping sits in a training loop: after the backward pass and before the optimizer step."
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/nn/utils/clip_grad.py"
+lines = [37, 124]
+symbol = "clip_coef = max_norm / (total_norm + 1e-6)"
+shows = "The function itself: compute the norm over the gradients of all parameters, form the factor max_norm / total_norm, cap it at 1, and multiply every gradient by it."

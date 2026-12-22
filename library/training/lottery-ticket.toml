@@ -1,3 +1,48 @@
 title = "Lottery ticket hypothesis"
 needs = ["weight-initialization"]
 order = 410
+status = "card"
+summary = "The lottery ticket hypothesis says that a randomly initialized network contains a small subnetwork which, trained alone from its original starting weights, reaches the accuracy of the full network."
+body = """
+A trained network can lose most of its weights with little harm ([[pruning]]). So why not train the small network directly? Because that works badly: a sparse network that starts from fresh random weights learns more slowly and ends less accurate. Frankle and Carbin asked where the difference comes from.
+
+Their answer is the hypothesis: a dense, randomly initialized network contains a subnetwork that can be trained alone, in no more steps, to the same test accuracy. They call it a winning ticket, because its connections happened to get starting values that train well (see [[weight-initialization]]).
+
+They find winning tickets in this way: train the network, remove the weights with the smallest magnitude, and set every remaining weight back to the value it had before training. Doing this in several rounds works better than pruning once. In their experiment with a small fully connected network on MNIST, a ticket with about a fifth of the weights learned faster than the full network, and a ticket with 3.6% still matched its accuracy. The reset is the key step: the same sparse structure with new random weights learned more slowly and reached a lower accuracy.
+
+The experiments cover small image networks, and finding a ticket needs many full training runs. It is evidence about why large networks train well.
+"""
+why = "It is the best-known argument for why networks are trained large and made small afterwards, and it started much of the research on sparse training and pruning."
+formula = ["winning ticket = m * θ_0   (m: 0/1 mask found by pruning the trained network, θ_0: the original starting weights)"]
+
+[[papers]]
+paper = "The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks"
+authors = "Frankle and Carbin"
+year = 2018
+section = "1 Introduction"
+covers = "States the hypothesis formally and gives the procedure for finding a winning ticket: train, prune the smallest weights, reset the remaining weights to their initial values, and repeat."
+url = "https://arxiv.org/html/1803.03635#S1"
+
+[[papers]]
+paper = "The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks"
+authors = "Frankle and Carbin"
+year = 2018
+section = "2 Winning Tickets in Fully-Connected Networks"
+covers = "Results for a fully connected network on MNIST: tickets learn faster down to about 21% of the weights and match the original network down to 3.6%; randomly reinitialized tickets learn more slowly and are less accurate."
+url = "https://arxiv.org/html/1803.03635#S2"
+
+[[papers]]
+paper = "The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks"
+authors = "Frankle and Carbin"
+year = 2018
+section = "6 Limitations and Future Work"
+covers = "Names the limits: only small image data sets, iterative pruning needs 15 or more training runs in a row, and the sparse networks are not suited to current hardware."
+url = "https://arxiv.org/html/1803.03635#S6"
+
+[[code]]
+repo = "google-research/lottery-ticket-hypothesis"
+commit = "1f17279d282e729ee29e80a2f750cfbffc4b8500"
+path = "foundations/pruning.py"
+lines = [24, 54]
+symbol = "def prune_by_percent"
+shows = "One pruning round: in every layer the surviving weights are sorted by magnitude, and the mask is set to zero for the smallest given share of them."

@@ -2,3 +2,54 @@ title = "Compute-optimal training"
 aka = ["Chinchilla"]
 needs = ["scaling-laws"]
 order = 370
+status = "card"
+summary = "Compute-optimal training asks how a fixed compute budget is best divided between model size and training data. The Chinchilla study found that both should grow at the same rate."
+body = """
+The compute of a training run is roughly proportional to the number of parameters N times the number of training tokens D. For a fixed budget there is a choice: a large model trained on fewer tokens, or a smaller model trained on more. [[scaling-laws]] can tell which is better.
+
+Kaplan and colleagues had concluded that most of a larger budget should go into model size: the best N grows with the compute C as C^0.73, the data only as C^0.27. Hoffmann and colleagues asked the question again with over 400 training runs and three ways to analyse them. One of them fits a formula for the loss as a function of N and D. All three gave exponents near 0.5 for both. Model size and data should grow in equal proportion: a model with twice the parameters should see twice the tokens. Their table of optimal sizes comes to about 20 tokens per parameter.
+
+By this rule the large models of that time were too large for their data. The authors tested the rule with Chinchilla, a model with 70 billion parameters trained on 1.4 trillion tokens. It used the same compute as Gopher, which is four times larger. They report that Chinchilla did better than Gopher on nearly every task. A smaller model is also cheaper to run.
+"""
+why = "Since this result, models are trained on far more tokens per parameter than before. It is the standard reference for choosing model size and data size for a given budget."
+formula = ["C ≈ 6 N D   (training compute in FLOPs; N parameters, D training tokens)", "L(N, D) = E + A / N^α + B / D^β", "N_opt ∝ C^a, D_opt ∝ C^b with a ≈ b ≈ 0.5   (Kaplan et al.: a = 0.73, b = 0.27)"]
+
+[[papers]]
+paper = "Training Compute-Optimal Large Language Models"
+authors = "Hoffmann et al."
+year = 2022
+section = "3.4 Optimal model scaling"
+covers = "Compares the exponents of the three approaches with those of Kaplan et al.: all three suggest that parameters and tokens grow in about equal proportion. A table lists the optimal number of tokens for several model sizes."
+url = "https://arxiv.org/html/2203.15556#S3.SS4"
+
+[[papers]]
+paper = "Training Compute-Optimal Large Language Models"
+authors = "Hoffmann et al."
+year = 2022
+section = "3.3 Approach 3: Fitting a parametric loss function"
+covers = "Models the loss as a constant plus one term that falls with the parameters and one that falls with the tokens, and derives the optimal model and data size under the constraint FLOPs ≈ 6ND."
+url = "https://arxiv.org/html/2203.15556#S3.SS3"
+
+[[papers]]
+paper = "Training Compute-Optimal Large Language Models"
+authors = "Hoffmann et al."
+year = 2022
+section = "4 Chinchilla"
+covers = "Tests the prediction: Chinchilla has 70 billion parameters, is trained on 1.4 trillion tokens with the compute of Gopher, and is four times smaller, which also lowers the cost of inference and fine-tuning."
+url = "https://arxiv.org/html/2203.15556#S4.2"
+
+[[papers]]
+paper = "Training Compute-Optimal Large Language Models"
+authors = "Hoffmann et al."
+year = 2022
+section = "5 Discussion & Conclusion"
+covers = "Summarizes the study: over 400 training runs, three approaches that all find Gopher over-sized, and Chinchilla outperforming Gopher on nearly every evaluation task. Names the limits of the analysis."
+url = "https://arxiv.org/html/2203.15556#S5"
+
+[[papers]]
+paper = "Scaling Laws for Neural Language Models"
+authors = "Kaplan et al."
+year = 2020
+section = "6.1 Optimal Performance and Allocations"
+covers = "The earlier result: the optimal model size grows as the compute to the power 0.73, so that a larger budget should mainly go into a larger model."
+url = "https://arxiv.org/html/2001.08361#S6.SS1"

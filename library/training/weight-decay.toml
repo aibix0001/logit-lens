@@ -2,3 +2,46 @@ title = "Weight decay"
 aka = ["L2 regularization"]
 needs = ["stochastic-gradient-descent"]
 order = 160
+status = "card"
+summary = "Weight decay shrinks every weight by a small fraction at each training step. It keeps weights from growing large unless the data keeps pushing them up."
+body = """
+A network with many parameters can fit its training data in many ways, and some of them use very large weights that react strongly to small details of the data. Such a model does worse on new data (see [[overfitting]]). Weight decay is a brake: at each step every weight is multiplied by a number just below 1, in addition to the normal gradient step. A weight that the data does not need fades to zero.
+
+The same effect comes from a penalty added to the loss: the sum of all squared weights, times a small factor. This is L2 regularization. The gradient of the penalty is proportional to the weight itself, so [[gradient-descent]] subtracts a fraction of each weight at each step. For plain [[stochastic-gradient-descent]] the two forms are the same, with factors that are linked through the learning rate. For optimizers that rescale gradients, such as [[adam]], they differ; this is the subject of [[adamw]].
+
+Krogh and Hertz showed for a linear network that a small weight decay picks, among all weight vectors that fit the data, the one with the smallest norm. In practice the decay is often applied only to weight matrices and embeddings, not to biases and not to the parameters of [[layer-normalization]].
+"""
+why = "Weight decay is part of almost every training recipe for language models, usually inside the AdamW optimizer."
+formula = ["theta_new = (1 - lambda) * theta - lr * gradient  (lambda: decay rate per step)", "L2 form: loss_total = loss + (lambda2 / 2) * sum of theta_i^2,  the same for SGD when lambda2 = lambda / lr"]
+
+[[papers]]
+paper = "A Simple Weight Decay Can Improve Generalization"
+authors = "Krogh and Hertz"
+year = 1991
+section = "1 INTRODUCTION"
+covers = "Introduces weight decay as a penalty on the sum of squared weights that leads to an extra term in the update, which alone would make the weights decay exponentially. The paper then shows that it selects the smallest weight vector that solves the learning problem."
+url = "https://proceedings.neurips.cc/paper/1991/file/8eefcfdf5990e441f0fb6f3fad709e21-Paper.pdf#page=1"
+
+[[papers]]
+paper = "Decoupled Weight Decay Regularization"
+authors = "Loshchilov and Hutter"
+year = 2017
+section = "2 Decoupling the Weight Decay from the Gradient-based Update"
+covers = "Writes weight decay as a multiplication of the weights by (1 - lambda) per step and states that for standard SGD this equals L2 regularization with a coefficient of lambda divided by the learning rate, but not for adaptive methods."
+url = "https://arxiv.org/html/1711.05101#S2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [263, 287]
+symbol = "decay_params"
+shows = "Which parameters decay in a GPT: tensors with two or more dimensions (weight matrices and embeddings) get weight decay; biases and layer-norm parameters get none."
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/optim/sgd.py"
+lines = [331, 351]
+symbol = "grad = grad.add(param, alpha=weight_decay)"
+shows = "The L2 form in PyTorch's SGD: the weight, times the decay factor, is added to the gradient before the step."

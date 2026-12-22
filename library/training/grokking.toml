@@ -2,3 +2,39 @@ title = "Grokking"
 aka = ["delayed generalization"]
 needs = ["overfitting", "weight-decay"]
 order = 400
+status = "card"
+summary = "Grokking is generalization that arrives long after overfitting: a network first memorizes its training data, and many training steps later its accuracy on unseen data rises to near perfect."
+body = """
+The usual advice is to stop training when the loss on held-out data stops improving (see [[overfitting]]). Grokking is a case where this advice fails. Power and colleagues trained small transformers on tables of arithmetic, for example division modulo a prime number. Each example is an equation `a ∘ b = c` written as five tokens. A part of all possible equations is used for training and the rest for testing.
+
+The training accuracy quickly came close to 100%: the network had memorized its examples. The accuracy on the held-out equations stayed at chance level. When training continued far beyond that point, the held-out accuracy rose to nearly 100% as well. In the authors' example for modular division this began only after about 1,000 times more steps than memorizing had needed.
+
+Two things control the effect. With less training data, generalization takes much longer: near the smallest amount that still works, 1% less data meant 40 to 50% more steps. And of the regularization methods that the authors tried, [[weight-decay]] helped most. It more than halved the amount of data needed to generalize.
+
+The results come from tiny models on small algorithmic data sets. The paper itself relates the curve to [[double-descent]] of the validation loss. What happens inside the network during the long wait is the subject of [[grokking-mechanism]].
+"""
+why = "Grokking shows that a flat validation curve does not prove that a model has stopped learning. It became a standard test case for studying how networks move from memorizing to a general rule."
+
+[[papers]]
+paper = "Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets"
+authors = "Power et al."
+year = 2022
+section = "3.1 Generalization beyond overfitting"
+covers = "The main observation: on modular division, validation accuracy rises above chance only after about 1,000 times more steps than training accuracy needed, and the time to generalize grows quickly as the training set shrinks."
+url = "https://arxiv.org/html/2201.02177#S3.SS1"
+
+[[papers]]
+paper = "Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets"
+authors = "Power et al."
+year = 2022
+section = "3.3 Ablations and Tricks"
+covers = "Compares regularization methods on one data set: weight decay has by far the largest effect and more than halves the number of samples needed to generalize."
+url = "https://arxiv.org/html/2201.02177#S3.SS3"
+
+[[code]]
+repo = "openai/grok"
+commit = "3d64b1d8c1d595dd8ebdb7771998823f1b14c7b3"
+path = "grok/data.py"
+lines = [200, 255]
+symbol = "def _make_binary_operation_data"
+shows = "Builds the data set: for every pair of operands a and b it computes c with the chosen operation, in the standard case modulo 97, and writes the equation `a op b = c` as a line of text."

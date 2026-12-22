@@ -2,3 +2,56 @@ title = "Stochastic gradient descent"
 aka = ["SGD", "minibatch"]
 needs = ["backpropagation"]
 order = 120
+status = "card"
+summary = "Stochastic gradient descent estimates the gradient from a small random sample of the training data, the minibatch, and takes a step after each sample."
+body = """
+Plain [[gradient-descent]] computes the gradient over the whole training set before each step. The training set of a language model has billions of tokens, so a single step would be far too expensive. Most of the work would also repeat itself, because many examples are alike.
+
+Stochastic gradient descent (SGD) takes a random sample of the data, computes the gradient of the loss on this sample with [[backpropagation]], and takes a step at once. The sample is called a minibatch or batch. Its gradient is not the true gradient, but on average it points in the right direction. Many cheap, noisy steps bring the loss down much faster than a few exact ones.
+
+The noise has two sides. It lets the parameters leave a poor region in which the exact gradient would stay. It also keeps them from settling: with a fixed learning rate they keep jumping around a low point. Lowering the learning rate over time removes this effect (see [[learning-rate-schedule]]), and a larger batch gives less noise (see [[batch-size]]).
+
+In strict use, SGD means one example per step. In deep learning the name covers minibatches as well. It also names the plain update rule, without [[momentum]] and without the scaling per parameter of [[adam]].
+"""
+why = "All neural networks are trained on minibatches. One round of a training loop is: draw a batch, run the model, compute the loss, backpropagate, update."
+formula = ["theta_new = theta - lr * (1/B) * sum over the B examples of the batch of the gradient of loss_i at theta"]
+
+[[papers]]
+paper = "An overview of gradient descent optimization algorithms"
+authors = "Ruder"
+year = 2016
+section = "2.2 Stochastic gradient descent"
+covers = "Defines the update with one example per step, and describes its noise: the loss fluctuates, which can lead to better minima but makes exact convergence harder unless the learning rate is lowered slowly."
+url = "https://arxiv.org/html/1609.04747#S2.SS2"
+
+[[papers]]
+paper = "An overview of gradient descent optimization algorithms"
+authors = "Ruder"
+year = 2016
+section = "2.3 Mini-batch gradient descent"
+covers = "Defines the update with a minibatch of n examples, which lowers the variance of the updates and uses fast matrix operations, and notes that the name SGD is commonly used for it too."
+url = "https://arxiv.org/html/1609.04747#S2.SS3"
+
+[[papers]]
+paper = "Optimization Methods for Large-Scale Machine Learning"
+authors = "Bottou, Curtis and Nocedal"
+year = 2016
+section = "3.2 Stochastic vs. Batch Optimization Methods"
+covers = "Sets the stochastic gradient method, with one randomly chosen sample per step, against the batch method that uses all samples: each stochastic step is very cheap and is a descent direction only in expectation."
+url = "https://arxiv.org/html/1606.04838#S3.SS2"
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/optim/sgd.py"
+lines = [314, 351]
+symbol = "def _single_tensor_sgd"
+shows = "The update of PyTorch's SGD for each parameter: optional weight decay, optional momentum, then the parameter moves by the learning rate times the gradient in the negative direction."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [116, 131]
+symbol = "torch.randint"
+shows = "Drawing a minibatch: random start positions in the token file, one block of tokens per position."

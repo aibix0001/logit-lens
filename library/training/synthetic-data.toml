@@ -1,3 +1,47 @@
 title = "Synthetic training data"
 needs = ["pretraining-data"]
 order = 350
+status = "card"
+summary = "Synthetic training data is text written by a model instead of by people. It is used where real data is scarce, costly or does not have the wanted form."
+body = """
+Some training data does not exist in the amounts needed, for example instructions with good answers or stories in a limited vocabulary. A strong language model can write such data on request, and another model is then trained on it.
+
+Self-Instruct starts from 175 tasks written by people. A model sees eight tasks from the pool and is asked to invent new ones, then to write inputs and outputs for them. Wang and colleagues got about 52,000 instructions with 82,000 examples and used them for [[instruction-tuning]] (see [[self-instruct]]). TinyStories is a corpus of short stories in the words of a small child, written by GPT-3.5 and GPT-4 to study what very small models can learn.
+
+The main difficulty is diversity. Asked the same thing again and again, a model writes similar texts, even at a high [[temperature]]. TinyStories therefore puts three random words and random story features into every prompt, and Self-Instruct drops a new instruction that is too similar to an existing one. Generated data also contains errors, so it is filtered.
+
+Shumailov and colleagues describe a long-term risk, model collapse: when each generation of models learns from the output of the one before, rare cases disappear first and the outputs become narrow. Training a small model on the outputs of a large one is close to [[knowledge-distillation]].
+"""
+why = "Much of the data for instruction tuning and for specialised skills is now written by models. As generated text spreads on the web, it also enters the corpora of future models."
+
+[[papers]]
+paper = "Self-Instruct: Aligning Language Models with Self-Generated Instructions"
+authors = "Wang et al."
+year = 2022
+section = "2.2 Automatic Instruction Data Generation"
+covers = "The pipeline: generate new instructions from 175 seed tasks with 8 in-context examples, generate instances for them, and filter out instructions that are too similar to existing ones and invalid outputs."
+url = "https://arxiv.org/html/2212.10560#S2.SS2"
+
+[[papers]]
+paper = "Self-Instruct: Aligning Language Models with Self-Generated Instructions"
+authors = "Wang et al."
+year = 2022
+section = "3.1 Statistics"
+covers = "The size of the generated data: over 52,000 instructions and more than 82,000 instances after filtering."
+url = "https://arxiv.org/html/2212.10560#S3.SS1"
+
+[[papers]]
+paper = "TinyStories: How Small Can Language Models Be and Still Speak Coherent English?"
+authors = "Eldan and Li"
+year = 2023
+section = "2 Description of the TinyStories dataset"
+covers = "How the stories were generated with GPT-3.5 and GPT-4, and how diversity was forced: three random words from a list of about 1,500 and a random set of story features in every prompt."
+url = "https://arxiv.org/html/2305.07759#S2.1"
+
+[[papers]]
+paper = "The Curse of Recursion: Training on Generated Data Makes Models Forget"
+authors = "Shumailov et al."
+year = 2023
+section = "3 What is Model Collapse?"
+covers = "Defines model collapse: generated data pollutes the training set of the next generation of models, which first lose the tails of the distribution and later converge to a narrow distribution."
+url = "https://arxiv.org/html/2305.17493#S3.2"

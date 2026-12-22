@@ -1,3 +1,37 @@
 title = "Vanishing and exploding gradients"
 needs = ["backpropagation"]
 order = 200
+status = "card"
+summary = "In a deep network the gradient of an early layer is a product of many factors, one per later layer. If the factors are mostly below 1 the gradient vanishes; if they are mostly above 1 it explodes."
+body = """
+[[backpropagation]] carries the gradient from the loss back to the first layer. On the way it is multiplied once per layer by the local derivative of that layer. A product of many numbers behaves in an extreme way: 0.9 multiplied by itself 100 times is about 0.00003, and 1.1 multiplied by itself 100 times is about 14,000. In a network the factors are matrices, but the effect is the same.
+
+When the gradient vanishes, the early layers receive almost no signal and stop learning, while the last layers still train. When it explodes, one step can throw the weights far away, and the loss becomes very large. The problem is strongest in a [[recurrent-neural-network]], which applies the same weights at every time step. Pascanu, Mikolov and Bengio show that the largest eigenvalue of the recurrent weight matrix decides the case: below a bound the gradient from distant steps must vanish, and only above it can the gradient explode. A vanished gradient keeps such a network from learning links between distant words.
+
+Several parts of a transformer exist to keep the product near 1. A [[residual-connection]] gives the gradient a direct path around every layer. [[layer-normalization]] keeps the size of the activations steady. [[weight-initialization]] sets the scale at the start, and [[gradient-clipping]] limits the damage of an explosion.
+"""
+why = "The problem shaped the design of deep networks. Residual connections, normalization and scaled initialization are in every transformer because of it; with them, models with dozens of layers can be trained."
+
+[[papers]]
+paper = "On the difficulty of training Recurrent Neural Networks"
+authors = "Pascanu, Mikolov and Bengio"
+year = 2012
+section = "2 Exploding and Vanishing Gradients"
+covers = "Defines the two problems: exploding gradients are a large increase of the gradient norm caused by long-term components, vanishing gradients are long-term components that go to zero exponentially fast, so that links between distant events cannot be learned."
+url = "https://arxiv.org/html/1211.5063#S2"
+
+[[papers]]
+paper = "On the difficulty of training Recurrent Neural Networks"
+authors = "Pascanu, Mikolov and Bengio"
+year = 2012
+section = "2.1 The mechanics"
+covers = "Traces both problems to a product of Jacobian matrices, one per time step, and derives the conditions on the largest eigenvalue of the recurrent weight matrix: sufficient for vanishing below a bound, necessary for exploding above it."
+url = "https://arxiv.org/html/1211.5063#S2.SS1"
+
+[[papers]]
+paper = "Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification"
+authors = "He et al."
+year = 2015
+section = "Discussions"
+covers = "States the same argument for feed-forward networks: a signal that is scaled by a factor in each layer is scaled by that factor to the power of the number of layers, so training diverges or stalls."
+url = "https://arxiv.org/html/1502.01852#S2.SS2.SSSx3"

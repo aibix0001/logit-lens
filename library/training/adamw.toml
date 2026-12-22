@@ -2,3 +2,46 @@ title = "AdamW"
 aka = ["decoupled weight decay"]
 needs = ["adam", "weight-decay"]
 order = 170
+status = "card"
+summary = "AdamW is Adam with weight decay applied directly to the weights, as a separate step, and not through the gradient. It is the usual optimizer for training transformers."
+body = """
+[[weight-decay]] can be written as a penalty on the loss (L2 regularization). The gradient of the penalty is then added to the gradient of the loss. With plain [[stochastic-gradient-descent]] this shrinks every weight by the same fraction. With [[adam]] it does not. Adam divides each gradient by its usual size, and the penalty is divided along with it. Weights with large gradients are therefore shrunk less than weights with small gradients, and the regularization is uneven.
+
+Loshchilov and Hutter proposed to take the decay out of the gradient. AdamW computes the Adam step from the gradient of the loss alone. Separately, it multiplies every weight by a factor just below 1. All weights now decay at the same rate, whatever their gradients are. The authors call this decoupled weight decay, and they prove that for an adaptive optimizer no L2 penalty gives the same updates.
+
+The decay rate is a setting of its own beside the learning rate. Libraries differ in the details: PyTorch multiplies the decay by the current learning rate, so a [[learning-rate-schedule]] lowers the decay together with the step size. As with weight decay in general, biases and normalization parameters are usually left out.
+"""
+why = "AdamW is the default optimizer for pretraining and fine-tuning transformer models. Anyone who reads a training script will meet its learning rate, its two betas and its weight decay."
+formula = ["theta = theta - lr * m_hat / (sqrt(v_hat) + eps) - lr * lambda * theta  (m_hat, v_hat: the averages of Adam, from the gradient of the loss only; lambda: weight decay; the form used by PyTorch)"]
+
+[[papers]]
+paper = "Decoupled Weight Decay Regularization"
+authors = "Loshchilov and Hutter"
+year = 2017
+section = "2 Decoupling the Weight Decay from the Gradient-based Update"
+covers = "Shows that L2 regularization and weight decay are the same for SGD but not for adaptive methods, where weights with large gradients are regularized less, and gives the AdamW algorithm with the decay as a separate term of the update."
+url = "https://arxiv.org/html/1711.05101#S2"
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/optim/adamw.py"
+lines = [368, 376]
+symbol = "param.mul_(1 - lr * weight_decay)"
+shows = "The decoupled decay in PyTorch's AdamW: the parameter is multiplied by 1 - lr * weight_decay, and the running averages are then updated from the plain gradient."
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/optim/adam.py"
+lines = [366, 379]
+symbol = "grad = grad.add(param, alpha=weight_decay)"
+shows = "For comparison, the weight decay of PyTorch's Adam: the weight times the decay factor is added to the gradient, so it goes through the running averages and the division."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [263, 287]
+symbol = "torch.optim.AdamW"
+shows = "How a GPT sets up AdamW: one parameter group with weight decay for matrices and embeddings, one without decay for biases and layer-norm parameters."

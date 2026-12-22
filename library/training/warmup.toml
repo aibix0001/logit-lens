@@ -1,3 +1,54 @@
 title = "Learning-rate warmup"
 needs = ["learning-rate-schedule", "adam"]
 order = 190
+status = "card"
+summary = "Warmup starts training with a very small learning rate and raises it over the first steps to its full value. It prevents large, badly aimed steps while the model and the optimizer are not yet settled."
+body = """
+At the first step of training the weights are random, and the gradients are large and change direction quickly. A full-size step at this moment can throw the model into a region from which it recovers slowly or not at all. With warmup the learning rate starts near zero and grows, usually in a straight line, over the first steps. After that the normal [[learning-rate-schedule]] takes over. The original transformer raised the rate linearly for 4,000 steps and then let it fall.
+
+With [[adam]] there is a second reason. Adam divides each gradient by a running average of its past size. In the first steps this average rests on very few samples, so the step size that it yields is unreliable. Liu and colleagues studied this on a translation transformer: without warmup the training loss stayed near 10, with warmup it fell below 3. They explain the effect by the large variance of Adam's step size in the early phase. A small learning rate limits the damage until the averages can be trusted.
+
+Warmup also helps with very large batches (see [[batch-size]]). Goyal and colleagues found that their rule of scaling the learning rate with the batch fails while the network changes fast, and they raise the rate gradually over the first five epochs.
+"""
+why = "Nearly every transformer training run, in pretraining and in fine-tuning, starts with a warmup. The number of warmup steps is a standard setting of a training script."
+formula = ["lr(t) = lr_max * t / warmup_steps  for t < warmup_steps"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "5.3 Optimizer"
+covers = "Gives the learning-rate formula of the original transformer: a linear rise for the first 4,000 training steps, then a fall in proportion to the inverse square root of the step number."
+url = "https://arxiv.org/html/1706.03762#S5.SS3"
+
+[[papers]]
+paper = "On the Variance of the Adaptive Learning Rate and Beyond"
+authors = "Liu et al."
+year = 2019
+section = "2 Preliminaries and Motivations"
+covers = "Defines linear warmup and shows its effect on a translation transformer trained with Adam: without warmup the training loss stays around 10, with warmup it falls below 3."
+url = "https://arxiv.org/html/1908.03265#S2"
+
+[[papers]]
+paper = "On the Variance of the Adaptive Learning Rate and Beyond"
+authors = "Liu et al."
+year = 2019
+section = "3 Variance of the Adaptive Learning Rate"
+covers = "Gives the explanation: with few samples in the early steps the adaptive learning rate of Adam has a very large variance, and a small learning rate in this phase reduces it."
+url = "https://arxiv.org/html/1908.03265#S3"
+
+[[papers]]
+paper = "Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour"
+authors = "Goyal et al."
+year = 2017
+section = "2.2 Warmup"
+covers = "Notes that the linear scaling rule breaks down early in training with large minibatches, and proposes gradual warmup: raise the learning rate by a constant amount per iteration until it reaches its target after five epochs."
+url = "https://arxiv.org/html/1706.02677#S2.SS2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [231, 242]
+symbol = "warmup_iters"
+shows = "Linear warmup as the first branch of the schedule function: for the first warmup_iters steps the rate is the peak rate times the share of warmup steps done."

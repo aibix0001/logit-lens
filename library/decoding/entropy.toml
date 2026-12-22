@@ -2,3 +2,46 @@ title = "Entropy of a distribution"
 aka = ["Shannon entropy", "surprisal"]
 needs = ["next-token-distribution"]
 order = 20
+status = "card"
+summary = "Entropy measures how uncertain a probability distribution is. For a next-token distribution it is the average surprisal, the negative log-probability, of the token that comes next."
+body = """
+Some next-token distributions put nearly all probability on one [[token]]. Others spread it over hundreds of tokens. Entropy expresses this difference as one number.
+
+The surprisal of an outcome with probability p is -log p: a rare outcome is more surprising than a frequent one. Entropy is the expected surprisal: every outcome counts with its probability. With the logarithm to base 2 the unit is the bit, with the natural logarithm it is the nat. A distribution with one certain outcome has entropy 0. A distribution with k equally likely outcomes has entropy log k: 1 bit for 2 outcomes, 10 bits for 1024. So 2 to the power of the entropy can be read as the number of choices that are really open. Shannon derived the formula from three requirements, one of them that more equally likely outcomes mean more uncertainty.
+
+In a language model the entropy changes from step to step: it is low inside a fixed phrase and high at the start of a new sentence. Meister and colleagues report that the surprisal of a word in human text tends to lie close to the entropy of the distribution at that step. Several samplers use the entropy to set their cut-off: [[typical-sampling]], [[eta-sampling]] and [[mirostat]]. The [[cross-entropy-loss]] and [[perplexity]] are built from the same surprisal.
+"""
+why = "Entropy says how sure a model is at one step. Adaptive samplers use it, and uncertainty measures and the training loss are built on it."
+formula = ["surprisal(x) = -log P(x)", "H(P) = - sum_i P(i) * log P(i)", "H = log k for k equally likely outcomes"]
+
+[[papers]]
+paper = "A Mathematical Theory of Communication"
+authors = "Shannon"
+year = 1948
+section = "CHOICE, UNCERTAINTY AND ENTROPY"
+covers = "Asks for a measure of the uncertainty of a set of probabilities and states three requirements for it; the following page gives the only form that meets them, H = -K sum p log p, and names it entropy."
+url = "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=10"
+
+[[papers]]
+paper = "Locally Typical Sampling"
+authors = "Meister et al."
+year = 2022
+section = "4.2 An Information-Theoretic Formalization"
+covers = "Defines entropy as expected information content and shows, on human text scored by a model, that the information content of a word tends to lie close to the conditional entropy at that step."
+url = "https://arxiv.org/html/2202.00666#S4.SS2"
+
+[[papers]]
+paper = "Mirostat: A Neural Text Decoding Algorithm that Directly Controls Perplexity"
+authors = "Basu et al."
+year = 2020
+section = "2 Surprise, Cross-Entropy, and Perplexity"
+covers = "Defines the surprisal of a token as its negative log-probability and derives the average surprise of a text, cross-entropy and perplexity from it."
+url = "https://arxiv.org/html/2007.14966#S2"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [874, 878]
+symbol = "ent = -(normalized * p).nansum(-1, keepdim=True)"
+shows = "The entropy of the next-token distribution in three lines: log-probabilities from the logits, probabilities from those, then minus the sum of probability times log-probability."

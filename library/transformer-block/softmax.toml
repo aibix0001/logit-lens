@@ -1,3 +1,40 @@
 title = "Softmax"
 needs = []
 order = 50
+status = "card"
+summary = "Softmax turns a list of arbitrary numbers into a list of positive numbers that sum to 1. Larger inputs get larger shares, so the result can be read as probabilities."
+body = """
+A network computes scores that can be any number, positive or negative. Often a probability distribution is needed instead: every value at least 0 and the sum equal to 1. Softmax converts in two steps. It applies the exponential function to every score, which makes all values positive. Then it divides each value by the sum of all values.
+
+Example: the scores `[2.0, 1.0, 0.1]` become about `[0.66, 0.24, 0.10]`. The order stays the same. The result depends only on the differences between the scores: adding the same constant to all scores changes nothing. Multiplying all scores by a factor does change it. A large factor moves the result towards a single winner, a small factor towards equal shares. Dividing the scores by a [[temperature]] before the softmax uses this.
+
+A transformer uses softmax in two places. Inside [[attention]] it turns the scores of one position against all others into weights. At the output it turns the [[logits]] into the [[next-token-distribution]].
+
+The name says that the function is a soft form of the maximum. It does not pick only the largest score; it gives the largest score the largest share and every other score a share above zero.
+"""
+why = "Every probability that a language model reports comes out of a softmax, and so does every attention weight."
+formula = ["softmax(z)_i = exp(z_i) / sum_j exp(z_j)"]
+
+[[papers]]
+paper = "Distilling the Knowledge in a Neural Network"
+authors = "Hinton, Vinyals and Dean"
+year = 2015
+section = "2 Distillation"
+covers = "Defines the softmax output layer that converts the logit of each class into a probability, with a temperature that divides the logits; a higher temperature gives a softer distribution."
+url = "https://arxiv.org/html/1503.02531#S2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.4 Embeddings and Softmax"
+covers = "States that a learned linear transformation and a softmax convert the output of the decoder into the probabilities of the next token."
+url = "https://arxiv.org/html/1706.03762#S3.SS4"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [316, 326]
+symbol = "F.softmax"
+shows = "Generation: the logits of the last position are divided by the temperature and passed through softmax, and the next token is drawn from the resulting probabilities."

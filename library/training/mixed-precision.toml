@@ -2,3 +2,53 @@ title = "Mixed-precision training"
 aka = ["automatic mixed precision"]
 needs = ["floating-point-formats", "backpropagation"]
 order = 280
+status = "card"
+summary = "Mixed-precision training computes the forward and backward pass in a 16-bit float format and keeps the weights and their updates in 32 bits. It saves memory while the result matches training in 32 bits."
+body = """
+Training in [[floating-point-formats|fp32]] is safe, but a 16-bit format needs half the memory and moves half the data. Training everything in fp16 fails, however, because small numbers are rounded to zero. Mixed precision uses each format where it works.
+
+The method of Micikevicius and colleagues has two main parts. The first is a master copy of the weights in fp32. For every step a fp16 copy is made for the forward pass and for [[backpropagation]], and the gradients then update the fp32 copy. This is needed because an update is often tiny compared with its weight, and adding it in fp16 would change nothing. The second part is loss scaling. Many gradient values are too small for fp16 and would become zero. So the loss is multiplied by a factor before backpropagation, which scales every gradient by the same factor. Before the weights are updated, and before [[gradient-clipping]], the gradients are divided by the factor again.
+
+In PyTorch, `autocast` selects the format of each operation and `GradScaler` does the loss scaling. With bf16 no loss scaling is needed, because bf16 has the range of fp32. Kalamkar and colleagues tested bf16 on image, speech, language and recommendation models and found that it works without such tuning.
+"""
+why = "Large models are trained in mixed precision as a rule. It halves the memory of the weights and activations that the forward and backward pass work with. nanoGPT, for example, selects bf16 when the GPU supports it."
+
+[[papers]]
+paper = "Mixed Precision Training"
+authors = "Micikevicius et al."
+year = 2017
+section = "3.1 FP32 master copy of weights"
+covers = "Weights, activations and gradients are stored in fp16, while an fp32 master copy of the weights receives the updates. Shows on a speech model that updating fp16 weights directly loses most of the accuracy."
+url = "https://arxiv.org/html/1710.03740#S3.SS1"
+
+[[papers]]
+paper = "Mixed Precision Training"
+authors = "Micikevicius et al."
+year = 2017
+section = "3.2 Loss scaling"
+covers = "Gradient values are often below the range of fp16. Scaling the loss before backpropagation shifts all gradients into the range; they are unscaled before the weight update and before gradient clipping."
+url = "https://arxiv.org/html/1710.03740#S3.SS2"
+
+[[papers]]
+paper = "A Study of BFLOAT16 for Deep Learning Training"
+authors = "Kalamkar et al."
+year = 2019
+section = "3 Training with Brain Floating Point"
+covers = "bfloat16 has the range of fp32, so small gradients can be represented without loss scaling. Describes the data flow: 16-bit inputs, 32-bit accumulation, weight update on an fp32 copy."
+url = "https://arxiv.org/html/1905.12322#S3"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [292, 312]
+symbol = "scaler.scale(loss).backward()"
+shows = "One training step in mixed precision: the forward pass runs inside the autocast context, the scaler scales the loss before the backward pass, unscales the gradients before clipping, and steps the optimizer."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [195, 196]
+symbol = "GradScaler"
+shows = "The loss scaler is switched on only for float16; with bfloat16 it does nothing."

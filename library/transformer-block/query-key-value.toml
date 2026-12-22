@@ -1,3 +1,40 @@
 title = "Queries, keys and values"
 needs = ["attention"]
 order = 70
+status = "card"
+summary = "In attention, every position produces three vectors: a query that says what it looks for, a key that says what it offers, and a value that holds what it passes on."
+body = """
+[[attention]] needs a score for every pair of positions and a content to move. The transformer names these roles after a lookup table. In a table, a query is compared with the keys, and the value stored under the matching key is returned. Attention is a soft version: the query is compared with all keys, and the result is a mix of all values, weighted by how well each key matches.
+
+Each of the three vectors is made from the vector of a position by its own [[linear-layer]]. One token vector is thus read in three ways. Its query encodes what this position wants to find. Its key encodes what kind of position it is for others that search. Its value encodes the information that other positions receive when they attend to it. The model learns all three matrices; nobody defines what a query means.
+
+The split separates two questions. Queries and keys alone decide where a position looks. Values alone decide what is moved. Interpretability work studies the two parts separately (see [[qk-circuit]] and [[ov-circuit]]).
+
+The score of a query and a key is their dot product (see [[scaled-dot-product-attention]]). During generation the keys and values of earlier tokens stay the same and can be stored (see [[kv-cache]]).
+"""
+why = "The names query, key and value appear in every description and every implementation of a transformer. The cache that makes generation fast is named after keys and values."
+formula = ["q_i = W_Q x_i,  k_j = W_K x_j,  v_j = W_V x_j  (x: vector of a position; W_Q, W_K, W_V: learned matrices)"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.2 Attention"
+covers = "Introduces the terms: the output is a weighted sum of the values, and the weight of each value comes from a compatibility function of the query with the key of that value."
+url = "https://arxiv.org/html/1706.03762#S3.SS2"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Attention Heads as Information Movement"
+covers = "Writes queries, keys and values as linear maps of the vector of a token and shows that the choice of source tokens (queries and keys) is separate from what is moved (values and output)."
+url = "https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-as-movement"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [55, 59]
+symbol = "self.c_attn(x).split"
+shows = "One linear layer computes queries, keys and values for all heads at once; the result is split into the three parts and reshaped to one set per head."

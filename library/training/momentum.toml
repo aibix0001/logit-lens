@@ -1,3 +1,40 @@
 title = "Momentum"
 needs = ["stochastic-gradient-descent"]
 order = 140
+status = "card"
+summary = "Momentum makes each step a running sum of past gradients, not the current gradient alone. Directions that stay the same build up speed; directions that flip back and forth cancel out."
+body = """
+The loss surface of a neural network often has long, narrow valleys: steep across, almost flat along the floor. [[stochastic-gradient-descent]] does badly there. The gradient points mostly at the steep walls, so the steps jump from side to side and make little progress along the floor. A smaller learning rate stops the jumping but slows the useful movement too.
+
+Momentum keeps a second vector, the velocity. At every step the old velocity is multiplied by a factor below 1, usually 0.9, and the new gradient step is added. The parameters then move by the velocity. Across the valley the gradients change sign from step to step and mostly cancel. Along the floor they point the same way every time and add up. With a factor of 0.9, a constant gradient builds up to a step ten times as large as without momentum.
+
+The usual picture is a heavy ball that rolls downhill and does not turn at every bump. The averaging also smooths the noise of minibatch gradients. The price is one more vector of the size of the model and one more setting. With too much momentum the ball overshoots and swings around the low point.
+
+[[adam]] uses the same idea as one of its two parts.
+"""
+why = "Plain SGD is rarely used alone. A running average of gradients is part of Adam and AdamW, the optimizers of today's language models."
+formula = ["v_new = mu * v - lr * gradient  (v: velocity; mu: momentum factor, for example 0.9)", "theta_new = theta + v_new"]
+
+[[papers]]
+paper = "On the importance of initialization and momentum in deep learning"
+authors = "Sutskever et al."
+year = 2013
+section = "2. Momentum and Nesterov’s Accelerated Gradient"
+covers = "Defines classical momentum with a velocity vector that collects gradients across steps, explains that directions of low curvature persist and are amplified, and introduces Nesterov's variant."
+url = "http://proceedings.mlr.press/v28/sutskever13.pdf#page=2"
+
+[[papers]]
+paper = "An overview of gradient descent optimization algorithms"
+authors = "Ruder"
+year = 2016
+section = "4.1 Momentum"
+covers = "Describes how SGD oscillates across ravines and how momentum, a fraction of the last update added to the current one, damps this; gives the usual factor of 0.9 and the picture of the rolling ball."
+url = "https://arxiv.org/html/1609.04747#S4.SS1"
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/optim/sgd.py"
+lines = [337, 351]
+symbol = "buf.mul_(momentum).add_(grad, alpha=1 - dampening)"
+shows = "Momentum in PyTorch's SGD: a buffer per parameter is multiplied by the momentum factor, the new gradient is added, and the parameter moves by the buffer times the learning rate."

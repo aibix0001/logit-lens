@@ -1,3 +1,32 @@
 title = "Attention"
 needs = ["token-embedding", "softmax"]
 order = 60
+status = "card"
+summary = "Attention builds the vector for one position as a weighted average of the vectors at other positions. The weights are computed from the content, so the model decides itself where to look."
+body = """
+The meaning of a word depends on other words. In "the bank of the river", the vector for "bank" has to take in something from "river". A model therefore needs a way to move information between positions, and the useful source positions differ from text to text.
+
+Attention does this in three steps. First, a score says how well each source position matches what the current position needs. Second, a [[softmax]] turns the scores into weights that are positive and sum to 1. Third, the result is the sum of the source vectors, each multiplied by its weight. A weight near 1 makes the result almost a copy of one source vector. Equal weights give a plain average.
+
+Bahdanau and colleagues introduced the mechanism for translation. Their decoder, a [[recurrent-neural-network]], computed a new weighted sum over the vectors of all input words for every output word. Before that, the whole input sentence had to fit into one vector of fixed size (see [[additive-attention]]).
+
+The transformer keeps the idea and drops the recurrent network. Attention, in the form of [[scaled-dot-product-attention]] with [[query-key-value|queries, keys and values]], is its only way to move information along the sequence.
+"""
+why = "Attention is the mechanism that lets every token of a prompt influence the tokens after it. The attention weights can be read out and shown, which makes them a first tool for looking into a model."
+formula = ["c_i = sum_j a_ij h_j  (a_ij: weight of source position j for position i; the weights for one i sum to 1)"]
+
+[[papers]]
+paper = "Neural Machine Translation by Jointly Learning to Align and Translate"
+authors = "Bahdanau, Cho and Bengio"
+year = 2014
+section = "3.1 Decoder: General Description"
+covers = "Defines the context vector of each output word as a weighted sum of the input annotations, with weights from a softmax over alignment scores, and calls this a mechanism of attention."
+url = "https://arxiv.org/html/1409.0473#S3.SS1"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.2 Attention"
+covers = "Gives the general definition: an attention function maps a query and a set of key-value pairs to a weighted sum of the values, where each weight comes from comparing the query with the key."
+url = "https://arxiv.org/html/1706.03762#S3.SS2"

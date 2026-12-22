@@ -2,3 +2,47 @@ title = "Neural text degeneration"
 aka = ["repetition loops"]
 needs = ["greedy-decoding", "sampling"]
 order = 70
+status = "card"
+summary = "Neural text degeneration names two failures of generated text: decoding for the highest probability gives bland text that repeats itself, and sampling from the full distribution gives incoherent text."
+body = """
+It seems natural that the best text is the most probable text. Holtzman and colleagues showed that this is wrong for open-ended text such as stories. With [[greedy-decoding]] or [[beam-search]], even a strong model writes generic sentences and often falls into a loop that repeats one phrase without end. They measured why the loop holds: the probability that the model gives to a phrase rises with each repetition, so the loop feeds itself.
+
+This is not a failure of the search. The authors compared the per-token probability of human text with that of beam search output. Human text is much less probable on average and varies more: people do not state the obvious, and a text that is predictable at every word carries little information.
+
+The opposite failure belongs to pure [[sampling]]. The authors blame the tail of the [[next-token-distribution]]: tens of thousands of tokens with low probability that together are drawn too often. Basu and colleagues describe the same pair as two traps. With a strict cut the surprise of the text falls and repetitions grow (boredom); with a loose cut the surprise rises with the length and the text loses coherence (confusion).
+
+The remedies keep randomness but cut the tail, as [[top-k-sampling]] and [[top-p-sampling]] do, or act against repeats, as a [[repetition-penalty]] and [[contrastive-search]] do.
+"""
+why = "It is the reason why chat models sample from a truncated distribution and do not search for the most probable answer. Repetition loops come back whenever a sampler is set too strictly."
+
+[[papers]]
+paper = "The Curious Case of Neural Text Degeneration"
+authors = "Holtzman et al."
+year = 2019
+section = "1 Introduction"
+covers = "States both failures: text decoded for high probability is repetitive and generic, and pure sampling is incoherent because of an unreliable tail of tens of thousands of low-probability tokens."
+url = "https://arxiv.org/html/1904.09751#S1"
+
+[[papers]]
+paper = "The Curious Case of Neural Text Degeneration"
+authors = "Holtzman et al."
+year = 2019
+section = "4.3 Natural Language Does Not Maximize Probability"
+covers = "Shows that the per-token probability of human text is much lower than that of beam search output, so the problem is not a search error, and explains it with people avoiding the obvious."
+url = "https://arxiv.org/html/1904.09751#S4.SS3"
+
+[[papers]]
+paper = "The Curious Case of Neural Text Degeneration"
+authors = "Holtzman et al."
+year = 2019
+section = "Maximization-based decoding"
+covers = "Describes decoding for the highest likelihood; its figure shows that the probability of a repeated phrase rises with each repetition."
+url = "https://arxiv.org/html/1904.09751#S3.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "Mirostat: A Neural Text Decoding Algorithm that Directly Controls Perplexity"
+authors = "Basu et al."
+year = 2020
+section = "5.3 Boredom and confusion traps"
+covers = "Measures the surprise of generated text over its length: small k or p lead into low surprise with more repetition, large values into rising surprise and incoherence."
+url = "https://arxiv.org/html/2007.14966#S5.SS3"

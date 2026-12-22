@@ -1,3 +1,38 @@
 title = "Contrastive decoding"
 needs = ["next-token-distribution"]
 order = 200
+status = "card"
+summary = "Contrastive decoding scores each token by the difference between its log-probability under a large model and under a small model, and so prefers what only the large model finds likely."
+body = """
+Small language models show the typical failures of generated text, such as repetition and drifting off the topic, more strongly than large ones. Li and colleagues use this. They run two models: a large one, the expert, and a small one, the amateur. A token gets the score log-probability of the expert minus log-probability of the amateur. What both find likely, such as repeating the last sentence, gets a low score. What only the expert finds likely gets a high one.
+
+Alone, this score fails in two ways. A token that both models find nearly impossible can have a large difference. And a token that both find nearly certain, such as the second half of a word, has a difference near zero. So the method first restricts the choice to tokens whose expert probability is at least alpha times that of the best token, with alpha = 0.1 in the paper. If the expert is sure, one token remains and the amateur has no say. Among the remaining tokens the method searches with [[beam-search]].
+
+The amateur is the smallest model of the expert's family, for example GPT-2 small for GPT-2 XL. Each step needs a run of both models. [[classifier-free-guidance]] uses the same subtraction with one model and two prompts; [[min-p-sampling]] uses the same restriction.
+"""
+why = "The idea of subtracting an unwanted distribution from the wanted one returns in later decoding methods, such as classifier-free guidance for text."
+formula = ["score(x) = log P_expert(x) - log P_amateur(x), if P_expert(x) >= alpha * max_w P_expert(w); otherwise -infinity"]
+
+[[papers]]
+paper = "Contrastive Decoding: Open-ended Text Generation as Optimization"
+authors = "Li et al."
+year = 2022
+section = "3.1 Contrastive Objective"
+covers = "States the observation that small models show the unwanted patterns more strongly, and defines the objective as expert log-probability minus amateur log-probability."
+url = "https://arxiv.org/html/2210.15097#S3.SS1"
+
+[[papers]]
+paper = "Contrastive Decoding: Open-ended Text Generation as Optimization"
+authors = "Li et al."
+year = 2022
+section = "3.2 𝒱head: Adaptive Plausibility Constraint"
+covers = "Defines the plausibility constraint with the threshold alpha times the highest expert probability, sets alpha to 0.1, and shows with examples the two failures that it prevents."
+url = "https://arxiv.org/html/2210.15097#S3.SS2.m1"
+
+[[papers]]
+paper = "Contrastive Decoding: Open-ended Text Generation as Optimization"
+authors = "Li et al."
+year = 2022
+section = "3.4 Choice of Amateur"
+covers = "Discusses how to choose the amateur: the smallest model of the same family, its temperature, and a shortened context."
+url = "https://arxiv.org/html/2210.15097#S3.SS4"

@@ -2,3 +2,54 @@ title = "Loss landscape"
 aka = ["sharpness", "flat minima"]
 needs = ["gradient-descent"]
 order = 420
+status = "card"
+summary = "The loss landscape is the loss seen as a surface over all possible values of the weights. Training walks downhill on this surface, and its shape decides how easy the walk is and how good its end point."
+body = """
+The loss of a network is a function of all its weights. With two weights it could be drawn as a surface: a point is one setting of the weights, the height is the loss. [[gradient-descent]] starts at a random point and walks downhill. A real network has billions of weights, so the surface cannot be drawn, but the picture guides much of the thinking about training.
+
+To see a real landscape, one cuts a slice through it. Li and colleagues take a trained network as the centre, choose two random directions in the space of weights, and plot the loss on the plane that they span. They first rescale each direction to the size of the weights it changes; otherwise the plots of two networks cannot be compared. Their plots show that deep networks without [[residual-connection|skip connections]] have rough landscapes, while the same networks with skip connections have smooth ones.
+
+A second idea is the sharpness of a minimum. In a flat minimum the loss stays low when the weights move a little; in a sharp minimum it rises quickly. Keskar and colleagues observed that training with a large [[batch-size]] tends to end in sharp minima and that these generalize less well. The link is disputed, because rescaling the weights can change the apparent sharpness without changing the network.
+"""
+why = "The picture explains design choices that look unrelated: residual connections, normalization, learning-rate schedules and batch size all change the surface or the way training moves on it."
+formula = ["f(α, β) = L(θ* + α δ + β η)   (θ*: trained weights; δ, η: two random directions; α, β: the two axes of the plot)"]
+
+[[papers]]
+paper = "Visualizing the Loss Landscape of Neural Nets"
+authors = "Li et al."
+year = 2017
+section = "3 The Basics of Loss Function Visualization"
+covers = "Defines the loss as a function of the weights and the two ways to plot it: along a line between two weight settings, and on a plane spanned by two random directions around a centre point."
+url = "https://arxiv.org/html/1712.09913#S3"
+
+[[papers]]
+paper = "Visualizing the Loss Landscape of Neural Nets"
+authors = "Li et al."
+year = 2017
+section = "4 Proposed Visualization: Filter-Wise Normalization"
+covers = "Explains why random directions cannot be compared between networks (the scale of the weights is arbitrary) and introduces the rescaling of each filter of a direction to the norm of the matching filter of the network."
+url = "https://arxiv.org/html/1712.09913#S4"
+
+[[papers]]
+paper = "Visualizing the Loss Landscape of Neural Nets"
+authors = "Li et al."
+year = 2017
+section = "6 What Makes Neural Networks Trainable? Insights on the (Non)Convexity Structure of Loss Surfaces"
+covers = "Compares the plots of networks with and without skip connections at several depths: without them the surface becomes chaotic as depth grows, with them it stays smooth."
+url = "https://arxiv.org/html/1712.09913#S6"
+
+[[papers]]
+paper = "On Large-Batch Training for Deep Learning: Generalization Gap and Sharp Minima"
+authors = "Keskar et al."
+year = 2016
+section = "2.1 Our Main Observation"
+covers = "States that large-batch methods tend to converge to sharp minimizers, which generalize less well, and small-batch methods to flat ones; defines sharp and flat minimizers."
+url = "https://arxiv.org/html/1609.04836#S2.SS1"
+
+[[code]]
+repo = "tomgoldstein/loss-landscape"
+commit = "64ef4d57f8dabe79b57a637819c44e48eda98f33"
+path = "net_plotter.py"
+lines = [98, 112]
+symbol = "def normalize_direction"
+shows = "Filter-wise normalization: every filter of the random direction is rescaled to the norm of the matching filter of the trained weights."

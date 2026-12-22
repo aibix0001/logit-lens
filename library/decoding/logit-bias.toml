@@ -2,3 +2,48 @@ title = "Logit bias"
 aka = ["banned tokens", "logit processor"]
 needs = ["logits"]
 order = 240
+status = "card"
+summary = "A logit bias is a number added to the logit of chosen tokens before the softmax. A positive bias makes a token more likely, a large negative bias bans it."
+body = """
+A caller may want to forbid a word or allow only `yes` and `no` as answers. For this the caller gives a list of token ids with a bias each, and at every step the bias is added to the [[logits]] of these tokens before the [[softmax]].
+
+Adding b to a logit multiplies the weight of the token by e to the power of b. A bias of 1 makes a token about 2.7 times as heavy, a bias of -5 about 150 times lighter. A very large negative value bans the token, a very large positive one forces it. The OpenAI API, as Carlini and colleagues describe it, took at most 300 tokens with a bias between -100 and 100 each.
+
+In generation libraries the general form is the logit processor: a function that gets the tokens so far and the scores of the next token and returns changed scores. [[temperature]], [[top-k-sampling]] and a [[repetition-penalty]] are such processors. [[constrained-decoding]] is a processor that bans tokens by rule.
+
+The bias acts on tokens, not on words. A word has several token forms, with or without a leading space or capital letter; a ban must list them all, and the model can still spell the word in pieces. Combined with [[logprobs]], a bias reveals the full logits of a hosted model.
+"""
+why = "Logit bias is the simplest way to control a model's output from outside, and the logit processor is the mechanism behind nearly every generation setting."
+formula = ["z'_i = z_i + b_i   (z: logits, b: bias, 0 for tokens that are not listed)", "P'(i) is proportional to P(i) * exp(b_i)"]
+
+[[papers]]
+paper = "Stealing Part of a Production Language Model"
+authors = "Carlini et al."
+year = 2024
+section = "5.1 Description of the API"
+covers = "Defines the logit bias as a vector added to the logits before the softmax, gives the limits of the OpenAI API (300 tokens, values from -100 to 100), and uses it to recover full logit vectors."
+url = "https://arxiv.org/html/2403.06634#S5.SS1"
+
+[[papers]]
+paper = "Stealing Part of a Production Language Model"
+authors = "Carlini et al."
+year = 2024
+section = "8.1 Prevention"
+covers = "Lists legitimate uses of the logit bias, such as controlled and constrained generation, and proposes a block-list of tokens as a replacement that prevents the attack."
+url = "https://arxiv.org/html/2403.06634#S8.SS1"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [1320, 1342]
+symbol = "scores_processed = scores + bias"
+shows = "A bias tensor is built from the biases of single tokens and of token sequences whose beginning matches the end of the text, and is added to the scores."
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [1502, 1504]
+symbol = "super().__init__(sequence_bias=sequence_bias)"
+shows = "Banned words are implemented as a bias of minus infinity on their token sequences."

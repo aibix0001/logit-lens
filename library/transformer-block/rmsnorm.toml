@@ -2,3 +2,38 @@ title = "RMSNorm"
 aka = ["root mean square normalization"]
 needs = ["layer-normalization"]
 order = 190
+status = "card"
+summary = "RMSNorm is a simpler layer normalization. It divides a vector by the root mean square of its numbers and multiplies by a learned gain. It does not subtract the mean."
+body = """
+[[layer-normalization]] does two things to a vector: it moves the mean to zero (re-centering) and it brings the spread to one (re-scaling). Zhang and Sennrich asked which of the two is needed. Their hypothesis was that the re-scaling does the work and the re-centering can be left out.
+
+RMSNorm keeps only the re-scaling. It computes the root mean square of the vector: square every number, take the mean, take the square root. Every number is divided by this value and multiplied by a learned gain for its dimension. No mean is subtracted. When the mean of the vector is zero already, the result equals that of layer normalization. Example: `[3, 4]` has the root mean square sqrt((9 + 16) / 2), about 3.54, and becomes about `[0.85, 1.13]` before the gain.
+
+After the division the vector has kept its direction and has a fixed length, the square root of its number of dimensions. The output no longer depends on the scale of the input. The authors report from their experiments that RMSNorm is as effective as layer normalization or more effective. It needs less computation, because the mean is never computed. LLaMA uses RMSNorm at the input of every sub-layer (see [[pre-norm-and-post-norm]]).
+"""
+why = "RMSNorm is the normalisation of LLaMA and of many open models that follow its design. It is a small saving that is paid back in every block and for every token."
+formula = ["RMSNorm(a)_i = g_i * a_i / RMS(a)  (g: learned gain)", "RMS(a) = sqrt( (a_1^2 + ... + a_n^2) / n )"]
+
+[[papers]]
+paper = "Root Mean Square Layer Normalization"
+authors = "Zhang and Sennrich"
+year = 2019
+section = "4 RMSNorm"
+covers = "States the hypothesis that re-scaling and not re-centering makes layer normalization work, defines RMSNorm with the root mean square alone, and notes that it equals layer normalization when the mean is zero."
+url = "https://arxiv.org/html/1910.07467#S4"
+
+[[papers]]
+paper = "LLaMA: Open and Efficient Foundation Language Models"
+authors = "Touvron et al."
+year = 2023
+section = "Pre-normalization [GPT3]."
+covers = "States that LLaMA normalises the input of each sub-layer with RMSNorm."
+url = "https://arxiv.org/html/2302.13971#S2.SS2.SSS0.Px1"
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/model.py"
+lines = [34, 77]
+symbol = "class RMSNorm"
+shows = "The whole layer: x times the reciprocal square root of the mean of x squared (plus a small constant), then times the learned weight."

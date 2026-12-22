@@ -1,3 +1,48 @@
 title = "Quadratic cost of attention"
 needs = ["self-attention"]
 order = 290
+status = "card"
+summary = "Self-attention compares every position with every other one. For n tokens this takes n × n scores, so time and memory grow with the square of the sequence length."
+body = """
+In [[self-attention]] each of the n positions computes a score against each of the n positions. The table of scores has n² entries, in every head of every layer. A text of twice the length needs four times the work. For 1,000 tokens the table has a million entries, for 100,000 tokens ten billion.
+
+The transformer paper gives the cost of one layer as n² · d, with d the width of the vectors, and n · d² for a recurrent layer. While n is smaller than d, as it was for single sentences, attention is the cheaper of the two. For long documents n is far larger than d, and the square decides. The BERT authors note that long sequences are disproportionately expensive for this reason, and they trained on short sequences for most steps.
+
+Generation changes the picture a little. With a [[kv-cache]], a new token computes scores only against the tokens before it. One step costs n, and a text of n tokens again n² in total. The cache grows with n.
+
+Three families of answers exist. [[sparse-attention]] computes only some of the scores. [[linear-attention]] approximates the result without the full table. [[state-space-models]] replace attention by a state of fixed size. Most large models keep full attention and make its implementation efficient (see [[flash-attention]]).
+"""
+why = "The square is the reason why a context window has a limit and why long prompts cost more than their length suggests."
+formula = ["cost of one self-attention layer: O(n^2 · d)  (n: sequence length, d: width)", "cost of one recurrent layer: O(n · d^2)"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "4 Why Self-Attention"
+covers = "Table 1 compares the cost per layer of self-attention, recurrent and convolutional layers; self-attention is faster than a recurrent layer when the sequence is shorter than the width of the vectors."
+url = "https://arxiv.org/html/1706.03762#S4"
+
+[[papers]]
+paper = "Rethinking Attention with Performers"
+authors = "Choromanski et al."
+year = 2020
+section = "2.1 Preliminaries - regular attention mechanism"
+covers = "States time and memory of regular attention for a sequence of length L: the attention matrix of L by L has to be stored, which rules out long sequences."
+url = "https://arxiv.org/html/2009.14794#S2.SS1"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "A.2 Pre-training Procedure"
+covers = "A practical consequence: because attention is quadratic in the sequence length, BERT was trained with length 128 for 90% of the steps and with length 512 only for the rest."
+url = "https://arxiv.org/html/1810.04805#A1.SS2"
+
+[[papers]]
+paper = "Mamba: Linear-Time Sequence Modeling with Selective State Spaces"
+authors = "Gu and Dao"
+year = 2023
+section = "3.1 Motivation: Selection as a Means of Compression"
+covers = "Explains the cost from the view of compression: attention stores the whole context (the key-value cache), which gives linear time per step in generation and quadratic time in training."
+url = "https://arxiv.org/html/2312.00752#S3.SS1"

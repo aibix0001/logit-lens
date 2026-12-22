@@ -1,3 +1,40 @@
 title = "Scaled dot-product attention"
 needs = ["query-key-value"]
 order = 80
+status = "card"
+summary = "Scaled dot-product attention is the attention formula of the transformer: scores are dot products of queries and keys divided by the square root of their size, a softmax makes weights, and the weights mix the values."
+body = """
+The formula turns [[query-key-value|queries, keys and values]] into an output in four steps. For a sequence of n positions the queries form a matrix `Q` with one row per position, and so do the keys `K` and the values `V`.
+
+Step one: `Q Kᵀ` holds the dot product of every query with every key, a table of n by n scores. A dot product is large when two vectors point in a similar direction. Step two: every score is divided by `sqrt(d_k)`, where `d_k` is the number of dimensions of a query or key. Step three: a [[softmax]] over each row turns the scores of one query into weights. Step four: the weights are multiplied with `V`, so each output row is a weighted average of the value vectors.
+
+The division is the "scaled" part. The authors argue that dot products of long vectors grow large: if the components have variance 1, the dot product has variance `d_k`. Large scores push the softmax to a region where its gradients are very small. Dividing by `sqrt(d_k)` works against this.
+
+The older alternative computes each score with a small network (see [[additive-attention]]). The dot product needs only matrix multiplications and is faster in practice. A mask can change the scores before the softmax (see [[causal-mask]]).
+"""
+why = "This one formula runs in every head of every layer of a transformer. Faster attention methods and the pictures of attention patterns all refer to its parts."
+formula = ["Attention(Q, K, V) = softmax(Q Kᵀ / sqrt(d_k)) V"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.2.1 Scaled Dot-Product Attention"
+covers = "Defines the formula, compares it with additive attention and gives the reason for the division by the square root of the key size: large dot products push the softmax into regions with very small gradients."
+url = "https://arxiv.org/html/1706.03762#S3.SS2.SSS1"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [67, 71]
+symbol = "math.sqrt(k.size(-1))"
+shows = "The formula line by line: dot products of queries and keys, scaling, the causal mask, softmax over each row, and the weighted sum of the values."
+
+[[code]]
+repo = "harvardnlp/annotated-transformer"
+commit = "debc9fd747bb2123160a98046ad1c2d4da44a567"
+path = "the_annotated_transformer.py"
+lines = [519, 528]
+symbol = "def attention"
+shows = "The formula as one function without heads: scores, optional mask, softmax, weighted sum of the values."

@@ -2,3 +2,64 @@ title = "Classifier-free guidance for text"
 aka = ["CFG"]
 needs = ["contrastive-decoding"]
 order = 210
+status = "card"
+summary = "Classifier-free guidance for text runs the model with and without the prompt and moves the next-token scores further in the direction in which the prompt changes them."
+body = """
+A model does not always follow its [[prompt]] closely. Classifier-free guidance (CFG) comes from [[diffusion-models]] for images, where it makes a picture follow its description more strictly. Sanchez and colleagues apply it to language models.
+
+At each step the model runs twice: once on the prompt plus the generated text, and once on the generated text alone. The difference of the two sets of log-probabilities shows what the prompt changes. The method takes the scores without the prompt and adds this difference, multiplied by a strength gamma. With gamma = 1 the result is the normal distribution with the prompt. Above 1 the effect of the prompt is exaggerated. Unlike an image model, a language model needs no special training for this, because it can always run on a shorter text.
+
+A negative prompt replaces the run without a prompt by a run with a prompt that describes what is not wanted, for example a default [[system-prompt]]; the output then moves away from it.
+
+The cost is two model runs per token. The authors found that in five of nine tasks a model with CFG did not differ significantly from a model of twice the size without it. They also measured a lower entropy of the distribution under CFG. The subtraction is that of [[contrastive-decoding]].
+"""
+why = "CFG is a way to make a model follow its prompt or system prompt more strictly without training, and it is the link between the guidance of image models and the decoding of text models."
+formula = ["log P'(w) = log P(w | text) + gamma * (log P(w | prompt, text) - log P(w | text))"]
+
+[[papers]]
+paper = "Stay on topic with Classifier-Free Guidance"
+authors = "Sanchez et al."
+year = 2023
+section = "2.2 Classifier-Free Guidance of Language Models"
+covers = "Takes the prompt as the condition, works on the logits, and derives the formula for the next token from the scores with and without the prompt; notes that language models need no extra training for it."
+url = "https://arxiv.org/html/2306.17806#S2.SS2"
+
+[[papers]]
+paper = "Stay on topic with Classifier-Free Guidance"
+authors = "Sanchez et al."
+year = 2023
+section = "2.1 Guidance in Text-to-Image Models"
+covers = "Recalls guidance in image models: the strength gamma, the formula that combines the conditional and the unconditional prediction, and negative prompting."
+url = "https://arxiv.org/html/2306.17806#S2.SS1"
+
+[[papers]]
+paper = "Stay on topic with Classifier-Free Guidance"
+authors = "Sanchez et al."
+year = 2023
+section = "3.4 Negative Prompting: Improving Assistants"
+covers = "Uses the default system prompt of an assistant model as the negative prompt and an edited system prompt as the condition, to make the output follow the edited one."
+url = "https://arxiv.org/html/2306.17806#S3.SS4"
+
+[[papers]]
+paper = "Stay on topic with Classifier-Free Guidance"
+authors = "Sanchez et al."
+year = 2023
+section = "4 Computational Cost Analysis"
+covers = "Compares models with CFG against models of twice the size without it: no significant difference in five of nine tasks, two tasks in favour of each side."
+url = "https://arxiv.org/html/2306.17806#S4"
+
+[[papers]]
+paper = "Stay on topic with Classifier-Free Guidance"
+authors = "Sanchez et al."
+year = 2023
+section = "5.1 Classifier-Free Guidance’s Effect on Sampling Entropy"
+covers = "Measures that the entropy of the next-token distribution is lower with CFG and that the top tokens are reordered, so the effect is not that of a temperature."
+url = "https://arxiv.org/html/2306.17806#S5.SS1"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [2382, 2391]
+symbol = "scores_processed = self.guidance_scale * (scores - unconditional_logits) + unconditional_logits"
+shows = "Both score vectors are turned into log-probabilities; the result is the unconditional one plus the guidance scale times the difference."

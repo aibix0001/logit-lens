@@ -2,3 +2,48 @@ title = "Residual connection"
 aka = ["skip connection"]
 needs = ["linear-layer"]
 order = 150
+status = "card"
+summary = "A residual connection adds the input of a layer to its output. The layer then only has to learn a change to its input, and very deep networks become trainable."
+body = """
+More layers should make a network at least as good: the extra layers could pass their input through unchanged. In practice plain deep networks got worse, a finding that He and colleagues call the degradation problem. Their explanation is that "pass the input through unchanged" is hard to learn for a stack of non-linear layers.
+
+The residual connection makes it the starting point. A group of layers computes `F(x)`, and the output is `F(x) + x`. The input takes a shortcut around the layers and is added to their result. If the layers have nothing useful to add, training can push `F` towards zero, and the block passes its input on. The layers learn only the difference between the input and the wanted output, the residual.
+
+The shortcut has no parameters and costs one addition. It needs an input and an output of the same size. The addition also gives the training signal a direct way back past the layers (see [[vanishing-gradients]]).
+
+A transformer puts a residual connection around every attention layer and every [[mlp-block]]. For this reason all its sub-layers have the same output width. Over the whole model, the chain of additions forms the [[residual-stream]]. [[residual-networks]] describes the family of networks that introduced the idea.
+"""
+why = "Without residual connections, transformers with dozens of layers could not be trained. They also give the model its additive structure, on which many interpretability methods rest."
+formula = ["y = F(x) + x  (F: the layers inside the connection)"]
+
+[[papers]]
+paper = "Deep Residual Learning for Image Recognition"
+authors = "He et al."
+year = 2015
+section = "3.1 Residual Learning"
+covers = "Gives the idea: let the layers fit the residual F(x) = H(x) - x; if the identity is the best mapping, the weights can be driven towards zero, which is easier than learning the identity with non-linear layers."
+url = "https://arxiv.org/html/1512.03385#S3.SS1"
+
+[[papers]]
+paper = "Deep Residual Learning for Image Recognition"
+authors = "He et al."
+year = 2015
+section = "3.2 Identity Mapping by Shortcuts"
+covers = "Defines the building block y = F(x) + x, notes that the shortcut adds no parameters and no computation, and that input and output need the same dimensions."
+url = "https://arxiv.org/html/1512.03385#S3.SS2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "Encoder:"
+covers = "Uses a residual connection around each of the two sub-layers of a transformer layer; for this, all sub-layers and the embeddings have the same output dimension."
+url = "https://arxiv.org/html/1706.03762#S3.SS1.SSS0.Px1"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [103, 106]
+symbol = "x = x + self.attn(self.ln_1(x))"
+shows = "Both residual connections of a GPT block: the output of attention and the output of the MLP are each added to x."

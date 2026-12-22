@@ -2,3 +2,39 @@ title = "Residual stream"
 needs = ["residual-connection", "token-embedding"]
 order = 160
 exhibit = "lens/lens"
+status = "card"
+summary = "The residual stream is the vector that runs through a transformer at each position. It starts as the token embedding, every layer adds its output to it, and the final prediction is read from it."
+body = """
+Because of the [[residual-connection|residual connections]], no layer of a transformer replaces its input. Each attention layer and each [[mlp-block]] computes a vector and adds it to what is already there. So every position has one running vector of fixed width, from the [[token-embedding]] at the bottom to the [[unembedding]] at the top. Elhage and colleagues call it the residual stream. At any depth it is the sum of the embedding and the outputs of all layers so far.
+
+The stream computes nothing itself. It is a shared channel: every layer reads from it through a linear map and writes to it through another one. A later layer can read what any earlier layer wrote. Information stays in the stream until a layer writes something that removes it.
+
+The stream is wide: 768 numbers in GPT-2 small. Layers can use different directions of this space and so avoid disturbing each other. The authors note that a single [[attention-head]] works with far fewer dimensions than the stream has.
+
+Two methods follow from this picture. The map that reads the final prediction from the stream can also be applied to the stream after earlier layers (see [[logit-lens]]). And because the stream is a sum, the final [[logits]] can be split into the parts written by single layers or heads (see [[direct-logit-attribution]]).
+"""
+why = "The residual stream is the main object of interpretability work: features, probes, steering vectors and the logit lens all read or change this vector."
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Virtual Weights and the Residual Stream as a Communication Channel"
+covers = "Defines the residual stream as the sum of the original embedding and the outputs of all previous layers, and describes it as a linear channel that every layer reads from and writes to."
+url = "https://transformer-circuits.pub/2021/framework/index.html#residual-comms"
+
+[[papers]]
+paper = "A Mathematical Framework for Transformer Circuits"
+authors = "Elhage et al."
+year = 2021
+section = "Subspaces and Residual Stream Bandwidth"
+covers = "Describes the stream as a high-dimensional space in which layers write to different subspaces; attention heads work on small subspaces, and information stays until a layer deletes it."
+url = "https://transformer-circuits.pub/2021/framework/index.html#subspaces-and-residual-stream-bandwidth"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [177, 186]
+symbol = "for block in self.transformer.h"
+shows = "The stream as the variable x: it starts as the sum of token and position embeddings, every block adds to it, and after a final normalisation the output layer reads the logits from it."

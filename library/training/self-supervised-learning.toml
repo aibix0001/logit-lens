@@ -1,3 +1,37 @@
 title = "Self-supervised learning"
 needs = ["language-modeling"]
 order = 20
+status = "card"
+summary = "Self-supervised learning trains a model on targets that are made from the data itself: a part of each example is hidden and the model must predict it from the rest. Nobody labels anything."
+body = """
+Supervised learning needs examples with labels, for instance a review marked as positive or negative. People write the labels, so labels are expensive and there are few of them. Raw text exists in far larger amounts.
+
+Self-supervised learning turns raw data into training examples by a fixed rule. The rule hides or changes a part of each example, and the hidden part becomes the target. In [[language-modeling]] the target is the next [[token]]. In [[masked-language-modeling]] it is a token that was replaced by a mask. In [[contrastive-learning]] the model must recognise which two inputs belong together. The training itself works as in supervised learning: there is a target, a loss and a gradient. Only the source of the target differs.
+
+The task is seldom the real goal. To predict hidden text well, a model has to pick up grammar, facts and some reasoning, and this knowledge can be used for other tasks later (see [[pretraining]] and [[fine-tuning]]). Many papers call the same idea "unsupervised": the GPT and BERT papers speak of unsupervised pre-training and unsupervised tasks.
+"""
+why = "Self-supervision makes it possible to train on text that nobody labelled, which exists in far larger amounts than labelled data. All current large language models are pretrained this way."
+
+[[papers]]
+paper = "Self-supervised Learning: Generative or Contrastive"
+authors = "Liu et al."
+year = 2020
+section = "I Introduction"
+covers = "Sets self-supervised learning apart from supervised and unsupervised learning and names its two features: the labels come from the data itself, and one part of the data is predicted from other parts."
+url = "https://arxiv.org/html/2006.08218#S1.2"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "3.1 Pre-training BERT"
+covers = "Describes two pre-training tasks whose targets come from plain text: predicting masked tokens, and deciding whether one sentence follows another. The paper calls them unsupervised tasks."
+url = "https://arxiv.org/html/1810.04805#S3.SS1"
+
+[[papers]]
+paper = "Improving Language Understanding by Generative Pre-Training"
+authors = "Radford et al."
+year = 2018
+section = "3.1 Unsupervised pre-training"
+covers = "Uses next-token prediction on a corpus without labels as the first of two training stages."
+url = "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf#page=3"

@@ -1,3 +1,54 @@
 title = "Dropout"
 needs = ["overfitting"]
 order = 240
+status = "card"
+summary = "Dropout sets a random part of the activations to zero in every training step. The network cannot rely on any single unit, which reduces overfitting."
+body = """
+A large network can learn the noise in its training data (see [[overfitting]]). Averaging the predictions of many different networks helps against that, but training and running many large networks costs too much. Dropout gets a similar effect inside one network.
+
+In every training step, each unit of a layer is kept with probability p and set to zero otherwise. The choice is random and new for every training example. Each step therefore trains a different thinned network, and all thinned networks share their weights. [[backpropagation]] runs only through the units that were kept. At test time nothing is dropped. So that the activations have the same size as in training, Srivastava and colleagues multiply the weights by p at test time. PyTorch does the reverse: it divides the kept activations by the keep probability during training and leaves the finished model unchanged. In the paper p is the probability to keep a unit; in PyTorch `p` is the probability to drop it.
+
+The original transformer applies dropout with a rate of 0.1 to the output of every sub-layer and to the sum of [[token-embedding|token embeddings]] and positions. nanoGPT sets the rate to 0 for [[pretraining]] and recommends 0.1 or more for [[fine-tuning]], where the data is small.
+"""
+why = "Dropout is the standard regularizer of the transformer and a setting in almost every training configuration. It also explains why a model must be switched to evaluation mode before it is used."
+formula = ["r_j ~ Bernoulli(p)   (1: keep unit j, 0: drop it)", "y_thinned = r * y   (element by element)", "W_test = p * W"]
+
+[[papers]]
+paper = "Dropout: A Simple Way to Prevent Neural Networks from Overfitting"
+authors = "Srivastava et al."
+year = 2014
+section = "4. Model Description"
+covers = "Defines the dropout network (this page and the next): a vector of independent Bernoulli variables is multiplied with the outputs of each layer, gradients flow through the thinned network, and at test time the weights are scaled by p."
+url = "https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf#page=5"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "5.4 Regularization"
+covers = "The transformer applies dropout to the output of each sub-layer before it is added to the sub-layer input, and to the sums of embeddings and positional encodings, with a rate of 0.1 for the base model."
+url = "https://arxiv.org/html/1706.03762#S5.SS4"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [52, 76]
+symbol = "self.resid_dropout"
+shows = "The forward pass of the attention layer with its two dropout places: on the attention weights after the softmax and on the output of the layer before it joins the residual stream."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [55, 55]
+symbol = "dropout = 0.0"
+shows = "The default dropout rate of the training script with its comment: 0 for pretraining, 0.1 or more for fine-tuning."
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "a8d6afb511a69687bbb2b7e88a3cf67917e1697e"
+path = "torch/nn/modules/dropout.py"
+lines = [35, 70]
+symbol = "class Dropout"
+shows = "The dropout layer of PyTorch. Its description says that elements are zeroed with probability p during training and the rest are scaled by 1/(1-p), so that the layer does nothing in evaluation mode."

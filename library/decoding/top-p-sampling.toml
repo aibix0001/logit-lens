@@ -3,3 +3,38 @@ aka = ["top-p sampling"]
 needs = ["neural-text-degeneration"]
 order = 90
 exhibit = "lens/gen"
+status = "card"
+summary = "Nucleus sampling, or top-p sampling, keeps the smallest set of most probable tokens whose probabilities add up to at least p, and samples from this set after rescaling."
+body = """
+[[top-k-sampling]] keeps a fixed number of tokens, but the number of reasonable next tokens changes from step to step. Nucleus sampling fixes a share of the probability instead. The tokens are sorted by probability and added up from the top until the sum reaches p, often 0.9 or 0.95. These tokens are the nucleus. All others get probability 0, the nucleus is rescaled to a sum of 1, and the next token is drawn from it.
+
+The size of the nucleus follows the shape of the [[next-token-distribution]]. If one token has probability 0.96 and p is 0.95, the nucleus is this one token, and the step equals [[greedy-decoding]]. If a thousand tokens have probability 0.001 each, the nucleus holds 950 of them. With p = 1 nothing is cut.
+
+The rule has a blind spot: it looks at the sum, not at the single token. Hewitt, Manning and Liang give the prompt `My name`. GPT-2 puts 0.96 on ` is`, so top-p with p = 0.95 removes ` was` and `'s`, although a probability of a few percent is high in a vocabulary of 50,000 tokens. The opposite happens when a high [[temperature]] flattens the distribution: many unsuitable tokens are needed to reach p. [[min-p-sampling]], [[typical-sampling]] and [[eta-sampling]] replace the rule of the sum with other rules.
+"""
+why = "Together with temperature, top-p is the sampler setting that most model APIs offer. It is the baseline against which newer truncation methods are measured."
+formula = ["nucleus V(p) = the smallest set of most probable tokens with sum of P over V(p) >= p", "P'(x) = P(x) / sum of P over V(p), if x is in V(p); otherwise 0"]
+
+[[papers]]
+paper = "The Curious Case of Neural Text Degeneration"
+authors = "Holtzman et al."
+year = 2019
+section = "3.1 Nucleus Sampling"
+covers = "Defines the top-p vocabulary as the smallest set whose probability reaches p and the rescaled distribution, and notes that the size of the set changes with the shape of the distribution."
+url = "https://arxiv.org/html/1904.09751#S3.SS1"
+
+[[papers]]
+paper = "Truncation Sampling as Language Model Desmoothing"
+authors = "Hewitt, Manning and Liang"
+year = 2022
+section = "4.1 Top-p (nucleus) sampling"
+covers = "Restates the rule, names 0.9 and 0.95 as usual values, and shows its weakness with the prompt My name: plausible words are cut only because one word already covers p."
+url = "https://arxiv.org/html/2210.15191#S4.SS1.m1"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [556, 568]
+symbol = "cumulative_probs = sorted_logits.softmax(dim=-1).cumsum(dim=-1)"
+shows = "The scores are sorted in ascending order and their probabilities summed up; tokens whose running sum stays at or below 1 - top_p form the tail and are removed."

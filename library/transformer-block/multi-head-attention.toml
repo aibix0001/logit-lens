@@ -1,3 +1,40 @@
 title = "Multi-head attention"
 needs = ["self-attention"]
 order = 110
+status = "card"
+summary = "Multi-head attention runs several attention functions side by side in one layer. Each head has its own, smaller queries, keys and values, and the results of all heads are joined."
+body = """
+One attention function gives every position one set of weights. But a position often needs several things at once: a verb may need its subject, its object and the word before it. A single weighted average would blend these sources into one vector.
+
+Multi-head attention divides the work. The layer has h heads. Each head projects the input with its own matrices to queries, keys and values and runs [[scaled-dot-product-attention]] on them, so each head has its own weights. The outputs of all heads are put side by side into one long vector, and a final [[linear-layer]] maps this vector back to the model width.
+
+The heads are small. In the base model of the transformer paper the width is 512, and the 8 heads work with vectors of 64 dimensions each. The total cost is therefore about that of one head of full width. The authors measured the effect on translation: a single head was 0.9 BLEU worse than the best setting, and with too many heads the quality also went down.
+
+Implementations compute all heads in one batched operation. [[attention-head]] describes what a single head does. Some variants share keys and values between heads to save memory (see [[grouped-query-attention]]).
+"""
+why = "Every attention layer of a current language model is a multi-head layer. The head is also the unit that interpretability work names and studies."
+formula = ["MultiHead(Q, K, V) = Concat(head_1, ..., head_h) W_O", "head_i = Attention(Q W_Q_i, K W_K_i, V W_V_i)"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.2.2 Multi-Head Attention"
+covers = "Defines multi-head attention: h separate projections of queries, keys and values, attention on each, concatenation and a final projection; with 8 heads of 64 dimensions the cost is similar to that of one full-width head."
+url = "https://arxiv.org/html/1706.03762#S3.SS2.SSS2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "6.2 Model Variations"
+covers = "Table 3, rows (A), varies the number of heads at constant computation: one head is 0.9 BLEU worse than the best setting, and quality also drops with too many heads."
+url = "https://arxiv.org/html/1706.03762#S6.SS2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [29, 76]
+symbol = "class CausalSelfAttention"
+shows = "All heads in one batch: one linear layer makes queries, keys and values, they are reshaped to (batch, heads, positions, head size), attention runs per head, and the head outputs are put side by side and projected."

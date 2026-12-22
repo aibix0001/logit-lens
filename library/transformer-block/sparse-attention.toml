@@ -2,3 +2,39 @@ title = "Sparse and local attention"
 aka = ["sliding-window attention", "Longformer", "BigBird"]
 needs = ["attention-complexity"]
 order = 300
+status = "card"
+summary = "Sparse attention computes only a chosen part of the n × n attention scores, for example those between neighbouring tokens. The cost then grows linearly with the length of the input."
+body = """
+Full [[self-attention]] lets every token attend to every other one (see [[attention-complexity]]). Sparse attention fixes in advance which pairs are allowed and skips the rest.
+
+The first choice is the neighbourhood. In a sliding window each token attends only to w tokens around it. The cost is n · w and so linear in n. A single layer sees only its window, but layers stack: after l layers, information can travel over l · w positions. Longformer widens the range further with dilated windows, which have gaps, in some heads.
+
+Windows are not enough for tasks that need the whole document. Longformer adds global attention: a few chosen tokens, such as the classification token or the tokens of a question, attend to all tokens, and all tokens attend to them. Their number is small and does not grow with n, so the cost stays linear.
+
+BigBird uses the same two parts and adds a third: every token also attends to a few random positions. The authors argue from graph theory that random links keep the path between any two tokens short. In their test, windows and random links together did not reach BERT, and global tokens were needed as well. Both models were built to take BERT-style encoders beyond their usual 512 tokens.
+"""
+why = "Sparse patterns show which parts of full attention a model can do without. Sliding windows and global tokens return in many later designs for long inputs."
+
+[[papers]]
+paper = "Longformer: The Long-Document Transformer"
+authors = "Beltagy, Peters and Cohan"
+year = 2020
+section = "3.1 Attention Pattern"
+covers = "Defines the three parts of the pattern: sliding window with cost n times w, dilated sliding window, and symmetric global attention on a few chosen tokens; the total stays linear in n."
+url = "https://arxiv.org/html/2004.05150#S3.SS1"
+
+[[papers]]
+paper = "Big Bird: Transformers for Longer Sequences"
+authors = "Zaheer et al."
+year = 2020
+section = "2 BigBird Architecture"
+covers = "Describes attention as a graph and builds a sparse one from random links, a sliding window and global tokens; Table 1 shows that random and window attention alone stay below BERT."
+url = "https://arxiv.org/html/2007.14062#S2.2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "4 Why Self-Attention"
+covers = "Already names the idea: self-attention restricted to a neighbourhood of size r costs r · n · d per layer and lengthens the longest path between positions to n / r."
+url = "https://arxiv.org/html/1706.03762#S4"

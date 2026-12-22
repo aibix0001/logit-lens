@@ -2,3 +2,39 @@ title = "Cross-attention"
 aka = ["encoder-decoder attention"]
 needs = ["multi-head-attention"]
 order = 130
+status = "card"
+summary = "Cross-attention is attention between two sequences: the queries come from one sequence, the keys and values from the other. In an encoder-decoder transformer it lets the decoder read the encoded input."
+body = """
+In [[self-attention]] a sequence looks at itself. Some tasks have two sequences: a translation model reads a source sentence and writes a target sentence. The part that writes needs access to what the other part has read.
+
+Cross-attention gives this access. It is [[multi-head-attention]] with another wiring. The queries are made from the vectors of the decoder, the sequence that is being written. The keys and values are made from the output of the encoder, the finished vectors of the input. Each position of the output can so attend to all positions of the input and take in a mix of their values. The whole input is known from the start, so no [[causal-mask]] is needed here.
+
+In the original transformer every layer of the decoder has three parts: masked self-attention over the output so far, cross-attention to the encoder output, and the [[mlp-block]] (see [[encoder-decoder]]). Cross-attention continues the first attention mechanism of translation models (see [[additive-attention]]).
+
+[[decoder-only]] models have no cross-attention. Prompt and answer are one sequence, and self-attention does both jobs. Cross-attention remains in use where a second kind of input comes in, for example image features in some [[vision-language-model|vision-language models]].
+"""
+why = "Cross-attention is the bridge between the two halves of an encoder-decoder model, and it is one of the standard ways to feed images or audio into a language model."
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.2.3 Applications of Attention in our Model"
+covers = "Describes encoder-decoder attention: the queries come from the previous decoder layer, keys and values from the output of the encoder, so every decoder position can attend over all input positions."
+url = "https://arxiv.org/html/1706.03762#S3.SS2.SSS3"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "Decoder:"
+covers = "Places the layer: each decoder layer has a third sub-layer that performs multi-head attention over the output of the encoder stack."
+url = "https://arxiv.org/html/1706.03762#S3.SS1.SSS0.Px2"
+
+[[code]]
+repo = "harvardnlp/annotated-transformer"
+commit = "debc9fd747bb2123160a98046ad1c2d4da44a567"
+path = "the_annotated_transformer.py"
+lines = [413, 429]
+symbol = "self.src_attn(x, m, m, src_mask)"
+shows = "A decoder layer: self-attention with x as query, key and value, then cross-attention with x as query and the encoder output m as key and value, then the feed-forward network."

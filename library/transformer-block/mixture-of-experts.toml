@@ -2,3 +2,56 @@ title = "Mixture-of-experts layers"
 aka = ["MoE", "sparse experts"]
 needs = ["mlp-block"]
 order = 330
+status = "card"
+summary = "A mixture-of-experts layer holds several MLP blocks, the experts, and a small router that picks a few of them for each token. The model has many parameters but uses only a part of them per token."
+body = """
+A larger [[mlp-block]] makes a model stronger and slower together, because every token passes through every weight. A mixture-of-experts (MoE) layer separates the two. It replaces the one MLP block of a [[transformer-block]] by n separate ones, the experts, and lets each token use only a few of them.
+
+A router makes the choice. It is one [[linear-layer]] that maps the vector of the token to n scores. The k experts with the highest scores are kept, and a [[softmax]] over these k scores gives their weights. The k experts process the token, and the output of the layer is the weighted sum of their outputs. The other experts are not computed.
+
+Mixtral has 8 experts and picks 2 for each token. The Switch Transformer picks one. In both, the computation per token is that of k experts, while the number of parameters grows with n. MoE models are therefore described by two numbers, total and active parameters.
+
+Tokens must also be spread evenly: in the Switch Transformer an expert takes a fixed number of tokens per batch, and tokens above that number skip the layer. And the experts are not specialists for subjects. The Mixtral authors found no clear pattern by topic in the choice of experts; the choice followed syntax and position.
+"""
+why = "Mixture-of-experts layers let a model grow in parameters without a matching growth in computation per token. Several large open models are built this way."
+formula = ["y = sum of G(x)_i · E_i(x) over the k chosen experts i  (E_i: expert i)", "G(x) = softmax(TopK(x · W_g))  (W_g: router matrix; TopK sets all but the k highest scores to minus infinity)"]
+
+[[papers]]
+paper = "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer"
+authors = "Shazeer et al."
+year = 2017
+section = "2 The Structure of the Mixture-of-Experts layer"
+covers = "Defines the layer: n expert networks and a gating network with a sparse output; the output is the gated sum of the experts, and experts with gate 0 are not computed. The gate keeps the top k scores before the softmax."
+url = "https://arxiv.org/html/1701.06538#S2"
+
+[[papers]]
+paper = "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity"
+authors = "Fedus, Zoph and Shazeer"
+year = 2021
+section = "2.1 Simplifying Sparse Routing"
+covers = "Restates top-k routing and simplifies it to one expert per token; describes the fixed capacity of each expert and what happens to tokens that overflow."
+url = "https://arxiv.org/html/2101.03961#S2.SS1"
+
+[[papers]]
+paper = "Mixtral of Experts"
+authors = "Jiang et al."
+year = 2024
+section = "2.1 Sparse Mixture of Experts"
+covers = "Describes the layer of Mixtral: softmax over the top-K scores of a linear router, 2 of 8 feed-forward experts per token, and the difference between total and active parameter count."
+url = "https://arxiv.org/html/2401.04088#S2.SS1"
+
+[[papers]]
+paper = "Mixtral of Experts"
+authors = "Jiang et al."
+year = 2024
+section = "5 Routing analysis"
+covers = "Measures which experts are chosen on texts of different domains: no clear pattern by topic, but structure by syntax and many repeated choices for neighbouring tokens."
+url = "https://arxiv.org/html/2401.04088#S5"
+
+[[code]]
+repo = "mistralai/mistral-inference"
+commit = "9eaeb91c17450e09021b6065a1d5cc69876507c8"
+path = "src/mistral_inference/moe.py"
+lines = [16, 32]
+symbol = "class MoeLayer"
+shows = "The whole layer: the gate gives scores, the top experts per token are taken, a softmax over their scores gives weights, and each expert processes only the tokens routed to it."

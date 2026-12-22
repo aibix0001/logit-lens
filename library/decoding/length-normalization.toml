@@ -2,3 +2,32 @@ title = "Length normalization in beam search"
 aka = ["length penalty"]
 needs = ["beam-search"]
 order = 160
+status = "card"
+summary = "Length normalization divides the score of a beam search hypothesis by a function of its length, so that long outputs are not at a disadvantage against short ones."
+body = """
+The score of a hypothesis in [[beam-search]] is a sum of log-probabilities. Each of them is negative, so every further token lowers the score. When finished hypotheses of different lengths are compared, the short ones win on average, and the output is too short.
+
+The simplest correction divides the score by the number of tokens, which gives the average log-probability per token. The translation system of Wu and colleagues went through three steps: division by the length, division by the length to the power alpha with alpha between 0 and 1, where 0.6 to 0.7 was usually best, and at last a penalty of the form ((5 + length) / 6) to the power alpha. With alpha = 0 the penalty is 1, which is plain beam search. The same score also has a coverage penalty, which rewards translations that attend to every source word. On their development set the authors report 30.3 BLEU without both terms and up to 1.1 points more with them.
+
+In the transformers library the setting is called `length_penalty`. The score of a finished hypothesis is divided by its length to this power. Because the scores are negative, a larger value favours longer outputs.
+
+The correction is a heuristic. Alpha is tuned per task on held-out data.
+"""
+why = "Every beam search decoder has such a setting, and a wrong value shows directly as translations or summaries that are too short or too long."
+formula = ["s(Y, X) = log P(Y | X) / lp(Y)", "lp(Y) = ((5 + |Y|) / (5 + 1))^alpha   (|Y|: number of output tokens)"]
+
+[[papers]]
+paper = "Google's Neural Machine Translation System: Bridging the Gap between Human and Machine Translation"
+authors = "Wu et al."
+year = 2016
+section = "7 Decoder"
+covers = "Explains why beam search without normalization favours short results, gives the length penalty and the coverage penalty of the scoring function, and reports BLEU for a grid of both parameters."
+url = "https://arxiv.org/html/1609.08144#S7"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/utils.py"
+lines = [3582, 3584]
+symbol = "topk_log_probs = topk_log_probs / ((cur_len + 1 - decoder_prompt_len) ** length_penalty)"
+shows = "The summed log-probabilities of the candidates that have just finished are divided by the generated length to the power length_penalty."

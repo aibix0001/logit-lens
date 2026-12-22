@@ -1,3 +1,46 @@
 title = "Locally typical sampling"
 needs = ["top-p-sampling", "entropy"]
 order = 110
+status = "card"
+summary = "Locally typical sampling keeps the tokens whose surprisal is closest to the entropy of the next-token distribution, until they cover a set share of the probability, and samples from them."
+body = """
+The method starts from an observation about human text. Meister and colleagues measured that each word of human text carries about the expected amount of information: its surprisal, the negative log-probability, lies close to the [[entropy]] of the distribution at that step. A word far below the entropy is too predictable, a word far above it is too surprising.
+
+The sampler enforces this at every step. It computes the entropy H of the [[next-token-distribution]] and, for every token, the distance between its surprisal and H. It sorts the tokens by this distance, nearest first, and takes tokens from the list until their probabilities add up to the setting tau. The rest is removed, and the next token is drawn from the rescaled set. The procedure is that of [[top-p-sampling]] with a different sort order.
+
+The difference shows when the distribution is flat. Then the entropy is high, and the most probable token can be the one that is too predictable, so it can be removed. When the distribution is peaked, only probable tokens are near the entropy, and the method acts like top-p. Hewitt, Manning and Liang count the removal of the most probable words as a defect and note that the method, like top-p, can cut tokens of considerable probability.
+"""
+why = "Typical sampling is a setting in common generation libraries. It is the clearest case of a sampler built on a claim about how people distribute information in text."
+formula = ["distance(x) = | -log P(x) - H |   (H: entropy of the next-token distribution)", "keep the tokens with the smallest distance until their probabilities sum to tau"]
+
+[[papers]]
+paper = "Locally Typical Sampling"
+authors = "Meister et al."
+year = 2022
+section = "5.2 Locally Typical Sampling"
+covers = "Defines the truncation set: words whose negative log-probability is nearest to the conditional entropy, up to a probability mass tau, and gives the steps and their cost."
+url = "https://arxiv.org/html/2202.00666#S5.SS2"
+
+[[papers]]
+paper = "Locally Typical Sampling"
+authors = "Meister et al."
+year = 2022
+section = "4.2 An Information-Theoretic Formalization"
+covers = "States the hypothesis that every word of human text has information content close to the conditional entropy and supports it with measurements on human text."
+url = "https://arxiv.org/html/2202.00666#S4.SS2"
+
+[[papers]]
+paper = "Truncation Sampling as Language Model Desmoothing"
+authors = "Hewitt, Manning and Liang"
+year = 2022
+section = "4.2 Typical decoding"
+covers = "Restates the algorithm as a sort by the distance between entropy and negative log-probability and criticises that it can cut tokens of high probability, even the most probable ones."
+url = "https://arxiv.org/html/2210.15191#S4.SS2"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [874, 894]
+symbol = "shifted_scores = torch.abs((-normalized) - ent)"
+shows = "Computes the entropy, the distance of every token's surprisal from it, sorts by this distance and removes the tokens beyond the wanted probability mass."

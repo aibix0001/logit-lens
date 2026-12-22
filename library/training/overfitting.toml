@@ -1,3 +1,38 @@
 title = "Overfitting and generalization"
 needs = ["cross-entropy-loss"]
 order = 230
+status = "card"
+summary = "A model overfits when it keeps getting better on its training data but not on new data. Generalization is the opposite: what the model learned also holds for data it has not seen."
+body = """
+Training lowers the [[cross-entropy-loss|loss]] on the training data. What counts is the loss on data that the model has never seen. A model generalizes when the two stay close. It overfits when the training loss keeps falling while the loss on unseen data stops falling or rises: the model has learned details of its training examples that do not hold elsewhere.
+
+To see this, a part of the data is kept out of training (see [[train-test-split]]) and the loss on it is measured at regular steps. The difference between the two losses is the generalization gap. Srivastava and colleagues name the cause: with limited data, many relationships between input and output in the training set are sampling noise, and a network with many parameters can learn them. Zhang and colleagues showed how far this goes. Standard image networks reach zero training error on images whose labels were replaced by random ones, so they can memorize a whole data set.
+
+The usual remedies are more data, stopping the training when the loss on the held-out data starts to rise (early stopping), [[weight-decay]] and [[dropout]]. A model that sees most of its training texts only once has a small gap. The problem returns in [[fine-tuning]] on small data and as [[memorization]] of texts that repeat.
+"""
+why = "The loss on held-out data, not the training loss, says how good a model is. Every decision about data size, regularization and the length of training is made by watching the gap between the two."
+formula = ["generalization gap = loss on held-out data - loss on training data"]
+
+[[papers]]
+paper = "Dropout: A Simple Way to Prevent Neural Networks from Overfitting"
+authors = "Srivastava et al."
+year = 2014
+section = "1. Introduction"
+covers = "Explains overfitting: with limited training data a deep network learns relationships that are sampling noise and do not exist in test data. Lists early stopping on a validation set and weight penalties as remedies."
+url = "https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf#page=1"
+
+[[papers]]
+paper = "Understanding deep learning requires rethinking generalization"
+authors = "Zhang et al."
+year = 2016
+section = "Randomization tests"
+covers = "Standard image networks reach zero training error on randomly relabelled data and on random pixels, while the test error is at chance: the networks have enough capacity to memorize the whole training set."
+url = "https://arxiv.org/pdf/1611.03530#page=2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [216, 228]
+symbol = "def estimate_loss"
+shows = "Averages the loss over some batches of the training split and of the validation split. Printing both numbers during training shows when the two start to move apart."

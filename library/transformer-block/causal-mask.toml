@@ -3,3 +3,47 @@ aka = ["look-ahead mask", "masked self-attention"]
 needs = ["self-attention"]
 order = 100
 exhibit = "lens/visual"
+status = "card"
+summary = "The causal mask stops every position from attending to later positions. With it, the prediction at a position depends only on the tokens up to that position."
+body = """
+A language model is trained to predict each next token of a text (see [[language-modeling]]). In training the whole text is in the input. Plain [[self-attention]] could look at the next token and copy it. The model would then learn nothing that helps in generation, when the later tokens do not exist yet.
+
+The causal mask closes this path. Before the [[softmax]], every attention score from a position to a later position is set to minus infinity. The softmax turns such a score into a weight of exactly 0. In a table with one row per position, the scores that remain form a triangle: position 1 sees only itself, position 2 sees positions 1 and 2, and so on.
+
+Two effects follow. One pass over a text of n tokens trains n predictions at once, because every position predicts its next token from a different beginning of the text (see [[teacher-forcing]]). And the vectors of earlier positions never depend on later tokens, so they can be kept when a new token is appended (see [[kv-cache]]).
+
+Models that use the mask in every layer are called causal or [[decoder-only]]. Models without it, such as BERT, see both sides of every position (see [[encoder-only]]).
+"""
+why = "The causal mask fixes the direction of a language model from left to right and so makes it a generator of text. It is also the reason why earlier results can be cached during generation."
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "Decoder:"
+covers = "States that self-attention in the decoder is changed so that no position attends to later positions; with the output shifted by one position, the prediction for position i depends only on the outputs before i."
+url = "https://arxiv.org/html/1706.03762#S3.SS1.SSS0.Px2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.2.3 Applications of Attention in our Model"
+covers = "Gives the implementation: the scores of forbidden connections are set to minus infinity at the input of the softmax."
+url = "https://arxiv.org/html/1706.03762#S3.SS2.SSS3"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [48, 50]
+symbol = "torch.tril"
+shows = "The mask is built once as a lower triangle of ones with the size of the context window."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [67, 69]
+symbol = "masked_fill"
+shows = "Scores at the positions where the mask is 0 are replaced by minus infinity before the softmax."

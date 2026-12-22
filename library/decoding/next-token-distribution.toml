@@ -2,3 +2,38 @@ title = "Next-token distribution"
 needs = ["logits", "softmax"]
 order = 10
 exhibit = "lens/gen"
+status = "card"
+summary = "The next-token distribution is the list of probabilities, one for every token of the vocabulary, that a language model gives for the token that follows a text."
+body = """
+A language model does not output a word. For a given text it outputs one number for every [[token]] in its [[vocabulary]]: the probability that this token comes next. The numbers are positive and add up to 1. After `The capital of France is`, most of the probability lies on ` Paris`, a little on a few other continuations, and tens of thousands of tokens share a very small rest.
+
+The model computes the distribution in two steps. Its last layer gives a vector, and the [[unembedding]] turns this vector into one score per token, the [[logits]]. The [[softmax]] turns the scores into probabilities. A transformer does this for every position of the input at once; during generation only the distribution at the last position is used.
+
+The probability of a whole text is the product of the next-token probabilities of its tokens, each given the tokens before it. So the next-token distribution is everything the model says about text. Which token is written next is a separate decision, made by a decoding method outside the model, for example [[greedy-decoding]] or [[sampling]].
+"""
+why = "Every generation setting in this wing, from temperature to top-p, is an operation on this distribution. Reading it shows what the model considered, not only the one token that was written."
+formula = ["P(next = i | text) = softmax(logits)_i", "P(x_1 ... x_n) = P(x_1) * P(x_2 | x_1) * ... * P(x_n | x_1 ... x_(n-1))"]
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.4 Embeddings and Softmax"
+covers = "States that a learned linear transformation and a softmax turn the output of the decoder into predicted next-token probabilities."
+url = "https://arxiv.org/html/1706.03762#S3.SS4"
+
+[[papers]]
+paper = "The Curious Case of Neural Text Degeneration"
+authors = "Holtzman et al."
+year = 2019
+section = "3 Language Model Decoding"
+covers = "Writes the probability of a text as the left-to-right product of next-token probabilities and says that a decoding strategy uses these to generate token by token."
+url = "https://arxiv.org/html/1904.09751#S3"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [315, 324]
+symbol = "probs = F.softmax(logits, dim=-1)"
+shows = "The model is run on the tokens so far, the logits of the last position are taken, and the softmax turns them into the probabilities of the next token."

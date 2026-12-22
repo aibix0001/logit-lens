@@ -1,3 +1,40 @@
 title = "Beam search"
 needs = ["greedy-decoding"]
 order = 150
+status = "card"
+summary = "Beam search keeps the B most probable partial outputs at every step, extends each of them by every possible token and keeps the best B again. It approximates the search for the most probable whole sequence."
+body = """
+The most probable output of a model cannot be found by trying all sequences: their number grows exponentially with the length. [[greedy-decoding]] follows one candidate and can miss a better sequence that starts with a less probable token. Beam search follows B candidates, called hypotheses; B is the beam width.
+
+At each step every hypothesis is extended by every token of the vocabulary. This gives B times the vocabulary size candidates. Each has a score, the sum of the log-probabilities of its tokens. The best B stay, the others are dropped. A hypothesis that ends with the end-of-sequence token is set aside as complete (see [[stop-conditions]]). At the end the complete hypothesis with the best score is returned.
+
+A width of 1 is greedy decoding. Small widths bring most of the gain: Sutskever, Vinyals and Le report for their translation model that a beam of 2 gives most of the benefit.
+
+Beam search costs B model runs per step. Its scores favour short outputs, which [[length-normalization]] corrects. Its hypotheses are often near copies of each other, which [[diverse-beam-search]] addresses. And for open-ended text a better search gives worse text (see [[neural-text-degeneration]]). So beam search is used where the input determines the output, as in translation and speech recognition, and rarely in chat models.
+"""
+why = "Beam search is the standard decoder of translation, summarization and speech recognition models. Knowing it also explains why chat models, which sample, do not use it."
+formula = ["score(y_1 ... y_t) = sum over i of log P(y_i | y_1 ... y_(i-1), input)"]
+
+[[papers]]
+paper = "Sequence to Sequence Learning with Neural Networks"
+authors = "Sutskever, Vinyals and Le"
+year = 2014
+section = "3.2 Decoding and Rescoring"
+covers = "Describes a left-to-right beam search with B partial hypotheses that are extended by every word and pruned to the B most likely, and reports that a beam of size 2 gives most of the benefit."
+url = "https://arxiv.org/html/1409.3215#S3.SS2"
+
+[[papers]]
+paper = "Diverse Beam Search: Decoding Diverse Solutions from Neural Sequence Models"
+authors = "Vijayakumar et al."
+year = 2016
+section = "2 Preliminaries: Decoding RNNs with Beam Search"
+covers = "States decoding as the search for the sequence with the highest sum of log-probabilities, explains why it is intractable, and defines the beam search step as keeping the top B of all one-token extensions."
+url = "https://arxiv.org/html/1610.02424#S2"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/utils.py"
+lines = [3505, 3524]
+symbol = "topk_log_probs, topk_indices = torch.topk(accumulated_log_probs, k=beams_to_keep)"
+shows = "One selection step: topk over the accumulated log-probabilities of all beams times all tokens; integer division and modulo recover the beam and the token of each winner."

@@ -2,3 +2,54 @@ title = "Constrained decoding"
 aka = ["grammar-constrained decoding", "structured output", "JSON mode"]
 needs = ["logit-bias"]
 order = 250
+status = "card"
+summary = "Constrained decoding allows at every step only the tokens that keep the output valid under a given rule, such as a regular expression, a grammar or a JSON schema. All other tokens are masked out."
+body = """
+A model that is asked for JSON usually writes valid JSON, but not always, and one missing bracket breaks the program that reads it. Constrained decoding makes invalid output impossible. At each step a checker computes which tokens may come next. The scores of all other tokens are set to minus infinity, as with a [[logit-bias]]. Then the token is chosen as usual, for example by [[sampling]].
+
+For a regular expression the checker is a finite-state machine. Willard and Louf give an example with a number pattern and a small vocabulary: at the start `A` is masked and `.`, `42`, `.2` and `1` are allowed; after `.2` only `42` and `1` remain. Testing the whole vocabulary at every step would be slow, so they build an index once that maps each state of the machine to its allowed tokens. A grammar with nesting, such as JSON, needs a parser that follows the partial output, as in the work of Geng and colleagues.
+
+The rule fixes the form, not the content. The mask can also force the model onto a path it finds unlikely: Geng and colleagues report that in two of their tasks the top output of a beam search was the empty one. The method needs the logits, so with a hosted model only the provider can offer it.
+"""
+why = "It is the mechanism behind JSON mode and structured output, and it is what lets a program rely on the format of a model's answer, for example in tool calls."
+formula = ["z'_i = z_i if token i keeps the output valid, otherwise -infinity"]
+
+[[papers]]
+paper = "Efficient Guided Generation for Large Language Models"
+authors = "Willard and Louf"
+year = 2023
+section = "2.2 Guiding generation"
+covers = "Formulates guided generation as a mask on the logits that restricts the support of the next-token distribution, gives the sampling loop with masking, and names the cost of computing the mask."
+url = "https://arxiv.org/html/2307.09702#S2.SS2"
+
+[[papers]]
+paper = "Efficient Guided Generation for Large Language Models"
+authors = "Willard and Louf"
+year = 2023
+section = "3 Iterative FSM Processing and Indexing"
+covers = "Treats a regular expression as a finite-state machine whose state is tracked during sampling, walks through an example with five vocabulary strings, and builds an index from states to allowed tokens."
+url = "https://arxiv.org/html/2307.09702#S3"
+
+[[papers]]
+paper = "Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning"
+authors = "Geng et al."
+year = 2023
+section = "2.2 Grammar-constrained decoding (GCD)"
+covers = "Prunes the distribution to the tokens that an incremental parser allows for the partial output and a formal grammar; works with any decoding algorithm but needs access to the distribution."
+url = "https://arxiv.org/html/2305.13971#S2.SS2"
+
+[[papers]]
+paper = "Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning"
+authors = "Geng et al."
+year = 2023
+section = "5 Likelihood misalignment in GCD"
+covers = "Reports that in two tasks the top output is consistently the empty string and explains it: the structure that the grammar imposes is unnatural for the model and gets a low likelihood."
+url = "https://arxiv.org/html/2305.13971#S5"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [1576, 1596]
+symbol = "mask[batch_id * self._num_beams + beam_id, prefix_allowed_tokens] = 0"
+shows = "A function supplied by the caller returns the allowed token ids for the text so far; a mask of minus infinity everywhere else is added to the scores."

@@ -20,6 +20,7 @@ import json
 import re
 import subprocess
 import time
+import unicodedata
 import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
@@ -65,8 +66,12 @@ class Pages:
 
 
 def _squeezed(text: str) -> str:
-    """Without any white space: PDF text breaks words and lines in arbitrary places."""
-    return "".join(text.split())
+    """Without any white space: PDF text breaks words and lines in arbitrary places.
+
+    Compatibility characters are replaced by their plain form first, because PDF text
+    holds ligatures such as the single character for "fi".
+    """
+    return "".join(unicodedata.normalize("NFKC", text).split())
 
 
 def pdf_pages(data: bytes) -> list[str]:

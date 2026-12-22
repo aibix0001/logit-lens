@@ -2,3 +2,46 @@ title = "Knowledge distillation"
 aka = ["teacher and student"]
 needs = ["kl-divergence", "temperature"]
 order = 430
+status = "card"
+summary = "Knowledge distillation trains a small model, the student, to copy the output probabilities of a large model, the teacher, instead of learning from the labels alone."
+body = """
+A large model is expensive to run. Distillation moves what it has learned into a smaller model. It rests on one observation: the output of a trained model carries more information than the correct answer. For an image of a car, a classifier gives a tiny probability to "truck" and a far tinier one to "carrot". Such relations between wrong answers show how the model generalizes, and a [[one-hot-vector|one-hot]] label does not contain them.
+
+The student is trained on the whole probability distribution of the teacher, the soft targets. Many of these probabilities are very close to zero, so both models compute their [[softmax]] with a [[temperature]] T above 1, which flattens the distribution and lets the small values count. The loss is the [[cross-entropy-loss|cross-entropy]] between the two softened distributions; it differs from their [[kl-divergence]] only by a constant. When labels exist, a second term with a lower weight is added: the normal loss on the correct label at T = 1. Hinton and colleagues note that the gradients of the soft term shrink with 1/T², so this term is multiplied by T². After training the student runs at T = 1.
+
+The same recipe works for language models: [[distilbert]] is a student of BERT. A looser form trains the student on text that the teacher generated (see [[synthetic-data]]).
+"""
+why = "Distillation is a main way to get small, fast models out of large ones. Many compact models offered today are students of a larger model."
+formula = ["q_i = exp(z_i / T) / sum_j exp(z_j / T)   (z: logits, T: temperature)", "loss = a * T² * H(p_teacher(T), q_student(T)) + (1 - a) * H(label, q_student(1))   (H: cross-entropy, a: weight)"]
+
+[[papers]]
+paper = "Distilling the Knowledge in a Neural Network"
+authors = "Hinton, Vinyals and Dean"
+year = 2015
+section = "2 Distillation"
+covers = "Defines the method: soft targets from the teacher at a high softmax temperature, the same temperature in the student, an optional second term for the correct labels with a lower weight, and the factor T² for the soft term."
+url = "https://arxiv.org/html/1503.02531#S2"
+
+[[papers]]
+paper = "Distilling the Knowledge in a Neural Network"
+authors = "Hinton, Vinyals and Dean"
+year = 2015
+section = "1 Introduction"
+covers = "Gives the motivation: a large model for training and a small one for use, and the observation that the relative probabilities of wrong answers show how the large model generalizes."
+url = "https://arxiv.org/html/1503.02531#S1"
+
+[[papers]]
+paper = "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter"
+authors = "Sanh et al."
+year = 2019
+section = "2 Knowledge distillation"
+covers = "Applies the method to a language model: the student is trained on the full output distribution of the teacher with a softmax temperature that is set back to 1 at inference."
+url = "https://arxiv.org/html/1910.01108#S2"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "fe861e578f50dc9c06de33cd361d2f625017e624"
+path = "examples/research_projects/distillation/distiller.py"
+lines = [410, 421]
+symbol = "self.temperature"
+shows = "The distillation loss of DistilBERT: the KL divergence between student and teacher logits, both divided by the temperature, multiplied by the temperature squared, plus the weighted normal language modelling loss."

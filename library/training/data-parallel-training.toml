@@ -2,3 +2,54 @@ title = "Data-parallel training"
 aka = ["distributed training"]
 needs = ["batch-size"]
 order = 300
+status = "card"
+summary = "Data-parallel training runs one training step on several GPUs at once. Each GPU holds a copy of the model and processes its own part of the batch, and the gradients are averaged before the weights change."
+body = """
+One GPU limits how many examples a training step can process. Data-parallel training uses several GPUs for the same step. Every GPU holds a full copy of the model, a replica. The [[batch-size|batch]] is split, and each replica runs the forward pass and [[backpropagation]] on its own part. Then the gradients are averaged over all replicas, and every replica applies the same averaged gradient. All copies of the weights stay identical, and the step equals one step on the whole batch.
+
+The averaging uses an operation called AllReduce: every process gives a tensor of the same size, and every process gets back the sum over all of them. Li and colleagues describe how PyTorch builds on it in `DistributedDataParallel`: all processes start from the same weights, and after the backward pass the local gradients are replaced by the average. The other option, averaging the weights after local steps, is not equal to local training, because the optimizer states of the replicas drift apart.
+
+The gain is less than the number of GPUs, because communication takes time. The authors measured that one iteration of an image model on 256 GPUs takes twice as long as on one. Every replica also needs memory for the whole model. A model that is too large for one GPU needs [[sharded-training]] or [[model-parallelism]].
+"""
+why = "Every large model is trained on many GPUs, and data parallelism is the basic way to use them. It is the reason why large batches and gradient synchronization appear in every training setup."
+formula = ["g = (1/N) * sum_i g_i   (g_i: gradient of replica i on its part of the batch, N replicas)"]
+
+[[papers]]
+paper = "PyTorch Distributed: Experiences on Accelerating Data Parallel Training"
+authors = "Li et al."
+year = 2020
+section = "2.2 Data Parallelism"
+covers = "Defines data parallelism: gradients are communicated before the optimizer step, so that all replicas are updated with the same gradients. Compares it with parameter averaging, which is not equivalent to local training."
+url = "https://arxiv.org/html/2006.15704#S2.SS2"
+
+[[papers]]
+paper = "PyTorch Distributed: Experiences on Accelerating Data Parallel Training"
+authors = "Li et al."
+year = 2020
+section = "2.3 AllReduce"
+covers = "Describes AllReduce, the communication operation that sums the gradient tensors of all processes and returns the result to each of them."
+url = "https://arxiv.org/html/2006.15704#S2.SS3"
+
+[[papers]]
+paper = "PyTorch Distributed: Experiences on Accelerating Data Parallel Training"
+authors = "Li et al."
+year = 2020
+section = "5.3 Scalability"
+covers = "Measures the time of one iteration on up to 256 GPUs: with 256 GPUs an iteration of ResNet50 is twice as slow as local training, so the real gain is a factor of 128."
+url = "https://arxiv.org/html/2006.15704#S5.SS3"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [82, 95]
+symbol = "ddp_world_size"
+shows = "The setup of a data-parallel run: every process reads its rank and its GPU from the environment, takes its own random seed, and does fewer accumulation steps because the processes share the batch."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [210, 212]
+symbol = "model = DDP(model"
+shows = "The model is wrapped in DistributedDataParallel, which averages the gradients over all processes during the backward pass."

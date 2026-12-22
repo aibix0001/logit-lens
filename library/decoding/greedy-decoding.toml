@@ -3,3 +3,46 @@ aka = ["argmax decoding"]
 needs = ["autoregressive-generation"]
 order = 40
 exhibit = "lens/gen"
+status = "card"
+summary = "Greedy decoding picks the token with the highest probability at every step. It has no settings, and the same input always gives the same output."
+body = """
+In each step of [[autoregressive-generation]] greedy decoding takes the most probable token of the [[next-token-distribution]] and appends it. Nothing is random. It is the limit of [[temperature]] going to 0.
+
+Greedy decoding looks one step ahead only. The best token now can lead to a continuation that is improbable as a whole, so the result is not always the most probable sequence. An example: token A has probability 0.5 and its best continuation 0.2, together 0.1. Token B has probability 0.4 and its best continuation 0.9, together 0.36. Greedy decoding takes A. Ranzato and colleagues state this as an inequality: the product of the stepwise maxima is at most the maximum over whole sequences. [[beam-search]] reduces the error by following several candidates.
+
+Where one answer is right, as in a factual question, greedy decoding is a sound choice: Keskar and colleagues argue that sampling there mistrusts a model that is correct. In open-ended text it tends to repeat phrases and sentences (see [[neural-text-degeneration]]). The same authors therefore combine a near-greedy choice with a [[repetition-penalty]].
+"""
+why = "A temperature of 0 in an API asks for greedy decoding. It is the usual choice where the same input must give the same output, for example in tests and benchmarks."
+formula = ["x_t = argmax_i P(i | x_1 ... x_(t-1))"]
+
+[[papers]]
+paper = "Sequence Level Training with Recurrent Neural Networks"
+authors = "Ranzato et al."
+year = 2015
+section = "3.1.1 Cross Entropy Training (XENT)"
+covers = "Describes generation by taking the argmax at each step and shows with an inequality that this greedy left-to-right process does not always give the most likely sequence."
+url = "https://arxiv.org/html/1511.06732#S3.SS1.SSS1"
+
+[[papers]]
+paper = "CTRL: A Conditional Transformer Language Model for Controllable Generation"
+authors = "Keskar et al."
+year = 2019
+section = "4.1 Sampling"
+covers = "Argues with a question that has one right answer that sampling mistrusts a correct model, notes that greedy choice creates repetitions, and proposes near-greedy sampling with a penalty."
+url = "https://arxiv.org/html/1909.05858#S4.SS1"
+
+[[code]]
+repo = "harvardnlp/annotated-transformer"
+commit = "debc9fd747bb2123160a98046ad1c2d4da44a567"
+path = "the_annotated_transformer.py"
+lines = [1313, 1326]
+symbol = "def greedy_decode"
+shows = "A greedy loop for an encoder-decoder model: decode, take the token with the highest score at the last position with torch.max, append it."
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/utils.py"
+lines = [3305, 3311]
+symbol = "next_tokens = torch.argmax(next_token_scores, dim=-1)"
+shows = "The token selection of the generation loop: a random draw from the softmax when sampling is on, otherwise the argmax of the scores."

@@ -2,3 +2,37 @@ title = "Masked language modelling"
 aka = ["MLM"]
 needs = ["language-modeling"]
 order = 70
+status = "card"
+summary = "Masked language modelling hides some tokens of a text and trains the model to predict them from the tokens on both sides."
+body = """
+[[language-modeling]] from left to right lets a model use only the text before a position. For tasks that read a whole text, such as classification or question answering, the words after a position help as well. But a model that sees both sides cannot be trained to predict the next token: the answer would be in its input.
+
+Masked language modelling solves this. Some tokens are picked at random and hidden, and the model predicts only those, with a [[softmax]] over the [[vocabulary]] and the [[cross-entropy-loss]]. In [[bert]], 15% of the tokens are picked. Of these, 80% are replaced by the special token `[MASK]`, 10% by a random token, and 10% stay as they are. The mix exists because `[MASK]` never appears in later use: the model does not know which tokens it will be asked about, so it must keep a useful representation of every token. From "my dog is hairy" the model may see "my dog is [MASK]" and must predict "hairy".
+
+The method fits an [[encoder-only]] model. It has limits. Only 15% of the positions give a training signal, and the BERT authors report that training converges somewhat more slowly than from left to right. The model also cannot write text in a natural way. [[span-corruption]] hides whole spans and lets a decoder write them out.
+"""
+why = "Masked language modelling trained BERT and the encoder models that followed it, which are still in use for classification, search and text embeddings."
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Task #1: Masked LM"
+covers = "Explains why a model that reads both sides cannot be trained on next-token prediction, and defines the task: mask 15% of the tokens and predict only those. Gives the 80/10/10 rule and its reason."
+url = "https://arxiv.org/html/1810.04805#S3.SS1.SSS0.Px1"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Masked LM and the Masking Procedure"
+covers = "Shows the masking rule on the sentence 'my dog is hairy', explains what each of the three cases is for, and notes that predicting only 15% of the tokens makes convergence slightly slower than left-to-right training."
+url = "https://arxiv.org/html/1810.04805#A1.SS1.SSS0.Px1"
+
+[[code]]
+repo = "google-research/bert"
+commit = "eedf5716ce1268e56f0a50264a88cafad334ac61"
+path = "create_pretraining_data.py"
+lines = [342, 415]
+symbol = "def create_masked_lm_predictions"
+shows = "The data preparation of BERT: shuffle the token positions, take as many as the masking rate asks for, and replace each by [MASK] (80%), by the original token (10%) or by a random word (10%). The original tokens are kept as labels."

@@ -2,3 +2,46 @@ title = "Temperature"
 needs = ["sampling"]
 order = 60
 exhibit = "lens/gen"
+status = "card"
+summary = "Temperature is a number that divides the logits before the softmax. Values below 1 sharpen the next-token distribution, values above 1 flatten it."
+body = """
+[[sampling]] from the unchanged distribution is often too random, and [[greedy-decoding]] is not random at all. Temperature is a dial between the two. Every one of the [[logits]] is divided by the temperature T, then the [[softmax]] is applied as usual.
+
+At T = 1 nothing changes. Below 1 the differences between the logits grow, and the probable tokens gain at the cost of the others; as T goes to 0 the result approaches greedy decoding. Above 1 the differences shrink, and as T grows the distribution approaches the uniform one. An example with two tokens whose logits are 2 and 0: at T = 1 the probabilities are 0.88 and 0.12, at T = 0.5 they are 0.98 and 0.02, at T = 2 they are 0.73 and 0.27. The order of the tokens never changes.
+
+Temperature is one number for all steps and all tokens. A low value makes the text more coherent and less varied. It shrinks the tail of the distribution but does not remove it, so temperature is usually combined with a cut such as [[top-k-sampling]] or [[top-p-sampling]]. The same formula is used with a high temperature in [[knowledge-distillation]], to make the output of a large model softer.
+"""
+why = "Temperature is the generation setting that nearly every model API offers. It trades predictable output against varied output."
+formula = ["p_i = exp(z_i / T) / sum_j exp(z_j / T)   (z: logits, T: temperature)"]
+
+[[papers]]
+paper = "Distilling the Knowledge in a Neural Network"
+authors = "Hinton, Vinyals and Dean"
+year = 2015
+section = "2 Distillation"
+covers = "Gives the softmax with a temperature T that is normally 1 and states that a higher T produces a softer distribution over the classes."
+url = "https://arxiv.org/html/1503.02531#S2"
+
+[[papers]]
+paper = "The Curious Case of Neural Text Degeneration"
+authors = "Holtzman et al."
+year = 2019
+section = "3.3 Sampling with Temperature"
+covers = "Gives the formula for text generation, says that a temperature below 1 moves mass from the tail to the probable tokens, and cites analyses that this improves quality at the cost of diversity."
+url = "https://arxiv.org/html/1904.09751#S3.SS3"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [317, 324]
+symbol = "logits = logits[:, -1, :] / temperature"
+shows = "The logits of the last position are divided by the temperature, before the optional top-k cut and the softmax."
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/logits_process.py"
+lines = [301, 303]
+symbol = "scores_processed = scores / self.temperature"
+shows = "Temperature as a logits processor: one division of all scores."

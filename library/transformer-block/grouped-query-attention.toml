@@ -2,3 +2,55 @@ title = "Grouped-query and multi-query attention"
 aka = ["GQA", "MQA"]
 needs = ["multi-head-attention"]
 order = 280
+status = "card"
+summary = "Grouped-query attention lets several query heads share one key head and one value head. Multi-query attention is the extreme case with one key and value head for all. Both shrink the key-value cache."
+body = """
+During generation a model keeps the keys and values of all earlier tokens, for every layer and every head (see [[kv-cache]]). At every step this cache has to be read from memory. Shazeer's analysis of step-by-step decoding shows that for long sequences this memory traffic, and not the arithmetic, limits the speed.
+
+Multi-query attention (MQA) is his answer. The heads keep their own queries, so each head still has its own attention pattern. But all heads of a layer share one set of keys and one set of values. With h heads the cache becomes h times smaller.
+
+Sharing everything is a deep cut, and the deeper the more heads a model has. Ainslie and colleagues propose a middle way, grouped-query attention (GQA). The h query heads are divided into G groups, and each group shares one key head and one value head. G = h is ordinary [[multi-head-attention]], G = 1 is MQA, and the cache shrinks by the factor h / G. The authors report that a middle number of groups gives higher quality than MQA and more speed than multi-head attention. An existing multi-head model can be converted: the key and value heads of a group are averaged.
+
+Mixtral, for example, has 32 query heads and 8 key-value heads.
+"""
+why = "The key-value cache is a large part of the memory that a model needs while it generates. Grouped-query attention is the standard way to cut it in current open models."
+
+[[papers]]
+paper = "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints"
+authors = "Ainslie et al."
+year = 2023
+section = "2.2 Grouped-query attention"
+covers = "Defines GQA: query heads in G groups that each share one key and one value head, with MQA and multi-head attention as the two ends; a middle G is higher in quality than MQA and faster than multi-head attention."
+url = "https://arxiv.org/html/2305.13245#S2.SS2"
+
+[[papers]]
+paper = "Fast Transformer Decoding: One Write-Head is All You Need"
+authors = "Shazeer"
+year = 2019
+section = "3 Multi-Query Attention"
+covers = "Defines multi-query attention: as multi-head attention, but all heads share a single set of keys and values; the memory access per step falls by the factor h."
+url = "https://arxiv.org/html/1911.02150#S3"
+
+[[papers]]
+paper = "Fast Transformer Decoding: One Write-Head is All You Need"
+authors = "Shazeer"
+year = 2019
+section = "2.4.1 Performance Analysis"
+covers = "Analyses step-by-step decoding with multi-head attention: reloading the key and value tensors at every step makes memory bandwidth the bottleneck."
+url = "https://arxiv.org/html/1911.02150#S2.SS4.SSS1"
+
+[[papers]]
+paper = "Mixtral of Experts"
+authors = "Jiang et al."
+year = 2024
+section = "2 Architectural details"
+covers = "Table 1 lists the settings of Mixtral, among them 32 heads and 8 key-value heads."
+url = "https://arxiv.org/html/2401.04088#S2"
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/model.py"
+lines = [273, 304]
+symbol = "repeat_kv(keys, self.n_rep)"
+shows = "Attention with fewer key-value heads than query heads: keys and values are stored with n_kv_heads, repeated to the number of query heads, and then used in ordinary attention."

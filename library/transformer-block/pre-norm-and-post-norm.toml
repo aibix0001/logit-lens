@@ -1,3 +1,56 @@
 title = "Pre-norm and post-norm"
 needs = ["layer-normalization"]
 order = 180
+status = "card"
+summary = "Post-norm applies layer normalization after the output of a sub-layer is added to the residual stream. Pre-norm applies it only to the input of the sub-layer and leaves the stream untouched. Current models use pre-norm."
+body = """
+A [[transformer-block]] combines a sub-layer (attention or MLP), a [[residual-connection]] and a [[layer-normalization]]. There are two ways to order them.
+
+Post-norm is the order of the original transformer and of BERT: compute the sub-layer, add its output to its input, then normalise the sum. The normalisation stands on the main path and rescales the stream after every sub-layer.
+
+Pre-norm normalises only the copy of the stream that goes into the sub-layer. The output of the sub-layer is added to the stream, and the stream is not normalised. The main path is then a plain chain of additions from the embedding to the top, the [[residual-stream]]. One extra normalisation follows after the last block, before the output layer. GPT-2 made this change, and LLaMA uses the same position.
+
+Xiong and colleagues studied the difference. In a post-norm model the gradients of the layers near the output are large at the start of training. Training therefore needs a learning rate that starts small and is raised slowly (see [[warmup]]). In a pre-norm model the gradients have a similar size in all layers. The authors report that it trains without the warm-up stage and converges faster.
+"""
+why = "The position of the normalisation decides how easily a deep transformer trains. Nearly all current language models are pre-norm, and their code shows it in two lines per block."
+formula = ["post-norm:  x = Norm(x + Sublayer(x))", "pre-norm:   x = x + Sublayer(Norm(x))"]
+
+[[papers]]
+paper = "On Layer Normalization in the Transformer Architecture"
+authors = "Xiong et al."
+year = 2020
+section = "Post-LN Transformer v.s. Pre-LN Transformer"
+covers = "Defines both orders: post-LN puts the normalisation between the residual blocks, pre-LN puts it inside the residual connection before the sub-layer and adds a final normalisation before the prediction."
+url = "https://arxiv.org/html/2002.04745#S3.SS3.SSS0.Px3"
+
+[[papers]]
+paper = "On Layer Normalization in the Transformer Architecture"
+authors = "Xiong et al."
+year = 2020
+section = "5 Conclusion and Future Work"
+covers = "Sums up the result: with the normalisation outside the residual blocks, gradients near the output are large at initialisation and training needs warm-up; with the normalisation inside, the model trains without warm-up and converges much faster."
+url = "https://arxiv.org/html/2002.04745#S5"
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "2.3. Model"
+covers = "States the change of GPT-2: layer normalization was moved to the input of each sub-block, and one more layer normalization was added after the final self-attention block."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4"
+
+[[papers]]
+paper = "LLaMA: Open and Efficient Foundation Language Models"
+authors = "Touvron et al."
+year = 2023
+section = "Pre-normalization [GPT3]."
+covers = "States that LLaMA normalises the input of each transformer sub-layer and not its output, to make training more stable."
+url = "https://arxiv.org/html/2302.13971#S2.SS2.SSS0.Px1"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [103, 106]
+symbol = "self.ln_1(x)"
+shows = "Pre-norm in two lines: each sub-layer gets a normalised copy of x, and its output is added to the x that was not normalised."

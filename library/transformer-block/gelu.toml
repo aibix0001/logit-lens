@@ -2,3 +2,48 @@ title = "GELU"
 aka = ["Gaussian error linear unit"]
 needs = ["relu"]
 order = 40
+status = "card"
+summary = "GELU (Gaussian error linear unit) is a smooth activation function. It multiplies its input x by the probability that a standard normal variable is smaller than x."
+body = """
+[[relu]] decides by the sign of its input: negative numbers become 0, positive numbers pass. The decision is hard, and the curve has a corner at 0. GELU makes the decision soft. It multiplies the input `x` by `Φ(x)`, the share of a standard normal distribution that lies below `x`. This share is close to 0 for very negative inputs, 0.5 at zero and close to 1 for large inputs.
+
+Large positive numbers therefore pass almost unchanged and very negative numbers become almost 0, as with ReLU. In between the curve is smooth. A slightly negative input gives a small negative output: GELU(-1) is about -0.16. The curve dips below zero and comes back, so it is not monotonic.
+
+Hendrycks and Gimpel derive the function from a random rule: keep the input with probability `Φ(x)`, otherwise set it to zero. GELU is the average result of this rule. The exact form needs the error function, so the paper also gives two faster approximations, one with tanh and one of the form `x * sigmoid(1.702 x)`. The related function `x * sigmoid(x)` is called SiLU; it is the activation inside [[swiglu]].
+
+GELU is the [[activation-function]] in the [[mlp-block]] of GPT-2 and of BERT. The BERT authors write that they chose it over ReLU to follow the first GPT model.
+"""
+why = "GELU replaced ReLU in the GPT and BERT families of models. Many current models use its close relative SiLU."
+formula = ["GELU(x) = x * Φ(x)  (Φ: cumulative distribution function of the standard normal distribution)", "GELU(x) ≈ 0.5 x (1 + tanh( sqrt(2/π) (x + 0.044715 x^3) ))"]
+
+[[papers]]
+paper = "Gaussian Error Linear Units (GELUs)"
+authors = "Hendrycks and Gimpel"
+year = 2016
+section = "2 GELU Formulation"
+covers = "Derives GELU as the expected result of multiplying the input by a random 0 or 1 that is 1 with probability Φ(x), gives the definition x Φ(x), two approximations and the SiLU as a variant."
+url = "https://arxiv.org/html/1606.08415#S2"
+
+[[papers]]
+paper = "Gaussian Error Linear Units (GELUs)"
+authors = "Hendrycks and Gimpel"
+year = 2016
+section = "4 Discussion"
+covers = "Compares GELU with ReLU: GELU is a smoothed ReLU, takes negative values, is not monotonic and weights its input by its size and not only by its sign."
+url = "https://arxiv.org/html/1606.08415#S4"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "A.2 Pre-training Procedure"
+covers = "States that BERT uses a GELU activation and not the standard ReLU, following OpenAI GPT."
+url = "https://arxiv.org/html/1810.04805#A1.SS2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [78, 92]
+symbol = "nn.GELU()"
+shows = "The MLP of a GPT-2 block: a linear layer to four times the width, GELU, and a linear layer back."

@@ -2,3 +2,56 @@ title = "Where the parameters are"
 aka = ["model size"]
 needs = ["transformer"]
 order = 260
+status = "card"
+summary = "The parameters of a transformer are the numbers in its weight matrices. Most of them are in the MLP blocks and attention layers of the stack, the rest in the embedding table."
+body = """
+The size of a model is its number of parameters: all numbers that training can change. In a transformer nearly all are entries of weight matrices (see [[linear-layer]]). They can be counted from the model width d, the number of blocks and the vocabulary size.
+
+Take GPT-2 small: d = 768, 12 blocks, 50,257 tokens, 1024 positions. In one block, attention has four matrices of d by d (query, key, value, output), about 2.36 million weights. The [[mlp-block]] has a matrix from d to 4d and one back, about 4.72 million. One block has 7.1 million parameters, two thirds of them in the MLP, and the 12 blocks have 85 million. The [[token-embedding]] table has 50,257 times 768, or 38.6 million, and the position table 0.8 million. The total is 124 million. The output layer adds nothing, because it shares its matrix with the embedding table (see [[weight-tying]]). The GPT-2 paper lists 117 million for this model; the released weights have 124 million.
+
+Two rules follow. A block costs about 12 d² parameters, so twice the width means four times the size and twice the depth means twice the size. And the embedding table grows only with d, so its share (31% here) shrinks as models get wider.
+
+The parameter count decides how much memory a model needs (see [[memory-footprint]]).
+"""
+why = "Model names carry the count (7B, 70B). Knowing where the parameters are explains what a model costs in memory and what changes when it is made wider or deeper."
+formula = ["parameters per block ≈ 4 d^2 (attention) + 8 d^2 (MLP) = 12 d^2", "embedding table = vocabulary size × d"]
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "2.3. Model"
+covers = "Table 2 on this page lists the four GPT-2 sizes with parameters, layers and model width (117M, 12 layers, 768 for the smallest); the text gives the vocabulary of 50,257 and the context of 1024 tokens."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "6.2 Model Variations"
+covers = "Table 3 gives the parameter count of the base model (65 million) and of variants with other depth, width and feed-forward size, which shows how the count follows these settings."
+url = "https://arxiv.org/html/1706.03762#S6.SS2"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Model Architecture"
+covers = "Gives layers, hidden size, heads and total parameters of the two BERT sizes (110M and 340M) and the feed-forward size of four times the hidden size."
+url = "https://arxiv.org/html/1810.04805#S3.SS0.SSS0.Px1"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [150, 160]
+symbol = "def get_num_params"
+shows = "Counting in code: the sum of the sizes of all parameter tensors; the token embedding is counted once because the output layer shares it."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [216, 221]
+symbol = "124M params"
+shows = "Layers, heads and width of the four GPT-2 sizes, each with its parameter count."

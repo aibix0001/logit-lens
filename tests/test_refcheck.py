@@ -58,6 +58,11 @@ def test_pdf_reference_is_checked_on_its_page(monkeypatch):
     assert "has 2 pages" in refcheck.check_paper(paper("x", "https://e.org/p.pdf#page=3"), p)
 
 
+def test_pdf_ligatures_do_not_hide_a_heading(monkeypatch):
+    monkeypatch.setattr(refcheck, "pdf_pages", lambda data: ["3.1 Recti\ufb01er Neurons\ntext"])
+    assert refcheck.check_paper(paper("3.1 Rectifier Neurons", "https://e.org/p.pdf#page=1"), pages(e=b"%PDF")) is None
+
+
 def test_code_reference_needs_the_symbol_within_the_lines():
     p = pages(**{"raw.githubusercontent.com/o/r/" + COMMIT + "/m.py": SOURCE.encode()})
     assert refcheck.check_code(code([3, 4], "def f"), p) is None

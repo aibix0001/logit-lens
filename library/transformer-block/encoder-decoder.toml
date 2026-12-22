@@ -1,3 +1,55 @@
 title = "Encoder-decoder transformer"
 needs = ["transformer", "cross-attention", "causal-mask"]
 order = 250
+status = "card"
+summary = "An encoder-decoder transformer has two stacks. An encoder reads the whole input with attention in both directions, and a decoder writes the output token by token and reads the encoder through cross-attention."
+body = """
+Some tasks turn one sequence into another: translate a sentence, summarise an article, write down speech. Input and output are different texts. The encoder-decoder form, the original design of the [[transformer]], follows this split.
+
+The encoder is a stack of blocks without a mask. Every input position attends to all others, so each input token gets a vector that reflects the whole input. The encoder runs once. The decoder is a second stack that generates the output. Each of its blocks has three parts: [[self-attention]] with a [[causal-mask]] over the output written so far, [[cross-attention]] to the vectors of the encoder, and an [[mlp-block]]. The decoder predicts one token, the token is appended, and the decoder runs again.
+
+Raffel and colleagues compared this form with a single decoder stack in the T5 study. At the same computational cost, the encoder-decoder model with a denoising objective gave the best results on all their tasks. They name a drawback of the single stack: under a full causal mask, the vector of an input token cannot use the input tokens that come after it.
+
+Most large language models today are [[decoder-only]] all the same and treat input and output as one sequence. Encoder-decoder models include [[t5]] and [[bart]].
+"""
+why = "The encoder-decoder form is the original transformer and still the usual design for translation and speech recognition. The terms encoder and decoder for the other two forms come from it."
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3 Model Architecture"
+covers = "Describes the structure: the encoder maps the input sequence to a sequence of vectors, and the decoder generates the output one symbol at a time, using the symbols generated before as extra input."
+url = "https://arxiv.org/html/1706.03762#S3"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.1 Encoder and Decoder Stacks"
+covers = "Defines both stacks: 6 encoder layers with self-attention and a feed-forward network, and 6 decoder layers with masked self-attention, attention over the encoder output and a feed-forward network."
+url = "https://arxiv.org/html/1706.03762#S3.SS1"
+
+[[papers]]
+paper = "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer"
+authors = "Raffel et al."
+year = 2019
+section = "3.2.1 Model Structures"
+covers = "Compares encoder-decoder, language model and prefix language model by their attention masks, and explains the drawback of a fully causal mask for the input part of a sequence."
+url = "https://arxiv.org/html/1910.10683#S3.SS2.SSS1"
+
+[[papers]]
+paper = "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer"
+authors = "Raffel et al."
+year = 2019
+section = "3.2.4 Results"
+covers = "Table 2: the encoder-decoder model with the denoising objective is best on all tasks, at the same computational cost as a decoder-only model with half the parameters."
+url = "https://arxiv.org/html/1910.10683#S3.SS2.SSS4"
+
+[[code]]
+repo = "harvardnlp/annotated-transformer"
+commit = "debc9fd747bb2123160a98046ad1c2d4da44a567"
+path = "the_annotated_transformer.py"
+lines = [230, 252]
+symbol = "class EncoderDecoder"
+shows = "The frame of the model: encode the source once into a memory, then decode the target with access to this memory."

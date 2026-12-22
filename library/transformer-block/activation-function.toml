@@ -2,3 +2,31 @@ title = "Activation function"
 aka = ["nonlinearity"]
 needs = ["linear-layer"]
 order = 20
+status = "card"
+summary = "An activation function is a simple non-linear function that is applied to every number of a vector on its own. It stands between linear layers and lets a network compute more than one linear map."
+body = """
+A stack of [[linear-layer|linear layers]] with nothing between them is no stronger than a single linear layer: the whole stack is still one matrix multiplication. Hendrycks and Gimpel put it this way: without an activation the network is only a deep linear classifier.
+
+An activation function breaks this limit. It takes one number and returns one number, and it is applied to each element of a vector separately. It has no parameters, or very few. The one demand is that its graph is not a straight line. Then every layer can bend its input a little, and many layers together can approximate very complicated functions.
+
+Early networks used the sigmoid, which presses any number into the range from 0 to 1. For large positive or negative inputs its slope is almost zero, and deep networks with it trained badly (see [[vanishing-gradients]]). [[relu]] replaced it: negative numbers become 0, positive numbers pass. Transformers use smooth relatives of ReLU, mainly [[gelu]] and the SiLU inside [[swiglu]].
+
+In a transformer the activation function sits in the middle of the [[mlp-block]]. The [[softmax]] is also non-linear, but it works on a whole vector at once and is not counted as an activation function here.
+"""
+why = "The activation function is the non-linear step inside the MLP block of a transformer. The choice between ReLU, GELU and SiLU is one of the few differences between the blocks of different model families."
+
+[[papers]]
+paper = "Gaussian Error Linear Units (GELUs)"
+authors = "Hendrycks and Gimpel"
+year = 2016
+section = "1 Introduction"
+covers = "Gives the path from binary threshold units over the sigmoid to ReLU and states that an activation function is needed, otherwise the network is a deep linear classifier."
+url = "https://arxiv.org/html/1606.08415#S1"
+
+[[papers]]
+paper = "Deep Sparse Rectifier Neural Networks"
+authors = "Glorot, Bordes and Bengio"
+year = 2011
+section = "3.1 Rectifier Neurons"
+covers = "Compares the rectifier with sigmoid and tanh units: on the active units the network is linear, so gradients are not made smaller by the activation function."
+url = "http://proceedings.mlr.press/v15/glorot11a/glorot11a.pdf#page=4"

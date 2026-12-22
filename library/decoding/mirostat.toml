@@ -1,3 +1,40 @@
 title = "Mirostat"
 needs = ["top-k-sampling", "entropy"]
 order = 130
+status = "card"
+summary = "Mirostat is a sampler with feedback. After every token it measures how surprising the token was and tightens or loosens its cut, so that the average surprisal of the text stays near a target."
+body = """
+With a fixed k or p, a long text can drift: it becomes more and more predictable and starts to repeat itself, or more and more surprising and loses its thread (see [[neural-text-degeneration]]). Mirostat does not fix the cut. It fixes the result: a target value tau for the average surprisal per token, which is the same as a target [[perplexity]] of 2 to the power of tau.
+
+The sampler keeps one number between the steps, a limit mu that starts at 2 times tau. At each step it cuts the [[next-token-distribution]] according to mu and samples a token. Then it computes the surprisal of this token, the negative base-2 logarithm of its probability (see [[entropy]]), and the error: surprisal minus tau. It lowers mu by the error times a learning rate. After a surprising token the next cut is stricter, after a predictable token it is looser.
+
+The two versions differ in the cut. The first computes a k for [[top-k-sampling]] from mu and from an estimate of how steeply the probabilities fall, assuming that they follow Zipf's law. The second, Mirostat 2.0, removes every token whose surprisal is above mu. The authors report that both control the surprisal equally well.
+
+Unlike the other samplers, Mirostat has a memory, so a step depends on the tokens drawn before.
+"""
+why = "Mirostat is offered by common tools for running open models locally. It shows a different design from top-k and top-p: control the statistics of the output instead of the shape of the cut."
+formula = ["error = surprisal(x_t) - tau,   surprisal(x) = -log2 P(x)", "mu <- mu - eta * error   (eta: learning rate, start: mu = 2 * tau)"]
+
+[[papers]]
+paper = "Mirostat: A Neural Text Decoding Algorithm that Directly Controls Perplexity"
+authors = "Basu et al."
+year = 2020
+section = "4 Perplexity-Controlled Text Generation"
+covers = "Gives the algorithm: estimate the Zipf exponent, compute k from it and from mu, sample with top-k, compute the error between observed surprise and target, update mu."
+url = "https://arxiv.org/html/2007.14966#S4"
+
+[[papers]]
+paper = "Mirostat: A Neural Text Decoding Algorithm that Directly Controls Perplexity"
+authors = "Basu et al."
+year = 2020
+section = "Appendix E Alternate algorithms to control perplexity"
+covers = "Gives Mirostat 2.0, which cuts all tokens with a surprise above mu and needs no assumption about the distribution, and reports that it controls cross-entropy as well as the first algorithm."
+url = "https://arxiv.org/html/2007.14966#A5"
+
+[[code]]
+repo = "basusourya/mirostat"
+commit = "ea2e61b511f1316e663228c0def2c4c143b3c417"
+path = "mirostat.py"
+lines = [66, 94]
+symbol = "max_surprise -= learning_rate*error_surprise"
+shows = "The loop of the first version: estimate s, compute k, sample from the top k tokens, measure the surprise of the drawn token and correct the limit by the error."
