@@ -1,4 +1,65 @@
 title = "Global and local attention"
-aka = ["Luong attention", "multiplicative attention"]
+aka = ["multiplicative attention", "input feeding"]
 needs = ["additive-attention"]
 order = 115
+status = "card"
+summary = "Luong, Pham and Manning (2015) simplified attention for translation with recurrent networks. Global attention looks at all source words, local attention at a small window, and the score can be a plain dot product."
+body = """
+[[additive-attention]] scores each source word with a small network. Luong, Pham and Manning tested simpler designs in an [[encoder-decoder]] of stacked [[lstm]] layers. At each step the decoder compares its top hidden state h_t with the top encoder state h_s of every source word. A [[softmax]] turns the scores into weights, and the weighted average of the encoder states is the context vector. The context vector and h_t together predict the next word.
+
+The paper compares three score functions: dot, the [[dot-product]] of the two states; general, with a learned matrix between them; and concat, the additive form. The transformer paper calls the first kind dot-product or multiplicative attention, and [[scaled-dot-product-attention]] is its scaled version.
+
+Global attention uses all source words. Local attention first chooses a source position p_t and looks only at the window from p_t − D to p_t + D, which costs less for long sentences. In the variant local-p the model predicts p_t and prefers words near it. Input feeding gives the attention result of one step to the decoder as input at the next step, so that the model knows its earlier choices.
+
+On English to German the authors report +2.8 BLEU for global attention, +1.3 more for input feeding and +0.9 more for local-p: 5.0 BLEU in total over their baseline without attention.
+"""
+why = "The dot score of this paper is the kind of attention that the transformer uses. The transformer adds a scaling factor and applies the score between all positions of one sequence."
+formula = ["score(h_t, h_s) = h_t . h_s  (dot)", "score(h_t, h_s) = h_t^T W_a h_s  (general)", "score(h_t, h_s) = v_a^T tanh(W_a [h_t; h_s])  (concat)", "a_t(s) = softmax over s of score(h_t, h_s);  c_t = sum over s of a_t(s) h_s"]
+
+[[papers]]
+paper = "Effective Approaches to Attention-based Neural Machine Translation"
+authors = "Luong, Pham and Manning"
+year = 2015
+section = "3 Attention-based Models"
+covers = "The common part of both models: the top hidden state of the decoder and a context vector are combined into an attentional hidden state, from which the next word is predicted."
+url = "https://arxiv.org/html/1508.04025#S3"
+
+[[papers]]
+paper = "Effective Approaches to Attention-based Neural Machine Translation"
+authors = "Luong, Pham and Manning"
+year = 2015
+section = "3.1 Global Attention"
+covers = "Global attention over all source states with the three score functions dot, general and concat, and the differences from the model of Bahdanau and colleagues."
+url = "https://arxiv.org/html/1508.04025#S3.SS1"
+
+[[papers]]
+paper = "Effective Approaches to Attention-based Neural Machine Translation"
+authors = "Luong, Pham and Manning"
+year = 2015
+section = "3.2 Local Attention"
+covers = "Local attention over a window of 2D+1 source positions around an aligned position p_t, with the monotonic variant local-m and the predictive variant local-p, which weights the window with a Gaussian."
+url = "https://arxiv.org/html/1508.04025#S3.SS2"
+
+[[papers]]
+paper = "Effective Approaches to Attention-based Neural Machine Translation"
+authors = "Luong, Pham and Manning"
+year = 2015
+section = "3.3 Input-feeding Approach"
+covers = "Input feeding: the attentional vector of one step is concatenated with the input of the next step, so that the model takes earlier alignment decisions into account."
+url = "https://arxiv.org/html/1508.04025#S3.SS3"
+
+[[papers]]
+paper = "Effective Approaches to Attention-based Neural Machine Translation"
+authors = "Luong, Pham and Manning"
+year = 2015
+section = "4.2 English-German Results"
+covers = "The reported gains on WMT'14 English-German: +2.8 BLEU for global attention, +1.3 for input feeding, +0.9 for local-p, 5.0 BLEU in total over the non-attentional baseline, and 23.0 BLEU for an ensemble of 8 models."
+url = "https://arxiv.org/html/1508.04025#S4.SS2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.2.1 Scaled Dot-Product Attention"
+covers = "Names additive attention and dot-product (multiplicative) attention as the two common attention functions, and says that dot-product attention equals its own algorithm except for the scaling factor."
+url = "https://arxiv.org/html/1706.03762#S3.SS2.SSS1"

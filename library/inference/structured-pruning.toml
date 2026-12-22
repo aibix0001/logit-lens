@@ -1,4 +1,97 @@
 title = "Structured pruning"
-aka = ["head pruning", "layer dropping"]
+aka = ["head pruning", "layer pruning", "LayerDrop"]
 needs = ["pruning"]
 order = 145
+status = "card"
+summary = "Structured pruning removes whole units of a network, such as attention heads, neurons or layers, instead of single weights. The result is a smaller dense model that runs faster on ordinary hardware."
+body = """
+[[pruning]] single weights leaves matrices of the old shape with zeros in them: a smaller model, but not necessarily a faster one. Structured pruning removes whole units, and leaves an ordinary, smaller model.
+
+The unit can be an [[attention-head]]. Michel and colleagues masked single heads of a translation model: only 8 of 96 encoder heads changed the score significantly. Ranking heads by the reaction of the loss to a mask on the head (formula below), they removed 20% of the heads of that model and 40% of the heads of BERT without a noticeable loss. With half of its heads removed, BERT ran up to 17.5% faster.
+
+The unit can be a layer. LayerDrop by Fan and colleagues drops whole layers at random during training; afterwards a shallower network is cut out, for example every other layer. For models trained without it, Gromov and colleagues remove the block of consecutive layers whose input and output are most similar and repair the cut with a little fine-tuning. Llama-2 models kept their accuracy on question benchmarks until 45% to 55% of the layers were gone, then fell to chance.
+
+LLM-Pruner removes groups of neurons that depend on each other. After removing 20% of the parameters of a 7-billion-parameter model and a short tuning with [[lora]], its authors report about 95% of the original accuracy.
+"""
+why = "Structured pruning gives a speedup without special hardware or sparse formats. The experiments also show how much of a trained transformer is redundant: many heads and a large share of the layers."
+formula = ["I_h = E_x | ∂L(x) / ∂ξ_h |   (ξ_h: mask on head h, with 1 for a kept head; L: loss on sample x)"]
+
+[[papers]]
+paper = "Are Sixteen Heads Really Better than One?"
+authors = "Michel, Levy and Neubig"
+year = 2019
+section = "3.2 Ablating One Head"
+covers = "Masking one head at a time: most heads can be removed without much change in the score, and in the encoder of the translation model only 8 of 96 heads cause a statistically significant change."
+url = "https://arxiv.org/html/1905.10650#S3.SS2"
+
+[[papers]]
+paper = "Are Sixteen Heads Really Better than One?"
+authors = "Michel, Levy and Neubig"
+year = 2019
+section = "4.1 Head Importance Score for Pruning"
+covers = "Defines the importance of a head as the expected absolute gradient of the loss with respect to its mask variable, computed with one forward and backward pass."
+url = "https://arxiv.org/html/1905.10650#S4.SS1"
+
+[[papers]]
+paper = "Are Sixteen Heads Really Better than One?"
+authors = "Michel, Levy and Neubig"
+year = 2019
+section = "4.2 Effect of Pruning on BLEU/Accuracy"
+covers = "Pruning heads in order of importance: up to 20% of the heads of the translation model and 40% of BERT can go without noticeable impact; after that performance drops sharply."
+url = "https://arxiv.org/html/1905.10650#S4.SS2"
+
+[[papers]]
+paper = "Are Sixteen Heads Really Better than One?"
+authors = "Michel, Levy and Neubig"
+year = 2019
+section = "4.3 Effect of Pruning on Efficiency"
+covers = "Removing 50% of the heads of BERT speeds up inference by up to about 17.5% at larger batch sizes; at small batch sizes the difference vanishes."
+url = "https://arxiv.org/html/1905.10650#S4.SS3"
+
+[[papers]]
+paper = "Reducing Transformer Depth on Demand with Structured Dropout"
+authors = "Fan, Grave and Joulin"
+year = 2019
+section = "3.2.1 Randomly Dropping Structures at Training Time"
+covers = "Structured dropout: groups of weights such as heads or whole layers are dropped together during training. Notes that random unstructured pruning gives smaller but not necessarily more efficient models. Dropping layers is called LayerDrop."
+url = "https://arxiv.org/html/1909.11556#S3.SS2.SSS1"
+
+[[papers]]
+paper = "Reducing Transformer Depth on Demand with Structured Dropout"
+authors = "Fan, Grave and Joulin"
+year = 2019
+section = "3.2.2 Pruning at Inference Time"
+covers = "How the layers to remove are chosen at inference; the simple strategy of dropping every other layer works well across tasks."
+url = "https://arxiv.org/html/1909.11556#S3.SS2.SSS2"
+
+[[papers]]
+paper = "The Unreasonable Ineffectiveness of the Deeper Layers"
+authors = "Gromov et al."
+year = 2024
+section = "3.2 Layer-pruning algorithm(s)"
+covers = "The algorithm: for a number n of layers, find the block whose input and output have the smallest angular distance, drop it, and optionally heal the cut with a small amount of fine-tuning."
+url = "https://arxiv.org/html/2403.17887#S3.SS2"
+
+[[papers]]
+paper = "The Unreasonable Ineffectiveness of the Deeper Layers"
+authors = "Gromov et al."
+year = 2024
+section = "4.1 Accuracy on QA benchmarks"
+covers = "Accuracy on MMLU against the fraction of removed layers: a flat region, then a sharp fall to random guessing at 45% to 55% for Llama-2 models, 35% for Mistral 7B, 25% for Phi-2 and 20% for Qwen models."
+url = "https://arxiv.org/html/2403.17887#S4.SS1"
+
+[[papers]]
+paper = "LLM-Pruner: On the Structural Pruning of Large Language Models"
+authors = "Ma, Fang and Wang"
+year = 2023
+section = "3.1 Discover All Coupled Structure in LLMs"
+covers = "Dependency-based pruning: neurons that depend solely on a pruned neuron must be pruned with it, so the model is divided into groups of coupled structures that are removed together."
+url = "https://arxiv.org/html/2305.11627#S3.SS1"
+
+[[papers]]
+paper = "LLM-Pruner: On the Structural Pruning of Large Language Models"
+authors = "Ma, Fang and Wang"
+year = 2023
+section = "4.2 Zero-shot Performance"
+covers = "Results for LLaMA-7B: with 20% of the parameters removed the model keeps 89.8% of its performance without tuning and 94.97% after tuning with LoRA; with 50% removed the accuracy drops much."
+url = "https://arxiv.org/html/2305.11627#S4.SS2"

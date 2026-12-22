@@ -2,3 +2,65 @@ title = "Private and live test sets"
 aka = ["LiveBench"]
 needs = ["data-contamination"]
 order = 225
+status = "card"
+summary = "A private test set is never published. A live benchmark keeps replacing its questions with new ones. Both aim to test a model on items that cannot have been in its training data."
+body = """
+A public [[benchmark]] ends up on the web, and the web ends up in [[pretraining-data]]. A score may then reflect memory instead of ability: the problem of [[data-contamination]]. Two defences change the test set itself.
+
+A private test set is never published. Zhang and colleagues wrote 1205 new problems in the style of GSM8K (see [[math-benchmarks]]) and held them back. The price: others cannot inspect the items, and to test a model behind an API the authors still had to send the problems to its provider.
+
+A live benchmark keeps adding new items. LiveCodeBench, by Jain and colleagues, collects problems from programming contest sites and stores the release date of each. A model is scored only on problems released after its training cutoff. The dates also reveal contamination: the score of one DeepSeek model dropped sharply on LeetCode problems released after August 2023, shortly before its release.
+
+LiveBench, by White and colleagues, builds questions from recent sources such as new arXiv abstracts. Every answer is checked automatically against a known solution, without a judging model. Each monthly update replaces about one sixth of the questions, and the newest stay private for a month.
+
+Fresh items cost steady work, and few items remain for a recent model: LiveCodeBench estimates 1 to 1.5% of noise with 349 problems. Another route is [[adversarial-benchmarks]].
+"""
+why = "A leak into training data cannot be undone, and it is hard to prove. A test set that is new or hidden is the most direct protection for the meaning of a score."
+
+[[papers]]
+paper = "LiveBench: A Challenging, Contamination-Limited LLM Benchmark"
+authors = "White et al."
+year = 2024
+section = "1 Introduction"
+covers = "The motivation (test set contamination, and the weak points of LLM judges and of human judges) and the three design goals: frequently updated questions from recent sources, automatic scoring against objective ground truth, and diverse tasks."
+url = "https://arxiv.org/html/2406.19314#S1"
+
+[[papers]]
+paper = "LiveBench: A Challenging, Contamination-Limited LLM Benchmark"
+authors = "White et al."
+year = 2024
+section = "2.7 LiveBench Updates and Maintenance Plan"
+covers = "The update rule: each update replaces one sixth of the questions on average, the new questions are released one month later, and the oldest and easiest tasks are replaced first. Also the plan to keep the monthly work small."
+url = "https://arxiv.org/html/2406.19314#S2.SS7"
+
+[[papers]]
+paper = "LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code"
+authors = "Jain et al."
+year = 2024
+section = "3.1 Data Collection"
+covers = "Problems are scraped from contest sites together with tests and the contest date. The date allows the evaluation of a model on problems released after its cutoff date."
+url = "https://arxiv.org/html/2403.07974#S3.SS1"
+
+[[papers]]
+paper = "LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code"
+authors = "Jain et al."
+year = 2024
+section = "5.1 Avoiding Contamination"
+covers = "The performance of a DeepSeek model drops starkly on LeetCode problems released after August 2023, and that of GPT-4-O on problems released since its cutoff in November, which suggests that earlier problems were in the training data."
+url = "https://arxiv.org/html/2403.07974#S5.SS1"
+
+[[papers]]
+paper = "LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code"
+authors = "Jain et al."
+year = 2024
+section = "7 Limitations"
+covers = "The filter by date leaves 349 problems for code generation, with an estimated variation of 1 to 1.5% in the score. The problem grows for newer models. A private test set is planned as a supplement."
+url = "https://arxiv.org/html/2403.07974#S7"
+
+[[papers]]
+paper = "A Careful Examination of Large Language Model Performance on Grade School Arithmetic"
+authors = "Zhang et al."
+year = 2024
+section = "3 GSM1k"
+covers = "GSM1k: 1205 new problems written by people in the style of GSM8k and not released, with stated conditions for a later release. Notes that the problems had to be sent to providers through an API to test proprietary models."
+url = "https://arxiv.org/html/2405.00332#S3"

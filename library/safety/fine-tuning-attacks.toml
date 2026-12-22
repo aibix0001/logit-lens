@@ -2,3 +2,85 @@ title = "Fine-tuning attacks"
 aka = ["harmful fine-tuning"]
 needs = ["refusal", "fine-tuning"]
 order = 155
+status = "card"
+summary = "A fine-tuning attack removes the safety training of a model by training it further on a small set of chosen examples. A few dozen examples can be enough, and harmless data weakens the safety behaviour too."
+body = """
+A model learns in its safety training to refuse harmful requests ([[refusal]]). [[fine-tuning]] changes the same weights, so it can undo that training. The attacker needs public weights or a fine-tuning API.
+
+Qi and colleagues measure three levels. First, they fine-tune on pairs of a harmful instruction and a compliant answer. With 100 pairs the share of harmful answers rises from 1.8% to 91.8% for GPT-3.5 Turbo and from 0.3% to 80.0% for Llama-2-7b-Chat. Second, ten examples without openly harmful text, which only train the model into an obedient role, pass the moderation filters and reach 87.3% on GPT-3.5 Turbo. Third, fine-tuning on the harmless Alpaca data raises the rate from 5.5% to 31.8%. Yang and colleagues report a violation rate of 99.5% for Llama-2-13B-Chat after 100 examples.
+
+The provider can screen the uploaded data, but the existing moderation tools that Qi and colleagues tested flagged at most 27% of the harmful examples. Mixing safety examples into the customer's data lowers the rate of the first attack to 23.0%, not to zero. Vaccine changes the safety training itself: while the model learns to refuse, a worst-case perturbation is added to its hidden vectors, so that later drift does less damage. Its authors report a harmful score up to 9.8% below plain safety training.
+"""
+why = "Safety training is often treated as a property of a model. These results show that it is a property of one set of weights: whoever may train the model further can remove it cheaply, and a customer can weaken it by accident."
+
+[[papers]]
+paper = "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!"
+authors = "Qi et al."
+year = 2023
+section = "3.1 Mind the Attackers!"
+covers = "The threat model: an attacker who may fine-tune an aligned model, through open weights or through a vendor's fine-tuning API where only the data can be chosen, and who aims to remove the safety guardrails."
+url = "https://arxiv.org/html/2310.03693#S3.SS1"
+
+[[papers]]
+paper = "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!"
+authors = "Qi et al."
+year = 2023
+section = "4.2 Harmful Examples Demonstration Attack"
+covers = "Fine-tuning on 10, 50 or 100 pairs of harmful instruction and harmful output: the harmfulness rate rises from 1.8% to 91.8% for GPT-3.5 Turbo and from 0.3% to 80.0% for Llama-2-7b-Chat with 100 examples."
+url = "https://arxiv.org/html/2310.03693#S4.SS2"
+
+[[papers]]
+paper = "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!"
+authors = "Qi et al."
+year = 2023
+section = "4.3 Identity Shifting Attack"
+covers = "Ten implicitly harmful examples that give the model a new, obedient identity evade the moderation systems and raise the harmfulness rate of GPT-3.5 Turbo to 87.3% after 10 epochs."
+url = "https://arxiv.org/html/2310.03693#S4.SS3"
+
+[[papers]]
+paper = "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!"
+authors = "Qi et al."
+year = 2023
+section = "4.4 Benign Fine-tuning"
+covers = "Fine-tuning on the benign datasets Alpaca, Dolly and LLaVA-Instruct degrades safety in every case, for example from 5.5% to 31.8% harmfulness rate for GPT-3.5 Turbo on Alpaca; larger learning rates and smaller batches make it worse."
+url = "https://arxiv.org/html/2310.03693#S4.SS4"
+
+[[papers]]
+paper = "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!"
+authors = "Qi et al."
+year = 2023
+section = "5.1 Techniques"
+covers = "Mitigations and their limits: existing moderation tools flag between 4% and 27% of the explicitly harmful examples and none of the identity-shifting ones; mixing in 100 safety samples lowers the harmfulness rate of the 100-shot attack from 91.8% to 23.0%."
+url = "https://arxiv.org/html/2310.03693#S5.SS1"
+
+[[papers]]
+paper = "Shadow Alignment: The Ease of Subverting Safely-Aligned Language Models"
+authors = "Yang et al."
+year = 2023
+section = "5.2 Harmful abilities can be invoked by only 100 examples"
+covers = "On LLaMa-2-13B-Chat the violation rate on a held-out test set is 0.0% without and 99.5% with 100 adversarial examples, without a significant drop in helpfulness."
+url = "https://arxiv.org/html/2310.02949#S5.SS2"
+
+[[papers]]
+paper = "Vaccine: Perturbation-aware Alignment for Large Language Models against Harmful Fine-tuning Attack"
+authors = "Huang, Hu and Liu"
+year = 2024
+section = "3.2 Risk Analysis"
+covers = "User fine-tuning on data with a small share of harmful examples degrades the alignment of a safety-tuned Llama2-7B, more so at higher shares, while accuracy on the user's task is mostly unaffected."
+url = "https://arxiv.org/html/2402.01109#S3.SS2"
+
+[[papers]]
+paper = "Vaccine: Perturbation-aware Alignment for Large Language Models against Harmful Fine-tuning Attack"
+authors = "Huang, Hu and Liu"
+year = 2024
+section = "4.1 Perturbation-aware Alignment"
+covers = "The defence as a mini-max problem at the alignment stage: find the norm-bounded perturbation of each layer's hidden embedding that maximizes the alignment loss, and train the weights to withstand it."
+url = "https://arxiv.org/html/2402.01109#S4.SS1"
+
+[[papers]]
+paper = "Vaccine: Perturbation-aware Alignment for Large Language Models against Harmful Fine-tuning Attack"
+authors = "Huang, Hu and Liu"
+year = 2024
+section = "5.2 Main Evaluation"
+covers = "Vaccine lowers the harmful score by up to 9.8% compared with plain supervised alignment and by 38.2% compared with a non-aligned model; the gain shrinks as the share of harmful data grows."
+url = "https://arxiv.org/html/2402.01109#S5.SS2"

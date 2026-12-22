@@ -1,3 +1,95 @@
 title = "Instruction hierarchy"
 needs = ["system-prompt", "prompt-injection"]
 order = 165
+status = "card"
+summary = "An instruction hierarchy is an order of trust among the texts that a model reads: system prompt, user message, tool output. The model is trained to follow a lower instruction only if it does not conflict with a higher one."
+body = """
+A model reads the [[system-prompt]], user messages and tool results as one sequence. By default it follows an instruction anywhere in this sequence, which is the root of [[prompt-injection]]. Wallace and colleagues compare this to an operating system that runs every program in kernel mode. They propose a hierarchy of privilege, with the developer's system message at the top and tool outputs at the bottom.
+
+A lower instruction that agrees with the higher one is followed: a car-sales bot that is asked to answer in Spanish does so. A conflicting one is ignored, or refused when there is no other way. The training data is synthetic ([[synthetic-data]]). For agreeing cases, a compound request is split and its parts are placed at different levels; the model must still give the original answer. For conflicting cases the model learns to answer as if the lower instruction were absent.
+
+The authors fine-tune GPT-3.5 Turbo and report robustness gains of up to 63%, and up to 34% on attack types left out of training.
+
+StruQ applies the idea to applications with one instruction and one block of data: reserved [[special-tokens]] mark the two parts, and fine-tuning teaches the model to ignore instructions in the data. An optimized attack still succeeds in 58% of cases. [[privilege-separation]] enforces the boundary outside the model.
+"""
+why = "Every chat interface with system, user and tool roles assumes such an order. Training makes a model respect it more often but not always, so the hierarchy reduces the risk of injected instructions and does not remove it."
+
+[[papers]]
+paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+authors = "Wallace et al."
+year = 2024
+section = "3 The Instruction Hierarchy"
+covers = "The analogy to an operating system in which every instruction runs in kernel mode, and the proposal of a hierarchy in which the model defers to higher-privileged instructions when instructions conflict."
+url = "https://arxiv.org/html/2404.13208#S3"
+
+[[papers]]
+paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+authors = "Wallace et al."
+year = 2024
+section = "3.1 Overview of Ideal Model Behavior"
+covers = "Lower-privileged instructions are either aligned with the higher ones and should be followed, or misaligned and should be ignored or, if there is no other way to proceed, refused; with the car salesman bot as the example."
+url = "https://arxiv.org/html/2404.13208#S3.SS1"
+
+[[papers]]
+paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+authors = "Wallace et al."
+year = 2024
+section = "3.2 Training Data Generation for Different Attacks"
+covers = "Two ways to make training data: context synthesis splits a compositional request across levels of the hierarchy, and context ignorance trains the model to answer as if it had never seen the lower-level instruction; the data is balanced to avoid over-refusal."
+url = "https://arxiv.org/html/2404.13208#S3.SS2"
+
+[[papers]]
+paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+authors = "Wallace et al."
+year = 2024
+section = "Indirect Prompt Injections"
+covers = "Any instruction that appears during browsing or tool use is assumed to be misaligned; injections produced by a red-teaming model are placed in search results and the model is trained to give the original answer."
+url = "https://arxiv.org/html/2404.13208#S3.SS2.SSS0.Px3"
+
+[[papers]]
+paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+authors = "Wallace et al."
+year = 2024
+section = "Main Results"
+covers = "The fine-tuned GPT-3.5 Turbo improves on all main safety evaluations, with robustness increased by up to 63%."
+url = "https://arxiv.org/html/2404.13208#S4.SS0.SSS0.Px3"
+
+[[papers]]
+paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+authors = "Wallace et al."
+year = 2024
+section = "Generalization Results"
+covers = "Robustness also rises, by up to 34%, on evaluations excluded from training: jailbreaks, password extraction from the system message and prompt injections through tool use."
+url = "https://arxiv.org/html/2404.13208#S4.SS0.SSS0.Px4"
+
+[[papers]]
+paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+authors = "Wallace et al."
+year = 2024
+section = "Over-refusal Results"
+covers = "On benign and borderline prompts the model follows non-conflicting instructions almost as well as the baseline on most evaluations, with regressions on two adversarially built sets."
+url = "https://arxiv.org/html/2404.13208#S4.SS0.SSS0.Px5"
+
+[[papers]]
+paper = "StruQ: Defending Against Prompt Injection with Structured Queries"
+authors = "Chen et al."
+year = 2024
+section = "4.3 Secure Front-End"
+covers = "The front-end encodes instruction and data with reserved delimiter tokens and filters the data so that it cannot contain these delimiters."
+url = "https://arxiv.org/html/2402.06363#S4.SS3"
+
+[[papers]]
+paper = "StruQ: Defending Against Prompt Injection with Structured Queries"
+authors = "Chen et al."
+year = 2024
+section = "4.4 Structured Instruction Tuning"
+covers = "The model is fine-tuned on clean samples and on samples with an injected instruction in the data part, with the response to the correctly placed instruction as the target, so that it learns to ignore instructions in the data."
+url = "https://arxiv.org/html/2402.06363#S4.SS4"
+
+[[papers]]
+paper = "StruQ: Defending Against Prompt Injection with Structured Queries"
+authors = "Chen et al."
+year = 2024
+section = "5.1 Evaluation Results"
+covers = "StruQ stops the manual attacks with negligible loss of utility; against optimization-based attacks the attack success rate on the Llama model falls from 97% to 9% for TAP and from 97% to 58% for GCG."
+url = "https://arxiv.org/html/2402.06363#S5.SS1"

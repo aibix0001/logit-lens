@@ -2,3 +2,61 @@ title = "Next-sentence prediction"
 aka = ["NSP", "sentence-order prediction"]
 needs = ["masked-language-modeling"]
 order = 75
+status = "card"
+summary = "Next-sentence prediction is the second pretraining task of BERT: the model sees two text segments and must say whether the second followed the first in the source. Later models dropped or replaced it."
+body = """
+[[masked-language-modeling]] teaches a model how words relate, but not directly how sentences relate. Tasks such as question answering need the second, so [[bert]] adds a task. Every training input holds two segments, A and B. In half of the cases B is the text that follows A, in the other half it is a random segment of the corpus. The model must tell the two cases apart from the final vector of the first token. This loss is added to the loss of the masked tokens. The final model solves the task with 97 to 98% accuracy.
+
+The BERT authors report that training without the task hurt several tasks, for example QNLI with 84.9 against 88.4. The [[roberta]] authors repeated the comparison. Inputs of full sentences up to 512 tokens, without the loss, matched or slightly beat the original. Inputs of two single sentences were worse. They dropped the task.
+
+The ALBERT authors explain why the task helps so little: a random segment comes from another document, so the model can solve the task by topic alone. Their sentence-order prediction uses two consecutive segments and swaps them in half of the cases. A model trained on next-sentence prediction scored 52% on this task, which is chance level. A model trained on sentence order reached 78.9% on next-sentence prediction.
+"""
+why = "The history of this task is a standard example of an ablation that later work overturned: the gain came from the input format, not from the loss. Current models are pretrained without it."
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Task #2: Next Sentence Prediction (NSP)"
+covers = "Defines the task: for sentences A and B, B is the actual next sentence half of the time and a random sentence of the corpus otherwise; the vector of the first token is used for the prediction, and the final model reaches 97 to 98% accuracy."
+url = "https://arxiv.org/html/1810.04805#S3.SS1.SSS0.Px2"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "5.1 Effect of Pre-training Tasks"
+covers = "Ablation: without next-sentence prediction the scores fall on QNLI (88.4 to 84.9), MNLI and SQuAD 1.1."
+url = "https://arxiv.org/html/1810.04805#S5.SS1"
+
+[[papers]]
+paper = "RoBERTa: A Robustly Optimized BERT Pretraining Approach"
+authors = "Liu et al."
+year = 2019
+section = "4.2 Model Input Format and Next Sentence Prediction"
+covers = "Compares four input formats: pairs of single sentences hurt, and full sentences or document blocks without the NSP loss match or slightly improve on the original; the authors suspect that the BERT ablation removed the loss but kept the pair format."
+url = "https://arxiv.org/html/1907.11692#S4.SS2"
+
+[[papers]]
+paper = "ALBERT: A Lite BERT for Self-supervised Learning of Language Representations"
+authors = "Lan et al."
+year = 2019
+section = "Inter-sentence coherence loss."
+covers = "Argues that next-sentence prediction is too easy because it mixes topic prediction with coherence prediction, and defines sentence-order prediction: two consecutive segments as positive example, the same segments in swapped order as negative example."
+url = "https://arxiv.org/html/1909.11942#S3.SS1.SSS0.Px3"
+
+[[papers]]
+paper = "ALBERT: A Lite BERT for Self-supervised Learning of Language Representations"
+authors = "Lan et al."
+year = 2019
+section = "4.6 Sentence order prediction (SOP)"
+covers = "Head-to-head results: a model trained with NSP reaches 52.0% on the SOP task, a model trained with SOP reaches 78.9% on NSP and improves the downstream tasks with several sentences by about 1%."
+url = "https://arxiv.org/html/1909.11942#S4.SS6"
+
+[[code]]
+repo = "google-research/bert"
+commit = "eedf5716ce1268e56f0a50264a88cafad334ac61"
+path = "create_pretraining_data.py"
+lines = [268, 298]
+symbol = "if len(current_chunk) == 1 or rng.random() < 0.5:"
+shows = "How the training pairs are made: with probability 0.5 segment B is filled from a random other document and the pair is marked `is_random_next`, otherwise B is the text that follows A."

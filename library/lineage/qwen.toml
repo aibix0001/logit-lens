@@ -1,3 +1,77 @@
 title = "Qwen"
 needs = ["llama"]
 order = 335
+status = "card"
+summary = "Qwen is the family of open-weight language models from Alibaba. The first version (2023) follows the LLaMA design, with a vocabulary for Chinese and English. Qwen2 (2024) adds grouped-query attention and a mixture-of-experts model."
+body = """
+The first Qwen report (Bai and colleagues, 2023) names [[llama]] as its model: a [[decoder-only]] transformer with pre-normalisation ([[pre-norm-and-post-norm]]), [[rmsnorm]], [[swiglu]] and [[rotary-positions]]. The report lists its own changes. Input and output embeddings are separate matrices (no [[weight-tying]]). Biases are removed as in [[palm]], except in the query, key and value layers of attention. The tokenizer uses [[byte-pair-encoding]]: it starts from the cl100k vocabulary of OpenAI and adds common Chinese characters and words, for about 152,000 tokens in total.
+
+The training data are web documents, encyclopedias, books and code, mostly in English and Chinese. Models with 1.8, 7 and 14 billion parameters were trained on 2.2 to 3 trillion tokens with a context of 2,048 tokens. At inference, changes to the rotary positions extend the context without new training. The chat models then follow the usual two steps: [[supervised-fine-tuning]] on annotated conversations and [[rlhf]].
+
+Qwen2 (2024) keeps this base. [[grouped-query-attention]] replaces plain multi-head attention and makes better use of the [[kv-cache]]. The series has dense models from 0.5 to 72 billion parameters and one [[mixture-of-experts]] model with 57 billion parameters, of which 14 billion are active for each token. All were pretrained on over 7 trillion tokens. The report describes Qwen, like Mistral and Gemma, as released in an open-weight manner.
+"""
+why = "Qwen shows how the LLaMA recipe spread: a second laboratory rebuilt it, changed a few details and gave a reason for each. The two reports are a short record of which design choices became standard."
+
+[[papers]]
+paper = "Qwen Technical Report"
+authors = "Bai et al."
+year = 2023
+section = "2.1 Data"
+covers = "The pretraining data: public web documents, encyclopedia, books and code, multilingual with a large part in English and Chinese, with deduplication and quality filtering."
+url = "https://arxiv.org/html/2309.16609#S2.SS1"
+
+[[papers]]
+paper = "Qwen Technical Report"
+authors = "Bai et al."
+year = 2023
+section = "2.2 Tokenization"
+covers = "BPE tokenization that starts from the cl100k base vocabulary of tiktoken, adds common Chinese characters and words, splits numbers into single digits and ends at about 152K tokens."
+url = "https://arxiv.org/html/2309.16609#S2.SS2"
+
+[[papers]]
+paper = "Qwen Technical Report"
+authors = "Bai et al."
+year = 2023
+section = "2.3 Architecture"
+covers = "The architecture follows LLaMA, with the listed modifications: untied embeddings, RoPE, no biases except in the QKV layer, pre-norm with RMSNorm, and SwiGLU; a table gives the sizes 1.8B, 7B and 14B with 2.2 to 3.0 trillion training tokens."
+url = "https://arxiv.org/html/2309.16609#S2.SS3"
+
+[[papers]]
+paper = "Qwen Technical Report"
+authors = "Bai et al."
+year = 2023
+section = "2.4 Training"
+covers = "Autoregressive language modeling with context lengths of 2048 and the AdamW optimizer with a cosine learning rate schedule."
+url = "https://arxiv.org/html/2309.16609#S2.SS4"
+
+[[papers]]
+paper = "Qwen Technical Report"
+authors = "Bai et al."
+year = 2023
+section = "2.5 Context Length Extension"
+covers = "Training-free techniques that are applied only at inference to extend the context length, among them NTK-aware interpolation, which adjusts the base of RoPE."
+url = "https://arxiv.org/html/2309.16609#S2.SS5"
+
+[[papers]]
+paper = "Qwen Technical Report"
+authors = "Bai et al."
+year = 2023
+section = "3 Alignment"
+covers = "How the chat models are made from the pretrained models: supervised fine-tuning on annotated conversations, then reinforcement learning from human feedback."
+url = "https://arxiv.org/html/2309.16609#S3"
+
+[[papers]]
+paper = "Qwen2 Technical Report"
+authors = "Yang et al."
+year = 2024
+section = "1 Introduction"
+covers = "Introduces Qwen2: four dense models from 0.5 to 72 billion parameters and a mixture-of-experts model with 57 billion parameters, 14 billion active per token, pretrained on over 7 trillion tokens; names Qwen among the models released in an open-weight manner."
+url = "https://arxiv.org/html/2407.10671#S1"
+
+[[papers]]
+paper = "Qwen2 Technical Report"
+authors = "Yang et al."
+year = 2024
+section = "2.2 Model Architecture"
+covers = "The differences from Qwen: grouped query attention in place of multi-head attention for better KV cache use, and methods for longer context; SwiGLU, RoPE, QKV bias, RMSNorm and pre-normalization are kept. Describes the MoE layer and gives the table of configurations."
+url = "https://arxiv.org/html/2407.10671#S2.SS2"

@@ -4,7 +4,7 @@ type: reference
 status: active
 created: 2026-12-22
 updated: 2026-12-22
-related_issues: ["#12", "#13", "#15", "#21"]
+related_issues: ["#12", "#13", "#15", "#21", "#24"]
 related_mrs: ["!12", "!14", "!21"]
 ---
 
@@ -118,7 +118,10 @@ References:
 - Prefer the HTML page on arXiv, `https://arxiv.org/html/<id>#<anchor>`. It exists
   for most papers. For a paper that has no HTML page, link its PDF with `#page=N`.
 - `authors`: up to three family names ("Press, Smith and Lewis"), otherwise
-  "Vaswani et al.". `year`: the year of the first public version.
+  "Vaswani et al.". `year`: the year of the first public version. A web page
+  that is revised gets the year of the version that was read; a page without a
+  date gets the year in which it was read. A name that the page does not print
+  is not added from memory.
 - `covers`: one or two sentences that say what this section shows, written after
   reading it with `ref-text`.
 - Code is optional. Use it where a small, readable implementation exists, from the
@@ -127,6 +130,17 @@ References:
   `symbol` is a text inside them, `shows` says what the lines do.
 
 A card does not change `title`, `aka`, `needs`, `order` or `exhibit` of its stub.
+
+Place in the table of contents:
+
+- `aka` holds another name of the concept that a cited source uses, or a method
+  that the card explains and cites ("BPE-dropout" on subword regularization). A
+  wider topic, a library or one use of the concept is not an alias; it gets a
+  card of its own or no entry.
+- `needs` holds the concepts that the text of the card uses and that the reader
+  must know first. A later development that the text only points to is a link,
+  not a prerequisite. The reading order of a wing follows `needs`; `order` only
+  decides among concepts that are equally ready.
 
 ### Checking
 

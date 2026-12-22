@@ -2,3 +2,72 @@ title = "Neuron"
 aka = ["hidden unit"]
 needs = ["mlp-block"]
 order = 145
+status = "card"
+summary = "A neuron is one number inside a layer: a weighted sum of the inputs of the layer, passed through an activation function. In a transformer the word usually means one hidden number of an MLP block."
+body = """
+A neuron takes a vector, computes the [[dot-product]] with its own weight vector, adds a bias and applies an [[activation-function]]. The result for a given input is the activation of the neuron. A layer of n neurons is a [[linear-layer]] with n outputs followed by the activation function. Neurons are also called hidden units.
+
+In a transformer the neurons sit in the middle of each [[mlp-block]]. The first linear layer and the activation function produce four times as many numbers as the model is wide, and each of them is a neuron. A neuron reads from the [[residual-stream]] through its input weights. Through the second linear layer it adds one fixed vector to the stream, scaled by its activation.
+
+A single dimension of the residual stream is not a neuron in this sense. Elhage and colleagues reserve the word for a [[privileged-basis]]: the activation function acts on each number separately, and this makes these directions special.
+
+Dai and colleagues looked in BERT for neurons that express one fact. They found about four per fact, mostly in the top layers, and setting them to zero lowered the probability of the right answer by 29% on average. Many neurons, however, respond to several unrelated things (see [[polysemanticity]] and [[superposition]]). Interpretability work therefore often studies a [[feature]] instead.
+"""
+why = "The neuron is the natural unit to look at inside a model, and the finding that single neurons often have no single meaning is the starting point of sparse autoencoders and of feature-based interpretability."
+formula = ["activation = f(w · x + b)  (w: weight vector of the neuron, b: bias, f: activation function)"]
+
+[[papers]]
+paper = "Layer Normalization"
+authors = "Ba, Kiros and Hinton"
+year = 2016
+section = "2 Background"
+covers = "Writes a hidden layer as neurons: each hidden unit takes the product of its incoming weight vector with the inputs as its summed input, adds a bias and applies an element-wise non-linear function."
+url = "https://arxiv.org/html/1607.06450#S2"
+
+[[papers]]
+paper = "Toy Models of Superposition"
+authors = "Elhage et al."
+year = 2022
+section = "Privileged vs Non-privileged Bases"
+covers = "An activation function makes the basis directions of a layer special; the authors call these directions neurons and reserve the word for a privileged basis, unlike the dimensions of a word embedding."
+url = "https://transformer-circuits.pub/2022/toy_model/index.html#motivation-privileged"
+
+[[papers]]
+paper = "Toy Models of Superposition"
+authors = "Elhage et al."
+year = 2022
+section = "The Superposition Hypothesis"
+covers = "Neurons are often polysemantic, responding to several unrelated features; the superposition hypothesis explains this by networks representing more features than they have neurons."
+url = "https://transformer-circuits.pub/2022/toy_model/index.html#motivation-superposition"
+
+[[papers]]
+paper = "Knowledge Neurons in Pretrained Transformers"
+authors = "Dai et al."
+year = 2021
+section = "3.2 Knowledge Attribution"
+covers = "Examines the intermediate neurons of the feed-forward networks and scores each neuron by its contribution to the prediction of a fact, with integrated gradients."
+url = "https://arxiv.org/html/2104.08696#S3.SS2"
+
+[[papers]]
+paper = "Knowledge Neurons in Pretrained Transformers"
+authors = "Dai et al."
+year = 2021
+section = "4.4 Statistics of Knowledge Neurons"
+covers = "On average 4.13 knowledge neurons are identified per fact, and most of them lie in the topmost layers."
+url = "https://arxiv.org/html/2104.08696#S4.SS4"
+
+[[papers]]
+paper = "Knowledge Neurons in Pretrained Transformers"
+authors = "Dai et al."
+year = 2021
+section = "4.5 Knowledge Neurons Affect Knowledge Expression"
+covers = "Setting the activations of the identified neurons to zero lowers the probability of the correct answer by 29.03% on average; doubling them raises it by 31.17%."
+url = "https://arxiv.org/html/2104.08696#S4.SS5"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [78, 92]
+symbol = "self.c_fc    = nn.Linear(config.n_embd, 4 * config.n_embd, bias=config.bias)"
+shows = "The MLP block: `c_fc` and the GELU produce four times `n_embd` neuron activations per position, and `c_proj` maps them back to the model width."

@@ -1,4 +1,72 @@
 title = "Multiple-choice evaluation"
-aka = ["option-order bias"]
+aka = ["MCQA", "selection bias"]
 needs = ["mmlu", "logprobs"]
 order = 75
+status = "card"
+summary = "Multiple-choice evaluation asks a model to pick one of several lettered options, so scoring is automatic. The score depends on details such as the order of the options and the way the answer is read from the model."
+body = """
+Benchmarks such as [[mmlu]] give a question and a few answer options. The choice can be read in two ways. Cloze scoring takes the [[logprobs|probability]] that the model gives to each answer text after the question and picks the highest. Symbol scoring shows all options with letters and compares only the probabilities of the letters. Robinson, Rytting and Wingate argue for the second way: it needs one forward pass instead of one per option, needs no normalisation, and lets the model compare the options.
+
+Symbol scoring has a weakness that Zheng and colleagues call selection bias: models prefer certain letters. When they moved every correct answer of MMLU to position D, the accuracy of gpt-3.5-turbo fell from 67.2 to 60.9. Moving it to A raised llama-30B from 53.1 to 68.2. They trace the bias mainly to the letter tokens, less to the position. One remedy averages the predictions over permutations of the options, which multiplies the cost. Their method PriDe estimates the model's preference for each letter on a few questions and removes it from the rest.
+
+Alzahrani and colleagues show the effect on leaderboards. Shuffling the options of an MMLU subset changed the rank of 5 of 11 models. Other letters or another scoring method shifted ranks too.
+
+A multiple-choice score thus belongs to one exact format (see [[prompt-sensitivity]]).
+"""
+why = "Many well-known benchmark numbers are multiple-choice accuracies. A reader has to know that a gap of a few points between two models can come from the answer format alone."
+
+[[papers]]
+paper = "Leveraging Large Language Models for Multiple Choice Question Answering"
+authors = "Robinson, Rytting and Wingate"
+year = 2022
+section = "3 Cloze vs. Multiple Choice Prompting"
+covers = "Defines cloze prompting (each answer scored on its own, with normalisation) and multiple choice prompting (all options in one prompt, one symbol token predicted), and lists four problems of the first that the second avoids."
+url = "https://arxiv.org/html/2210.12353#S3"
+
+[[papers]]
+paper = "Large Language Models Are Not Robust Multiple Choice Selectors"
+authors = "Zheng et al."
+year = 2023
+section = "1 Introduction"
+covers = "Introduces selection bias with the answer-moving experiment on MMLU: gpt-3.5-turbo drops from 67.2 to 60.9 when the correct answer is always D, and llama-30B rises from 53.1 to 68.2 when it is always A."
+url = "https://arxiv.org/html/2309.03882#S1"
+
+[[papers]]
+paper = "Large Language Models Are Not Robust Multiple Choice Selectors"
+authors = "Zheng et al."
+year = 2023
+section = "2.4 What Causes Selection Bias?"
+covers = "Separates token bias from position bias: removing the option IDs reduces the bias clearly, shuffling them changes little, and the position bias that remains is irregular across models and tasks."
+url = "https://arxiv.org/html/2309.03882#S2.SS4"
+
+[[papers]]
+paper = "Large Language Models Are Not Robust Multiple Choice Selectors"
+authors = "Zheng et al."
+year = 2023
+section = "3.1 Permutation-based Debiasing Baseline and Formulation"
+covers = "The baseline: average the prediction over permutations of the options. All permutations cost n! runs, cyclic permutations n runs."
+url = "https://arxiv.org/html/2309.03882#S3.SS1"
+
+[[papers]]
+paper = "Large Language Models Are Not Robust Multiple Choice Selectors"
+authors = "Zheng et al."
+year = 2023
+section = "3.3 Debiasing with Prior Estimation"
+covers = "PriDe: estimate the prior of the model for each option ID on a few test samples with permutations, then use this prior to correct the predictions on the remaining samples at no extra cost."
+url = "https://arxiv.org/html/2309.03882#S3.SS3"
+
+[[papers]]
+paper = "When Benchmarks are Targets: Revealing the Sensitivity of Large Language Model Leaderboards"
+authors = "Alzahrani et al."
+year = 2024
+section = "5.1 MCQ benchmarks are not robust to perturbations"
+covers = "Shuffling the answer choices on a subset of MMLU changes the rank of 5 of 11 models. Fixing the position of the correct answer, other choice symbols and other scoring methods shift the ranking in a similar way."
+url = "https://arxiv.org/html/2402.01781#S5.SS1"
+
+[[papers]]
+paper = "When Benchmarks are Targets: Revealing the Sensitivity of Large Language Model Leaderboards"
+authors = "Alzahrani et al."
+year = 2024
+section = "5.3 Another source of bias: scoring bias"
+covers = "Compares symbol, cloze and hybrid scoring: symbol scoring gives the highest accuracy and the highest selection bias, cloze scoring removes the bias but scores poorly, and the authors recommend the hybrid."
+url = "https://arxiv.org/html/2402.01781#S5.SS3"

@@ -2,3 +2,62 @@ title = "Epochs, steps and batches"
 aka = ["epoch", "iteration"]
 needs = ["stochastic-gradient-descent"]
 order = 125
+status = "card"
+summary = "A step is one update of the parameters, computed from one batch of examples. An epoch is one pass through the whole training set. These units measure how long a model has trained."
+body = """
+[[stochastic-gradient-descent]] does not use the whole training set for an update. It averages the gradients of a batch of B examples and updates the parameters once. This is one step, also called an iteration. One sweep through the whole training set is an epoch. A training set of 10,000 examples and a batch of 32 give 313 steps per epoch.
+
+Bengio describes the two ends. With B = 1 the parameters change after every example. With B equal to the size of the training set there is one update per epoch. In between lies a sweet spot: larger batches use parallel hardware better but give fewer updates for the same computation. The examples should come in random order, and a new order in each epoch has been seen to converge faster.
+
+The BERT authors recommend 2 to 4 epochs for fine-tuning, with a batch of 16 or 32. Large language models are at the other end: their training is counted in steps or in tokens. Bengio describes the limit case, a stream in which every example is seen once; the model then optimises its error on new data directly. The training loop of nanoGPT has no epochs: each batch is drawn at random positions of the data, and training ends after a set number of steps.
+"""
+why = "Training budgets, schedules and learning curves are stated in steps, epochs or tokens. To compare two runs, these units must be converted into each other through the batch size and the size of the data."
+formula = ["steps per epoch = number of training examples / batch size  (rounded up)"]
+
+[[papers]]
+paper = "Practical recommendations for gradient-based training of deep architectures"
+authors = "Bengio"
+year = 2012
+section = "2.1 Gradient Descent and Learning Rate"
+covers = "Defines the mini-batch update with B examples, the two limits B = 1 and B = size of the training set, the sweet spot between them, and the epoch as one sweep through the training set; recommends a random order of the examples, changed in each epoch."
+url = "https://arxiv.org/html/1206.5533#S2.SS1"
+
+[[papers]]
+paper = "Practical recommendations for gradient-based training of deep architectures"
+authors = "Bengio"
+year = 2012
+section = "3.1.1 Hyper-Parameters of the Approximate Optimization"
+covers = "Treats the mini-batch size (32 as a good default) and the number of training iterations, measured in mini-batch updates, as settings of the optimizer; a larger batch gives fewer updates per epoch."
+url = "https://arxiv.org/html/1206.5533#S3.SS1.SSS1"
+
+[[papers]]
+paper = "Practical recommendations for gradient-based training of deep architectures"
+authors = "Bengio"
+year = 2012
+section = "1.3 Online Learning and Optimization of Generalization Error"
+covers = "With very large data the learner sees an unending stream of examples, each only once, and then performs stochastic gradient descent on its generalization error."
+url = "https://arxiv.org/html/1206.5533#S1.SS3"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "A.3 Fine-tuning Procedure"
+covers = "The values that worked well for fine-tuning across tasks: batch size 16 or 32, 2 to 4 epochs, and a learning rate between 2e-5 and 5e-5."
+url = "https://arxiv.org/html/1810.04805#A1.SS3"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [116, 131]
+symbol = "ix = torch.randint(len(data) - block_size, (batch_size,))"
+shows = "A batch is built from `batch_size` random start positions in the token data; there is no pass through the data in a fixed order."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [328, 333]
+symbol = "if iter_num > max_iters:"
+shows = "The loop counts steps and ends after `max_iters` of them."

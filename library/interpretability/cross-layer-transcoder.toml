@@ -2,3 +2,64 @@ title = "Cross-layer transcoder"
 aka = ["CLT"]
 needs = ["transcoder"]
 order = 385
+status = "card"
+summary = "A cross-layer transcoder is one transcoder for all MLP layers of a model. Each feature reads the residual stream at one layer and writes to the MLP outputs of this layer and of every later layer."
+body = """
+A [[transcoder]] replaces one [[mlp-block]] by sparse features. With one transcoder per layer, a computation that spans many layers shows up as a long chain, in which a feature switches on a similar feature in the next layer. The cross-layer transcoder (CLT) of Ameisen and colleagues folds such a chain into one feature.
+
+Every feature belongs to one layer, and its encoder reads the [[residual-stream]] there. It has a separate decoder vector for this layer and for every later one, so the output of an MLP is rebuilt from the features of its own and earlier layers. All layers are trained jointly on reconstruction error plus a sparsity penalty.
+
+The authors compare with per-layer transcoders of the same total size. For one example prompt the average path from input to output had 2.3 steps against 3.7, and a chain of seven "Copenhagen" features became features of a single layer. In place of all MLP layers of an 18-layer model, a CLT gave the same top token as the model on about 50% of test prompts.
+
+The price is a causal structure that differs from the model: features of a chain may influence each other in ways that the CLT hides. A feature also needs about half as many decoder vectors as there are layers. The CLT is the basis of an [[attribution-graph]].
+"""
+why = "Circuit tracing in large models depends on short, readable paths between features. The cross-layer transcoder gives such paths, at the price of a replacement model that is further from the real one."
+formula = ["a_l = JumpReLU(W_enc_l x_l)   (x_l: residual stream at layer l)", "ŷ_l = sum over l' ≤ l of W_dec(l' → l) a_l'   (ŷ_l: rebuilt output of the MLP in layer l)"]
+
+[[papers]]
+paper = "Circuit Tracing: Revealing Computational Graphs in Language Models"
+authors = "Ameisen et al."
+year = 2025
+section = "Architecture"
+covers = "Defines the CLT: an encoder with JumpReLU per layer, a separate set of decoder weights from each layer to every later layer, joint training of all layers on the summed reconstruction error and a sparsity penalty."
+url = "https://transformer-circuits.pub/2025/attribution-graphs/methods.html#building-architecture"
+
+[[papers]]
+paper = "Circuit Tracing: Revealing Computational Graphs in Language Models"
+authors = "Ameisen et al."
+year = 2025
+section = "From Cross-Layer Transcoder to Replacement Model"
+covers = "Replaces every MLP output by the summed outputs of the CLT features of this and earlier layers. The largest CLT for the 18-layer model matches the model's most likely next token on 50% of the test prompts, more than per-layer transcoders."
+url = "https://transformer-circuits.pub/2025/attribution-graphs/methods.html#building-replacement"
+
+[[papers]]
+paper = "Circuit Tracing: Revealing Computational Graphs in Language Models"
+authors = "Ameisen et al."
+year = 2025
+section = "Measuring and Comparing Path Length"
+covers = "CLTs shorten the paths in a graph (for one example prompt, average length 2.3 against 3.7 for per-layer transcoders) by collapsing chains of similar features, such as seven Copenhagen features. The authors name the risk: the CLT has another causal structure than the model."
+url = "https://transformer-circuits.pub/2025/attribution-graphs/methods.html#evaluating-graphs-paths"
+
+[[papers]]
+paper = "Circuit Tracing: Revealing Computational Graphs in Language Models"
+authors = "Ameisen et al."
+year = 2025
+section = "Efficiency relative to alternatives"
+covers = "A CLT has the same number of encoder parameters as per-layer transcoders but about n_layers/2 times as many decoder parameters. At equal training cost the authors find it better or comparable."
+url = "https://transformer-circuits.pub/2025/attribution-graphs/methods.html#appendix-ml-details-efficiency"
+
+[[code]]
+repo = "safety-research/circuit-tracer"
+commit = "61bb62fea3e1af47cb1a723a12057199ab1e7063"
+path = "circuit_tracer/transcoder/cross_layer_transcoder.py"
+lines = [15, 48]
+symbol = "class CrossLayerTranscoder"
+shows = "The description of the class in an open implementation: one encoder per feature that reads the residual stream at its layer, several decoders that write to all later MLP outputs, and the weight shapes."
+
+[[code]]
+repo = "safety-research/circuit-tracer"
+commit = "61bb62fea3e1af47cb1a723a12057199ab1e7063"
+path = "circuit_tracer/transcoder/cross_layer_transcoder.py"
+lines = [163, 182]
+symbol = "def encode_layer"
+shows = "The encoder: the residual stream of each layer is multiplied by the encoder weights of that layer, a bias is added, and the activation function (JumpReLU with a threshold per layer) is applied."

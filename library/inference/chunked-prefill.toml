@@ -1,3 +1,55 @@
 title = "Chunked prefill"
 needs = ["continuous-batching", "prefill-and-decode"]
 order = 55
+status = "card"
+summary = "Chunked prefill splits the processing of a long prompt into pieces and runs one piece per iteration, batched with the requests that are already generating. A long prompt then no longer stops the token streams of the others."
+body = """
+With [[continuous-batching]] a new request joins the running batch at the next iteration. Its first step is the prefill of the whole prompt (see [[prefill-and-decode]]). For a prompt of several thousand tokens this iteration can take seconds, and the requests that are decoding get no token in that time. Agrawal and colleagues call this a generation stall.
+
+Chunked prefill computes the prefill of a long prompt in pieces over several iterations. The [[kv-cache]] makes this possible: the keys and values of earlier chunks are stored, and a later chunk attends to them.
+
+The scheduler of Sarathi-Serve gives each iteration a token budget, derived from the allowed time between two tokens. It first puts all running decodes into the batch, then the next chunk of a prefill in progress, then chunks of new requests as far as the budget allows. The extra work is cheap, because a batch of decodes leaves the arithmetic units of the GPU partly idle (see [[memory-bound-inference]]).
+
+Small chunks cost time, since each chunk reads the cache of all earlier chunks again. For a 34-billion-parameter model the authors measured at most about 25% more prefill time with chunks of 512 tokens and almost none with 2,048. Against mixed batches without chunking, the 99th percentile of the time between tokens fell from 0.68 to 0.14 seconds in one workload.
+"""
+why = "Serving engines use chunked prefill so that a user who pastes a long document does not make the answers of all other users stutter."
+
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "3.2 Throughput-Latency Trade-off"
+covers = "The problem: schedulers that admit prefills eagerly delay the running decodes, because an iteration with a prefill can take seconds (generation stall); schedulers that let new requests wait have low throughput."
+url = "https://arxiv.org/html/2403.02310#S3.SS2"
+
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "4.1 Chunked-prefills"
+covers = "Defines chunked prefills: a large prefill is computed in small chunks over several iterations, which is efficient because a chunk of a few hundred tokens already saturates the GPU and prompts are often thousands of tokens long."
+url = "https://arxiv.org/html/2403.02310#S4.SS1"
+
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "4.2 Stall-free batching"
+covers = "The scheduler: a token budget per batch from the latency target; first all running decodes, then a partly completed prefill, then new requests with the largest chunk that fits the remaining budget."
+url = "https://arxiv.org/html/2403.02310#S4.SS2.2"
+
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "4.3 Determining Token Budget"
+covers = "The trade-off behind the budget: a small budget lowers the time between tokens but chunks the prefills more, and every chunk has to read the KV cache of all earlier chunks of its prompt again."
+url = "https://arxiv.org/html/2403.02310#S4.SS3"
+
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "5.4.1 Overhead of chunked-prefills"
+covers = "Measured overhead for Yi-34B: at most about 25% with chunks of 512 tokens, almost none with 2,048. A table shows that mixed batches with chunked prefills lower the 99th percentile time between tokens from 0.68 s to 0.14 s on one workload."
+url = "https://arxiv.org/html/2403.02310#S5.SS4.SSS1.2"

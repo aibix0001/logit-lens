@@ -2,3 +2,73 @@ title = "Video generation"
 aka = ["video diffusion"]
 needs = ["diffusion-models"]
 order = 146
+status = "card"
+summary = "Video generators are diffusion models that denoise all frames of a clip together. Layers that work inside a frame alternate with layers that connect the frames, and further models can raise resolution and frame rate."
+body = """
+The frames of a video must fit together. A video [[diffusion-models|diffusion model]] therefore treats a short clip as one block. All frames start as noise and become clear together. The authors of Imagen Video find this important for coherent motion.
+
+The denoiser is an image denoiser (see [[diffusion-transformer]]) with extra layers. In Video Diffusion Models (Ho and colleagues, 2022) the convolutions and the attention of the image U-Net work inside each frame. After each of these attention layers comes a temporal attention layer, in which a position looks at the same position in the other frames.
+
+Imagen Video (Ho and colleagues, 2022) is a cascade of seven diffusion models. A base model makes a small, short video from the text. Three models raise the resolution and three add frames, up to 5.3 seconds at 1280 × 768 pixels and 24 frames per second. [[fast-diffusion-sampling|Distillation]] cuts the sampling steps.
+
+Stable Video Diffusion (Blattmann and colleagues, 2023) works in the compressed space of latent diffusion. It starts from a trained image generator, inserts temporal layers after the spatial ones and trains on video. The authors split their videos at scene changes into 580 million clips, removed clips without motion and let models write the captions. Further training gives a model that turns a still image into 14 or 25 frames.
+"""
+why = "Time multiplies the cost of image generation, because every frame is an image. Split spatial and temporal layers, cascades and compressed spaces are the means that make video affordable."
+
+[[papers]]
+paper = "Video Diffusion Models"
+authors = "Ho et al."
+year = 2022
+section = "3 Video diffusion models"
+covers = "The architecture: the image U-Net becomes a 3D U-Net factorized over space and time; convolutions and spatial attention work on each frame, and a temporal attention block after each spatial attention block attends over the frame axis."
+url = "https://arxiv.org/html/2204.03458#S3"
+
+
+
+[[papers]]
+paper = "Imagen Video: High Definition Video Generation with Diffusion Models"
+authors = "Ho et al."
+year = 2022
+section = "2.2 Cascaded Diffusion Models and text conditioning"
+covers = "The cascade: a frozen text encoder, one base video model, three spatial and three temporal super-resolution models, seven diffusion models with 11.6 billion parameters, producing a 5.3-second video of 1280×768 pixels at 24 frames per second."
+url = "https://arxiv.org/html/2210.02303#S2.SS2"
+
+[[papers]]
+paper = "Imagen Video: High Definition Video Generation with Diffusion Models"
+authors = "Ho et al."
+year = 2022
+section = "2.3 Video diffusion architectures"
+covers = "Each denoising model works on many frames at once and generates whole blocks of frames, which the authors find important for temporal coherence compared with frame-autoregressive approaches."
+url = "https://arxiv.org/html/2210.02303#S2.SS3"
+
+[[papers]]
+paper = "Imagen Video: High Definition Video Generation with Diffusion Models"
+authors = "Ho et al."
+year = 2022
+section = "2.7 Progressive Distillation with Guidance and Stochastic Samplers"
+covers = "Progressive distillation, which halves the sampling steps in each round, also works for the video models, in two stages that first fold the guidance into one model."
+url = "https://arxiv.org/html/2210.02303#S2.SS7"
+
+[[papers]]
+paper = "Stable Video Diffusion: Scaling Latent Video Diffusion Models to Large Datasets"
+authors = "Blattmann et al."
+year = 2023
+section = "Latent Video Diffusion Models"
+covers = "The approach: the generative model is trained in a latent space; temporal convolution and attention layers are inserted after every spatial convolution and attention layer of a pretrained image model, and the full model is fine-tuned."
+url = "https://arxiv.org/html/2311.15127#S2.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "Stable Video Diffusion: Scaling Latent Video Diffusion Models to Large Datasets"
+authors = "Blattmann et al."
+year = 2023
+section = "3.1 Data Processing and Annotation"
+covers = "The data pipeline: cut detection gives about four times as many clips, three synthetic captions for each clip, 580 million clips in total; optical flow is used to filter out static scenes."
+url = "https://arxiv.org/html/2311.15127#S3.SS1"
+
+[[papers]]
+paper = "Stable Video Diffusion: Scaling Latent Video Diffusion Models to Large Datasets"
+authors = "Blattmann et al."
+year = 2023
+section = "4.3 High Resolution Image-to-Video Model"
+covers = "Image-to-video: the base model is fine-tuned to take a still image as conditioning, in two versions that predict 14 and 25 frames."
+url = "https://arxiv.org/html/2311.15127#S4.SS3"

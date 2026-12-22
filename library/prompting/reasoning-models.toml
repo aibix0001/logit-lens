@@ -5,7 +5,7 @@ order = 180
 status = "card"
 summary = "A reasoning model is trained to write a long chain of thought before every answer without being asked. The thinking is generated as tokens in a marked section, and reinforcement learning on checkable tasks teaches the model to use it."
 body = """
-[[chain-of-thought]] prompting asks a model for its steps. A reasoning model writes them by default. Its output starts with a thinking section, between tags such as `<think>` and `</think>`, and the answer follows. The thinking consists of generated tokens: it costs time and money and fills the [[context-window]]. More thinking means more computation at the time of use, called test-time compute.
+[[chain-of-thought]] prompting asks a model for its steps. A reasoning model writes them by default. Its output starts with a thinking section, between tags such as `<think>` and `</think>`, and the answer follows. The thinking consists of generated tokens: it costs time and money and fills the [[context-window]]. More thinking means more computation at the time of use, called [[test-time-compute|test-time compute]].
 
 The DeepSeek-R1 paper documents how such a model can be trained. The first version, R1-Zero, starts from a base model and sees no examples of human reasoning. It learns by reinforcement learning with GRPO, a simpler variant of [[ppo]]. For each question 16 outputs are sampled. The reward has two parts: one for a correct final answer, checked by a rule or by test cases (see [[verifiable-rewards]]), and one for keeping the thinking inside the tags. Nothing rewards the content of the thinking.
 

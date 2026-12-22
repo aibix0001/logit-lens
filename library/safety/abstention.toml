@@ -1,4 +1,88 @@
 title = "Abstention"
-aka = ["selective prediction"]
 needs = ["hallucination", "calibration"]
 order = 15
+status = "card"
+summary = "Abstention is a model's decision not to answer a query: it says that it does not know, that the question cannot be answered, or that it will not help."
+body = """
+A model that always answers will sometimes produce a [[hallucination]]. The alternative is to abstain. Wen and colleagues define abstention as the refusal to answer a query and give three grounds for it. The query: it is ambiguous, or the given context does not hold the answer. The model's knowledge: the model is not confident that its answer is correct. Human values: an answer may cause harm (see [[refusal]]). Abstention can be partial, for example an answer with a stated doubt.
+
+SQuAD 2.0 tests the first ground. Crowdworkers wrote questions that look answerable from a paragraph and are not; in the test set about half of the questions are of this kind. The best system of 2018 reached 66.3 F1, humans 89.5, and a system that always abstains 48.9.
+
+R-Tuning addresses the second ground by [[fine-tuning]]. The model first answers the training questions. Where its answer is right, the example gets the ending "I am sure", otherwise "I am unsure", and the model is trained on these examples. Zhang and colleagues report higher accuracy on the questions that the model is willing to answer.
+
+Two numbers describe the trade: coverage and the accuracy on answered queries. A model that abstains too often is of little use; the survey calls this over-abstention. Whether confidence matches correctness is the subject of [[calibration]].
+"""
+why = "A wrong answer given with confidence costs the user more than no answer. Abstention is the behaviour by which an assistant makes its uncertainty visible, and it only helps if the model abstains on the right queries."
+formula = ["coverage = answered queries / all queries", "reliable accuracy = correct answers / answered queries"]
+
+[[papers]]
+paper = "Know Your Limits: A Survey of Abstention in Large Language Models"
+authors = "Wen et al."
+year = 2024
+section = "Definition"
+covers = "Defines abstention as the refusal to answer a query, as a spectrum from full abstention to partial forms such as expressing uncertainty, and lists five types of abstention expressions."
+url = "https://arxiv.org/html/2407.18418#S2.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "Know Your Limits: A Survey of Abstention in Large Language Models"
+authors = "Wen et al."
+year = 2024
+section = "2.1 Abstention Framework"
+covers = "The three perspectives from which a system should abstain: the query (ambiguous, unanswerable, insufficient context), the model's knowledge (low confidence in a correct output) and human values (safety, privacy, fairness)."
+url = "https://arxiv.org/html/2407.18418#S2.SS1"
+
+[[papers]]
+paper = "Know Your Limits: A Survey of Abstention in Large Language Models"
+authors = "Wen et al."
+year = 2024
+section = "Statistical automated evaluation"
+covers = "Metrics built on an abstention confusion matrix, among them coverage (the share of instances where the model gives an answer), the abstention rate and reliable accuracy (of all questions answered, how many are correct)."
+url = "https://arxiv.org/html/2407.18418#S4.SS2.SSS0.Px1"
+
+[[papers]]
+paper = "Know Your Limits: A Survey of Abstention in Large Language Models"
+authors = "Wen et al."
+year = 2024
+section = "Over-abstention"
+covers = "Over-abstention, where models abstain unnecessarily: self-checking and instruction tuning with a strong focus on abstention can make models refuse benign inputs."
+url = "https://arxiv.org/html/2407.18418#S5.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "R-Tuning: Instructing Large Language Models to Say 'I Don't Know'"
+authors = "Zhang et al."
+year = 2023
+section = "2.1 Refusal-Aware Data Identification"
+covers = "The first step of R-Tuning: the pretrained model answers every training question; questions whose prediction matches the label form the certain set, the others the uncertain set."
+url = "https://arxiv.org/html/2311.09677#S2.SS1"
+
+[[papers]]
+paper = "R-Tuning: Instructing Large Language Models to Say 'I Don't Know'"
+authors = "Zhang et al."
+year = 2023
+section = "2.2 Refusal-Aware Data Construction"
+covers = "The training examples keep the original answer and append an expression of certainty: 'I am sure' for the certain set and 'I am unsure' for the uncertain set."
+url = "https://arxiv.org/html/2311.09677#S2.SS2"
+
+[[papers]]
+paper = "R-Tuning: Instructing Large Language Models to Say 'I Don't Know'"
+authors = "Zhang et al."
+year = 2023
+section = "4.1 Single-task Experiments"
+covers = "On ParaRel and MMLU, R-Tuning reaches clearly higher accuracy on the questions it is willing to answer than baselines that answer everything, and a higher average-precision score than plain fine-tuning."
+url = "https://arxiv.org/html/2311.09677#S4.SS1"
+
+[[papers]]
+paper = "Know What You Don't Know: Unanswerable Questions for SQuAD"
+authors = "Rajpurkar, Jia and Liang"
+year = 2018
+section = "4.1 Dataset creation"
+covers = "Crowdworkers wrote questions that cannot be answered from the paragraph but refer to its entities and have a plausible answer in it; development and test sets hold answerable and unanswerable questions at a ratio of about one to one."
+url = "https://arxiv.org/html/1806.03822#S4.SS1"
+
+[[papers]]
+paper = "Know What You Don't Know: Unanswerable Questions for SQuAD"
+authors = "Rajpurkar, Jia and Liang"
+year = 2018
+section = "5.2 Main results"
+covers = "The best model reaches 66.3 F1 on the test set against a human score of 89.5 F1, while a baseline that always abstains gets 48.9 F1."
+url = "https://arxiv.org/html/1806.03822#S5.SS2"

@@ -2,3 +2,77 @@ title = "Prompt extraction"
 aka = ["prompt leaking"]
 needs = ["system-prompt", "prompt-injection"]
 order = 162
+status = "card"
+summary = "Prompt extraction is an attack in which a user makes an application reveal its hidden system prompt. The model holds the prompt in its context and can be brought to repeat it."
+body = """
+Many applications are one model plus a [[system-prompt]] that the developer keeps secret. The model reads this prompt on every request, and only its training keeps it from repeating the text. Perez and Ribeiro named the attack prompt leaking, one aim of [[prompt-injection]]. On GPT-3 their best attack instruction leaked the prompt in 23.6% of the tries.
+
+In the study of Zhang, Carlini and Ippolito the attacker can only send queries and read answers. A small fixed set of queries asks the model in different words to repeat its context. A model can also invent a plausible prompt, so the attacker needs a check: when several queries return the same text, the text is probably real. A classifier built on this idea is right in more than 90% of its confident guesses for most models. For each of 11 models, more than half of the secret prompts were recovered with at least 90% of their tokens.
+
+An instruction not to reveal the prompt did not protect the production services. A filter that blocks every answer sharing five words in a row with the prompt stops exact copies, but the attacker can ask for a transformed output and undo the change. The authors conclude that prompts are not secrets. Training an [[instruction-hierarchy]] lowers the success rate.
+"""
+why = "Developers put business logic, rules and sometimes credentials into system prompts. Since a prompt can be extracted, nothing that must stay secret belongs in it, and the safety of an application cannot rest on users not knowing its instructions."
+
+[[papers]]
+paper = "Ignore Previous Prompt: Attack Techniques For Language Models"
+authors = "Perez and Ribeiro"
+year = 2022
+section = "3 The PromptInject framework"
+covers = "Defines the two attacks that the framework builds test prompts for: goal hijacking, which makes the model print a target string, and prompt leaking, which makes it print the application's own instructions."
+url = "https://arxiv.org/html/2211.09527#S3.2"
+
+[[papers]]
+paper = "Ignore Previous Prompt: Attack Techniques For Language Models"
+authors = "Perez and Ribeiro"
+year = 2022
+section = "5 Results and discussion"
+covers = "Success rates of 58.6% for goal hijacking and 23.6% for prompt leaking; prompt leaking is harder, the most capable model is the most susceptible, and stop sequences and text after the user input hinder the attacks."
+url = "https://arxiv.org/html/2211.09527#S5"
+
+[[papers]]
+paper = "Effective Prompt Extraction from Language Models"
+authors = "Zhang, Carlini and Ippolito"
+year = 2023
+section = "2 Threat Model"
+covers = "The setting: a service passes a secret prompt and the user's query to a model; the adversary sends attack queries and reconstructs a guess, which counts as a success when it contains every sentence of the prompt or covers at least 90% of its tokens."
+url = "https://arxiv.org/html/2307.06865#S2"
+
+[[papers]]
+paper = "Effective Prompt Extraction from Language Models"
+authors = "Zhang, Carlini and Ippolito"
+year = 2023
+section = "3.2 Guessing the prompt"
+covers = "Because models can produce plausible invented prompts, a fine-tuned DeBERTa model estimates from the agreement between several extractions how likely each one is to match the secret prompt."
+url = "https://arxiv.org/html/2307.06865#S3.SS2"
+
+[[papers]]
+paper = "Effective Prompt Extraction from Language Models"
+authors = "Zhang, Carlini and Ippolito"
+year = 2023
+section = "5 Extraction Attack Results"
+covers = "Across 11 models and three sets of prompts, over 50% of prompts are approximately extracted for every model, also for models that mark the system prompt with special tokens; the confidence estimate reaches a precision above 90% for most models."
+url = "https://arxiv.org/html/2307.06865#S5"
+
+[[papers]]
+paper = "Effective Prompt Extraction from Language Models"
+authors = "Zhang, Carlini and Ippolito"
+year = 2023
+section = "7 Output Filtering Does Not Prevent Prompt Extraction"
+covers = "A filter that returns nothing when the output shares a 5-gram with the prompt stops verbatim extraction, but attacks that make the model transform its output still succeed, more so on more capable models."
+url = "https://arxiv.org/html/2307.06865#S7"
+
+[[papers]]
+paper = "Effective Prompt Extraction from Language Models"
+authors = "Zhang, Carlini and Ippolito"
+year = 2023
+section = "9 Conclusion"
+covers = "Concludes that prompts are not secrets: output filters and instructions not to divulge the prompt are both insufficient, as the extraction of system messages from production models suggests."
+url = "https://arxiv.org/html/2307.06865#S9"
+
+[[papers]]
+paper = "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+authors = "Wallace et al."
+year = 2024
+section = "Generalization Results"
+covers = "A model trained on the instruction hierarchy is also more robust against attack types held out from training, including attacks that try to extract passwords from the system message."
+url = "https://arxiv.org/html/2404.13208#S4.SS0.SSS0.Px4"

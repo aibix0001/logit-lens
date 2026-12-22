@@ -37,6 +37,7 @@ Conventions: `~/.claude/skills/shared/documentation-conventions.md`.
 | [Lens view: function switch and temperature](worklog/2026-12-20-logit-functions-and-temperature.md) | record | 2026-12-20 |
 | [Library shell](worklog/2026-12-22-library-shell.md) | record | 2026-12-22 |
 | [Sampling filters: top-k, top-p, min-p](worklog/2026-12-21-sampling-filters.md) | record | 2026-12-21 |
+| [Second pass over the table of contents](worklog/2026-12-22-toc-second-pass.md) | record | 2026-12-22 |
 | [Table of contents of the library](worklog/2026-12-22-table-of-contents.md) | record | 2026-12-22 |
 
 ## Decisions

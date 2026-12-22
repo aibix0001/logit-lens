@@ -1,5 +1,5 @@
 title = "Approximate nearest-neighbour search"
-aka = ["ANN", "vector index"]
+aka = ["ANN", "vector index", "Faiss"]
 needs = ["dense-retrieval"]
 order = 80
 status = "card"

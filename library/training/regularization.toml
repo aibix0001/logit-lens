@@ -1,3 +1,56 @@
 title = "Regularization"
 needs = ["overfitting"]
 order = 235
+status = "card"
+summary = "Regularization covers the methods that reduce overfitting by limiting what a model can fit: a penalty on the weights, noise during training, or a shorter training."
+body = """
+A model with enough capacity can fit details of its training data that do not hold for new data (see [[overfitting]]). Regularization limits this capacity.
+
+The classic form adds a term to the [[loss-function]]. L2 regularization adds the sum of the squared weights, times a factor lambda. L1 regularization adds the sum of their absolute values. Both push the weights towards zero. L2 punishes large values more strongly. L1 drives weights that are of little use to zero, so few remain. With plain gradient descent, the L2 term has the effect of [[weight-decay]].
+
+Other forms leave the loss alone. [[dropout]] switches off random parts of the network during training. [[label-smoothing]] softens the targets. [[early-stopping]] ends training in time; Bengio notes that it plays about the same role as the L2 term. The transformer paper lists its regularization as dropout and label smoothing, both at 0.1. Some effects come for free: the noise of small batches acts as a regularizer, and the authors of [[batch-normalization]] found that it reduced the need for dropout.
+
+Regularization has a strength that must be chosen, with held-out data (see [[train-test-split]]). The need depends on how often the model sees each example. A comment in the nanoGPT training script recommends no dropout for pretraining and 0.1 or more for fine-tuning.
+"""
+why = "Weight decay and dropout are settings of nearly every training and fine-tuning run. They matter most where data is small, as in fine-tuning, and least in pretraining on text that is seen once."
+formula = ["criterion = average loss + lambda * sum of theta_i^2  (L2)", "criterion = average loss + lambda * sum of |theta_i|  (L1)"]
+
+[[papers]]
+paper = "Practical recommendations for gradient-based training of deep architectures"
+authors = "Bengio"
+year = 2012
+section = "3.2 Hyper-Parameters of the Model and Training Criterion"
+covers = "Explains the regularization term as a way to limit capacity and reduce overfitting, gives the L2 and L1 terms and their different effects (L1 leads to sparse parameters), and notes that early stopping plays about the same role as L2 regularization."
+url = "https://arxiv.org/html/1206.5533#S3.SS2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "5.4 Regularization"
+covers = "The regularization of the transformer: dropout on the output of each sub-layer and on the embedding sums at a rate of 0.1, and label smoothing of 0.1."
+url = "https://arxiv.org/html/1706.03762#S5.SS4"
+
+[[papers]]
+paper = "Practical recommendations for gradient-based training of deep architectures"
+authors = "Bengio"
+year = 2012
+section = "2.1 Gradient Descent and Learning Rate"
+covers = "Smaller mini-batches inject noise into the gradient estimate, which gives a form of regularization and may explain the better test results sometimes seen with small batches."
+url = "https://arxiv.org/html/1206.5533#S2.SS1"
+
+[[papers]]
+paper = "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift"
+authors = "Ioffe and Szegedy"
+year = 2015
+section = "3.4 Batch Normalization regularizes the model"
+covers = "Because an example is seen together with the other examples of its mini-batch, the network output for it is no longer deterministic; the authors found this helps generalization, so that dropout can be removed or reduced."
+url = "https://arxiv.org/html/1502.03167#S3.SS4"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [55, 60]
+symbol = "dropout = 0.0 # for pretraining 0 is good, for finetuning try 0.1+"
+shows = "The regularization settings of the training script: dropout, with the advice of 0 for pretraining and 0.1 or more for fine-tuning, and a weight decay of 0.1."

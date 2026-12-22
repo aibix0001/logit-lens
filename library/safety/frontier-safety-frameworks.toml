@@ -2,3 +2,69 @@ title = "Safety frameworks of developers"
 aka = ["responsible scaling policy", "preparedness framework"]
 needs = ["dangerous-capability-evaluations"]
 order = 267
+status = "card"
+summary = "A safety framework is a public policy in which an AI developer states which capabilities of its models it treats as dangerous, how it tests for them, and which safeguards it commits to before training or releasing such a model."
+body = """
+[[dangerous-capability-evaluations]] produce results. A safety framework says what follows from them. Alaga and colleagues describe four parts. Risk identification: the developer names threat models, such as help with biological weapons, cyberattacks or loss of control, and sets thresholds. Risk assessment: evaluations show whether a model comes near a threshold. Risk mitigation: safeguards are fixed for each level, with red lines at which development or deployment pauses. Risk governance: procedures that make sure the policy is followed.
+
+METR compares the published policies. The first appeared in September 2023. In May 2024 sixteen companies agreed at the AI Seoul Summit to publish one. The version of the comparison from December 2025 counts twelve, among them Anthropic's Responsible Scaling Policy, OpenAI's Preparedness Framework and Google DeepMind's Frontier Safety Framework. Their common elements are capability thresholds, protection of the model weights against theft, deployment safeguards such as [[refusal]] training and output monitoring, conditions for halting deployment or development, evaluations that draw out the full capability ([[capability-elicitation]]), and accountability inside and outside the company.
+
+Each developer sets its own thresholds, since no common standard for acceptable risk exists. Alaga and colleagues propose to grade the frameworks from A to F on three questions: would the policy keep risk acceptable if followed, will the company follow it, and can outsiders verify this?
+"""
+why = "These frameworks are the link between safety research and decisions: they turn an evaluation result into a commitment to add safeguards or to stop. Without them an evaluation result has no fixed consequence."
+
+[[papers]]
+paper = "A Grading Rubric for AI Safety Frameworks"
+authors = "Alaga, Schuett and Anderljung"
+year = 2024
+section = "1.1 What are AI safety frameworks?"
+covers = "Defines AI safety frameworks as risk management policies of AI companies for catastrophic risks and describes their four typical components: risk identification, risk assessment, risk mitigation with red lines, and risk governance; each developer sets its own threshold of acceptable risk."
+url = "https://arxiv.org/html/2409.08751#S1.SS1"
+
+[[papers]]
+paper = "A Grading Rubric for AI Safety Frameworks"
+authors = "Alaga, Schuett and Anderljung"
+year = 2024
+section = "2 Grading rubric for AI safety frameworks"
+covers = "A rubric with three categories of criteria, effectiveness, adherence and assurance, each criterion graded from A (gold standard) to F (substandard)."
+url = "https://arxiv.org/html/2409.08751#S2"
+
+[[papers]]
+paper = "Common Elements of Frontier AI Safety Policies"
+authors = "METR"
+year = 2025
+section = "Summary"
+covers = "The history: companies began to publish such protocols voluntarily in September 2023, sixteen agreed to do so at the AI Seoul Summit in May 2024, and twelve have published one; all use capability thresholds with evaluations, weight security and deployment mitigations."
+url = "https://metr.org/common-elements#summary"
+
+[[papers]]
+paper = "Common Elements of Frontier AI Safety Policies"
+authors = "METR"
+year = 2025
+section = "Introduction"
+covers = "Lists the twelve published policies, among them Anthropic's Responsible Scaling Policy, OpenAI's Preparedness Framework and Google DeepMind's Frontier Safety Framework, and the nine common components that the page analyses."
+url = "https://metr.org/common-elements#introduction"
+
+[[papers]]
+paper = "Common Elements of Frontier AI Safety Policies"
+authors = "METR"
+year = 2025
+section = "Capability Thresholds"
+covers = "Capability thresholds describe levels of capability that would pose severe risk and require new mitigations; they are compared with the results of model evaluations, with quotations from the policies."
+url = "https://metr.org/common-elements#capability-thresholds"
+
+[[papers]]
+paper = "Common Elements of Frontier AI Safety Policies"
+authors = "METR"
+year = 2025
+section = "Model Deployment Mitigations"
+covers = "Deployment mitigations are access and model-level measures against misuse, such as training models to decline harmful requests and output monitoring; they hold only while the weights stay with the developer."
+url = "https://metr.org/common-elements#model-deployment-mitigations"
+
+[[papers]]
+paper = "Common Elements of Frontier AI Safety Policies"
+authors = "METR"
+year = 2025
+section = "Conditions for Halting Deployment Plans"
+covers = "Commitments to stop deploying a model when capabilities of concern appear before adequate mitigations are in place."
+url = "https://metr.org/common-elements#conditions-for-halting-deployment-plans"

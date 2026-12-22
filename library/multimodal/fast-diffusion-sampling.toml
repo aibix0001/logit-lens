@@ -2,3 +2,87 @@ title = "Fast sampling from diffusion models"
 aka = ["DDIM", "consistency models"]
 needs = ["diffusion-models"]
 order = 144
+status = "card"
+summary = "A diffusion model needs hundreds of network runs for one image. DDIM makes the same model work with tens of steps. Distillation and consistency models train a new network that needs only a few."
+body = """
+The first samplers for [[diffusion-models]] undo the noise in as many steps as training used, often a thousand, each a full run of the network. Song, Meng and Ermon (2020) name the cost: about 20 hours for 50,000 small images.
+
+Their method DDIM changes only the sampler. In each step it uses the predicted noise to estimate the clean image, then moves to the next noise level without fresh random noise. The path from noise to image is then fixed, and the sampler can jump over steps. With 20 to 100 steps the images were comparable to those from 1,000 steps.
+
+Fewer steps need new training. Progressive distillation (Salimans and Ho, 2022) is a form of [[knowledge-distillation]]: a copy of the model learns to reach in one step the point that the teacher reaches in two DDIM steps. The student then becomes the teacher, and so on. Quality held down to 4 or 8 steps.
+
+A consistency model (Song and colleagues, 2023) maps a noisy image at any noise level to the clean image at the end of its path. Training demands the same output for neighbouring points of one path. One run gives an image, and further runs with fresh noise in between improve it. In the authors' tests it beat progressive distillation in nearly all settings.
+"""
+why = "The number of steps sets the price and the waiting time of every generated image. With a few steps a diffusion model can work in real time."
+
+[[papers]]
+paper = "Denoising Diffusion Implicit Models"
+authors = "Song, Meng and Ermon"
+year = 2020
+section = "1 Introduction"
+covers = "The cost of sampling: the generative process of a DDPM can have thousands of steps; about 20 hours for 50,000 images of 32×32 pixels against less than a minute for a GAN on the same GPU."
+url = "https://arxiv.org/html/2010.02502#S1"
+
+[[papers]]
+paper = "Denoising Diffusion Implicit Models"
+authors = "Song, Meng and Ermon"
+year = 2020
+section = "4.1 Denoising Diffusion Implicit Models"
+covers = "The sampling step: a predicted clean image, a direction pointing to the current noisy image and optional random noise; with the noise set to zero the process from the starting noise to the image is deterministic, with the same trained model."
+url = "https://arxiv.org/html/2010.02502#S4.SS1"
+
+[[papers]]
+paper = "Denoising Diffusion Implicit Models"
+authors = "Song, Meng and Ermon"
+year = 2020
+section = "4.2 Accelerated generation processes"
+covers = "Sampling on a sub-sequence of the steps: because the training objective does not depend on the specific forward process, a model trained with many steps can sample with far fewer, without new training."
+url = "https://arxiv.org/html/2010.02502#S4.SS2"
+
+[[papers]]
+paper = "Denoising Diffusion Implicit Models"
+authors = "Song, Meng and Ermon"
+year = 2020
+section = "5.1 Sample quality and efficiency"
+covers = "The measurements on CIFAR10 and CelebA: quality falls with fewer steps, DDIM keeps it best for short trajectories, and within 20 to 100 steps it gives samples comparable to models with 1000 steps."
+url = "https://arxiv.org/html/2010.02502#S5.SS1"
+
+[[papers]]
+paper = "Progressive Distillation for Fast Sampling of Diffusion Models"
+authors = "Salimans and Ho"
+year = 2022
+section = "3 Progressive distillation"
+covers = "The procedure: a student initialized as a copy of the teacher is trained so that one of its DDIM steps matches two DDIM steps of the teacher; the student then becomes the teacher and the number of steps is halved again."
+url = "https://arxiv.org/html/2202.00512#S3"
+
+[[papers]]
+paper = "Progressive Distillation for Fast Sampling of Diffusion Models"
+authors = "Salimans and Ho"
+year = 2022
+section = "5.2 Progressive distillation"
+covers = "The results on four datasets, starting from 8192 or 1024 steps: near optimal FID down to 4 or 8 sampling steps and a faster loss of quality at 2 steps or 1 step, while the undistilled samplers degrade sharply below 128 steps."
+url = "https://arxiv.org/html/2202.00512#S5.SS2"
+
+[[papers]]
+paper = "Consistency Models"
+authors = "Song et al."
+year = 2023
+section = "3 Consistency Models"
+covers = "The definition: a function that maps every point of a sampling trajectory to the trajectory's origin, so that all points of one trajectory give the same output; sampling in a single step, or in several steps that alternate denoising and noise injection."
+url = "https://arxiv.org/html/2303.01469#S3"
+
+[[papers]]
+paper = "Consistency Models"
+authors = "Song et al."
+year = 2023
+section = "4 Training Consistency Models via Distillation"
+covers = "Training by distillation: pairs of adjacent points on a trajectory are produced with one solver step of a pretrained diffusion model, and the consistency model is trained to give the same output for both."
+url = "https://arxiv.org/html/2303.01469#S4"
+
+[[papers]]
+paper = "Consistency Models"
+authors = "Song et al."
+year = 2023
+section = "6.2 Few-Step Image Generation"
+covers = "The comparison with progressive distillation on CIFAR-10, ImageNet 64×64 and LSUN 256×256: consistency distillation is better for all datasets, step counts and metrics, with one exception for single-step generation on LSUN Bedroom."
+url = "https://arxiv.org/html/2303.01469#S6.SS2"

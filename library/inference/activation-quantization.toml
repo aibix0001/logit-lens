@@ -2,3 +2,72 @@ title = "Quantization of activations"
 aka = ["SmoothQuant"]
 needs = ["post-training-quantization"]
 order = 115
+status = "card"
+summary = "To compute in 8-bit integers, a model needs quantized activations as well as quantized weights. A few very large activation values make this hard, and SmoothQuant moves this difficulty from the activations into the weights."
+body = """
+Computing in 8-bit integers needs more than 8-bit weights: both inputs of a matrix multiplication must be integers, the weights and the activations, the values that flow from layer to layer. Activations depend on the input, and they contain outliers.
+
+Dettmers and colleagues found that large models develop a few hidden dimensions with very large values in nearly every position of the sequence, about 0.1% of the dimensions. One scale for the whole tensor must cover them (see [[quantization]]). The ordinary dimensions then use only 2 or 3 of the 256 levels, as Xiao and colleagues calculate. With such 8-bit activations the average accuracy of a 6.7-billion-parameter OPT model fell from 64.9% to 39.9%.
+
+LLM.int8() splits the multiplication: dimensions with a value above 6 are computed in 16-bit floats, the other 99.9% in 8-bit integers. Accuracy stays, but the mixed computation is slow.
+
+SmoothQuant divides each input channel of the activations by a factor `s_j` and multiplies the matching weights by the same factor, so the output of the layer stays the same. With the factor below, activations and weights of a channel get a similar maximum, and both are easy to quantize. The factors come from calibration samples and are folded into the weights offline. For OPT with 175 billion parameters the authors match the 16-bit accuracy.
+"""
+why = "Integer arithmetic on both weights and activations is what makes a quantized model faster and not only smaller. The outlier dimensions found here also matter for interpretability and for training stability."
+formula = ["Y = (X diag(s)⁻¹) (diag(s) W)   (the scaling cancels: the output Y does not change)", "s_j = max(|X_j|)^α / max(|W_j|)^(1 - α)   (X_j: activations of input channel j, W_j: its weights, α: migration strength, 0.5 for most models)"]
+
+[[papers]]
+paper = "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models"
+authors = "Xiao et al."
+year = 2022
+section = "3 Review of Quantization Difficulty"
+covers = "Why activations are hard: outliers about 100 times larger than most values leave 2 to 3 effective levels for the other channels; the outliers stay in fixed channels. A table shows per-tensor INT8 activations dropping OPT accuracy from 64.9% to 39.9% at 6.7B."
+url = "https://arxiv.org/html/2211.10438#S3"
+
+[[papers]]
+paper = "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models"
+authors = "Xiao et al."
+year = 2022
+section = "4 SmoothQuant"
+covers = "The transformation: divide the activations by a per-channel factor and multiply the weights by it, which leaves the output unchanged; the factor is fused offline into the parameters of the previous layer."
+url = "https://arxiv.org/html/2211.10438#S4"
+
+[[papers]]
+paper = "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models"
+authors = "Xiao et al."
+year = 2022
+section = "Migrate the quantization difficulty from activations to weights."
+covers = "The choice of the factor: the migration strength α splits the difficulty between activations and weights, and α = 0.5 gives both a similar maximum per channel. The activation scales are estimated on calibration samples."
+url = "https://arxiv.org/html/2211.10438#S4.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models"
+authors = "Xiao et al."
+year = 2022
+section = "Results of OPT-175B."
+covers = "On OPT-175B SmoothQuant matches the FP16 accuracy; LLM.int8() does too but with a large latency overhead from its floating-point outliers, and naive 8-bit baselines give nearly random results."
+url = "https://arxiv.org/html/2211.10438#S5.SS2.SSS0.Px1"
+
+[[papers]]
+paper = "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale"
+authors = "Dettmers et al."
+year = 2022
+section = "3.2 The Core of LLM.int8(): Mixed-precision Decomposition"
+covers = "The outlier features are systematic, limited to about 0.1% of the feature dimensions, and occur in almost all sequence positions. The decomposition multiplies dimensions with a value above 6 in 16-bit and the other 99.9% in 8-bit."
+url = "https://arxiv.org/html/2208.07339#S3.SS2"
+
+[[papers]]
+paper = "LLM Inference Unveiled: Survey and Roofline Model Insights"
+authors = "Yuan et al."
+year = 2024
+section = "3.1.1 A Use Case of LLM-Viewer: Roofline Analysis for Quantization"
+covers = "States the condition for integer speed: the INT8 arithmetic of the hardware can only be used if all operands are INT8; with INT8 weights and FP16 activations the weights are converted back for the multiplication."
+url = "https://arxiv.org/html/2402.16363#S3.SS1.SSS1"
+
+[[code]]
+repo = "mit-han-lab/smoothquant"
+commit = "c61476d728e42ae0d8a35e7e78494edcac3237b5"
+path = "smoothquant/smooth.py"
+lines = [19, 45]
+symbol = "act_scales.pow(alpha) / weight_scales.pow(1 - alpha)"
+shows = "The smoothing of one layer norm and the linear layers after it: the scale per channel from activation and weight maxima, the division of the layer norm parameters by it, and the multiplication of the weight columns of the linear layers."

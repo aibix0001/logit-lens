@@ -2,3 +2,95 @@ title = "Denoiser architectures: U-Net and diffusion transformer"
 aka = ["DiT", "U-Net"]
 needs = ["diffusion-models", "vision-transformer"]
 order = 142
+status = "card"
+summary = "For years the denoiser of a diffusion model was a U-Net, a convolutional network that shrinks the image and enlarges it again. The diffusion transformer replaces it with a transformer over image patches, and quality grows with its size."
+body = """
+The denoiser of a [[diffusion-models|diffusion model]] takes a noisy image and returns a prediction of the same shape. The first choice was the U-Net (Ronneberger, Fischer and Brox, 2015). One half is a convolutional network that halves the image size in steps and doubles the channels. The other half enlarges the result again, and each of its steps also gets the output of the shrinking step of the same size.
+
+Peebles and Xie (2022) replaced it with a [[vision-transformer]], the diffusion transformer (DiT). It works on the compressed grid of latent diffusion (32 × 32 positions for a 256-pixel image). The grid is cut into patches, each patch becomes a token, and transformer blocks process the sequence. A linear layer turns each token into a patch of predicted noise. In the best variant the step number and the class label set scale and shift of the [[layer-normalization]] in every block.
+
+Deeper and wider models and smaller patches improve the images, and models with equal compute reach about equal quality. The largest model reached an FID of 2.27 on ImageNet (lower is better), against 3.60 for the best earlier diffusion model.
+
+Esser and colleagues (2024) extend the design to text prompts: text tokens and image patches form one sequence, each kind with its own weights, and both meet in the attention.
+"""
+why = "With a transformer as denoiser, image generation scales like language models: more compute gives better results. Both fields can then share one architecture and its training methods."
+
+[[papers]]
+paper = "U-Net: Convolutional Networks for Biomedical Image Segmentation"
+authors = "Ronneberger, Fischer and Brox"
+year = 2015
+section = "2 Network Architecture"
+covers = "The original U-Net: a contracting path of convolutions and 2×2 max pooling that doubles the feature channels at each step, and an expansive path that upsamples, halves the channels and concatenates the feature map of the same level from the contracting path."
+url = "https://arxiv.org/html/1505.04597#S2"
+
+[[papers]]
+paper = "Scalable Diffusion Models with Transformers"
+authors = "Peebles and Xie"
+year = 2022
+section = "1 Introduction"
+covers = "The U-Net in diffusion models: introduced by Ho and colleagues, convolutional with ResNet blocks and self-attention blocks at lower resolutions, and largely unchanged since; the paper shows that this inductive bias is not crucial and that a transformer can replace it inside latent diffusion."
+url = "https://arxiv.org/html/2212.09748#S1"
+
+[[papers]]
+paper = "Scalable Diffusion Models with Transformers"
+authors = "Peebles and Xie"
+year = 2022
+section = "Patchify."
+covers = "The input: a latent of shape 32×32×4 for a 256×256 image is turned into a sequence of tokens by a linear embedding of each p×p patch, with positional embeddings; halving the patch size gives four times as many tokens."
+url = "https://arxiv.org/html/2212.09748#S3.SS2.SSS0.Px1"
+
+[[papers]]
+paper = "Scalable Diffusion Models with Transformers"
+authors = "Peebles and Xie"
+year = 2022
+section = "DiT block design."
+covers = "Four ways to give the timestep and the class label to a block: as two extra tokens, through a cross-attention layer, through adaptive layer norm whose scale and shift are computed from the two embeddings, and the same with zero initialization (adaLN-Zero)."
+url = "https://arxiv.org/html/2212.09748#S3.SS2.SSS0.Px2"
+
+[[papers]]
+paper = "Scalable Diffusion Models with Transformers"
+authors = "Peebles and Xie"
+year = 2022
+section = "Transformer decoder."
+covers = "The output: after the last block a linear layer decodes each token into a p×p patch of predicted noise and covariance, and the patches are put back into their spatial layout."
+url = "https://arxiv.org/html/2212.09748#S3.SS2.SSS0.Px4"
+
+[[papers]]
+paper = "Scalable Diffusion Models with Transformers"
+authors = "Peebles and Xie"
+year = 2022
+section = "DiT block design."
+covers = "The experiment on the four block designs: adaLN-Zero gives a lower FID than cross-attention and in-context conditioning and needs the least compute."
+url = "https://arxiv.org/html/2212.09748#S5.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "Scalable Diffusion Models with Transformers"
+authors = "Peebles and Xie"
+year = 2022
+section = "Scaling model size and patch size."
+covers = "Twelve models with four sizes and three patch sizes: a deeper and wider transformer and a smaller patch size both improve FID considerably at all stages of training."
+url = "https://arxiv.org/html/2212.09748#S5.SS0.SSS0.Px2"
+
+[[papers]]
+paper = "Scalable Diffusion Models with Transformers"
+authors = "Peebles and Xie"
+year = 2022
+section = "DiT Gflops are critical to improving performance."
+covers = "Parameter count does not decide quality: configurations with similar Gflops reach similar FID, and Gflops and FID are strongly negatively correlated."
+url = "https://arxiv.org/html/2212.09748#S5.SS0.SSS0.Px3"
+
+[[papers]]
+paper = "Scalable Diffusion Models with Transformers"
+authors = "Peebles and Xie"
+year = 2022
+section = "256×256 ImageNet."
+covers = "The best model, DiT-XL/2 with classifier-free guidance, lowers the best FID of earlier diffusion models from 3.60 (LDM) to 2.27 on class-conditional ImageNet at 256×256, with far less compute than U-Nets in pixel space."
+url = "https://arxiv.org/html/2212.09748#S5.SS1.SSS0.Px1.m1"
+
+[[papers]]
+paper = "Scaling Rectified Flow Transformers for High-Resolution Image Synthesis"
+authors = "Esser et al."
+year = 2024
+section = "4 Text-to-Image Architecture"
+covers = "The multimodal backbone MM-DiT: embeddings of the text and of 2×2 patches of the latent image are joined to one sequence; the two modalities have separate sets of weights and are connected in the attention operation."
+url = "https://arxiv.org/html/2403.03206#S4"

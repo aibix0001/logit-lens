@@ -2,3 +2,72 @@ title = "Editing many facts at once"
 aka = ["MEMIT"]
 needs = ["rank-one-model-editing"]
 order = 235
+status = "card"
+summary = "MEMIT writes thousands of new facts into a language model in one operation. It spreads the change over a range of MLP layers and computes the update of each layer for all facts together."
+body = """
+[[rank-one-model-editing]] (ROME) writes one fact into one MLP layer. Many edits in a row disturb each other: in the tests of Meng and colleagues ROME degraded from 32 edits on. MEMIT inserts a whole batch of facts at once.
+
+It differs in two ways. First, it edits several layers. [[causal-tracing]] shows that a range of MLP layers takes part in recalling a fact; for GPT-J the authors take layers 3 to 8. Second, the update of a layer is solved for all new facts together. As in ROME, the output matrix of an [[mlp-block]] is read as a memory that maps a key, the subject, to a value. The formula below gives the change that stores the new pairs with the least squared error over old and new keys.
+
+For each fact, gradient descent first finds a hidden vector at the last edited layer that makes the model predict the new object. Then MEMIT goes through the layers from lowest to highest. Each layer takes an equal share of the distance still left to this vector.
+
+With 10,000 facts edited into GPT-J, the authors report that 96.7% of the edited prompts and 89.7% of their paraphrases gave the new answer, while unrelated facts stayed about as accurate as before. As with ROME, the reverse of a statement needs its own edit.
+"""
+why = "MEMIT showed that editing weights directly can scale from single facts to thousands. It is the usual baseline for work on [[knowledge-editing|model editing]] at scale."
+formula = ["Δ = R K1ᵀ (C0 + K1 K1ᵀ)⁻¹   (K1: keys of the new facts as columns, R: what the layer output still lacks for each fact, C0: covariance of the keys the layer already stores)"]
+
+[[papers]]
+paper = "Mass-Editing Memory in a Transformer"
+authors = "Meng et al."
+year = 2022
+section = "4.1 Identifying the critical path of MLP layers"
+covers = "Causal tracing on GPT-J shows a range of MLP layers that mediate factual recall at the last subject token; the authors select the whole range, layers 3 to 8, and note that each MLP adds its part to the same hidden state."
+url = "https://arxiv.org/html/2210.07229#S4.SS1"
+
+[[papers]]
+paper = "Mass-Editing Memory in a Transformer"
+authors = "Meng et al."
+year = 2022
+section = "4.2 Batch update for a single linear associative memory"
+covers = "Derives the update of one layer for a batch of new key-value pairs: a least-squares problem over old and new associations, solved in closed form with the covariance of the previously stored keys."
+url = "https://arxiv.org/html/2210.07229#S4.SS2"
+
+[[papers]]
+paper = "Mass-Editing Memory in a Transformer"
+authors = "Meng et al."
+year = 2022
+section = "4.3 Updating multiple layers"
+covers = "The whole algorithm: optimize a target hidden vector for each fact at the last critical layer, then update the layers in ascending order, each with an equal share of the remaining residual, recomputing activations in between."
+url = "https://arxiv.org/html/2210.07229#S4.SS3"
+
+[[papers]]
+paper = "Mass-Editing Memory in a Transformer"
+authors = "Meng et al."
+year = 2022
+section = "5.2.1 Editing 10k memories in zsRE"
+covers = "Results for 10,000 edits on GPT-J: MEMIT reaches 96.7% efficacy and 89.7% on paraphrases with specificity close to the unedited model, far ahead of ROME, MEND and fine-tuning."
+url = "https://arxiv.org/html/2210.07229#S5.SS2.SSS1"
+
+[[papers]]
+paper = "Mass-Editing Memory in a Transformer"
+authors = "Meng et al."
+year = 2022
+section = "5.2.2 CounterFact scaling curves"
+covers = "Editing performance against the number of edits from 1 to 10,000: ROME performs well up to 10 edits and degrades from 32 on."
+url = "https://arxiv.org/html/2210.07229#S5.SS2.SSS2.2"
+
+[[papers]]
+paper = "Mass-Editing Memory in a Transformer"
+authors = "Meng et al."
+year = 2022
+section = "6 Discussion and Conclusion"
+covers = "The limits: the method handles directional subject-relation-object facts only, and a statement and its reverse must be edited separately."
+url = "https://arxiv.org/html/2210.07229#S6"
+
+[[code]]
+repo = "kmeng01/memit"
+commit = "80426fd9316cf9a50c5ba15e0912f2c2c5bfe84b"
+path = "memit/memit_main.py"
+lines = [152, 212]
+symbol = "resid = targets / (len(hparams.layers) - i)  # Distribute residual across layers"
+shows = "The loop over the edited layers: compute the keys, measure the distance that is left to the target vectors, solve the linear system with the covariance of old keys, divide the residual by the number of layers left, and add the update to the weights."

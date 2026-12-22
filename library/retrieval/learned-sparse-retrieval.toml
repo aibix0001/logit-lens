@@ -2,3 +2,64 @@ title = "Learned sparse retrieval"
 aka = ["SPLADE"]
 needs = ["sparse-retrieval", "masked-language-modeling"]
 order = 15
+status = "card"
+summary = "Learned sparse retrieval lets a language model compute the word weights of a sparse index. SPLADE gives a text a weight for every vocabulary entry, including words that the text does not contain, and keeps most weights at zero."
+body = """
+[[sparse-retrieval]] with BM25 matches words exactly and gets its weights from counting. It misses a passage that says the same thing in other words, but its inverted index is fast. Learned sparse retrieval keeps the index and lets a model set the weights.
+
+SPLADE by Formal and colleagues uses BERT with its [[masked-language-modeling]] head. For each token, the head gives a score for each of the 30,522 entries of the [[wordpiece]] vocabulary. SPLADE passes each score through a ReLU and a logarithm and sums over the input tokens; the second version takes the maximum. The result is one vector with a weight per vocabulary entry. The score of a query and a document is the dot product of their vectors.
+
+Training uses a ranking loss with in-batch negatives, as [[dense-retrieval]] does, plus a regularizer that pushes weights to zero, most of all for entries active in many texts. Its strength trades accuracy against speed. The model learns to drop words without content and to add related ones: in the authors' example, a passage about `bow legs` gains the terms `leg` and `treatment`. Their most efficient model keeps on average 18 non-zero weights per document and 6 per query.
+
+A variant expands only the documents, so no model runs at query time. See [[hybrid-search]] for the pairing with a dense retriever.
+"""
+why = "Learned sparse retrievers reach the quality of dense retrievers and still run on an inverted index. Search systems use them as the word-based half of hybrid search."
+formula = ["w_j = sum over input tokens i of log(1 + ReLU(w_ij))   (w_ij: score of vocabulary entry j at input token i)", "s(q, d) = sum over j of w_j(q) * w_j(d)"]
+
+[[papers]]
+paper = "SPLADE: Sparse Lexical and Expansion Model for First Stage Ranking"
+authors = "Formal, Piwowarski and Clinchant"
+year = 2021
+section = "3.1. SparTerm"
+covers = "The base model: the logits of the masked language model head give, for every input token, an importance for each of the 30,522 vocabulary entries; a ReLU and a sum over the tokens give the text representation, and the dot product ranks."
+url = "https://arxiv.org/html/2107.05720#S3.SS1"
+
+[[papers]]
+paper = "SPLADE: Sparse Lexical and Expansion Model for First Stage Ranking"
+authors = "Formal, Piwowarski and Clinchant"
+year = 2021
+section = "3.2. SPLADE: SParse Lexical AnD Expansion model"
+covers = "The changes of SPLADE: a logarithm that keeps single terms from dominating, a ranking loss with in-batch negatives, and a sparsity regularizer (ℓ1 or FLOPS) with separate weights for queries and documents."
+url = "https://arxiv.org/html/2107.05720#S3.SS2"
+
+[[papers]]
+paper = "SPLADE: Sparse Lexical and Expansion Model for First Stage Ranking"
+authors = "Formal, Piwowarski and Clinchant"
+year = 2021
+section = "The role of expansion"
+covers = "What the model learns: it drops terms and adds expansion terms; the most efficient model has on average 18 non-zero values per document and 6 per query. The example document about bow legs gains terms such as leg and treatment."
+url = "https://arxiv.org/html/2107.05720#S4.SS0.SSS0.Px4"
+
+[[papers]]
+paper = "SPLADE v2: Sparse Lexical and Expansion Model for Information Retrieval"
+authors = "Formal et al."
+year = 2021
+section = "3.2. Pooling strategy"
+covers = "Replaces the sum over the input tokens by a maximum, which becomes the default configuration."
+url = "https://arxiv.org/html/2109.10086#S3.SS2"
+
+[[papers]]
+paper = "SPLADE v2: Sparse Lexical and Expansion Model for Information Retrieval"
+authors = "Formal et al."
+year = 2021
+section = "3.3. SPLADE document encoder"
+covers = "The document-only version: the query is not expanded or weighted, the score is the sum of the document weights of the query terms, and everything can be computed offline."
+url = "https://arxiv.org/html/2109.10086#S3.SS3"
+
+[[code]]
+repo = "naver/splade"
+commit = "8dcd33a054d790e74aceda25b128c1b188c5d9c1"
+path = "splade/models/transformer_rep.py"
+lines = [145, 151]
+symbol = "torch.log(1 + torch.relu(out))"
+shows = "The SPLADE encoder: the logits of the masked language model head, of shape batch by tokens by vocabulary, go through ReLU and logarithm and are summed or maximized over the tokens."

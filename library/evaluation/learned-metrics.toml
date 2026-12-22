@@ -2,3 +2,77 @@ title = "Learned metrics"
 aka = ["BLEURT", "COMET"]
 needs = ["embedding-based-metrics"]
 order = 55
+status = "card"
+summary = "A learned metric is a neural network trained to predict the score that a human would give a generated text. BLEURT and COMET are the best-known examples. Both fine-tune a pretrained encoder on human ratings of translations."
+body = """
+Metrics that count shared words (see [[n-gram-overlap-metrics]]) often disagree with human judgement. [[embedding-based-metrics]] compare meaning, but with a fixed rule. A learned metric is trained on ratings from a [[human-evaluation]]: the model itself outputs the quality score.
+
+BLEURT, by Sellam, Das and Parikh, feeds a reference sentence and a candidate together into [[bert|BERT]]. A linear layer on the first output vector predicts the human rating, and [[fine-tuning]] reduces the squared error. Rated examples are scarce, only a few thousand. So the authors add a training step before that. They perturb 1.8 million Wikipedia sentences, for example by back-translation or by dropping words, into about 6.5 million sentence pairs. For each pair the model learns to predict automatic signals such as BLEU, BERTScore and entailment. In their tests this step made BLEURT more robust when the test translations were better than those seen in training.
+
+COMET, by Rei and colleagues, is built for machine translation and also reads the source sentence. A multilingual encoder embeds source, translation and reference. A feed-forward network predicts the human score from combinations of the three vectors. A second variant learns to place a better translation closer to source and reference than a worse one. On eight language pairs with English as source, these models agreed better with human rankings than BLEU, chrF and BERTScore.
+"""
+why = "A learned metric turns evaluation into a prediction task: the metric is as good as its agreement with human ratings. The same idea, without task-specific training, returns in [[llm-as-judge]]."
+
+[[papers]]
+paper = "BLEURT: Learning Robust Metrics for Text Generation"
+authors = "Sellam, Das and Parikh"
+year = 2020
+section = "3 Fine-Tuning BERT for Quality Evaluation"
+covers = "The model: BERT reads reference and candidate as one sequence, a linear layer on the vector of the first token predicts the rating, and a regression loss on a few thousand rated examples fine-tunes everything."
+url = "https://arxiv.org/html/2004.04696#S3"
+
+[[papers]]
+paper = "BLEURT: Learning Robust Metrics for Text Generation"
+authors = "Sellam, Das and Parikh"
+year = 2020
+section = "4.1 Generating Sentence Pairs"
+covers = "How the synthetic data is made: 1.8 million Wikipedia segments are perturbed by mask-filling with BERT, backtranslation and random dropping of words, which gives about 6.5 million pairs."
+url = "https://arxiv.org/html/2004.04696#S4.SS1"
+
+[[papers]]
+paper = "BLEURT: Learning Robust Metrics for Text Generation"
+authors = "Sellam, Das and Parikh"
+year = 2020
+section = "4.2 Pre-Training Signals"
+covers = "The signals that the model learns to predict for each synthetic pair: BLEU, ROUGE and BERTscore values, backtranslation likelihood, textual entailment and a backtranslation flag."
+url = "https://arxiv.org/html/2004.04696#S4.SS2"
+
+[[papers]]
+paper = "BLEURT: Learning Robust Metrics for Text Generation"
+authors = "Sellam, Das and Parikh"
+year = 2020
+section = "5.2 Robustness to Quality Drift"
+covers = "The robustness test: train on low-rated translations and test on high-rated ones, with increasing skew. The takeaway is that pre-training makes BLEURT significantly more robust to such drift."
+url = "https://arxiv.org/html/2004.04696#S5.SS2"
+
+[[papers]]
+paper = "COMET: A Neural Framework for MT Evaluation"
+authors = "Rei et al."
+year = 2020
+section = "2.3 Estimator Model"
+covers = "The estimator: pooled embeddings of source, hypothesis and reference are combined by element-wise products and absolute differences and passed to a feed-forward regressor trained with mean squared error on human scores."
+url = "https://arxiv.org/html/2009.09025#S2.SS3"
+
+[[papers]]
+paper = "COMET: A Neural Framework for MT Evaluation"
+authors = "Rei et al."
+year = 2020
+section = "2.4 Translation Ranking Model"
+covers = "The ranking variant: a triplet margin loss moves the better of two hypotheses closer to source and reference than the worse one."
+url = "https://arxiv.org/html/2009.09025#S2.SS4"
+
+[[papers]]
+paper = "COMET: A Neural Framework for MT Evaluation"
+authors = "Rei et al."
+year = 2020
+section = "5.1 From English into X"
+covers = "Results for the eight language pairs with English as source: all three COMET models outperform BLEU, chrF, YiSi-1 and BERTScore."
+url = "https://arxiv.org/html/2009.09025#S5.SS1"
+
+[[papers]]
+paper = "COMET: A Neural Framework for MT Evaluation"
+authors = "Rei et al."
+year = 2020
+section = "5.5 The Importance of the Source"
+covers = "A ranking model that sees only the reference scores lower on all eight tested language pairs than the model that also sees the source."
+url = "https://arxiv.org/html/2009.09025#S5.SS5"

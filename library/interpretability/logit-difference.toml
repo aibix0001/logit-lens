@@ -1,3 +1,56 @@
 title = "Logit difference"
 needs = ["direct-logit-attribution"]
 order = 55
+status = "card"
+summary = "The logit difference is the logit of the correct answer minus the logit of a wrong answer. Interpretability studies use it to measure how strongly a model prefers one answer, and how much a component adds to this preference."
+body = """
+To find the parts of a model that solve a task, one needs a number that says how well the task is solved. The logit difference is the common choice: take the [[logits]] at the last position and subtract the logit of a wrong answer from the logit of the correct one.
+
+For the sentence "When Mary and John went to the store, John gave a drink to", Wang and colleagues compare " Mary" with " John" (see [[ioi-circuit]]). They report a mean logit difference of 3.56 for GPT-2 small. Because of the [[softmax]], a difference of `d` means that the correct token gets `exp(d)` times the probability of the other one; for 3.56 that is about 35 times.
+
+Heimersheim and Nanda give reasons for this measure. It ignores what both answers share: a head that raises all names does not count. It is close to linear in the [[residual-stream]], so every component adds its own share (see [[direct-logit-attribution]]). It also shows partial effects that do not change the top token, which accuracy hides.
+
+Their warning: the difference also grows when the wrong answer falls, so the single logits should be checked. In [[activation-patching]], Zhang and Nanda scale the measure so that 0 is the corrupted run and 1 the clean run.
+"""
+why = "Most circuit studies report their results as a logit difference. To read their figures, one must know what the measure leaves out on purpose and where it can mislead."
+formula = ["LD = logit(correct answer) − logit(wrong answer)", "normalized effect = (LD_patched − LD_corrupted) / (LD_clean − LD_corrupted)"]
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "2 Background"
+covers = "Defines the logit difference for the IOI task as the difference between the logits of the two names and reports a mean of 3.56 for GPT-2 small over 100,000 examples, next to the probability of the correct name."
+url = "https://arxiv.org/html/2211.00593#S2"
+
+[[papers]]
+paper = "How to use and interpret activation patching"
+authors = "Heimersheim and Nanda"
+year = 2024
+section = "4.1 The logit difference"
+covers = "Gives the reasons for the metric: it controls for what both answers share, it is a mostly linear function of the residual stream, so it can be attributed to single components, and it shows partial effects."
+url = "https://arxiv.org/html/2404.15255#S4.SS1"
+
+[[papers]]
+paper = "How to use and interpret activation patching"
+authors = "Heimersheim and Nanda"
+year = 2024
+section = "4.2 Flaws & advantages of different metrics"
+covers = "Compares logit difference, log probability, probability and discrete metrics. The logit difference can rise because the wrong answer gets worse; probabilities follow the logits exponentially and saturate."
+url = "https://arxiv.org/html/2404.15255#S4.SS2"
+
+[[papers]]
+paper = "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods"
+authors = "Zhang and Nanda"
+year = 2023
+section = "Metrics"
+covers = "Defines the patching effect under three metrics. For the logit difference it is normalized by the gap between the clean and the corrupted run, so that it typically lies between 0 and 1."
+url = "https://arxiv.org/html/2309.16042#S2.SS1.SSS0.Px2"
+
+[[papers]]
+paper = "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods"
+authors = "Zhang and Nanda"
+year = 2023
+section = "Evaluation metrics"
+covers = "Recommends the logit difference for localization, because it controls for components that raise the logits of all candidate answers, and advises against probability as a metric."
+url = "https://arxiv.org/html/2309.16042#S6.SS0.SSS0.Px2"

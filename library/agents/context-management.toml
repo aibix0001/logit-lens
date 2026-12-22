@@ -2,3 +2,71 @@ title = "Context management for long runs"
 aka = ["context engineering", "compaction"]
 needs = ["agent-loop", "context-window"]
 order = 55
+status = "card"
+summary = "Context management decides what an agent keeps in its prompt during a long run. Old tool results are shortened, the history is summarized, and notes or subagents hold what does not need to stay in the window."
+body = """
+An [[agent-loop]] appends every action and every result to the prompt. File contents, search results and error messages pile up until the [[context-window]] is full. Quality suffers earlier: authors at Anthropic describe that a model recalls information less accurately as the number of tokens in its context grows, and call this context rot. Choosing what goes into the window is, in their term, context engineering.
+
+The first method shortens old results. SWE-agent keeps the last five observations in full and collapses each earlier one into a single line. The plan and the list of actions stay, and outdated file contents go.
+
+The second is compaction. When the history nears the limit, a model summarizes it, and the run continues in a new window that starts with the summary. MemGPT warns its model at about 70% of the window, so that it can save important facts, and at the limit moves a part of the messages into a running summary (see [[assistant-memory]]).
+
+Two further methods keep things out of the window. The agent writes a to-do list or a notes file and reads it again later. Or a subagent with an empty window does a subtask and returns only a short summary (see [[orchestrator-workers]]). Each method loses information: a summary can drop a detail whose importance shows only later.
+"""
+why = "Coding and research agents run for hundreds of steps, far more than a window holds. How the harness prunes and summarizes the history decides whether the agent still knows its goal at the end."
+
+[[papers]]
+paper = "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"
+authors = "Yang et al."
+year = 2024
+section = "3 SWE-agent: Designing an ACI for Software Engineering"
+covers = "The context management of SWE-agent: observations before the last five are each collapsed into one line, and past error messages except the first are omitted, which keeps the plan and action history and allows more interaction cycles."
+url = "https://arxiv.org/html/2405.15793#S3"
+
+[[papers]]
+paper = "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"
+authors = "Yang et al."
+year = 2024
+section = "2 The Agent-Computer Interface"
+covers = "Why the interface must manage the history: for a language model all content has a fixed cost in memory and computation, and distracting context can harm performance."
+url = "https://arxiv.org/html/2405.15793#S2"
+
+[[papers]]
+paper = "MemGPT: Towards LLMs as Operating Systems"
+authors = "Packer et al."
+year = 2023
+section = "2.2 Queue Manager"
+covers = "The eviction policy: a memory-pressure warning at for example 70% of the window, and at the limit a flush that evicts messages and folds them into a recursive summary, while the full messages stay in external storage."
+url = "https://arxiv.org/html/2310.08560#S2.SS2"
+
+[[papers]]
+paper = "Effective context engineering for AI agents"
+authors = "Rajasekaran et al."
+year = 2025
+section = "Why context engineering is important to building capable agents"
+covers = "Describes context rot: recall from the context gets less accurate as the number of tokens grows, in all models, so context is a finite resource to be curated."
+url = "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents#why-context-engineering-is-important-to-building-capable-agents"
+
+[[papers]]
+paper = "Effective context engineering for AI agents"
+authors = "Rajasekaran et al."
+year = 2025
+section = "Compaction"
+covers = "Defines compaction: summarize a conversation that nears the window limit and start a new window with the summary. Warns that aggressive compaction loses context whose importance shows later, and names clearing of old tool results as the lightest form."
+url = "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents#compaction"
+
+[[papers]]
+paper = "Effective context engineering for AI agents"
+authors = "Rajasekaran et al."
+year = 2025
+section = "Structured note-taking"
+covers = "The agent writes notes to storage outside the context window, such as a to-do list or a notes file, and reads them back later, also after the context was reset."
+url = "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents#structured-note-taking"
+
+[[papers]]
+paper = "Effective context engineering for AI agents"
+authors = "Rajasekaran et al."
+year = 2025
+section = "Sub-agent architectures"
+covers = "Subagents work on focused tasks with clean context windows and return a condensed summary of often 1,000 to 2,000 tokens to the main agent."
+url = "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents#sub-agent-architectures"

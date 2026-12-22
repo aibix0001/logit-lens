@@ -2,3 +2,55 @@ title = "Role prompting"
 aka = ["persona prompting"]
 needs = ["system-prompt"]
 order = 115
+status = "card"
+summary = "Role prompting tells the model who it is, or whom it talks to, before the task: a teacher, a lawyer, a child. It changes the answers, but tests disagree on whether it makes them more accurate."
+body = """
+Many prompts open with a role: `You are a helpful assistant`, `You are an experienced lawyer`. It usually stands in the [[system-prompt]]. The hope: better answers.
+
+Kong and colleagues tested this on twelve reasoning data sets with ChatGPT. Their prompt has two parts: a role-setting message from the user, such as `From now on, you are an excellent math teacher`, and a role-feedback message, a reply in which the model accepts the role. This beat the plain zero-shot prompt on 10 of the 12 data sets. On the AQuA math questions the math teacher reached 63.8% and a `math rookie` 45.3%. The role often started step-by-step reasoning, the authors saw, as the trigger of [[zero-shot-chain-of-thought]] does.
+
+Zheng and colleagues found no such gain on factual questions. They put 162 roles into the prompts of six models, as `You are a lawyer` or as `You are talking to a lawyer`, and compared with no role. No role was significantly better than none, and some were worse. Methods that pick a role for each question in advance were hardly better than a random choice.
+
+The studies differ in tasks, models and prompts, so the effect of a role on accuracy has to be measured for the case at hand (see [[prompt-sensitivity]]). For the default role of a chat model see [[assistant-persona]].
+"""
+why = "Almost every system prompt starts with a role. The studies show what to expect from it: sometimes a better answer, and no reliable way to know in advance which role helps."
+
+[[papers]]
+paper = "Better Zero-Shot Reasoning with Role-Play Prompting"
+authors = "Kong et al."
+year = 2023
+section = "3.1 Prompt Construction"
+covers = "The two prompts of the method: a role-setting prompt written by the user for the task, and a role-feedback prompt, the model's reply that accepts the role, obtained by sampling. Shows examples for several tasks."
+url = "https://arxiv.org/html/2308.07702#S3.SS1"
+
+[[papers]]
+paper = "Better Zero-Shot Reasoning with Role-Play Prompting"
+authors = "Kong et al."
+year = 2023
+section = "4.3 Results and Analysis"
+covers = "Results on twelve data sets: role-play prompting beats the zero-shot baseline on 10 of them and acts as an implicit trigger of chain-of-thought reasoning. A table compares roles on AQuA, from math teacher (63.8) over police (59.8) to math rookie (45.3)."
+url = "https://arxiv.org/html/2308.07702#S4.SS3"
+
+[[papers]]
+paper = "When \"A Helpful Assistant\" Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models"
+authors = "Zheng et al."
+year = 2023
+section = "3.2 Prompt"
+covers = "The two prompt types of the study: a speaker-specific prompt that assigns the role to the model, and an audience-specific prompt that names whom the model talks to; a prompt with the question alone is the control."
+url = "https://arxiv.org/html/2311.10054#S3.SS2"
+
+[[papers]]
+paper = "When \"A Helpful Assistant\" Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models"
+authors = "Zheng et al."
+year = 2023
+section = "4 Does Prompting with Personas Improve LLMs’ Performance?"
+covers = "The main result: over 162 personas and six models, no persona is significantly better than the control without a role, and some lower the accuracy."
+url = "https://arxiv.org/html/2311.10054#S4"
+
+[[papers]]
+paper = "When \"A Helpful Assistant\" Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models"
+authors = "Zheng et al."
+year = 2023
+section = "7.2 Results"
+covers = "Picking the best role per question would raise accuracy clearly, but the automatic strategies for choosing a role are far from this bound and mostly only marginally better than a random role."
+url = "https://arxiv.org/html/2311.10054#S7.SS2"

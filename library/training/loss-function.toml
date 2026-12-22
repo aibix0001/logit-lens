@@ -2,3 +2,64 @@ title = "Loss function"
 aka = ["objective function", "cost function"]
 needs = ["language-modeling"]
 order = 25
+status = "card"
+summary = "A loss function turns the output of a model and the correct answer into one number that says how wrong the model is. Training changes the parameters so that this number becomes small."
+body = """
+Training needs a measure of error that can be computed for every example. A loss function takes one example and the current parameters and returns one number; lower is better. For a language model the example is a position in a text, and the loss is the negative logarithm of the probability that the model gave to the true next token (see [[cross-entropy-loss]]). A probability of 0.5 gives a loss of 0.69, a probability of 0.01 a loss of 4.6.
+
+The number that training makes small is the training criterion: the average loss over the training examples, sometimes plus a penalty term (see [[regularization]]). [[gradient-descent]] needs the gradient of this number for every parameter, which [[backpropagation]] computes. Other names are objective function and cost function.
+
+Bengio stresses that the training criterion is only a stand-in. The aim is a low generalization error, the expected loss on new examples, and a low training loss does not guarantee it (see [[overfitting]]). The two meet when every example is new: with a stream of fresh data, each gradient step is an unbiased estimate of the gradient of the generalization error.
+
+The loss is also not the measure that users care about. In the transformer paper, [[label-smoothing]] made the perplexity worse and the translation score better.
+"""
+why = "The loss is the only signal that training gets. A language model is what it is because its loss rewards one thing: a high probability for the next token of real text."
+formula = ["C = E[L(z, theta)]  (generalization error: the expected loss L on a new example z, with parameters theta)"]
+
+[[papers]]
+paper = "Practical recommendations for gradient-based training of deep architectures"
+authors = "Bengio"
+year = 2012
+section = "1.3 Online Learning and Optimization of Generalization Error"
+covers = "The training criterion is a surrogate for the generalization error, with no guarantee that minimizing it generalizes; defines the loss of one example and shows that with a stream of new examples the stochastic gradient is an unbiased estimate of the gradient of the generalization error."
+url = "https://arxiv.org/html/1206.5533#S1.SS3"
+
+[[papers]]
+paper = "Practical recommendations for gradient-based training of deep architectures"
+authors = "Bengio"
+year = 2012
+section = "3.2 Hyper-Parameters of the Model and Training Criterion"
+covers = "A regularization term can be added to the training criterion; the loss of an example is read as the negative log-probability of the example under the model, and the term as a negative log-prior on the parameters."
+url = "https://arxiv.org/html/1206.5533#S3.SS2"
+
+[[papers]]
+paper = "An overview of gradient descent optimization algorithms"
+authors = "Ruder"
+year = 2016
+section = "1 Introduction"
+covers = "Describes gradient descent as a way to minimize an objective function of the model parameters by moving them against its gradient."
+url = "https://arxiv.org/html/1609.04747#S1"
+
+[[papers]]
+paper = "An overview of gradient descent optimization algorithms"
+authors = "Ruder"
+year = 2016
+section = "2.1 Batch gradient descent"
+covers = "Uses the name cost function for the same quantity: batch gradient descent computes its gradient over the whole training set."
+url = "https://arxiv.org/html/1609.04747#S2.SS1"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "Label Smoothing"
+covers = "Label smoothing hurts perplexity, because the model learns to be more unsure, but improves accuracy and BLEU score."
+url = "https://arxiv.org/html/1706.03762#S5.SS4.SSS0.Px2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [184, 187]
+symbol = "loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1), ignore_index=-1)"
+shows = "The loss of the model in one call: the cross-entropy between the logits of all positions and the true next tokens, averaged into one number."

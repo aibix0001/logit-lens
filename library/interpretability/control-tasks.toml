@@ -2,3 +2,72 @@ title = "Control tasks for probes"
 aka = ["probe selectivity"]
 needs = ["probing"]
 order = 295
+status = "card"
+summary = "A control task gives every word a random label. A probe can solve it only by memorizing, so its accuracy there shows how much of a probing result comes from the probe and not from the representation."
+body = """
+High accuracy of a [[probing|probe]] can mean two things: the representation encodes the property, or the probe had enough capacity and data to learn the task by itself. Hewitt and Liang built control tasks to tell the two apart.
+
+A control task belongs to one real task and has the same set of labels. For part-of-speech tagging with 45 tags, every word of the vocabulary gets one of the tags at random, and every occurrence of the word carries this label. A probe can succeed only if it recognizes each word and memorizes its label. Selectivity is the accuracy on the real task minus the accuracy on the control task.
+
+Common probes turned out not to be selective. An MLP probe with only 10 hidden units kept the tagging accuracy and gained selectivity; [[dropout]] did not help. Selectivity also changes comparisons of layers. Probes on the second layer of ELMo tagged worse than on the first (96.6 against 97.2) but were more selective (31.4 against 26.0), so they lean less on the identity of the word.
+
+Voita and Titov measure instead how many bits are needed to transmit the labels given the representation, including the cost of the probe. By this description length, the control task needs at least twice as many bits as the real task, without tuning.
+"""
+why = "Claims that a model 'encodes' a property often rest on the accuracy of a probe. A control task or a description length shows how much such a number is worth."
+formula = ["selectivity = accuracy on the real task − accuracy on the control task"]
+
+[[papers]]
+paper = "Designing and Interpreting Probes with Control Tasks"
+authors = "Hewitt and Liang"
+year = 2019
+section = "2.1 Part-of-speech tagging control task"
+covers = "Builds the control task for part-of-speech tagging: every word type gets one of the 45 tags, sampled independently at random, and every token of that type carries it."
+url = "https://arxiv.org/html/1909.03368#S2.SS1"
+
+[[papers]]
+paper = "Designing and Interpreting Probes with Control Tasks"
+authors = "Hewitt and Liang"
+year = 2019
+section = "2.3 Properties of control tasks"
+covers = "Sums up the construction: the same output space as the linguistic task, a random behaviour per word type, and therefore a task that a probe can solve only by identifying the word and memorizing its output."
+url = "https://arxiv.org/html/1909.03368#S2.SS3"
+
+[[papers]]
+paper = "Designing and Interpreting Probes with Control Tasks"
+authors = "Hewitt and Liang"
+year = 2019
+section = "1 Introduction"
+covers = "States the question whether a probe reads the representation or learns the task, and defines selectivity as the difference between linguistic task accuracy and control task accuracy."
+url = "https://arxiv.org/html/1909.03368#S1"
+
+[[papers]]
+paper = "Designing and Interpreting Probes with Control Tasks"
+authors = "Hewitt and Liang"
+year = 2019
+section = "3.5 Results"
+covers = "Probes with default settings have low selectivity. Limiting the hidden size of an MLP probe to 10 units for part-of-speech tagging raises selectivity at little cost in accuracy; dropout and early stopping do not."
+url = "https://arxiv.org/html/1909.03368#S3.SS5"
+
+[[papers]]
+paper = "Designing and Interpreting Probes with Control Tasks"
+authors = "Hewitt and Liang"
+year = 2019
+section = "4.2 Results & Discussion"
+covers = "Linear probes on the second ELMo layer reach 96.6 accuracy and 31.4 selectivity, on the first layer 97.2 and 26.0. The authors conclude that probes on the first layer use word identity more."
+url = "https://arxiv.org/html/1909.03368#S4.SS2"
+
+[[papers]]
+paper = "Information-Theoretic Probing with Minimum Description Length"
+authors = "Voita and Titov"
+year = 2020
+section = "1 Introduction"
+covers = "Recasts probing as transmitting the labels given the representations in as few bits as possible. The codelength includes the cost of the probe, so it also measures the effort needed to reach an accuracy."
+url = "https://arxiv.org/html/2003.12298#S1"
+
+[[papers]]
+paper = "Information-Theoretic Probing with Minimum Description Length"
+authors = "Voita and Titov"
+year = 2020
+section = "3.2 Experimental Results"
+covers = "The codelength for the control task is at least twice that of the linguistic task, also at the layer where accuracy is higher for the control task, and without a search for probe settings."
+url = "https://arxiv.org/html/2003.12298#S3.SS2"

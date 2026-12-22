@@ -1,4 +1,55 @@
 title = "Supervised fine-tuning on demonstrations"
-aka = ["SFT", "behaviour cloning"]
+aka = ["SFT"]
 needs = ["instruction-tuning"]
 order = 65
+status = "card"
+summary = "Supervised fine-tuning trains a pretrained language model on pairs of a prompt and a wanted answer, so that the model learns to write such answers itself. It is the usual first stage of post-training, before any reinforcement learning."
+body = """
+The most direct way to make a pretrained model answer requests in a wanted style is to show it examples. Supervised fine-tuning (SFT) is [[fine-tuning]] on demonstrations: each one is a prompt and an answer that a person wrote or chose. The loss is the usual [[cross-entropy-loss]] on the tokens of the answer. In the notation of Shao and colleagues, SFT raises the average log-probability of the answer tokens, and every example counts with the same weight 1. [[instruction-tuning]] is SFT on data in which the prompt is an instruction.
+
+For [[instructgpt]], labelers wrote answers to prompts and GPT-3 was fine-tuned on them for 16 epochs. Ouyang and colleagues report that the validation loss was best after one [[epoch]] (see [[overfitting]]). More epochs still improved the score of their [[reward-model]] and the ratings of people, so they selected the model by that score.
+
+SFT can only imitate. The DeepSeek authors name the limits: the result depends on the quality and variety of the demonstrations, good demonstrations are slow to write, and one fixed answer per prompt cannot express which of two acceptable answers people prefer. So a second stage often follows that trains on a reward: [[rlhf]], [[dpo]] or [[verifiable-rewards]]. It starts from the SFT model and usually keeps it as the reference that the trained model must stay close to.
+"""
+why = "Every chat model starts its post-training with supervised fine-tuning. The term SFT also names the reference model in the formulas of RLHF, PPO and GRPO."
+formula = ["J_SFT(θ) = E over (q, o) in the data of [ (1 / |o|) * sum over t of log πθ(o_t | q, o_<t) ]   (q: prompt, o: demonstrated answer, πθ: the model)"]
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "Supervised fine-tuning (SFT)."
+covers = "How the supervised model of InstructGPT was trained: GPT-3 fine-tuned on labeler demonstrations for 16 epochs. The validation loss overfits after one epoch, but more epochs help the reward model score and the human preference ratings."
+url = "https://arxiv.org/html/2203.02155#S3.SS5.SSS0.Px1"
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "Step 1: Collect demonstration data, and train a supervised policy."
+covers = "The first of the three steps: labelers write demonstrations of the wanted behaviour for the prompts, and a pretrained GPT-3 model is fine-tuned on them with supervised learning."
+url = "https://arxiv.org/html/2203.02155#S3.SS1.SSS0.Px1"
+
+[[papers]]
+paper = "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"
+authors = "Shao et al."
+year = 2024
+section = "A.1.1 Supervised Fine-tuning"
+covers = "Writes the objective of supervised fine-tuning as the mean log-probability of the answer tokens over the fine-tuning data, and describes it in the terms of reinforcement learning: the reward is human selection and the gradient coefficient is always 1."
+url = "https://arxiv.org/html/2402.03300#A1.SS1.SSS1"
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "A.2 Conventional Post-Training Paradigm"
+covers = "Describes the two-stage scheme of supervised fine-tuning followed by reinforcement learning, with the strengths of supervised fine-tuning and its limits: dependence on the quality and diversity of the data, fixed outputs, and the labour of curating examples."
+url = "https://arxiv.org/html/2501.12948#A1.SS2"
+
+[[papers]]
+paper = "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"
+authors = "Shao et al."
+year = 2024
+section = "4.1.1 From PPO to GRPO"
+covers = "Shows the role of the supervised model in the later stage: the reference model of the KL penalty in reinforcement learning is usually the initial SFT model."
+url = "https://arxiv.org/html/2402.03300#S4.SS1.SSS1"

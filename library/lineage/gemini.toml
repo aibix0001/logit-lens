@@ -1,3 +1,53 @@
 title = "Gemini"
 needs = ["palm", "vision-language-model"]
 order = 314
+status = "card"
+summary = "Gemini is Google's family of multimodal models. One transformer decoder reads text, images, audio and video in a single sequence. Version 1.5 added a mixture of experts and a context of millions of tokens."
+body = """
+Gemini 1.0 (December 2023) follows [[palm]] as Google's large model. The models are transformer decoders, trained on text, images, audio and video together. A usual [[vision-language-model]] adds an image encoder to a finished language model; the Gemini report stresses that its models are multimodal from the beginning. The input can mix them in any order: video enters as a sequence of frames, audio as features of a speech model. They can also write images as discrete image tokens (see [[native-multimodal]]).
+
+Version 1.0 has three sizes. Ultra is the most capable, and Pro is tuned for cost and speed. Nano, with 1.8 or 3.25 billion parameters, runs on a phone: it is made by [[knowledge-distillation]] from larger models and stored with 4-bit [[quantization]]. The context is 32,000 tokens, and attention has the multi-query form of PaLM. After pretraining come [[supervised-fine-tuning]] and [[rlhf]]. The team reports new best results for Ultra on 30 of 32 benchmarks.
+
+Gemini 1.5 (2024) brings two changes. The Pro model is a sparse [[mixture-of-experts]] model, which holds more parameters than it uses for one input. The context grows to millions of tokens: the report describes tests with up to 10 million and near-perfect recall of a hidden fact (see [[long-context]] and [[needle-in-a-haystack]]). The team reports that 1.5 Pro matches 1.0 Ultra with much less training compute.
+"""
+why = "Gemini is the main example of a model family that is multimodal from the start of training. Its context of millions of tokens holds whole books, long videos and code bases in one prompt."
+
+[[papers]]
+paper = "Gemini: A Family of Highly Capable Multimodal Models"
+authors = "Gemini Team"
+year = 2023
+section = "1 Introduction"
+covers = "Introduces the family, trained jointly across image, audio, video and text data, the sizes Ultra, Pro and Nano, the post-trained variants, and the claim of state-of-the-art results for Ultra on 30 of 32 benchmarks."
+url = "https://arxiv.org/html/2312.11805#S1"
+
+[[papers]]
+paper = "Gemini: A Family of Highly Capable Multimodal Models"
+authors = "Gemini Team"
+year = 2023
+section = "2 Model Architecture"
+covers = "Transformer decoders with a 32k context and multi-query attention; the three sizes, with Nano distilled and 4-bit quantized; interleaved text, image, audio and video input, video as a sequence of frames, audio as 16 kHz speech-model features, and image output as discrete image tokens."
+url = "https://arxiv.org/html/2312.11805#S2"
+
+[[papers]]
+paper = "Gemini: A Family of Highly Capable Multimodal Models"
+authors = "Gemini Team"
+year = 2023
+section = "6.3 Post-Training Methods & Data"
+covers = "The stages after pretraining: prompt collection, supervised fine-tuning on demonstration data, a reward model from feedback data, and reinforcement learning from human feedback."
+url = "https://arxiv.org/html/2312.11805#S6.SS3"
+
+[[papers]]
+paper = "Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context"
+authors = "Gemini Team"
+year = 2024
+section = "1 Introduction"
+covers = "Introduces Gemini 1.5 Pro and Flash: recall and reasoning over at least 10M tokens, near-perfect recall on synthetic retrieval tasks, and 1.5 Pro surpassing 1.0 Ultra on many benchmarks with significantly less training compute."
+url = "https://arxiv.org/html/2403.05530#S1"
+
+[[papers]]
+paper = "Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context"
+authors = "Gemini Team"
+year = 2024
+section = "3 Model Architecture"
+covers = "Gemini 1.5 Pro is a sparse mixture-of-experts transformer: a learned routing function sends inputs to a subset of the parameters, so the total parameter count grows while the activated count stays constant. Flash is a decoder distilled from Pro."
+url = "https://arxiv.org/html/2403.05530#S3"

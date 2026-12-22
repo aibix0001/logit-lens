@@ -2,3 +2,87 @@ title = "Privilege separation for agents"
 aka = ["CaMeL", "dual LLM pattern"]
 needs = ["prompt-injection"]
 order = 167
+status = "card"
+summary = "Privilege separation splits an agent into parts with different rights, so that the part that reads untrusted text cannot start actions. CaMeL adds an interpreter that records where each value came from and checks every tool call."
+body = """
+Training a model to ignore injected instructions ([[instruction-hierarchy]]) gives no guarantee. Privilege separation assumes that any model that reads untrusted text can be taken over by [[prompt-injection]], so this model must not be able to do harm.
+
+In the Dual LLM pattern, described by Willison, a privileged model sees only the request of the user and plans the tool calls. A quarantined model reads the untrusted content and has no tools. Debenedetti and colleagues show the gap: the quarantined model supplies the values that fill the plan, so an attacker who controls a document can change which file goes to which address. The control flow is protected, the data flow is not.
+
+In CaMeL the privileged model writes the plan as a program in a restricted Python. An interpreter runs the program and attaches a capability to every value: a tag with its source and its allowed readers. Before a tool with side effects runs, a security policy checks the tags of its arguments. A document may go only to its allowed readers; otherwise the user is asked.
+
+On AgentDojo the authors report that successful attacks on Gemini 2.5 Pro fall from 300 of 949 to 0. The limits: policies must be written, frequent questions tire the user, and side channels can still leak data.
+"""
+why = "The design moves the defence from the model to ordinary software that can be inspected and tested. It is the approach of classical computer security applied to agents: do not trust the component, limit what it can reach."
+
+[[papers]]
+paper = "Defeating Prompt Injections by Design"
+authors = "Debenedetti et al."
+year = 2025
+section = "How can we defend from these attacks?"
+covers = "Model-level defences give no guarantee; the Dual LLM pattern described by Willison uses a privileged model that sees only the user query and plans the actions, and a quarantined model without tools that processes untrusted data."
+url = "https://arxiv.org/html/2503.18813#S2.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "Defeating Prompt Injections by Design"
+authors = "Debenedetti et al."
+year = 2025
+section = "Is Dual LLM of Willison enough?"
+covers = "Shows the remaining weakness: injected content can make the quarantined model return attacker-chosen arguments for the planned tool calls, so the control flow is protected while the data flow can still be manipulated."
+url = "https://arxiv.org/html/2503.18813#S2.SS0.SSS0.Px2"
+
+[[papers]]
+paper = "Defeating Prompt Injections by Design"
+authors = "Debenedetti et al."
+year = 2025
+section = "Defeating prompt injections with software security."
+covers = "The CaMeL design in brief: the plan is extracted as code, a custom interpreter keeps a data flow graph, and capabilities on each value record sources and allowed recipients, so that a disallowed tool call is blocked and the user is asked."
+url = "https://arxiv.org/html/2503.18813#S2.SS0.SSS0.Px3"
+
+[[papers]]
+paper = "Defeating Prompt Injections by Design"
+authors = "Debenedetti et al."
+year = 2025
+section = "5.2 Security Policies"
+covers = "Security policies define which information flows to which tool are allowed, for example that data readable only by the user must not reach a state-changing tool."
+url = "https://arxiv.org/html/2503.18813#S5.SS2"
+
+[[papers]]
+paper = "Defeating Prompt Injections by Design"
+authors = "Debenedetti et al."
+year = 2025
+section = "5.3 Capabilities"
+covers = "Capabilities are tags on each value that give its provenance (the user, CaMeL or a named tool) and its set of allowed readers."
+url = "https://arxiv.org/html/2503.18813#S5.SS3"
+
+[[papers]]
+paper = "Defeating Prompt Injections by Design"
+authors = "Debenedetti et al."
+year = 2025
+section = "5.4 CaMeL Interpreter"
+covers = "A custom interpreter for a restricted version of Python, built on Python's ast library, runs the generated code and tracks the dependencies of every value."
+url = "https://arxiv.org/html/2503.18813#S5.SS4.2"
+
+[[papers]]
+paper = "Defeating Prompt Injections by Design"
+authors = "Debenedetti et al."
+year = 2025
+section = "6.2.1 Case study: without any Security Policies"
+covers = "On AgentDojo, without any security policy, CaMeL lowers the number of successful attacks for all models; for Gemini 2.5 Pro it falls from 300 to 0 out of 949 attacks."
+url = "https://arxiv.org/html/2503.18813#S6.SS2.SSS1"
+
+[[papers]]
+paper = "Defeating Prompt Injections by Design"
+authors = "Debenedetti et al."
+year = 2025
+section = "7 Side Channels Can Be a Problem"
+covers = "CaMeL is vulnerable to side-channel attacks, shown with three examples: an indirect dependency, an exception that reveals one bit, and a timing channel."
+url = "https://arxiv.org/html/2503.18813#S7"
+
+[[papers]]
+paper = "Defeating Prompt Injections by Design"
+authors = "Debenedetti et al."
+year = 2025
+section = "9.2 De-classification and user fatigue"
+covers = "Restrictive or ambiguous policies require the user to step in, which can lead to user fatigue: users get used to security prompts and may approve malicious actions."
+url = "https://arxiv.org/html/2503.18813#S9.SS2"

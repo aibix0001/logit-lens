@@ -1,3 +1,61 @@
 title = "Scalable oversight"
 needs = ["rlhf"]
 order = 295
+status = "card"
+summary = "Scalable oversight is the problem of giving a model correct feedback on tasks that its supervisors cannot fully check themselves, because checking costs too much or because the model knows more than they do."
+body = """
+Training on human feedback ([[rlhf]]) is only as good as the feedback. Amodei and colleagues stated the problem with a cleaning robot. The true objective, a person who inspects the result for hours, is too costly to evaluate often. Training therefore uses cheap signals such as visible dirt, and those do not fully track the objective. The question is how to combine few careful checks with many cheap ones.
+
+With language models the gap moves from cost to knowledge. Bowman and colleagues define scalable oversight as supervision that stays reliable when models reach or pass human level. Their test, called sandwiching: take a task on which a model beats non-experts but not experts, let non-experts supervise the model with some technique, and let experts judge the result. In their baseline, people questioned a chat model on hard multiple-choice questions. They reached 75% and 77% accuracy on two tasks, above the model alone (66% and 67%) and the people alone (57% and 49%). The authors do not consider this sufficient for stronger systems.
+
+Two proposed techniques are [[ai-safety-via-debate]], where two models argue before a weaker judge, and iterated amplification. There a human answers a hard question by splitting it into subquestions for copies of the model, and the model is trained to imitate this combined system.
+"""
+why = "A model can only be trained towards what its supervisors can recognise as good. Once models do work that people cannot check, the quality of oversight limits how far their behaviour can be trusted."
+
+[[papers]]
+paper = "Concrete Problems in AI Safety"
+authors = "Amodei et al."
+year = 2016
+section = "5 Scalable Oversight"
+covers = "States the problem with the cleaning robot: the full objective is too expensive to evaluate on every example, cheap proxies do not track it perfectly, and semi-supervised reinforcement learning is proposed as a framework that uses few true evaluations."
+url = "https://arxiv.org/html/1606.06565#S5"
+
+[[papers]]
+paper = "Measuring Progress on Scalable Oversight for Large Language Models"
+authors = "Bowman et al."
+year = 2022
+section = "1 Introduction"
+covers = "Defines scalable oversight as the ability to provide reliable supervision, in the form of labels, reward signals or critiques, in a way that remains effective once models reach broadly human-level performance."
+url = "https://arxiv.org/html/2211.03540#S1"
+
+[[papers]]
+paper = "Measuring Progress on Scalable Oversight for Large Language Models"
+authors = "Bowman et al."
+year = 2022
+section = "2 A Research Paradigm for Scalable Oversight"
+covers = "The sandwiching design: the model's capability lies between non-expert participants, who try to oversee it with some technique, and expert evaluators, who serve as the reference."
+url = "https://arxiv.org/html/2211.03540#S2"
+
+[[papers]]
+paper = "Measuring Progress on Scalable Oversight for Large Language Models"
+authors = "Bowman et al."
+year = 2022
+section = "Results"
+covers = "Individual accuracy on MMLU and timed QuALITY: unassisted humans 57% and 49%, the best model results 66% and 67%, model-assisted humans 75% and 77%."
+url = "https://arxiv.org/html/2211.03540#S4.SS0.SSS0.Px1"
+
+[[papers]]
+paper = "Measuring Progress on Scalable Oversight for Large Language Models"
+authors = "Bowman et al."
+year = 2022
+section = "Limitations of Our Results"
+covers = "The authors do not conclude that the dialogue baseline suffices for more capable systems: the questions are unambiguous multiple choice, and participants saw the correct answer after each question."
+url = "https://arxiv.org/html/2211.03540#S4.SS0.SSS0.Px3"
+
+[[papers]]
+paper = "Supervising strong learners by amplifying weak experts"
+authors = "Christiano, Shlegeris and Amodei"
+year = 2018
+section = "1.1 Our method: Iterated Amplification"
+covers = "Iterated amplification: a human answers a question by posing subquestions to several copies of the current agent and combining the subanswers; the agent is trained to predict the output of this composite system."
+url = "https://arxiv.org/html/1810.08575#S1.SS1"

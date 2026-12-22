@@ -11,7 +11,7 @@ Gao and colleagues first turn the query into a document. A language model gets t
 
 With the unsupervised encoder Contriever, the authors report that HyDE clearly beat plain Contriever and BM25 on the TREC DL19 and DL20 web search tasks and stayed competitive with fine-tuned encoders.
 
-The cost is one model call per query. A made-up text on a topic the model does not know can also mislead the search. Other forms of query rewriting let a model rephrase the request into one or several search queries, as Ma and colleagues do.
+The cost is one model call per query. A made-up text on a topic the model does not know can also mislead the search. Other forms of [[query-rewriting|query rewriting]] let a model rephrase the request into one or several search queries, as Ma and colleagues do.
 """
 why = "Rewriting the query with a language model before the search is a common step in [[retrieval-augmented-generation]] pipelines, because users' questions are often short, vague or depend on the conversation before them."
 formula = ["v = (f(q) + f(d_1) + ... + f(d_N)) / (N + 1)   (f: document encoder; q: the query; d_1 ... d_N: the generated hypothetical documents)"]

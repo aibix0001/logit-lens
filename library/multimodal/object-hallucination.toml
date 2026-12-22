@@ -2,3 +2,73 @@ title = "Object hallucination"
 aka = ["POPE", "CHAIR"]
 needs = ["vision-language-model", "hallucination"]
 order = 84
+status = "card"
+summary = "Object hallucination means that a model names an object that is not in the image. CHAIR counts such objects in captions. POPE asks yes-or-no questions about objects that are in the image and objects that are not."
+body = """
+A [[vision-language-model]] can describe an image and still mention things that are not in it. This form of [[hallucination]] is easy to measure, because the image decides what is true. CHAIR (Rohrbach and colleagues, 2018) does it for captions of MSCOCO images, in which 80 kinds of objects are annotated. A program finds the objects that a caption mentions and checks them against the annotations. CHAIRi is the share of mentioned objects that are not in the image. CHAIRs is the share of captions with at least one such object. In the authors' test this was 7.4% to 17.7% of the captions.
+
+Li and colleagues (2023) applied CHAIR to instruction-tuned models and found more hallucination than in smaller models: 32.7 for LLaVA against 13.0 for OSCAR on CHAIRs. But a second instruction with the same meaning could double the values.
+
+Their test POPE avoids captions. It asks "Is there a <object> in the image?", half the time about an object that is there. The absent objects are picked at random, from the most frequent objects of the dataset, or from objects that often appear together with those in the image. The scores fall in this order. LLaVA and two other models said yes to about 99% of the questions.
+
+More pixels help: LLaVA-UHD gains 3.2 points on POPE through [[image-tiling]].
+"""
+why = "A description is useful only if it reports what the image shows. CHAIR and POPE measure whether an answer depends on the image or on what usually appears in such scenes."
+
+[[papers]]
+paper = "Object Hallucination in Image Captioning"
+authors = "Rohrbach et al."
+year = 2018
+section = "2.1 The CHAIR Metric"
+covers = "The definition: CHAIRi is the number of hallucinated objects divided by all objects mentioned, CHAIRs the number of sentences with a hallucinated object divided by all sentences; the 80 MSCOCO objects are found in a caption with a list of synonyms and checked against captions and segmentation labels."
+url = "https://arxiv.org/html/1809.02156#S2.SS1"
+
+[[papers]]
+paper = "Object Hallucination in Image Captioning"
+authors = "Rohrbach et al."
+year = 2018
+section = "3.2 Which Models Are More Prone To Hallucination?"
+covers = "The results for captioning models: between 7.4% and 17.7% of all generated captions on the test set include a hallucinated object, and models optimized for CIDEr frequently hallucinate more."
+url = "https://arxiv.org/html/1809.02156#S3.SS2"
+
+
+
+[[papers]]
+paper = "Evaluating Object Hallucination in Large Vision-Language Models"
+authors = "Li et al."
+year = 2023
+section = "Severity of Hallucinations."
+covers = "CHAIR results for instruction-tuned models: most hallucinate more than small models, for example LLaVA 32.7 against OSCAR-base 13.0 on CHAIRs; InstructBLIP hallucinates less."
+url = "https://arxiv.org/html/2305.10355#S3.SS2.SSS0.Px1"
+
+[[papers]]
+paper = "Evaluating Object Hallucination in Large Vision-Language Models"
+authors = "Li et al."
+year = 2023
+section = "Disadvantages of CHAIR."
+covers = "CHAIR depends on the instruction and on the length of the caption: a second instruction with a similar meaning can double the values and change the order of the models, and the metric needs hand-written parsing rules."
+url = "https://arxiv.org/html/2305.10355#S3.SS2.SSS0.Px2"
+
+[[papers]]
+paper = "Evaluating Object Hallucination in Large Vision-Language Models"
+authors = "Li et al."
+year = 2023
+section = "5.1 Overview of POPE"
+covers = "POPE: yes-or-no questions with the template 'Is there a/an <object> in the image?', existing and non-existing objects in the ratio 1:1, and three ways to sample the non-existing objects: random, popular and adversarial."
+url = "https://arxiv.org/html/2305.10355#S5.SS1"
+
+[[papers]]
+paper = "Evaluating Object Hallucination in Large Vision-Language Models"
+authors = "Li et al."
+year = 2023
+section = "5.2 Evaluation on MSCOCO"
+covers = "The results on 500 MSCOCO images with 6 questions each: LLaVA, MultiModal-GPT and mPLUG-Owl answer yes in nearly 99% of the cases and have an F1 score below 70; the scores fall from the random to the popular to the adversarial setting."
+url = "https://arxiv.org/html/2305.10355#S5.SS2"
+
+[[papers]]
+paper = "LLaVA-UHD: an LMM Perceiving Any Aspect Ratio and High-Resolution Images"
+authors = "Xu et al."
+year = 2024
+section = "4.3 Main Results"
+covers = "Reading images in their native high resolution improves the LLaVA-1.5 backbone by 3.2 points of accuracy on POPE."
+url = "https://arxiv.org/html/2403.11703#S4.SS3"

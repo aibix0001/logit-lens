@@ -1,3 +1,65 @@
 title = "Sparse feature circuits"
 needs = ["feature", "attribution-patching"]
 order = 395
+status = "card"
+summary = "A sparse feature circuit is a circuit whose nodes are features of sparse autoencoders, not heads or neurons. It is found by estimating with gradients how much every feature and every connection affects a behaviour."
+body = """
+A [[circuit]] of attention heads and neurons explains a behaviour in units that often lack a single meaning (see [[polysemanticity]]). Marks and colleagues build circuits from [[feature|features]] instead.
+
+They take [[sparse-autoencoder|sparse autoencoders]] for the attention outputs, the MLP outputs and the residual stream of every layer. Each activation is a sum of features plus an error term, the part that the autoencoder fails to rebuild. Features and error terms become the nodes. For a pair of inputs, such as "The teacher" and "The teachers", and a measure, such as the log-probability of "are" minus that of "is", the method estimates the indirect effect of every node (see [[causal-mediation-analysis]]) with [[attribution-patching]] or a more exact variant. Nodes and edges above a threshold form the circuit. The error terms stay in and show what is unexplained.
+
+For subject-verb agreement, about 100 nodes explained most of the behaviour in Pythia-70M and about 500 in Gemma 2 2B. With neurons as nodes, about 1,500 and 50,000 were needed for half.
+
+A readable circuit can be edited. A classifier trained on biographies of male professors and female nurses can use gender in place of profession. The authors switched off the features of its circuit that they judged irrelevant. Gender then had almost no influence, without extra labelled data.
+
+The method needs such autoencoders (see [[open-sae-suites]]).
+"""
+why = "Feature circuits join the two main lines of interpretability, circuits and sparse autoencoders. They are the step before attribution graphs, and they show a practical use: finding and removing an unwanted signal in a classifier."
+
+[[papers]]
+paper = "Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language Models"
+authors = "Marks et al."
+year = 2024
+section = "2 Formulation"
+covers = "Writes an activation as a sparse sum of SAE features plus an error term, defines the indirect effect of a node on a metric for a pair of inputs, and gives its two linear approximations: attribution patching and integrated gradients."
+url = "https://arxiv.org/html/2403.19647#S2"
+
+[[papers]]
+paper = "Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language Models"
+authors = "Marks et al."
+year = 2024
+section = "3.1 Method"
+covers = "The method: treat feature activations and SAE errors as nodes of the computation graph, approximate the indirect effect of every node and edge, and keep those above a threshold."
+url = "https://arxiv.org/html/2403.19647#S3.SS1"
+
+[[papers]]
+paper = "Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language Models"
+authors = "Marks et al."
+year = 2024
+section = "3.2 Discovering and Evaluating Sparse Feature Circuits for Subject-Verb Agreement"
+covers = "Evaluates circuits for subject-verb agreement: most of the performance is explained by 100 nodes in Pythia-70M and 500 in Gemma-2-2B, while about 1,500 and 50,000 neurons are needed to explain half."
+url = "https://arxiv.org/html/2403.19647#S3.SS2"
+
+[[papers]]
+paper = "Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language Models"
+authors = "Marks et al."
+year = 2024
+section = "4 Application: Removing unintended signals from a classifier without disambiguating labels"
+covers = "The SHIFT method: a person inspects the feature circuit of a classifier and ablates the features judged irrelevant to the task. On biographies where gender and profession coincide, this removes almost all dependence on gender."
+url = "https://arxiv.org/html/2403.19647#S4"
+
+[[papers]]
+paper = "Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language Models"
+authors = "Marks et al."
+year = 2024
+section = "8 Limitations"
+covers = "The method depends on SAEs for the model, which are costly to train, and parts of the model that the SAEs do not capture stay uninterpreted. Much of the evaluation is qualitative."
+url = "https://arxiv.org/html/2403.19647#S8"
+
+[[code]]
+repo = "saprmarks/feature-circuits"
+commit = "7fbd82b895ae16294f4e6fc7bfc675d1d680d659"
+path = "attribution.py"
+lines = [15, 72]
+symbol = "def _pe_attrib"
+shows = "Attribution patching on features: each activation is split into SAE features and a residual, the gradient of the metric is taken with respect to both, and the effect of a node is the difference between patch and clean activation times that gradient."

@@ -1,3 +1,47 @@
 title = "Early stopping"
 needs = ["overfitting"]
 order = 245
+status = "card"
+summary = "Early stopping ends training when the loss on held-out validation data stops improving, and keeps the parameters of the best point. It limits overfitting at almost no extra cost."
+body = """
+During training the loss on the training data keeps falling. The loss on held-out validation data falls at first and can rise later, when the model starts to fit details of the training set (see [[overfitting]]). Early stopping measures the validation loss at regular intervals and saves the model whenever a new minimum is reached. When no new minimum has come for a while, training ends and the saved model is the result.
+
+The length of this wait is the patience. In the scheme that Bengio describes, training must go on for a set amount after the best point so far, and the patience grows every time a new best point is found.
+
+Bengio counts the number of training steps as a setting that can be tuned almost for free in this way. He notes that early stopping plays about the same role as L2 [[regularization]]. It has a side effect: it hides the overfitting that other settings would cause, and this makes their effect harder to study.
+
+Early stopping needs data that is kept out of training (see [[train-test-split]]). The nanoGPT script uses a simpler form: it measures the validation loss at a fixed interval and saves a checkpoint when it is the lowest so far.
+"""
+why = "Keeping the checkpoint with the best validation loss is the standard safeguard in fine-tuning, where data sets are small and a model overfits within a few epochs."
+
+[[papers]]
+paper = "Practical recommendations for gradient-based training of deep architectures"
+authors = "Bengio"
+year = 2012
+section = "3.1.1 Hyper-Parameters of the Approximate Optimization"
+covers = "Describes early stopping as a nearly free way to choose the number of training iterations: track the validation error at intervals, keep the best model, and use a patience that grows with every new minimum; it also hides the overfitting effect of other hyper-parameters."
+url = "https://arxiv.org/html/1206.5533#S3.SS1.SSS1"
+
+[[papers]]
+paper = "Practical recommendations for gradient-based training of deep architectures"
+authors = "Bengio"
+year = 2012
+section = "3.2 Hyper-Parameters of the Model and Training Criterion"
+covers = "Notes the connection between early stopping and L2 regularization: one plays basically the same role as the other, and early stopping selects its value far more cheaply."
+url = "https://arxiv.org/html/1206.5533#S3.SS2"
+
+[[papers]]
+paper = "An overview of gradient descent optimization algorithms"
+authors = "Ruder"
+year = 2016
+section = "6.3 Early stopping"
+covers = "The advice in one sentence: always monitor the error on a validation set during training and stop, with some patience, when it does not improve enough."
+url = "https://arxiv.org/html/1609.04747#S6.SS3"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [263, 286]
+symbol = "if losses['val'] < best_val_loss or always_save_checkpoint:"
+shows = "Every `eval_interval` steps the loop estimates the training and validation loss and writes a checkpoint if the validation loss is the best so far (or always, if a flag is set)."

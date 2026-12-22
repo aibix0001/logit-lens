@@ -2,3 +2,46 @@ title = "Batch normalization"
 aka = ["BatchNorm"]
 needs = ["activation-function"]
 order = 165
+status = "card"
+summary = "Batch normalization rescales each number of a layer so that it has mean 0 and variance 1 over the examples of the current batch, then applies a learned scale and shift. Transformers use layer normalization instead."
+body = """
+While a deep network trains, the inputs of every layer keep changing, because the layers before it change. Ioffe and Szegedy fix the scale of these inputs. Take one number of a layer, for example the input of one [[neuron]]. Batch normalization computes its mean and variance over all examples of the current batch, subtracts the mean and divides by the standard deviation. A learned scale gamma and shift beta follow, so that the layer can still represent what it could before. Example: if the number is 2, 4 and 6 for the three examples of a batch, it becomes about -1.22, 0 and 1.22.
+
+The output for one example now depends on the other examples of the batch. In use, a result should depend on its own input only, so after training the layer uses fixed statistics of the training data. It behaves differently in training and in use.
+
+Ba and colleagues list what follows for sequence models. A recurrent network would need separate statistics for every time step, and a test sequence can be longer than any training sequence. Small batches make the statistics unusable. Their [[layer-normalization]] takes mean and variance over the numbers of one vector of one example. It needs no batch and works the same in training and in use.
+"""
+why = "Batch normalization made deep image networks easy to train and is the reference point of every later normalization. Knowing its dependence on the batch explains why transformers use layer normalization or RMSNorm."
+formula = ["x_hat = (x - mean_batch) / sqrt(var_batch + eps)", "y = gamma * x_hat + beta  (gamma, beta: learned)"]
+
+[[papers]]
+paper = "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift"
+authors = "Ioffe and Szegedy"
+year = 2015
+section = "3 Normalization via Mini-Batch Statistics"
+covers = "Defines the transform: each activation is normalized on its own with the mean and variance of the mini-batch, then scaled and shifted by learned parameters that can restore the original activation; the output for an example depends on the other examples of the mini-batch."
+url = "https://arxiv.org/html/1502.03167#S3"
+
+[[papers]]
+paper = "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift"
+authors = "Ioffe and Szegedy"
+year = 2015
+section = "3.1 Training and Inference with Batch-Normalized Networks"
+covers = "At inference the output should depend only on the input, so the normalization uses population statistics, not those of the mini-batch, and becomes a fixed linear transform."
+url = "https://arxiv.org/html/1502.03167#S3.SS1"
+
+[[papers]]
+paper = "Layer Normalization"
+authors = "Ba, Kiros and Hinton"
+year = 2016
+section = "1 Introduction"
+covers = "The limits of batch normalization: a recurrent network seems to need different statistics for different time steps, and the method cannot be used for online learning or where mini-batches have to be small."
+url = "https://arxiv.org/html/1607.06450#S1"
+
+[[papers]]
+paper = "Layer Normalization"
+authors = "Ba, Kiros and Hinton"
+year = 2016
+section = "3 Layer normalization"
+covers = "Computes the statistics over all hidden units of a layer for one training case, so there is no constraint on the batch size; in a recurrent network the statistics depend only on the current time step, which also covers test sequences longer than the training sequences."
+url = "https://arxiv.org/html/1607.06450#S3"

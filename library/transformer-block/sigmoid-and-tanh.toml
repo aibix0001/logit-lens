@@ -1,4 +1,73 @@
 title = "Sigmoid, tanh and SiLU"
-aka = ["logistic function", "Swish"]
+aka = ["logistic sigmoid", "Swish"]
 needs = ["activation-function"]
 order = 25
+status = "card"
+summary = "Sigmoid and tanh are S-shaped activation functions that squeeze any number into a fixed range: sigmoid into 0 to 1, tanh into -1 to 1. SiLU multiplies a number by its own sigmoid."
+body = """
+The sigmoid function maps a large negative number to almost 0, zero to 0.5 and a large positive number to almost 1. Tanh has the same S shape between -1 and 1. Early networks used both as their [[activation-function]].
+
+Both curves are flat far from zero. The slope of the sigmoid is at most 1/4, that of tanh at most 1. The gradient of a deep network is a product of such slopes, so it shrinks from layer to layer (see [[vanishing-gradients]]). Hendrycks and Gimpel note that deeper networks trained less well with sigmoids than with [[relu]].
+
+The two functions stayed where a bounded output is the point. A number between 0 and 1 can act as a gate that lets a part of a signal through. The [[lstm]] computes its three gates with sigmoids and its cell content with tanh.
+
+SiLU applies this gate to the number itself: `x * sigmoid(x)`. Hendrycks and Gimpel named it. Ramachandran and colleagues called it Swish and added an optional factor beta inside the sigmoid. For large inputs it behaves like ReLU, but it is smooth and dips below zero. Elfwing and colleagues give its minimum as about -0.28 at an input near -1.28. [[gelu]] replaces the sigmoid by the normal distribution function. SiLU is the activation inside [[swiglu]].
+"""
+why = "Current open models use SiLU inside their MLP blocks, and gating by a sigmoid is the idea behind LSTM, GRU and the gated MLP blocks of today."
+formula = ["sigmoid(x) = 1 / (1 + exp(-x))", "tanh(x) = (exp(x) - exp(-x)) / (exp(x) + exp(-x))", "SiLU(x) = x * sigmoid(x);  Swish(x) = x * sigmoid(beta * x)"]
+
+[[papers]]
+paper = "Gaussian Error Linear Units (GELUs)"
+authors = "Hendrycks and Gimpel"
+year = 2016
+section = "2 GELU Formulation"
+covers = "Derives GELU as the input times the normal distribution function, and names the variant with the logistic distribution function the Sigmoid Linear Unit (SiLU), x * sigmoid(x)."
+url = "https://arxiv.org/html/1606.08415#S2"
+
+[[papers]]
+paper = "Gaussian Error Linear Units (GELUs)"
+authors = "Hendrycks and Gimpel"
+year = 2016
+section = "1 Introduction"
+covers = "Sigmoid activations smoothed the hard threshold units and made training with backpropagation possible; in deeper networks they proved less effective than ReLU."
+url = "https://arxiv.org/html/1606.08415#S1"
+
+[[papers]]
+paper = "Sigmoid-Weighted Linear Units for Neural Network Function Approximation in Reinforcement Learning"
+authors = "Elfwing, Uchibe and Doya"
+year = 2017
+section = "2.2 Sigmoid-weighted Linear Units"
+covers = "Defines the sigmoid and the SiLU, the input times its sigmoid; it is close to ReLU for inputs of large magnitude, is not monotonic and has a global minimum of about -0.28 at an input of about -1.28."
+url = "https://arxiv.org/html/1702.03118#S2.SS2"
+
+[[papers]]
+paper = "Searching for Activation Functions"
+authors = "Ramachandran, Zoph and Le"
+year = 2017
+section = "4 Swish"
+covers = "Defines Swish as x * sigmoid(beta * x) with a constant or trainable beta: equal to the SiLU for beta = 1, close to ReLU for large beta; smooth, non-monotonic, unbounded above and bounded below."
+url = "https://arxiv.org/html/1710.05941#S4"
+
+[[papers]]
+paper = "On the difficulty of training Recurrent Neural Networks"
+authors = "Pascanu, Mikolov and Bengio"
+year = 2012
+section = "2.1 The mechanics"
+covers = "Bounds the gradient through many steps by a product of factors that contain the derivative of the activation function; this derivative is at most 1 for tanh and at most 1/4 for the sigmoid."
+url = "https://arxiv.org/html/1211.5063#S2.SS1"
+
+[[papers]]
+paper = "Generating Sequences With Recurrent Neural Networks"
+authors = "Graves"
+year = 2013
+section = "2.1 Long Short-Term Memory"
+covers = "The LSTM equations: input, forget and output gate are logistic sigmoid functions of the inputs, the cell input and the cell output pass through tanh."
+url = "https://arxiv.org/html/1308.0850#S2.SS1"
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/model.py"
+lines = [347, 348]
+symbol = "F.silu(self.w1(x)) * self.w3(x)"
+shows = "SiLU in use: the feed-forward layer of LLaMA passes one projection of its input through `F.silu` and multiplies it with a second projection."

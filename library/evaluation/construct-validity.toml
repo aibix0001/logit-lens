@@ -1,3 +1,71 @@
 title = "Construct validity"
 needs = ["benchmark"]
 order = 215
+status = "card"
+summary = "Construct validity asks whether a benchmark measures the ability it is said to measure. A high score supports a claim such as 'the model can reason' only if task, data and metric really represent that ability."
+body = """
+A [[benchmark]] score is a number about one set of test items. The claim is usually larger: the model understands language, can reason, is safe. Construct validity is the question of how well the test supports that claim. Raji and colleagues separate it from reliability: a result can be repeatable and still miss the target. They add that no simple test decides it.
+
+Their paper argues that no benchmark can stand for a general ability such as language understanding. A benchmark like [[glue|GLUE]] or ImageNet is a finite and specific collection, and the choice of its content is partly arbitrary. ImageNet took its classes from the WordNet hierarchy, which was built for another purpose.
+
+Bean and colleagues let 29 experts review 445 benchmarks for language models. 78.2% of the papers defined what they measure, but 47.8% of these definitions were contested. Only 16.0% used uncertainty estimates or statistical tests to compare models. 53.4% gave evidence that the benchmark is valid. The authors recommend to define the target ability, to measure only this ability, to sample items that represent it, and to justify the choice of task and metric. One example: a required output format can be hard in itself, and then the score also measures skill with the format.
+
+Other cards describe single threats to validity: [[data-contamination]], [[multiple-choice-evaluation]] and [[benchmark-saturation]].
+"""
+why = "A score is only as useful as the claim it supports. Construct validity is the name for the gap between 'the model scored 90% on this test' and 'the model has this ability'."
+
+[[papers]]
+paper = "AI and the Everything in the Whole Wide World Benchmark"
+authors = "Raji et al."
+year = 2021
+section = "2.3 Construct Validity"
+covers = "Defines construct validity for machine learning: how well a benchmark data set and its metrics represent the task behind a research claim. Sets it apart from reproducibility and reliability, and quotes the view that no simple test establishes it."
+url = "https://arxiv.org/html/2111.15366#S2.SS3"
+
+[[papers]]
+paper = "AI and the Everything in the Whole Wide World Benchmark"
+authors = "Raji et al."
+year = 2021
+section = "1 Introduction"
+covers = "The thesis: benchmarks presented as measures of general abilities such as language understanding are specific, finite and contextual, yet claims based on GLUE or ImageNet reach far beyond their tasks."
+url = "https://arxiv.org/html/2111.15366#S1"
+
+[[papers]]
+paper = "AI and the Everything in the Whole Wide World Benchmark"
+authors = "Raji et al."
+year = 2021
+section = "4.1.1 Arbitrarily Selected Tasks and Collections"
+covers = "Examples of arbitrary content: the UCI data sets, and the classes of ImageNet, which were adopted from the WordNet hierarchy although it was made for another purpose."
+url = "https://arxiv.org/html/2111.15366#S4.SS1.SSS1"
+
+[[papers]]
+paper = "Measuring what Matters: Construct Validity in Large Language Model Benchmarks"
+authors = "Bean et al."
+year = 2025
+section = "2 Results"
+covers = "The review of 445 benchmark articles by 29 experts, with results for each stage: 78.2% define the phenomenon and 47.8% of the definitions are contested, 16.0% use uncertainty estimates or statistical tests, 53.4% present evidence of construct validity."
+url = "https://arxiv.org/html/2511.04703#S2"
+
+[[papers]]
+paper = "Measuring what Matters: Construct Validity in Large Language Model Benchmarks"
+authors = "Bean et al."
+year = 2025
+section = "3.2 Measure the phenomenon and only the phenomenon"
+covers = "Unmeasured subtasks confound the result: 21.1% of the benchmarks require specific output formats that can be hard for models. Proposes baselines and controls for such effects."
+url = "https://arxiv.org/html/2511.04703#S3.SS2"
+
+[[papers]]
+paper = "Measuring what Matters: Construct Validity in Large Language Model Benchmarks"
+authors = "Bean et al."
+year = 2025
+section = "3.3 Construct a representative dataset for the task"
+covers = "Items are a sample from a larger space of possible items and should represent it; 27.0% of the reviewed benchmarks used convenience sampling."
+url = "https://arxiv.org/html/2511.04703#S3.SS3"
+
+[[papers]]
+paper = "Measuring what Matters: Construct Validity in Large Language Model Benchmarks"
+authors = "Bean et al."
+year = 2025
+section = "3.8 Justify construct validity"
+covers = "Recommends that authors explain the chain of decisions from the definition of the phenomenon to task, items and metric, and discuss trade-offs such as multiple-choice formats, which are easy to score but can be gamed."
+url = "https://arxiv.org/html/2511.04703#S3.SS8"

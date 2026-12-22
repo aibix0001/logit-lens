@@ -4,7 +4,7 @@ type: reference
 status: active
 created: 2026-12-22
 updated: 2026-12-22
-related_issues: ["#12", "#17", "#18", "#20", "#22", "#25"]
+related_issues: ["#12", "#17", "#18", "#20", "#22", "#24", "#25"]
 related_mrs: ["!15", "!17", "!18", "!20", "!23"]
 ---
 
@@ -201,7 +201,7 @@ The limits are constants of the modules (`tokenizer.MAX_CHARS`,
 - A run of the sparse autoencoder takes the lock only for single forward passes of
   GPT-2 (while it reads the text and while it measures the loss), not while it
   trains. While it runs it holds the vectors on the GPU, about 6 KB per token of
-  the text (0.9 GB for the 139,500 tokens of all 392 cards; computed from the sizes, not
+  the text (1.1 GB for the 174,100 tokens of all 483 cards; computed from the sizes, not
   measured). After the run only the autoencoder stays. The largest setting took
   80 s on that text.
 - The routes that run the model take the same lock as `api/run`, so a timing is not

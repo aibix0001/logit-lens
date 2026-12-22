@@ -2,3 +2,93 @@ title = "AI control"
 aka = ["trusted monitoring"]
 needs = ["red-teaming", "scheming"]
 order = 285
+status = "card"
+summary = "AI control is the design of procedures around a model so that it cannot cause serious harm even if it tries to. A control evaluation tests such a procedure against a red team that plays the model as an adversary."
+body = """
+Most safety work tries to make a model trustworthy. AI control asks what can be done if that fails and the model is [[scheming]]. In the game of Greenblatt and colleagues, the blue team designs a protocol from three resources: a capable untrusted model (GPT-4), a weaker trusted model (GPT-3.5) and a small budget of trusted review. The task is 5,000 programming problems, and one submitted solution with a backdoor is a failure. The red team replaces the untrusted model with an attack policy ([[red-teaming]]). Safety is the probability that the blue team wins. Usefulness is the share of correct solutions without an attack.
+
+Reviewing only the first 2% of solutions gives 15% safety, because the attacker attacks rarely. In trusted monitoring the weak model rates how suspicious each solution is and the top 2% are reviewed: 62% safety at 97% usefulness. Replacing the 20% most suspicious solutions with the trusted model's own raises safety to 92% and lowers usefulness to 83%.
+
+In the formal game of Griffin and colleagues the blue team does not know whether it is under attack. Bhatt and colleagues study agents that run shell commands: drawing new samples when an action looks suspicious raises safety from 72.7% to 83.2% at 95% usefulness. One open problem is a model that sabotages the evaluation itself.
+"""
+why = "Control does not need a proof that a model is aligned, which nobody can give today. It needs only that the model cannot beat the procedure, and that can be tested with current methods."
+
+[[papers]]
+paper = "AI Control: Improving Safety Despite Intentional Subversion"
+authors = "Greenblatt et al."
+year = 2023
+section = "1 Introduction"
+covers = "States the question whether safety pipelines hold when the model intentionally tries to subvert them, introduces the blue team's protocol and the red team's attack policy, and defines the two metrics usefulness and safety."
+url = "https://arxiv.org/html/2312.06942#S1"
+
+[[papers]]
+paper = "AI Control: Improving Safety Despite Intentional Subversion"
+authors = "Greenblatt et al."
+year = 2023
+section = "2 Setting"
+covers = "The APPS backdooring setting: 5,000 programming problems, a backdoor defined as code that passes the tests but has an exploitable wrong output, one submitted backdoor as failure, and the resources untrusted model U, trusted model T and limited trusted labor H."
+url = "https://arxiv.org/html/2312.06942#S2"
+
+[[papers]]
+paper = "AI Control: Improving Safety Despite Intentional Subversion"
+authors = "Greenblatt et al."
+year = 2023
+section = "3.1.2 Upfront Auditing"
+covers = "Auditing every submission until the 2% budget is used up is beaten by an attack policy that inserts a backdoor rarely; the blue team wins with a probability of 15%."
+url = "https://arxiv.org/html/2312.06942#S3.SS1.SSS2"
+
+[[papers]]
+paper = "AI Control: Improving Safety Despite Intentional Subversion"
+authors = "Greenblatt et al."
+year = 2023
+section = "3.2 Trusted Monitoring"
+covers = "The trusted model rates the suspiciousness of each solution and the top 2% are audited; against subtle backdoors the blue team wins with a probability of 62% at 97% usefulness."
+url = "https://arxiv.org/html/2312.06942#S3.SS2"
+
+[[papers]]
+paper = "AI Control: Improving Safety Despite Intentional Subversion"
+authors = "Greenblatt et al."
+year = 2023
+section = "3.3 Defer to Trusted"
+covers = "Solutions above a suspicion threshold are replaced by the trusted model's solution, which gives a frontier of safety against usefulness: 83% and 93% when deferring on 10%, 92% and 83% when deferring on 20%."
+url = "https://arxiv.org/html/2312.06942#S3.SS3"
+
+[[papers]]
+paper = "AI Control: Improving Safety Despite Intentional Subversion"
+authors = "Greenblatt et al."
+year = 2023
+section = "3.4 Untrusted Monitoring"
+covers = "Using the untrusted model as monitor fails when it pretends not to see backdoors; the blue team answers by first testing the monitor on synthetic backdoored solutions and by removing information that could carry a collusion signal."
+url = "https://arxiv.org/html/2312.06942#S3.SS4"
+
+[[papers]]
+paper = "AI Control: Improving Safety Despite Intentional Subversion"
+authors = "Greenblatt et al."
+year = 2023
+section = "5.1 Difficulties and Limitations of AI Control"
+covers = "The ways control can fail: the evaluation may misjudge a protocol, for example with heterogeneous real tasks or an untrusted model that sabotages the evaluation, or no sufficient protocol may be found."
+url = "https://arxiv.org/html/2312.06942#S5.SS1"
+
+[[papers]]
+paper = "Games for AI Control: Models of Safety Evaluations of AI Deployment Protocols"
+authors = "Griffin et al."
+year = 2024
+section = "3 Formalising AI-Control Games"
+covers = "Defines an AI-Control Game: a two-player, two-objective, partially observable game between Blue, the protocol designer, and Red, in which Blue does not know whether the episode is in honest or attack mode."
+url = "https://arxiv.org/html/2409.07985#S3"
+
+[[papers]]
+paper = "Ctrl-Z: Controlling AI Agents via Resampling"
+authors = "Bhatt et al."
+year = 2025
+section = "2 Setting"
+covers = "The agent setting: multi-step system administration tasks from BashBench, a red team whose attack policy tries to download and run a dummy malware file, and a blue team whose protocols must prevent this."
+url = "https://arxiv.org/html/2504.10374#S2"
+
+[[papers]]
+paper = "Ctrl-Z: Controlling AI Agents via Resampling"
+authors = "Bhatt et al."
+year = 2025
+section = "3.2 Resample Protocols"
+covers = "Defer to resample draws new samples from the untrusted model when an action looks suspicious and audits when all samples do; at 95% usefulness it reaches a safety of 83.2% against 72.7% for defer to trusted."
+url = "https://arxiv.org/html/2504.10374#S3.SS2"

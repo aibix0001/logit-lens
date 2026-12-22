@@ -2,3 +2,87 @@ title = "Document understanding"
 aka = ["OCR-free models", "DocVQA"]
 needs = ["vision-language-model"]
 order = 82
+status = "card"
+summary = "Document understanding means answering questions about scanned pages, forms, receipts and screenshots. Older systems run text recognition first and give the words and their positions to a language model. Newer models read the pixels directly."
+body = """
+In a document the text carries the meaning and the layout says how the pieces belong together. DocVQA (Mathew, Karatzas and Jawahar, 2020) is a standard test: 50,000 questions on 12,767 page images. Its main score, ANLS, compares answers by edit distance, so a small reading error costs little. People answer 94.36% of the questions exactly, the best baseline of the paper about 55%.
+
+Classic systems have two stages: an optical character recognition (OCR) engine finds the words and their boxes, and a language model reads them. LayoutLM (Xu and colleagues, 2019) adds embeddings of the four box coordinates to the [[token-embedding]] of each word, so a [[bert]] model sees the layout. Kim and colleagues (2021) name the weak points: OCR is expensive, it copes badly with new languages and document types, and its errors pass into everything that follows.
+
+Their model Donut has no OCR stage. An image encoder reads the page and a text decoder writes the answer, in a form that converts to JSON. In pre-training the model writes out all the text of a page in reading order. Pix2Struct (Lee and colleagues, 2022) pre-trains on web pages: the model sees a screenshot and writes a simplified version of the HTML behind it.
+
+Small print needs many pixels, so a general [[vision-language-model]] reads documents through [[image-tiling]].
+"""
+why = "Much of the information in companies exists only as scans, PDF pages and screenshots. A model that reads them directly needs no separate text recognition, and its errors do not start there."
+
+[[papers]]
+paper = "DocVQA: A Dataset for VQA on Document Images"
+authors = "Mathew, Karatzas and Jawahar"
+year = 2020
+section = "3.1 Data Collection"
+covers = "The source of the images: pages of 6,071 industry documents from 1900 to 2018 with typewritten, printed, handwritten and born-digital text; pages with tables, forms, lists and figures were preferred over running text."
+url = "https://arxiv.org/html/2007.00398#S3.SS1"
+
+[[papers]]
+paper = "DocVQA: A Dataset for VQA on Document Images"
+authors = "Mathew, Karatzas and Jawahar"
+year = 2020
+section = "3.2 Statistics and Analysis"
+covers = "The size of the dataset: 50,000 questions on 12,767 images, split 80-10-10 into training, validation and test."
+url = "https://arxiv.org/html/2007.00398#S3.SS2"
+
+[[papers]]
+paper = "DocVQA: A Dataset for VQA on Document Images"
+authors = "Mathew, Karatzas and Jawahar"
+year = 2020
+section = "5.1 Evaluation Metrics"
+covers = "The two scores: accuracy counts exact matches, and ANLS (Average Normalized Levenshtein Similarity) is the main score because it does not punish small mismatches from OCR errors severely; people reach 0.981 ANLS and 94.36% accuracy on the test set."
+url = "https://arxiv.org/html/2007.00398#S5.SS1"
+
+[[papers]]
+paper = "DocVQA: A Dataset for VQA on Document Images"
+authors = "Mathew, Karatzas and Jawahar"
+year = 2020
+section = "5.3 Results"
+covers = "The baselines: the best is a BERT-large question answering model fine-tuned on SQuAD and DocVQA that reads the OCR text; it matches a target answer exactly for around 55% of the questions."
+url = "https://arxiv.org/html/2007.00398#S5.SS3"
+
+[[papers]]
+paper = "LayoutLM: Pre-training of Text and Layout for Document Image Understanding"
+authors = "Xu et al."
+year = 2019
+section = "2-D Position Embedding"
+covers = "The layout input: the bounding box (x0, y0, x1, y1) of each word is looked up in two embedding tables, one for x and one for y, and the four position embeddings are added to the input of the model."
+url = "https://arxiv.org/html/1912.13318#S2.SS3.SSS0.Px1"
+
+[[papers]]
+paper = "OCR-free Document Understanding Transformer"
+authors = "Kim et al."
+year = 2021
+section = "1 Introduction"
+covers = "The two-stage approach and its problems: OCR as pre-processing is expensive, off-the-shelf OCR is inflexible towards other languages and domains, and OCR errors propagate to the understanding stage."
+url = "https://arxiv.org/html/2111.15664#S1"
+
+[[papers]]
+paper = "OCR-free Document Understanding Transformer"
+authors = "Kim et al."
+year = 2021
+section = "2.2 Document Understanding Transformer"
+covers = "The architecture of Donut: a visual encoder maps the document image to embeddings and a text decoder generates a token sequence that converts one-to-one to JSON, without any OCR module."
+url = "https://arxiv.org/html/2111.15664#S2.SS2"
+
+[[papers]]
+paper = "OCR-free Document Understanding Transformer"
+authors = "Kim et al."
+year = 2021
+section = "2.3 Pre-training"
+covers = "The pre-training task: read all text of the image in reading order by next-token prediction, a pseudo-OCR task, on 11 million scanned English documents and on synthetic documents in four languages."
+url = "https://arxiv.org/html/2111.15664#S2.SS3"
+
+[[papers]]
+paper = "Pix2Struct: Screenshot Parsing as Pretraining for Visual Language Understanding"
+authors = "Lee et al."
+year = 2022
+section = "2.3 Pretraining"
+covers = "Screenshot parsing: for each web page a screenshot and the HTML source are collected; the HTML tree is condensed to the visible elements and cut to a practical length, and the model learns to write it from the screenshot."
+url = "https://arxiv.org/html/2210.03347#S2.SS3"
