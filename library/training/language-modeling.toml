@@ -2,6 +2,7 @@ title = "Language modelling"
 aka = ["next-token prediction", "causal language modelling"]
 needs = ["token"]
 order = 10
+exhibit = "training"
 status = "card"
 summary = "Language modelling is the task of giving a probability to every possible next [[token]], given the tokens before it. A model trained on this task is a language model."
 body = """

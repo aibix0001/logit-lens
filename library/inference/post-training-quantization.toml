@@ -2,3 +2,4 @@ title = "Post-training quantization"
 aka = ["GPTQ", "AWQ"]
 needs = ["quantization"]
 order = 110
+exhibit = "quant"

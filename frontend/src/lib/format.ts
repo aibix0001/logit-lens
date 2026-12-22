@@ -121,3 +121,5 @@ export const ms = (v: number) => (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(
 /** A size in bytes with a unit. */
 export const size = (bytes: number) =>
   bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : bytes >= 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${bytes} bytes`
+/** A whole number with thousands separators. */
+export const count = (v: number) => v.toLocaleString('en-US')
