@@ -4,7 +4,7 @@ type: reference
 status: active
 created: 2026-12-22
 updated: 2026-12-22
-related_issues: ["#12", "#17"]
+related_issues: ["#12", "#17", "#18"]
 related_mrs: ["!15"]
 ---
 
@@ -24,6 +24,9 @@ computation is from what the model or the tokenizer produced.
 | `tokenizer` | A text as tokens, and the byte-pair merges of every word | `lens/x/tokenizer.py` | `POST api/x/tokenizer` |
 | `attention` | The attention weights of one head from its queries and keys | `lens/x/attention.py` | `POST api/x/attention` |
 | `kvcache` | Greedy generation with and without the key-value cache, timed | `lens/x/kvcache.py` | `POST api/x/kvcache` |
+| `quant` | The prediction of the model with its weights rounded to 16 down to 2 bits | `lens/x/quant.py` | `POST api/x/quant` |
+| `lora` | A low-rank adapter trained on a few lines, with the answers before and after | `lens/x/lora.py` | `POST api/x/lora` |
+| `training` | A small character-level transformer trained from scratch on the library texts | `lens/x/tiny.py` | `GET`, `POST`, `DELETE api/x/training` |
 
 ## Usage
 
@@ -61,14 +64,64 @@ The time ratio on this host is small (about 1.1 to 1.5 for 48 tokens) because a
 fixed cost per call dominates a model of this size on a GPU. The page therefore
 also shows the token positions computed, which differ by a large factor.
 
+### Quantisation
+
+`{prompt, per_row}` rounds every weight matrix of the model to a symmetric grid of
+2^b - 1 values (round to nearest; the step is the largest absolute weight of a row
+or of the matrix, divided by the number of positive values) for each width in
+`quant.BITS`, and runs the prompt through each rounded model. Per width it returns
+the size, the relative error of the weights, the KL divergence from the original
+next-token distribution, the probability that the original first choice keeps, and
+the most probable tokens. Biases and normalisation weights are not rounded.
+
+The rounded weights exist only for one forward pass
+(`torch.func.functional_call`); the model keeps its weights.
+
+### LoRA
+
+`{lines, probe, control, rank, steps}` trains a low-rank addition to the matrix
+that makes queries, keys and values (`attn.c_attn.weight`) in every layer, on the
+given lines as one batch, with AdamW. The base weights get no gradient. It returns
+the loss before every step and after the last, the number of trainable and of all
+weights, and for the probe and the control prompt the most probable next tokens
+and a greedy continuation before and after. The adapter is discarded after the
+request.
+
+The control prompt is there to show the side effect: an adapter trained on a few
+lines also changes answers that the lines say nothing about.
+
+### Training a tiny model
+
+`POST` with `{layers, width, context, steps}` starts a run in a thread of the
+server and returns at once; `GET` returns the state of the current or last run
+(losses on training and held-out text at about 60 points, samples of generated text
+at 6 points); `DELETE` stops a run. There is one run at a time for the whole
+server: a second `POST` while one is in progress is refused with status 409.
+
+The model is a decoder-only transformer with 4 heads, built new for every run. The
+training text is the title, summary, text and reason of every written card
+(`tiny.corpus`), so it grows with the library; the last tenth is held out.
+
+### The plain copy of the model
+
+Quantisation and LoRA replace weights by name. TransformerBridge rewires the model
+it loads (its attention has separate query, key and value layers next to the
+original joint one), so these two exhibits use a second, unwrapped copy of the same
+weights (`lens/x/plain.py`). It is loaded when one of them runs for the first time
+and takes about 500 MB of GPU memory. A test checks that it predicts what the
+bridge predicts.
+
 ## Configuration
 
 The limits are constants of the modules (`tokenizer.MAX_CHARS`,
-`kvcache.MAX_NEW_TOKENS`, `kvcache.REPEATS`) and are sent to the page in
+`kvcache.MAX_NEW_TOKENS`, `kvcache.REPEATS`, `quant.BITS`, `lora.RANKS`,
+`lora.MAX_STEPS`, `lora.MAX_LINES`, `lora.MAX_LINE_TOKENS`, `tiny.LIMITS`) and are sent to the page in
 `api/meta` under `exhibits`. Prompts follow the default token limit (`max_tokens`).
 
 ## Technical Details
 
+- A training run does not take the lock: it has its own model and runs for up to
+  about two minutes (125 s measured for the largest setting). While it runs, the timings of the KV-cache exhibit are disturbed.
 - The routes that run the model take the same lock as `api/run`, so a timing is not
   disturbed by another request of this server. Other programs on the GPU can still
   disturb it.

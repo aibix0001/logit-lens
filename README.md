@@ -106,6 +106,6 @@ uv run pytest                           # needs the GPU
 Front-end development with hot reload: `npm --prefix frontend run dev` (proxies
 `/api` to `LENS_BACKEND`, default `http://127.0.0.1:8700`).
 
-The smaller exhibits (tokenizer, attention from scratch, KV cache): [documentation/reference/exhibits.md](documentation/reference/exhibits.md).
+The smaller exhibits (tokenizer, attention from scratch, KV cache, quantisation, LoRA, training a tiny model): [documentation/reference/exhibits.md](documentation/reference/exhibits.md).
 How to write and check a card: [documentation/reference/library.md](documentation/reference/library.md).
 More: [documentation/](documentation/README.md).

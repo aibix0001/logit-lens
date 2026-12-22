@@ -1,3 +1,4 @@
 title = "Quantization"
 needs = ["memory-footprint"]
 order = 100
+exhibit = "quant"
