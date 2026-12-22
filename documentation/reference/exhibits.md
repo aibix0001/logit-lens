@@ -5,7 +5,7 @@ status: active
 created: 2026-12-22
 updated: 2026-12-22
 related_issues: ["#12", "#17", "#18", "#20", "#22"]
-related_mrs: ["!15", "!17", "!18"]
+related_mrs: ["!15", "!17", "!18", "!20"]
 ---
 
 ## Overview
@@ -157,7 +157,9 @@ three phases:
    mean length is the square root of the width; a penalty then means about the same
    at every layer. `b_dec` starts at the mean vector, `W_enc` as the transpose of
    `W_dec`. Adam, batches of 1,024 vectors, warm-up, and a learning rate that falls
-   to zero over the last fifth. There is no resampling of dead features.
+   to zero over the last fifth. There is no resampling of dead features. The curve
+   for the training text is measured on the first 8,192 training vectors, the curve
+   for held-out text on all held-out vectors.
 3. Measuring. On held-out text: the share of variation explained, the mean number of
    active features per token, and the loss of GPT-2 with the layer input unchanged,
    replaced by the rebuilt vectors, and replaced by zeros (the start token is never

@@ -65,9 +65,9 @@ def check(config: dict, n_layers: int) -> dict:
 
 
 class Autoencoder(nn.Module):
-    def __init__(self, width: int, features: int, center: torch.Tensor):
+    def __init__(self, width: int, features: int, center: torch.Tensor, generator: torch.Generator | None = None):
         super().__init__()
-        directions = F.normalize(torch.randn(width, features, device=center.device), dim=0)
+        directions = F.normalize(torch.randn(width, features, device=center.device, generator=generator), dim=0)
         self.W_dec = nn.Parameter(directions)
         self.W_enc = nn.Parameter(directions.T.clone())  # starts as the transpose of the decoder
         self.b_enc = nn.Parameter(torch.zeros(features, device=center.device))
@@ -284,13 +284,15 @@ class Job:
             held = self.held_out_pieces.repeat_interleave(CHUNK)
             train, held_out = x[~held], x[held]
 
-            torch.manual_seed(0)
-            self.sae = Autoencoder(x.shape[1], self.config["features"], train.mean(dim=0))
+            # its own source of random numbers: the same run gives the same result, and the
+            # random numbers of the other exhibits are left alone
+            random = torch.Generator(device=x.device).manual_seed(0)
+            self.sae = Autoencoder(x.shape[1], self.config["features"], train.mean(dim=0), random)
             optimizer = torch.optim.Adam(self.sae.parameters(), lr=LEARNING_RATE)
             steps, penalty = self.config["steps"], self.config["penalty"]
             every = max(1, steps // POINTS)
             self._set(phase="training")
-            order, used = torch.randperm(len(train), device=x.device), 0
+            order, used = torch.randperm(len(train), device=x.device, generator=random), 0
             for step in range(steps + 1):
                 if step % every == 0 or step == steps:
                     point = {"step": step, **{f"train_{k}": v for k, v in self._measure(train[:8192]).items()}}
@@ -302,7 +304,7 @@ class Job:
                 if step == steps or self._stop.is_set():
                     break
                 if used + BATCH > len(order):
-                    order, used = torch.randperm(len(train), device=x.device), 0
+                    order, used = torch.randperm(len(train), device=x.device, generator=random), 0
                 batch = train[order[used : used + BATCH]]
                 used += BATCH
                 for group in optimizer.param_groups:

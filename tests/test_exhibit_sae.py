@@ -99,7 +99,7 @@ def test_a_feature_lists_the_tokens_where_it_is_strongest(done, model):
     _, cache = model.bridge.run_with_cache(ids, names_filter=[name])
     scale = (model.d_model**0.5) / float(done._read().norm(dim=1).mean())
     again = done.sae.encode(cache[name][0, 1:][position][None].float() * scale)[0, row["index"]]
-    assert float(again) == pytest.approx(values[0], rel=1e-3)
+    assert again.item() == pytest.approx(values[0], rel=1e-3)
     assert done.feature(SMALL["features"]) is None
 
 
