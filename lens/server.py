@@ -17,6 +17,9 @@ from lens.engine import Engine, PromptTooLong
 from lens.lenses import IdentityTranslator, load_tuned_translator
 from lens.model import LensModel
 from lens.payload import build_payload
+from lens.x import attention as x_attention
+from lens.x import kvcache as x_kvcache
+from lens.x import tokenizer as x_tokenizer
 
 
 # Refused before tokenising. Far above any prompt that fits the token limit.
@@ -36,6 +39,22 @@ class ProviderBody(BaseModel):
     base_url: str
     model: str = ""
     api_key: str | None = None  # absent: keep the stored key (it is dropped when the address changes)
+
+
+class TokenizerRequest(BaseModel):
+    text: str
+
+
+class AttentionRequest(BaseModel):
+    prompt: str
+    layer: int
+    head: int
+    position: int | None = None  # index of the looking token, start token = 0; the last token when absent
+
+
+class KvCacheRequest(BaseModel):
+    prompt: str
+    new_tokens: int = 32
 
 
 class StepRequest(RunRequest):
@@ -75,6 +94,7 @@ class State:
         # (prompt, generated token ids) -> (payload, logits of the last position)
         self._runs: OrderedDict[tuple[str, tuple[int, ...]], tuple[dict, torch.Tensor]] = OrderedDict()
         self._lock = threading.Lock()
+        self.bpe = x_tokenizer.Bpe(self.model.bridge.tokenizer)
 
     def limit(self, requested: int | None) -> int:
         """The token limit of a request: the default, or what the request asks for up to the cap."""
@@ -162,6 +182,37 @@ class State:
                 "payload": longer,
             }
 
+    def prompt_tokens(self, prompt: str) -> torch.Tensor:
+        """The tokens of a prompt for an exhibit, start token included, within the default limit."""
+        tokens = self.model.to_tokens(prompt)
+        if len(tokens) > self.settings.max_tokens:
+            raise PromptTooLong(
+                f"prompt has {len(tokens)} tokens including the start token; the limit is {self.settings.max_tokens}"
+            )
+        return tokens
+
+    def attention(self, prompt: str, layer: int, head: int, position: int | None) -> dict:
+        m = self.model
+        if not (0 <= layer < m.n_layers and 0 <= head < m.n_heads):
+            raise ValueError(f"layer must be 0 to {m.n_layers - 1} and head 0 to {m.n_heads - 1}")
+        tokens = self.prompt_tokens(prompt)
+        position = len(tokens) - 1 if position is None else position
+        if not 0 <= position < len(tokens):
+            raise ValueError(f"position must be 0 to {len(tokens) - 1}")
+        with self._lock:
+            result = x_attention.explain(m, tokens, layer, head, position)
+        result["tokens"] = [m.token_text(int(t)) for t in tokens]
+        return result
+
+    def kvcache(self, prompt: str, new_tokens: int) -> dict:
+        if not 1 <= new_tokens <= x_kvcache.MAX_NEW_TOKENS:
+            raise ValueError(f"the number of new tokens must be between 1 and {x_kvcache.MAX_NEW_TOKENS}")
+        tokens = self.prompt_tokens(prompt)
+        with self._lock:
+            result = x_kvcache.measure(self.model, tokens, new_tokens)
+        result["tokens"] = [self.model.token_text(int(t)) for t in tokens]
+        return result
+
     def meta(self) -> dict:
         m = self.model
         return {
@@ -176,6 +227,10 @@ class State:
             },
             "max_tokens": self.settings.max_tokens,  # default limit, prompt plus generated tokens
             "max_tokens_cap": self.settings.max_tokens_cap,  # the largest limit a request may ask for
+            "exhibits": {
+                "tokenizer_max_chars": x_tokenizer.MAX_CHARS,
+                "kvcache_max_new_tokens": x_kvcache.MAX_NEW_TOKENS,
+            },
             "min_tokens": MIN_TOKENS,  # the smallest limit a request may ask for
             "lenses": [t.name for t in self.translators],
             "classes": self.thresholds["order"],
@@ -228,6 +283,31 @@ def create_app(settings: Settings, state: State | None = None) -> FastAPI:
                 request.min_p,
             )
         except ValueError as exc:  # includes PromptTooLong
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/x/tokenizer")
+    def tokenizer(request: TokenizerRequest) -> dict:
+        """The text as tokens, with the byte-pair merges of every word. Runs no model."""
+        if not request.text:
+            raise HTTPException(status_code=422, detail="text is empty")
+        if len(request.text) > x_tokenizer.MAX_CHARS:
+            raise HTTPException(status_code=422, detail=f"text is longer than {x_tokenizer.MAX_CHARS} characters")
+        return state.bpe.explain(request.text)
+
+    @app.post("/api/x/attention")
+    def attention(request: AttentionRequest) -> dict:
+        check(request)
+        try:
+            return state.attention(request.prompt, request.layer, request.head, request.position)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/x/kvcache")
+    def kvcache(request: KvCacheRequest) -> dict:
+        check(request)
+        try:
+            return state.kvcache(request.prompt, request.new_tokens)
+        except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @app.get("/api/concepts")

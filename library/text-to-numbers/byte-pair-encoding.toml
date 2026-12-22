@@ -2,6 +2,7 @@ title = "Byte-pair encoding"
 aka = ["BPE"]
 needs = ["subword-tokenization"]
 order = 80
+exhibit = "tokenizer"
 status = "card"
 summary = "Byte-pair encoding builds a vocabulary by repeatedly merging the most frequent pair of neighbouring symbols into one new symbol."
 body = """

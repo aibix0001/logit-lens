@@ -1,6 +1,7 @@
 title = "Byte-level BPE"
 needs = ["byte-pair-encoding"]
 order = 90
+exhibit = "tokenizer"
 status = "card"
 summary = "Byte-level BPE runs byte-pair encoding on the bytes of the UTF-8 text. The start alphabet has 256 entries, and every possible string can be encoded."
 body = """

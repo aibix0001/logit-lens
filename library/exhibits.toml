@@ -19,3 +19,18 @@ blurb = "One token per step: attention and MLP of every layer, decode, pick with
 id = "lens/visual"
 title = "Generation, animated"
 blurb = "The same steps as a moving picture for readers who do not know the model yet."
+
+[[exhibits]]
+id = "tokenizer"
+title = "Tokenizer"
+blurb = "Your text as the tokens of GPT-2, and the byte-pair merges that build each word, step by step."
+
+[[exhibits]]
+id = "attention"
+title = "Attention from scratch"
+blurb = "The attention weights of one head, recomputed from its real queries and keys: dot product, scaling, mask, softmax."
+
+[[exhibits]]
+id = "kvcache"
+title = "KV cache"
+blurb = "The same generation with and without the key-value cache: time per token, work per token, and proof that the result is the same."

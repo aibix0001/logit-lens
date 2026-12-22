@@ -2,4 +2,4 @@ title = "KV cache"
 aka = ["key-value cache"]
 needs = ["autoregressive-generation", "self-attention"]
 order = 10
-exhibit = "lens/gen"
+exhibit = "kvcache"

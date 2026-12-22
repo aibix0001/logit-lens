@@ -2,6 +2,7 @@ title = "Tokenization artefacts"
 aka = ["glitch tokens", "number tokenization"]
 needs = ["byte-level-bpe"]
 order = 170
+exhibit = "tokenizer"
 status = "card"
 summary = "Tokenization artefacts are model errors that come from the way text is cut: odd splits of numbers and rare words, and tokens the model never learned."
 body = """

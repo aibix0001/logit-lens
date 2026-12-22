@@ -2,6 +2,7 @@ title = "Tokenization"
 aka = ["tokenisation"]
 needs = ["token"]
 order = 20
+exhibit = "tokenizer"
 status = "card"
 summary = "Tokenization cuts a text into tokens and replaces each token by its number in the vocabulary. The reverse step turns numbers back into text."
 body = """
