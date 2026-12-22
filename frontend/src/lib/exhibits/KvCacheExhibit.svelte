@@ -41,6 +41,8 @@
   const allSame = $derived(steps.every((s) => s.same_choice))
   const maxDiff = $derived(Math.max(0, ...steps.map((s) => s.max_logit_diff)))
   const count = (v: number) => v.toLocaleString('en-US')
+  // an empty or out-of-range number field must not reach the server
+  const badCount = $derived(!Number.isInteger(newTokens) || newTokens < 1 || (maxNew > 0 && newTokens > maxNew))
 </script>
 
 <ExhibitFrame id="kvcache">
@@ -54,7 +56,7 @@
         <span>New tokens{#if maxNew}&nbsp;(1 to {maxNew}){/if}</span>
         <input class="input mono short" type="number" min="1" max={maxNew || undefined} step="1" bind:value={newTokens} />
       </label>
-      <button class="btn" type="submit" disabled={loading || !prompt}>{loading ? 'Measuring…' : 'Measure'}</button>
+      <button class="btn" type="submit" disabled={loading || !prompt || badCount}>{loading ? 'Measuring…' : 'Measure'}</button>
     </form>
     <p class="muted small">
       The model continues the prompt, always with its most probable token, once with the cache and once without. Every run is
