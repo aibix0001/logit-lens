@@ -4,8 +4,8 @@ type: reference
 status: active
 created: 2026-12-22
 updated: 2026-12-22
-related_issues: ["#12", "#17", "#18", "#20", "#22", "#24", "#25"]
-related_mrs: ["!15", "!17", "!18", "!20", "!23", "!24"]
+related_issues: ["#12", "#17", "#18", "#20", "#22", "#24", "#25", "#27"]
+related_mrs: ["!15", "!17", "!18", "!20", "!23", "!24", "!25"]
 ---
 
 ## Overview
@@ -203,7 +203,7 @@ The limits are constants of the modules (`tokenizer.MAX_CHARS`,
   trains. While it runs it holds the vectors on the GPU, about 6 KB per token of
   the text (1.1 GB for the 174,100 tokens of all 483 cards; computed from the sizes, not
   measured). After the run only the autoencoder stays. The largest setting took
-  80 s on that text.
+  84 s on that text, the default setting 21 s (measured in the image for `8907c49`).
 - The routes that run the model take the same lock as `api/run`, so a timing is not
   disturbed by another request of this server. Other programs on the GPU can still
   disturb it.
