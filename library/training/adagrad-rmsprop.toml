@@ -1,0 +1,65 @@
+title = "Adagrad and RMSProp"
+aka = ["adaptive learning rates"]
+needs = ["stochastic-gradient-descent"]
+order = 147
+status = "card"
+summary = "Adagrad and RMSProp give every parameter its own learning rate by dividing its gradient by the size of its past gradients. Adagrad sums all past squared gradients; RMSProp keeps a running average of them."
+body = """
+[[stochastic-gradient-descent]] uses one learning rate for all parameters. But some parameters get a gradient at every step and others only now and then, for example the vector of a rare word.
+
+Adagrad keeps, for every parameter, the sum of all its squared gradients so far. The step of a parameter is the learning rate times its gradient, divided by the square root of this sum. A parameter that is updated often gets small steps, a rare one large steps. Ruder notes that this suits sparse data and that the [[glove]] word vectors were trained with it. The weakness is the sum: it only grows, so every step size shrinks towards zero and learning stops.
+
+RMSProp, which Hinton proposed in a lecture and never published, replaces the sum by an exponentially decaying average of the squared gradients. Old gradients fade, and the step size no longer shrinks to zero.
+
+[[adam]] continues from here. It keeps the average of RMSProp, adds a running average of the gradient itself as in [[momentum]], and corrects both averages for their start at zero. Kingma and Ba note that RMSProp lacks this correction, which leads to very large steps when the decay is close to 1. They also show that Adagrad is a special case of Adam.
+"""
+why = "Adam, the optimizer of nearly all language models, is RMSProp plus momentum. The two older methods explain where its division by the root of the squared gradients comes from."
+formula = ["Adagrad:  G = G + g^2;  theta = theta - lr * g / sqrt(G + eps)  (g: gradient of one parameter)", "RMSProp:  E = 0.9 * E + 0.1 * g^2;  theta = theta - lr * g / sqrt(E + eps)"]
+
+[[papers]]
+paper = "An overview of gradient descent optimization algorithms"
+authors = "Ruder"
+year = 2016
+section = "4.3 Adagrad"
+covers = "Gives the Adagrad update with the sum of past squared gradients per parameter, its use for sparse data and for GloVe, and its main weakness: the sum keeps growing, so the learning rate shrinks until learning stops."
+url = "https://arxiv.org/html/1609.04747#S4.SS3"
+
+[[papers]]
+paper = "An overview of gradient descent optimization algorithms"
+authors = "Ruder"
+year = 2016
+section = "4.5 RMSprop"
+covers = "RMSprop is an unpublished method from a lecture by Hinton that divides the learning rate by an exponentially decaying average of squared gradients, with a decay of 0.9 and a default learning rate of 0.001."
+url = "https://arxiv.org/html/1609.04747#S4.SS5"
+
+[[papers]]
+paper = "Adam: A Method for Stochastic Optimization"
+authors = "Kingma and Ba"
+year = 2014
+section = "RMSProp:"
+covers = "The differences between RMSProp with momentum and Adam: RMSProp applies momentum to the rescaled gradient and has no bias correction, which leads to very large steps and often divergence when beta2 is close to 1."
+url = "https://arxiv.org/pdf/1412.6980#page=5"
+
+[[papers]]
+paper = "Adam: A Method for Stochastic Optimization"
+authors = "Kingma and Ba"
+year = 2014
+section = "AdaGrad:"
+covers = "Gives the basic AdaGrad update and shows that it corresponds to Adam with beta1 = 0, beta2 going to 1 and a learning rate that decays with the root of the step number."
+url = "https://arxiv.org/pdf/1412.6980#page=5"
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/optim/adagrad.py"
+lines = [371, 376]
+symbol = "state_sum.addcmul_(grad, grad, value=1)"
+shows = "Adagrad in PyTorch: add the squared gradient to the running sum, take the square root plus epsilon, and move the parameter by the gradient divided by it."
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/optim/rmsprop.py"
+lines = [308, 331]
+symbol = "square_avg.mul_(alpha).addcmul_(grad, grad, value=1 - alpha)"
+shows = "RMSProp in PyTorch: the running average of the squared gradient is decayed by alpha and updated, and the parameter moves by the gradient divided by its square root."

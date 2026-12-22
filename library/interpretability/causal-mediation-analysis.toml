@@ -1,0 +1,63 @@
+title = "Causal mediation analysis"
+needs = ["ablation"]
+order = 205
+status = "card"
+summary = "Causal mediation analysis splits the effect that a change of the input has on the output into two parts: one that flows through a chosen component, the mediator, and one that flows around it."
+body = """
+Which internal parts of a model carry the effect of a changed input? Causal mediation analysis comes from statistics. Pearl's example is a drug that also makes patients take aspirin: the drug acts on the disease directly, and indirectly through the aspirin (the mediator).
+
+Vig and colleagues apply the method to language models, with a [[neuron]] or an [[attention-head]] as the mediator. Their case is gender bias: the prompt is "The nurse said that", the outcome is the ratio of the probabilities of "he" and "she", and the change replaces "nurse" by "man". The total effect is the change of the outcome after the replacement. The direct effect is the change when the word is replaced but the mediator keeps its old value. The indirect effect is the change when the prompt stays and the mediator takes its value for the changed prompt.
+
+Components with a large indirect effect carry the effect. In GPT-2 small these were few heads of the middle layers: 10 heads matched all 144. Because the model is not linear, direct and indirect effect need not add up to the total.
+
+Setting one activation to its value from another input is the operation of [[activation-patching]]. In the terms of McGrath and colleagues, an [[ablation]] measures the total effect of a layer and [[direct-logit-attribution]] its direct effect.
+"""
+why = "Total, direct and indirect effect are the vocabulary in which patching and ablation experiments are stated. Much of the work that locates behaviour inside language models goes back to this framework."
+
+[[papers]]
+paper = "Causal Mediation Analysis for Interpreting Neural NLP: The Case of Gender Bias"
+authors = "Vig et al."
+year = 2020
+section = "3.2 Causal Mediation Analysis"
+covers = "Introduces the method with the drug and aspirin example, frames neurons and other model components as mediators between input and output, and sets up the gender bias case: the prompt, the two candidate words and the ratio of their probabilities as outcome."
+url = "https://arxiv.org/html/2004.12265#S3.SS2"
+
+[[papers]]
+paper = "Causal Mediation Analysis for Interpreting Neural NLP: The Case of Gender Bias"
+authors = "Vig et al."
+year = 2020
+section = "3.2.2 Direct and Indirect Effects"
+covers = "Defines the natural direct effect (apply the change of the input, hold the mediator at its original value) and the natural indirect effect (keep the input, set the mediator to its value under the change)."
+url = "https://arxiv.org/html/2004.12265#S3.SS2.SSS2"
+
+[[papers]]
+paper = "Causal Mediation Analysis for Interpreting Neural NLP: The Case of Gender Bias"
+authors = "Vig et al."
+year = 2020
+section = "5.2 Sparsity"
+covers = "The indirect effect in GPT2-small is concentrated in a small number of attention heads in the middle layers; 10 heads are enough to match the effect of intervening on all 144."
+url = "https://arxiv.org/html/2004.12265#S5.SS2"
+
+[[papers]]
+paper = "Causal Mediation Analysis for Interpreting Neural NLP: The Case of Gender Bias"
+authors = "Vig et al."
+year = 2020
+section = "5.4 Decomposition of the Total Effect"
+covers = "In a non-linear model the total effect is not guaranteed to be the sum of direct and indirect effect; the authors show that it holds approximately for the top heads."
+url = "https://arxiv.org/html/2004.12265#S5.SS4"
+
+[[papers]]
+paper = "Direct and Indirect Effects"
+authors = "Pearl"
+year = 2013
+section = "2.2 Descriptive versus prescriptive interpretation"
+covers = "Distinguishes the natural direct effect, where the mediator is held at the level it has without the treatment, from the controlled direct effect, where it is fixed at a chosen level, with the example of a treatment and aspirin."
+url = "https://arxiv.org/pdf/1301.2300#page=3"
+
+[[papers]]
+paper = "The Hydra Effect: Emergent Self-repair in Language Model Computations"
+authors = "McGrath et al."
+year = 2023
+section = "3.1 Direct, indirect, and total effects"
+covers = "Defines the three effects for a language model seen as a causal graph. The total effect corresponds to the impact of an ablation; the direct effect, with all other units held fixed, corresponds to the impact measured through the unembedding."
+url = "https://arxiv.org/html/2307.15771#S3.SS1"

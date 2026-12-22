@@ -1,0 +1,49 @@
+title = "Nesterov momentum"
+aka = ["Nesterov accelerated gradient", "NAG"]
+needs = ["momentum"]
+order = 145
+status = "card"
+summary = "Nesterov momentum is a variant of momentum that computes the gradient at the point to which the current velocity is about to carry the parameters, not at the current point."
+body = """
+[[momentum]] keeps a velocity, a running sum of past gradients, and moves the parameters by it. Classical momentum computes the gradient at the current point, adds it to the decayed velocity and takes the step. Ruder's picture is a ball that follows the slope blindly and notices too late that the ground rises again.
+
+Nesterov's accelerated gradient (NAG) looks ahead. The decayed velocity will move the parameters in any case. So the method first goes to that point, computes the gradient there, and uses it to correct the velocity. If the planned step leads up a slope, the gradient at the look-ahead point already points back, and the step is corrected before it is taken.
+
+Sutskever and colleagues show that the two methods differ only in this one place. They report that the look-ahead changes the velocity in a quicker and more responsive way and makes NAG more stable than classical momentum, most of all for momentum values close to 1. The method comes from convex optimisation. For smooth convex functions with exact gradients it converges at a rate of 1/T^2 after T steps, where gradient descent reaches 1/T.
+
+The implementation in PyTorch is a flag of its SGD optimizer. Language models are trained with [[adam]], whose running average of the gradient is a classical momentum.
+"""
+why = "Nesterov momentum is an option of the standard SGD optimizer. Adam, the optimizer of language models, uses classical momentum, and the difference between the two is one line."
+formula = ["v = mu * v - lr * gradient(theta + mu * v)  (classical momentum: gradient(theta))", "theta = theta + v  (v: velocity, mu: momentum coefficient)"]
+
+[[papers]]
+paper = "On the importance of initialization and momentum in deep learning"
+authors = "Sutskever et al."
+year = 2013
+section = "2. Momentum and Nesterov’s Accelerated Gradient"
+covers = "Defines classical momentum with a velocity vector and introduces Nesterov's accelerated gradient as a first-order method with a better convergence guarantee than gradient descent."
+url = "http://proceedings.mlr.press/v28/sutskever13.pdf#page=2"
+
+[[papers]]
+paper = "On the importance of initialization and momentum in deep learning"
+authors = "Sutskever et al."
+year = 2013
+section = "2.1. The Relationship between CM and NAG"
+covers = "Writes NAG as momentum whose gradient is taken at the point after the partial update by the velocity, gives its convergence rate of 1/T^2 for smooth convex functions, and explains that this lets NAG change the velocity more quickly and behave more stably, especially for high momentum."
+url = "http://proceedings.mlr.press/v28/sutskever13.pdf#page=3"
+
+[[papers]]
+paper = "An overview of gradient descent optimization algorithms"
+authors = "Ruder"
+year = 2016
+section = "4.2 Nesterov accelerated gradient"
+covers = "Explains NAG with the picture of a ball that knows where it is going: the gradient is computed at the approximate future position, so the method jumps first and corrects afterwards."
+url = "https://arxiv.org/html/1609.04747#S4.SS2"
+
+[[code]]
+repo = "pytorch/pytorch"
+commit = "32f585d9346e316e554c8d9bf7548af9f62141fc"
+path = "torch/optim/sgd.py"
+lines = [337, 351]
+symbol = "grad = grad.add(buf, alpha=momentum)"
+shows = "The SGD step of PyTorch: the buffer holds the running sum of gradients; without the flag the step is the buffer, with `nesterov` it is the gradient plus the momentum times the buffer."

@@ -1,5 +1,5 @@
 title = "Lottery ticket hypothesis"
-needs = ["weight-initialization"]
+needs = ["weight-initialization", "pruning"]
 order = 410
 status = "card"
 summary = "The lottery ticket hypothesis says that a randomly initialized network contains a small subnetwork which, trained alone from its original starting weights, reaches the accuracy of the full network."

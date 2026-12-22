@@ -1,0 +1,64 @@
+title = "The transformer paper"
+aka = ["Attention Is All You Need"]
+needs = ["additive-attention", "transformer"]
+order = 145
+status = "card"
+summary = "\"Attention Is All You Need\" (Vaswani and colleagues, 2017) introduced the transformer: a translation model built from attention and MLP layers, with no recurrence and no convolution. It trained faster than earlier models and translated better."
+body = """
+In 2017 the best translation models were [[encoder-decoder]] networks built on recurrence ([[seq2seq]] with [[additive-attention]]) or on convolution ([[convolutional-sequence-models]]). A recurrent network reads a sentence one position after the other. The authors name this as the limit: the steps within one training example cannot run in parallel.
+
+The [[transformer]] keeps the encoder-decoder layout and removes the recurrence. Every layer relates all positions directly through [[self-attention]], computed as [[scaled-dot-product-attention]] in several heads ([[multi-head-attention]]). Attention alone does not know the word order, so [[sinusoidal-positions]] are added to the input. The paper compares the layer types: self-attention links any two positions in one step, and it computes all positions at the same time.
+
+The paper reports 28.4 BLEU for English to German on WMT 2014, more than 2 BLEU above the best earlier results, ensembles included. The base model trained for 12 hours on eight GPUs, the big model for 3.5 days. For English to French a single model beat all earlier single models at less than a quarter of the training cost of the best earlier model.
+
+The conclusion plans to use the model for images, audio and video. One year later [[bert]] used the encoder half alone and [[gpt-1]] the half that reads only the left context, the decoder.
+"""
+why = "The models of this library from BERT and GPT onwards are built from the blocks of this paper. It is the common root of the encoder models and the decoder models."
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "1 Introduction"
+covers = "States the problem: recurrent models compute along the positions of the sequence, which precludes parallelization within training examples; proposes the Transformer, which relies entirely on attention."
+url = "https://arxiv.org/html/1706.03762#S1"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "4 Why Self-Attention"
+covers = "Compares self-attention, recurrent and convolutional layers by complexity per layer, by the amount of computation that can run in parallel and by the path length between distant positions."
+url = "https://arxiv.org/html/1706.03762#S4"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "5.2 Hardware and Schedule"
+covers = "Training on 8 NVIDIA P100 GPUs: 100,000 steps or 12 hours for the base models, 300,000 steps or 3.5 days for the big models."
+url = "https://arxiv.org/html/1706.03762#S5.SS2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "6.1 Machine Translation"
+covers = "The translation results: 28.4 BLEU on WMT 2014 English-to-German, more than 2.0 BLEU above the best earlier models including ensembles; on English-to-French the big model beats all earlier single models at less than 1/4 of the training cost."
+url = "https://arxiv.org/html/1706.03762#S6.SS1"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "7 Conclusion"
+covers = "Calls the Transformer the first sequence transduction model based entirely on attention and plans to extend it to images, audio and video."
+url = "https://arxiv.org/html/1706.03762#S7"
+
+[[papers]]
+paper = "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+authors = "Devlin et al."
+year = 2018
+section = "Model Architecture"
+covers = "One year later: BERT is a Transformer encoder based on the original implementation; the GPT Transformer lets every token attend only to its left context, the version that the literature calls a Transformer decoder."
+url = "https://arxiv.org/html/1810.04805#S3.SS0.SSS0.Px1"

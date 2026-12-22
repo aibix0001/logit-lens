@@ -1,0 +1,64 @@
+title = "Needle-in-a-haystack tests"
+aka = ["NIAH"]
+needs = ["long-context"]
+order = 195
+status = "card"
+summary = "A needle-in-a-haystack test hides one made-up fact in a long filler text and asks the model for it. Repeated over many lengths and positions, it shows how much of its context window a model can search."
+body = """
+Whether a model can use a fact from anywhere in a long input is a separate question from how much it accepts (see [[long-context]]). The needle-in-a-haystack test checks the simplest case: one sentence, the needle, is inserted into a long filler text, the haystack, and a question at the end asks for it.
+
+In RULER by Hsieh and colleagues the needle is `The special magic number for XXX is: YYY`, and the haystack is a set of essays or one repeated noise sentence. The needle is invented, so the model cannot answer from memory.
+
+Recent models pass the plain test almost perfectly, so it no longer separates them. RULER adds distractor needles, several needles that must all be returned, values traced over several hops and words to count. Nearly all 17 tested models lost much accuracy as the input grew and fell below the authors' threshold before their claimed context length. NeedleBench by Li and colleagues asks questions that need two to five needles together: the best model stayed under 50% at 128,000 tokens, while retrieval scores were near 100%. BABILong hides the facts of simple reasoning tasks in book text; most models used only about 4,000 tokens well, even for questions that need one fact.
+
+A passed test shows lookup, not work with a long input. See also [[lost-in-the-middle]].
+"""
+why = "Model makers quote needle tests as proof of a usable context window. Knowing what the test covers tells you how little a perfect score promises for real long inputs."
+
+[[papers]]
+paper = "RULER: What's the Real Context Size of Your Long-Context Language Models?"
+authors = "Hsieh et al."
+year = 2024
+section = "3.1 Retrieval: Needle-in-a-haystack (NIAH)"
+covers = "Describes the plain test and its extensions: a key-value needle in long distractor text with the query at the end; variants with several keys, several values and several queries; the needle sentence and the two kinds of haystack."
+url = "https://arxiv.org/html/2404.06654#S3.SS1"
+
+[[papers]]
+paper = "RULER: What's the Real Context Size of Your Long-Context Language Models?"
+authors = "Hsieh et al."
+year = 2024
+section = "Main Results"
+covers = "Results for 17 models: almost all are near perfect on the plain needle test, show a large drop on RULER as the length grows, and do not stay above the threshold at their claimed context length; Gemini 1.5 Pro is the exception."
+url = "https://arxiv.org/html/2404.06654#S4.SS0.SSS0.Px5"
+
+[[papers]]
+paper = "NeedleBench: Evaluating LLM Retrieval and Reasoning Across Varying Information Densities"
+authors = "Li et al."
+year = 2024
+section = "3.1 NeedleBench Information-Sparse Tasks"
+covers = "Three tasks: retrieval of one needle at varying positions, retrieval of several needles, and reasoning over 2 to 5 needles. The needles are synthetic facts that overlap with no real knowledge."
+url = "https://arxiv.org/html/2407.11963#S3.SS1.2"
+
+[[papers]]
+paper = "NeedleBench: Evaluating LLM Retrieval and Reasoning Across Varying Information Densities"
+authors = "Li et al."
+year = 2024
+section = "4.1.2 Challenges in Multi-Needle Reasoning Compared to Retrieval Tasks"
+covers = "At 128K tokens most models are excellent at needle retrieval, while multi-needle reasoning stays hard: the best model reaches 45.93%."
+url = "https://arxiv.org/html/2407.11963#S4.SS1.SSS2"
+
+[[papers]]
+paper = "BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack"
+authors = "Kuratov et al."
+year = 2024
+section = "2 The BABILong Benchmark for Long Context Processing"
+covers = "The construction: the sentences of bAbI reasoning tasks are hidden between sentences of books, so that samples of any length can be made and the model must first find the relevant facts."
+url = "https://arxiv.org/html/2406.10149#S2"
+
+[[papers]]
+paper = "BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack"
+authors = "Kuratov et al."
+year = 2024
+section = "3.1 Evaluation of Effective Context Size"
+covers = "Models do not use their full context: even for questions with a single supporting fact, the majority of the tested models work well only up to about 4K tokens."
+url = "https://arxiv.org/html/2406.10149#S3.SS1"

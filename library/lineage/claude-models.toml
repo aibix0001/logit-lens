@@ -1,0 +1,63 @@
+title = "Claude"
+needs = ["instructgpt", "constitutional-ai"]
+order = 312
+status = "card"
+summary = "Claude is the family of assistant models from Anthropic. The models are pretrained on text and then fine-tuned with human feedback and with Constitutional AI, a method in which written principles guide the training."
+body = """
+Claude models are large language models that Anthropic trains as chat assistants. The model card of Claude 3 (March 2024) states the aim: an assistant that is helpful, honest and harmless. It also describes how the model works. The model uses the prompt and its own text so far to predict the next tokens, it cannot change what it has written, and it sees only its [[context-window]].
+
+Training has the usual stages. Pretraining on a large and varied body of text gives the language ability. Then follow methods with human feedback (see [[rlhf]] and [[instructgpt]]) and [[constitutional-ai]]. There a list of principles in plain language, the constitution, replaces human labels for harmlessness. The model criticises and revises its own answers by a principle, and a model, not a person, judges which of two answers follows the principles better. The method dates from 2022; the model card says that it is used during reinforcement learning.
+
+Claude 3 came in three sizes: Opus, the most capable, Sonnet and Haiku, the fastest. All three read images as well as text (see [[vision-language-model]]) and can call tools ([[tool-use]]). The context window was 200,000 tokens at release, and the card shows results for inputs of up to one million tokens (see [[long-context]]).
+
+The card does not state the architecture or the number of parameters.
+"""
+why = "Claude shows a second way to align an assistant: next to human feedback, written principles steer the training. The Qwen2 report later uses the idea to produce training data."
+
+[[papers]]
+paper = "The Claude 3 Model Family: Opus, Sonnet, Haiku"
+authors = "Anthropic"
+year = 2024
+section = "1 Introduction"
+covers = "Introduces the three Claude 3 models, announced in March 2024: trained with methods such as unsupervised learning and Constitutional AI, with image input, text output and tool use."
+url = "https://www-cdn.anthropic.com/de8ba9b01c9ab7cbabf5c33b80b7bbc618857627/Model_Card_Claude_3.pdf#page=1"
+
+[[papers]]
+paper = "The Claude 3 Model Family: Opus, Sonnet, Haiku"
+authors = "Anthropic"
+year = 2024
+section = "2.1 Intended Uses"
+covers = "States the aim of a helpful, honest and harmless assistant and describes how Claude works: it predicts the next tokens from the prompt and its own text so far, cannot edit earlier output and sees only its context window."
+url = "https://www-cdn.anthropic.com/de8ba9b01c9ab7cbabf5c33b80b7bbc618857627/Model_Card_Claude_3.pdf#page=2"
+
+[[papers]]
+paper = "The Claude 3 Model Family: Opus, Sonnet, Haiku"
+authors = "Anthropic"
+year = 2024
+section = "2.6 Training Process"
+covers = "The training stages: pretraining on large diverse data with methods like word prediction, human feedback techniques, and Constitutional AI during reinforcement learning, with principles from sources like the UN Declaration of Human Rights."
+url = "https://www-cdn.anthropic.com/de8ba9b01c9ab7cbabf5c33b80b7bbc618857627/Model_Card_Claude_3.pdf#page=3"
+
+[[papers]]
+paper = "The Claude 3 Model Family: Opus, Sonnet, Haiku"
+authors = "Anthropic"
+year = 2024
+section = "5.8 Long Context Performance"
+covers = "The context window: 200K tokens in production at the time of writing, with support for contexts of at least 1M tokens shown in a loss curve, and recall results on long documents."
+url = "https://www-cdn.anthropic.com/de8ba9b01c9ab7cbabf5c33b80b7bbc618857627/Model_Card_Claude_3.pdf#page=20"
+
+[[papers]]
+paper = "Constitutional AI: Harmlessness from AI Feedback"
+authors = "Bai et al."
+year = 2022
+section = "1.2 The Constitutional AI Approach"
+covers = "The method in two stages: the model critiques and revises its answers according to principles of the constitution and is fine-tuned on the revisions; then a model compares answers by the principles, and reinforcement learning uses a preference model trained on these comparisons."
+url = "https://arxiv.org/html/2212.08073#S1.SS2"
+
+[[papers]]
+paper = "Qwen2 Technical Report"
+authors = "Yang et al."
+year = 2024
+section = "Constitutional Feedback"
+covers = "A later use of the idea by another laboratory: a dataset of principles guides a model to produce answers that follow or break the guidelines, as demonstration and preference data."
+url = "https://arxiv.org/html/2407.10671#S4.SS1.SSS2.Px4"

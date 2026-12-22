@@ -1,0 +1,64 @@
+title = "Causal abstraction"
+aka = ["distributed alignment search", "DAS"]
+needs = ["activation-patching"]
+order = 265
+status = "card"
+summary = "Causal abstraction tests whether a network implements a given algorithm. Variables of the algorithm are aligned with places in the network, and the same interventions on both must lead to the same output."
+body = """
+"The model first adds two numbers and then adds the third" is a hypothesis about an algorithm. Geiger and colleagues use causal abstraction to test such a claim. The algorithm is written as a small causal model, and every variable is aligned with a place in the network. The claim holds if interventions on a variable and on its place always have the same effect on the output.
+
+The test is the interchange intervention, the operation of [[activation-patching]]. In their example a network adds three numbers, and one place is supposed to hold the sum of the first two. Run the network on (1, 2, 3), but overwrite that place with its value from the run on (4, 5, 6). If the hypothesis holds, the output is 4 + 5 + 3 = 12. The share of swaps on which network and algorithm agree is the interchange intervention accuracy.
+
+A variable need not sit in single [[neuron|neurons]] (see [[privileged-basis]]). Distributed alignment search (DAS) learns a rotation of the activations by [[gradient-descent]], with network and algorithm frozen, and swaps a subspace of the rotated space. On an equality task it found nearly perfect alignments, where a search over groups of neurons reached 0.60.
+
+Geiger and colleagues later showed that [[causal-mediation-analysis]], [[path-patching]], [[ablation]] and [[causal-scrubbing]] are special cases of this framework.
+"""
+why = "Causal abstraction states exactly what the sentence 'this model runs this algorithm' claims, and gives a number for how far the claim holds. Many intervention methods of interpretability can be written in its terms."
+
+[[papers]]
+paper = "Causal Abstractions of Neural Networks"
+authors = "Geiger et al."
+year = 2021
+section = "3 Causal Abstraction Analysis of Neural Networks"
+covers = "The method in four steps with the example of a network that adds three numbers: state the algorithm as a causal model, align its variables with neural representations, run interchange interventions on both, and compare the outputs (base (1,2,3), source (4,5,6), expected 12)."
+url = "https://arxiv.org/html/2106.02997#S3"
+
+[[papers]]
+paper = "Finding Alignments Between Interpretable Causal Variables and Distributed Neural Representations"
+authors = "Geiger et al."
+year = 2023
+section = "3.4 Distributed Interventions"
+covers = "Shows with a small linear network that an alignment can fail in the standard basis and hold after a rotation of the representation: a variable may be spread over several neurons."
+url = "https://arxiv.org/html/2303.02536#S3.SS4"
+
+[[papers]]
+paper = "Finding Alignments Between Interpretable Causal Variables and Distributed Neural Representations"
+authors = "Geiger et al."
+year = 2023
+section = "3.5 Distributed Alignment Search"
+covers = "Defines DAS: a rotation matrix is trained with stochastic gradient descent so that interchange interventions on subspaces of the rotated representation give the output of the high-level model. The network and the high-level model stay frozen."
+url = "https://arxiv.org/html/2303.02536#S3.SS5"
+
+[[papers]]
+paper = "Finding Alignments Between Interpretable Causal Variables and Distributed Neural Representations"
+authors = "Geiger et al."
+year = 2023
+section = "3.6 Approximate Causal Abstraction"
+covers = "Defines the interchange intervention accuracy: the proportion of aligned interchange interventions that have the same effect in the network and in the high-level model."
+url = "https://arxiv.org/html/2303.02536#S3.SS6"
+
+[[papers]]
+paper = "Finding Alignments Between Interpretable Causal Variables and Distributed Neural Representations"
+authors = "Geiger et al."
+year = 2023
+section = "4.3 Discussion"
+covers = "On the hierarchical equality task DAS finds perfect or near-perfect alignments for the model with both equality relations, while the best brute-force alignment reaches 0.60 and the best localist alignment 0.73."
+url = "https://arxiv.org/html/2303.02536#S4.SS3"
+
+[[papers]]
+paper = "Causal Abstraction: A Theoretical Foundation for Mechanistic Interpretability"
+authors = "Geiger et al."
+year = 2023
+section = "3 A Common Language for Mechanistic Interpretability"
+covers = "Claims that a wide range of methods are special cases of causal abstraction analysis and lists them in a table: among others interchange interventions, path patching, causal mediation analysis, ablation and causal scrubbing."
+url = "https://arxiv.org/html/2301.04709#S3"

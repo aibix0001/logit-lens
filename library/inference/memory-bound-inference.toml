@@ -1,0 +1,41 @@
+title = "Compute-bound and memory-bound inference"
+aka = ["roofline model"]
+needs = ["prefill-and-decode", "memory-footprint"]
+order = 95
+status = "card"
+summary = "An operation is compute-bound when its arithmetic takes longer than fetching its data from memory, and memory-bound in the opposite case. Prefill is mostly compute-bound; decoding one token at a time is memory-bound."
+body = """
+For every operation a processor must fetch data from memory and do arithmetic on it. The slower of the two sets the time. What decides is the arithmetic intensity: the number of arithmetic operations per byte read.
+
+The roofline model draws the limit for one piece of hardware. Performance in operations per second is plotted against arithmetic intensity. At low intensity the limit is a rising line whose slope is the peak memory bandwidth. At high intensity it is a flat line at the peak arithmetic rate. Left of the bend an operation is memory-bound, right of it compute-bound.
+
+A linear layer must read its whole weight matrix, whatever the number of tokens. In prefill thousands of tokens share that read; in decode a request has one token per step. Yuan and colleagues computed this for Llama-2 7B on an A6000 GPU. A projection layer has an intensity of 1,024 operations per byte in a prefill of 2,048 tokens and of 1 in decode. Its limit falls from 155 trillion to 768 billion operations per second.
+
+Smaller weights mean fewer bytes to read, so [[quantization]] speeds up decoding. And a decode batch can grow almost for free: Agrawal and colleagues saw the time of the linear layers stay nearly flat up to a few hundred tokens per batch (see [[chunked-prefill]]).
+"""
+why = "Token generation is limited by how fast weights move from memory to the arithmetic units, not by the arithmetic. This explains why batching, quantization and memory bandwidth decide the speed of a model."
+formula = ["arithmetic intensity = operations / bytes read from memory", "T = max(T_math, T_mem)   (time of an operation: the larger of arithmetic time and memory fetch time)"]
+
+[[papers]]
+paper = "LLM Inference Unveiled: Survey and Roofline Model Insights"
+authors = "Yuan et al."
+year = 2024
+section = "2.2 Roofline Model"
+covers = "Explains the roofline model with its two lines, peak computation and memory bandwidth, and applies it to every layer of Llama-2-7b on an A6000 GPU: most prefill layers are compute-bound, and all decode layers are memory-bound with an arithmetic intensity near 1."
+url = "https://arxiv.org/html/2402.16363#S2.SS2"
+
+[[papers]]
+paper = "LLM Inference Unveiled: Survey and Roofline Model Insights"
+authors = "Yuan et al."
+year = 2024
+section = "3.1.1 A Use Case of LLM-Viewer: Roofline Analysis for Quantization"
+covers = "What quantization changes in the roofline view: computation in fewer bits raises the flat line, and smaller tensors reduce memory use and memory access."
+url = "https://arxiv.org/html/2402.16363#S3.SS1.SSS1"
+
+[[papers]]
+paper = "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve"
+authors = "Agrawal et al."
+year = 2024
+section = "3.1 Cost Analysis of Prefill and Decode"
+covers = "Defines memory-bound and compute-bound through T = max(T_math, T_mem) and arithmetic intensity. Measures that decode batches are memory-bound: the time of the linear layers hardly grows until the batch holds several hundred tokens."
+url = "https://arxiv.org/html/2403.02310#S3.SS1"

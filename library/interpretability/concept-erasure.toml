@@ -1,0 +1,89 @@
+title = "Concept erasure"
+aka = ["LEACE", "INLP"]
+needs = ["probing"]
+order = 297
+status = "card"
+summary = "Concept erasure edits the activations of a model so that a concept, such as gender or part of speech, can no longer be read from them. It tests whether the model uses the concept, and it removes unwanted information."
+body = """
+A [[probing|probe]] shows that a concept can be read from activations, not that the model uses it. Concept erasure removes the concept and looks at what changes. The same step serves fairness, when a classifier should not use gender.
+
+The usual goal is linear: after the edit, no linear classifier predicts the concept better than a constant guess. Ravfogel and colleagues call such data linearly guarded. Their method, iterative nullspace projection (INLP), trains a linear classifier for the concept and projects the activations onto its nullspace, which makes this classifier useless. Other directions still carry the concept, so both steps repeat until no classifier can be trained. On word embeddings, a linear classifier for gender fell from 100% to 49.3% accuracy; a small MLP still reached 85.0%.
+
+Belrose and colleagues prove when the goal is reached: exactly when every class has the same mean activation (see [[difference-of-means]]). LEACE is the edit that achieves this in one step with the smallest change of the activations. Applied at every layer in turn, it removed part-of-speech information from language models. The [[perplexity]] rose sharply, while erasing a random subspace changed almost nothing: the models rely on this information. INLP, they note, deletes dozens of dimensions and damages unrelated information.
+
+The LEACE authors suspect that erasure against every nonlinear classifier is intractable.
+"""
+why = "Erasure turns a probing result into a causal test: if the behaviour survives the removal of a concept, the model did not need it. It is also a tool against the use of protected attributes."
+formula = ["linearly guarded  ⇔  mean(x | class i) = mean(x) for every class i"]
+
+[[papers]]
+paper = "Null It Out: Guarding Protected Attributes by Iterative Nullspace Projection"
+authors = "Ravfogel et al."
+year = 2020
+section = "3 Objective and Definitions"
+covers = "Defines the goal: a transformation after which no linear classifier predicts the attribute better than guessing the majority class (linear guarding), with as little effect on other uses of the vectors as possible."
+url = "https://arxiv.org/html/2004.07667#S3"
+
+[[papers]]
+paper = "Null It Out: Guarding Protected Attributes by Iterative Nullspace Projection"
+authors = "Ravfogel et al."
+year = 2020
+section = "4 Iterative Nullspace Projection"
+covers = "The algorithm: train a linear classifier for the attribute, project the data onto its nullspace, and repeat with new classifiers until none can be trained, because one projection leaves other directions that carry the attribute."
+url = "https://arxiv.org/html/2004.07667#S4"
+
+[[papers]]
+paper = "Null It Out: Guarding Protected Attributes by Iterative Nullspace Projection"
+authors = "Ravfogel et al."
+year = 2020
+section = "6.1.1 Results"
+covers = "On word embeddings a linear classifier for gender drops from 100% to 49.3% accuracy after INLP, while a one-layer MLP still recovers gender with 85.0%: the guarding is linear only."
+url = "https://arxiv.org/html/2004.07667#S6.SS1.SSS1"
+
+[[papers]]
+paper = "LEACE: Perfect linear concept erasure in closed form"
+authors = "Belrose et al."
+year = 2023
+section = "3 Theoretical Results"
+covers = "States the equivalence: the data linearly guard the labels exactly when the mean of every class equals the overall mean, which is the same as zero covariance between features and labels."
+url = "https://arxiv.org/html/2306.03819#S3"
+
+[[papers]]
+paper = "LEACE: Perfect linear concept erasure in closed form"
+authors = "Belrose et al."
+year = 2023
+section = "4.1 Derivation of LEACE"
+covers = "Derives in closed form the projection that removes all linear information about the concept while changing the features least in mean squared distance."
+url = "https://arxiv.org/html/2306.03819#S4.SS1"
+
+[[papers]]
+paper = "LEACE: Perfect linear concept erasure in closed form"
+authors = "Belrose et al."
+year = 2023
+section = "6 Concept Scrubbing"
+covers = "Applies LEACE to the activations of every layer in sequence, and explains why INLP cannot be used this way: it deletes several dozen dimensions and causes collateral damage. A table gives the perplexity of LLaMA and Pythia models with and without part-of-speech information."
+url = "https://arxiv.org/html/2306.03819#S6"
+
+[[papers]]
+paper = "LEACE: Perfect linear concept erasure in closed form"
+authors = "Belrose et al."
+year = 2023
+section = "6.2 Results"
+covers = "Erasing a random subspace has little or no effect on language modelling, erasing part-of-speech information raises perplexity strongly in all models. A less surgical method would have overestimated the effect."
+url = "https://arxiv.org/html/2306.03819#S6.SS2"
+
+[[papers]]
+paper = "LEACE: Perfect linear concept erasure in closed form"
+authors = "Belrose et al."
+year = 2023
+section = "7 Limitations and Future Work"
+covers = "The work covers linear erasure only. The authors conjecture that it is intractable to edit the data without damage so that no nonlinear adversary can recover the concept."
+url = "https://arxiv.org/html/2306.03819#S7"
+
+[[code]]
+repo = "EleutherAI/concept-erasure"
+commit = "9f51753821316a1edacf78b52b464ab26d40e60a"
+path = "concept_erasure/leace.py"
+lines = [187, 255]
+symbol = "def eraser"
+shows = "The closed form of LEACE: whiten with the covariance of the activations, take the directions in which the whitened activations covary with the labels (an SVD), and build the projection that removes them."

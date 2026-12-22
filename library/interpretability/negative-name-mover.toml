@@ -1,5 +1,4 @@
 title = "Negative name mover head"
-aka = ["copy suppression"]
 needs = ["name-mover-head"]
 order = 190
 exhibit = "lens/heads"
@@ -8,7 +7,7 @@ summary = "A negative name mover head attends to a name like a name mover head b
 body = """
 In the [[ioi-circuit]], Wang and colleagues found two heads of GPT-2 small that work against the correct answer: 10.7 and 11.10 (layer.head). They behave like [[name-mover-head|name mover heads]] with the sign reversed. They attend to a name and write in the opposite direction; their [[ov-circuit]] copies with a negative sign in 98% of the test cases. The authors guessed that the heads let the model hedge, so that a confident mistake costs less.
 
-McDougall and colleagues studied head 10.7 on ordinary text and describe its work as copy suppression. Earlier layers predict that a token from the context comes next. The head detects this, attends to the earlier occurrence of that token and lowers its [[logits|logit]]. Their example is "All's fair in love and": earlier layers favour "love", and the suppression helps "war". By their measure this explains at least 76.9% of what the head does on the training distribution.
+McDougall and colleagues studied head 10.7 on ordinary text and describe its work as [[copy-suppression|copy suppression]]. Earlier layers predict that a token from the context comes next. The head detects this, attends to the earlier occurrence of that token and lowers its [[logits|logit]]. Their example is "All's fair in love and": earlier layers favour "love", and the suppression helps "war". By their measure this explains at least 76.9% of what the head does on the training distribution.
 
 In the IOI task the name movers predict the indirect object, so the negative heads attend to it and suppress it. This explains a part of a puzzle: when name movers are [[ablation|ablated]], the answer changes little. Without their prediction the negative heads stop suppressing, which makes up for a part of the loss. In one experiment the authors attribute 39% of the repair to the two negative heads.
 """

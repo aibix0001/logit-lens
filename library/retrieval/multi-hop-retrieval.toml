@@ -1,0 +1,64 @@
+title = "Multi-hop retrieval"
+aka = ["iterative retrieval", "IRCoT"]
+needs = ["retrieval-augmented-generation", "chain-of-thought"]
+order = 145
+status = "card"
+summary = "Multi-hop retrieval answers questions whose evidence is spread over several documents. It searches more than once, and each search uses what the earlier ones found."
+body = """
+Some questions cannot be answered from one passage. HotpotQA, a data set built for this case, asks: what was the former band of the member of Mother Love Bone who died just before the release of `Apple`? One paragraph names the singer, another his former band. In a sample checked by the authors, 42% of the questions were such chains: first find a bridge entity, then ask about it. One search with the question often misses the second paragraph.
+
+IRCoT by Trivedi and colleagues interleaves retrieval with a [[chain-of-thought]]. It retrieves with the question, lets the model write one sentence of reasoning from the paragraphs collected so far, and uses this sentence as the next query. The loop ends when a sentence contains `answer is:` or after 8 steps. A reader then answers from all collected paragraphs. Against a single search, the authors report a recall 11.3 points higher on HotpotQA and 22.6 points higher on 2WikiMultihopQA, with GPT-3.
+
+Self-ask by Press and colleagues makes the hops explicit. The prompt teaches the model to write `Follow up:` and a sub-question. The program stops the model there, sends the sub-question to a search engine and inserts the result as `Intermediate answer:`.
+
+An [[agent-loop]] with a search tool follows the same pattern. [[query-rewriting]] changes a query once, before a single search.
+"""
+why = "Real questions often need a chain of lookups. Multi-hop retrieval is the step from a fixed retrieve-then-read pipeline to a model that decides what to search for next."
+
+[[papers]]
+paper = "HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering"
+authors = "Yang et al."
+year = 2018
+section = "1 Introduction"
+covers = "Defines multi-hop reasoning as reasoning with information from more than one document, and shows the example question about Mother Love Bone with its two paragraphs and supporting facts."
+url = "https://arxiv.org/html/1809.09600#S1"
+
+[[papers]]
+paper = "HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering"
+authors = "Yang et al."
+year = 2018
+section = "Multi-hop Reasoning Types."
+covers = "A manual classification of 100 sampled questions: 42% need chain reasoning, where a bridge entity must be identified before the second hop can be answered."
+url = "https://arxiv.org/html/1809.09600#S4.SS0.SSS0.Px3"
+
+[[papers]]
+paper = "Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions"
+authors = "Trivedi et al."
+year = 2022
+section = "1 Introduction"
+covers = "Why one retrieval with the question is not enough for multi-step questions: the document found for the question does not contain the later evidence, which can only be searched after a first step of reasoning."
+url = "https://arxiv.org/html/2212.10509#S1"
+
+[[papers]]
+paper = "Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions"
+authors = "Trivedi et al."
+year = 2022
+section = "3.1 Interleaving Retrieval with Chain-of-Thought Reasoning"
+covers = "The IRCoT loop: retrieve with the question, generate the next reasoning sentence from the collected paragraphs, retrieve with that sentence, and stop at `answer is:` or after a maximum number of steps (8)."
+url = "https://arxiv.org/html/2212.10509#S3.SS1"
+
+[[papers]]
+paper = "Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions"
+authors = "Trivedi et al."
+year = 2022
+section = "IRCoT retrieval is better than one-step."
+covers = "Recall of IRCoT against one-step retrieval on four data sets; with GPT-3 the gain is 11.3 points on HotpotQA, 22.6 on 2WikiMultihopQA, 12.5 on MuSiQue and 21.2 on IIRC."
+url = "https://arxiv.org/html/2212.10509#S5.SS0.SSS0.Px1.1"
+
+[[papers]]
+paper = "Measuring and Narrowing the Compositionality Gap in Language Models"
+authors = "Press et al."
+year = 2022
+section = "3.3 Improving Self-ask with a Search Engine"
+covers = "Self-ask with a search engine: when the model has written a follow-up question, generation is stopped, the question goes to a search API, and the returned answer is added to the prompt before the model continues."
+url = "https://arxiv.org/html/2210.03350#S3.SS3"

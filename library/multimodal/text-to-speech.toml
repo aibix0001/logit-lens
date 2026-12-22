@@ -1,0 +1,88 @@
+title = "Text-to-speech with language models"
+aka = ["TTS", "VALL-E"]
+needs = ["audio-tokens", "decoder-only"]
+order = 115
+status = "card"
+summary = "Text-to-speech turns text into a voice. Older neural systems predict a spectrogram and convert it to sound. VALL-E predicts audio codec tokens like a language model and copies a voice from three seconds of recording."
+body = """
+Tacotron 2 (Shen and colleagues, 2017) shows the older design. A first network reads the characters and predicts a mel spectrogram: for each short time frame, the strength of the sound in each of 80 frequency bands. A second network, the vocoder, turns the spectrogram into the waveform. Listeners rated the result 4.53 on a scale from 1 to 5, and the human recordings 4.58.
+
+VALL-E (Wang and colleagues, 2023) treats the task as language modeling over [[audio-tokens]]. A neural codec describes each frame of audio with eight tokens, from coarse to fine. The model receives the text as phonemes and three seconds of a speaker as codec tokens. It continues the token sequence, and the codec decoder turns the result into sound.
+
+Two transformers share the work. A [[decoder-only]] model predicts the tokens of the first codebook one by one, as with text. A second model then adds codebooks two to eight, each for all frames at once.
+
+The voice comes from the prompt and not from training: this is [[in-context-learning]] with sound. The model learned from 60,000 hours of English audiobooks with about 7,000 speakers. The authors name limits: some words come out unclear, missing or doubled. They also warn that such a model can imitate a person's voice to deceive, and propose a detector for synthesized speech.
+"""
+why = "Speech generation became a language modeling task: one model, any voice, steered by a prompt. Copying a voice from seconds of audio is also a risk."
+
+[[papers]]
+paper = "Natural TTS Synthesis By Conditioning WaveNet On Mel Spectrogram Predictions"
+authors = "Shen et al."
+year = 2017
+section = "2 Model Architecture"
+covers = "The two components: a sequence-to-sequence network with attention that predicts mel spectrogram frames from a character sequence, and a modified WaveNet that generates waveform samples from these frames."
+url = "https://arxiv.org/html/1712.05884#S2"
+
+[[papers]]
+paper = "Natural TTS Synthesis By Conditioning WaveNet On Mel Spectrogram Predictions"
+authors = "Shen et al."
+year = 2017
+section = "2.1 Intermediate Feature Representation"
+covers = "Why a mel spectrogram connects the two parts: it is easy to compute from the waveform, smoother than waveform samples, and its frequency scale follows human hearing and needs fewer dimensions."
+url = "https://arxiv.org/html/1712.05884#S2.SS1"
+
+[[papers]]
+paper = "Natural TTS Synthesis By Conditioning WaveNet On Mel Spectrogram Predictions"
+authors = "Shen et al."
+year = 2017
+section = "2.2 Spectrogram Prediction Network"
+covers = "The spectrogram: 50 ms frames with a 12.5 ms hop and an 80-channel mel filterbank; an encoder turns the characters into hidden features and a decoder with attention predicts the spectrogram."
+url = "https://arxiv.org/html/1712.05884#S2.SS2"
+
+[[papers]]
+paper = "Natural TTS Synthesis By Conditioning WaveNet On Mel Spectrogram Predictions"
+authors = "Shen et al."
+year = 2017
+section = "3.2 Evaluation"
+covers = "The listening test: raters score samples from 1 to 5; the mean opinion score is 4.526 for Tacotron 2 and 4.582 for the ground-truth recordings."
+url = "https://arxiv.org/html/1712.05884#S3.SS2"
+
+[[papers]]
+paper = "Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers"
+authors = "Wang et al."
+year = 2023
+section = "4.1 Problem Formulation: Regarding TTS as Conditional Codec Language Modeling"
+covers = "The task: a codec encodes audio into a matrix with eight codes for each frame; a language model generates this matrix from a phoneme sequence and the codes of a 3-second recording of an unseen speaker, and the codec decoder synthesizes the speech."
+url = "https://arxiv.org/html/2301.02111#S4.SS1"
+
+[[papers]]
+paper = "Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers"
+authors = "Wang et al."
+year = 2023
+section = "4.2 Training: Conditional Codec Language Modeling"
+covers = "The two models: an autoregressive decoder-only language model for the tokens of the first quantizer and a non-autoregressive model for quantizers two to eight, each conditioned on the phonemes, the acoustic prompt and the earlier codebooks."
+url = "https://arxiv.org/html/2301.02111#S4.SS2"
+
+[[papers]]
+paper = "Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers"
+authors = "Wang et al."
+year = 2023
+section = "4.3 Inference: In-Context Learning via Prompting"
+covers = "Synthesis for an unseen speaker without fine-tuning as in-context learning: the phoneme sequence and the encoded recording form the prompts; the first model decodes by sampling, the second greedily."
+url = "https://arxiv.org/html/2301.02111#S4.SS3"
+
+[[papers]]
+paper = "Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers"
+authors = "Wang et al."
+year = 2023
+section = "5.1 Experiment Setup"
+covers = "The training data: LibriLight with 60K hours of unlabelled English audiobook speech from around 7,000 speakers, transcribed to phonemes by a speech recognition model and encoded with EnCodec."
+url = "https://arxiv.org/html/2301.02111#S5.SS1"
+
+[[papers]]
+paper = "Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers"
+authors = "Wang et al."
+year = 2023
+section = "6 Conclusion, Limitations, and Future Work"
+covers = "The claims and limits: the model keeps the acoustic environment and the emotion of the prompt; some words are unclear, missed or duplicated; accents are covered poorly; the model could be misused to spoof voice identification or impersonate a speaker, and a detection model is proposed."
+url = "https://arxiv.org/html/2301.02111#S6"

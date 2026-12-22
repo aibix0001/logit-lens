@@ -1,0 +1,64 @@
+title = "Final layer normalization"
+needs = ["pre-norm-and-post-norm", "unembedding"]
+order = 185
+status = "card"
+summary = "In a pre-norm transformer one more layer normalization follows after the last block, directly before the unembedding. It is the only normalization that the residual stream itself passes through."
+body = """
+In a pre-norm model every block normalises only the copy of the stream that its sub-layers read (see [[pre-norm-and-post-norm]]). The [[residual-stream]] itself is a sum of the embedding and of all block outputs, and nothing fixes its scale. A post-norm model does not have this gap, because each of its blocks ends with a normalisation.
+
+Pre-norm models therefore add one [[layer-normalization]] after the last block. The GPT-2 paper states the change in one sentence: the normalisation moved to the input of each sub-block, and an additional one was added after the final block. Xiong and colleagues define the pre-norm transformer with the same final normalisation right before the prediction.
+
+In code the layer is often named `ln_f`. After the loop over the blocks come two lines: normalise the stream, then multiply by the [[unembedding]] to get the [[logits]]. LLaMA has an [[rmsnorm]] at the same place.
+
+The layer matters when one reads the stream before the end. The unembedding has only ever seen normalised vectors. The [[logit-lens]] therefore applies the final normalisation to the vector of a middle layer before it multiplies by the unembedding.
+"""
+why = "Every current decoder-only model has this layer, and every method that maps hidden vectors to tokens must apply it first."
+formula = ["logits = Unembed(LayerNorm(x_L))  (x_L: residual stream after the last block)"]
+
+[[papers]]
+paper = "Language Models are Unsupervised Multitask Learners"
+authors = "Radford et al."
+year = 2019
+section = "2.3. Model"
+covers = "The changes from GPT-1: layer normalization is moved to the input of each sub-block, and an additional layer normalization is added after the final self-attention block."
+url = "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4"
+
+[[papers]]
+paper = "On Layer Normalization in the Transformer Architecture"
+authors = "Xiong et al."
+year = 2020
+section = "Post-LN Transformer v.s. Pre-LN Transformer"
+covers = "The pre-LN transformer puts the normalisation inside the residual connection and uses a final layer normalization right before the prediction; the loss is computed from this final vector."
+url = "https://arxiv.org/html/2002.04745#S3.SS3.SSS0.Px3"
+
+[[papers]]
+paper = "Eliciting Latent Predictions from Transformers with the Tuned Lens"
+authors = "Belrose et al."
+year = 2023
+section = "2 The Logit Lens"
+covers = "Writes the output of a pre-norm transformer as the layer normalization of the summed residual stream times the unembedding matrix, and the logit lens as the same two steps applied to the hidden state of a middle layer."
+url = "https://arxiv.org/html/2303.08112#S2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "model.py"
+lines = [180, 186]
+symbol = "x = self.transformer.ln_f(x)"
+shows = "After the loop over the blocks, `ln_f` normalises the stream once more, and `lm_head` turns the result into logits."
+
+[[code]]
+repo = "openai/gpt-2"
+commit = "9b63575ef42771a015060c964af2c3da4cf7c8ab"
+path = "src/model.py"
+lines = [163, 172]
+symbol = "h = norm(h, 'ln_f')"
+shows = "The released GPT-2 code: the blocks run in a loop, then the layer normalization `ln_f`, then the product with the token embedding matrix gives the logits."
+
+[[code]]
+repo = "meta-llama/llama"
+commit = "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7"
+path = "llama/model.py"
+lines = [491, 494]
+symbol = "h = self.norm(h)"
+shows = "LLaMA does the same with RMSNorm: after the last layer the stream passes through `self.norm` and then through the output layer."

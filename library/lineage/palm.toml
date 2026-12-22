@@ -1,0 +1,63 @@
+title = "PaLM"
+needs = ["gpt-3"]
+order = 295
+status = "card"
+summary = "PaLM (Google, 2022) is a decoder-only language model with 540 billion parameters, trained on 780 billion tokens. It showed that scale alone still improved few-shot results, and later models took over several of its design choices."
+body = """
+PaLM (Chowdhery and colleagues) follows [[gpt-3]] in method: one large [[decoder-only]] transformer, pretrained on text and then used with [[few-shot-prompting]]. The largest version has 540 billion parameters in 118 layers; versions with 8 and 62 billion served for comparison. The training data were 780 billion tokens of filtered web pages, books, Wikipedia, news, conversations and code, read exactly once (one [[epoch]]). Training ran on 6,144 TPU v4 chips with Google's Pathways system.
+
+The architecture changes details of the original transformer: [[swiglu]] activations in the MLP, [[rotary-positions]], no bias terms, shared input and output embeddings ([[weight-tying]]) and a [[sentencepiece]] vocabulary of 256,000 tokens. In multi-query attention all heads share one key and one value projection (see [[grouped-query-attention]]). Attention and MLP run in parallel and not one after the other; the authors report about 15% faster training.
+
+The paper reports the best few-shot results of its time on 28 of 29 English language tasks. With [[chain-of-thought]] prompts the model matched fine-tuned models on reasoning tasks. On about a quarter of the [[big-bench]] tasks, the step from 62 to 540 billion parameters brought a jump and not a steady gain (see [[emergent-abilities]]).
+
+The authors leave one question open: would a smaller model trained on more tokens do as well? This is the question of [[compute-optimal-scaling]].
+"""
+why = "PaLM tested the recipe of GPT-3 at three times the size and with a modernised block. Later open models took over its details: the Qwen report cites PaLM for rotary positions and for the removal of biases."
+
+[[papers]]
+paper = "PaLM: Scaling Language Modeling with Pathways"
+authors = "Chowdhery et al."
+year = 2022
+section = "1 Introduction"
+covers = "The overview: a 540-billion-parameter model trained on 780 billion tokens with 6144 TPU v4 chips; few-shot state of the art on 28 of 29 English tasks, reasoning results with chain-of-thought prompting, and discontinuous improvements from scale on BIG-bench."
+url = "https://arxiv.org/html/2204.02311#S1"
+
+[[papers]]
+paper = "PaLM: Scaling Language Modeling with Pathways"
+authors = "Chowdhery et al."
+year = 2022
+section = "2 Model Architecture"
+covers = "The changes to the decoder-only transformer: SwiGLU, parallel layers (about 15% faster training at large scale), multi-query attention, RoPE embeddings, shared input-output embeddings, no biases, and a SentencePiece vocabulary of 256k tokens."
+url = "https://arxiv.org/html/2204.02311#S2"
+
+[[papers]]
+paper = "PaLM: Scaling Language Modeling with Pathways"
+authors = "Chowdhery et al."
+year = 2022
+section = "2.1 Model Scale Hyperparameters"
+covers = "The three model sizes of 8, 62 and 540 billion parameters with their layers, heads and width; the largest has 118 layers."
+url = "https://arxiv.org/html/2204.02311#S2.SS1"
+
+[[papers]]
+paper = "PaLM: Scaling Language Modeling with Pathways"
+authors = "Chowdhery et al."
+year = 2022
+section = "3 Training Dataset"
+covers = "The 780 billion tokens of training data (web pages, books, Wikipedia, news, source code and social media conversations) and the choice to train for exactly one epoch."
+url = "https://arxiv.org/html/2204.02311#S3"
+
+[[papers]]
+paper = "PaLM: Scaling Language Modeling with Pathways"
+authors = "Chowdhery et al."
+year = 2022
+section = "13 Open Questions in Scaling"
+covers = "Asks, with reference to the Chinchilla results, whether a smaller model trained on more tokens would have reached the same quality."
+url = "https://arxiv.org/html/2204.02311#S13"
+
+[[papers]]
+paper = "Qwen Technical Report"
+authors = "Bai et al."
+year = 2023
+section = "2.3 Architecture"
+covers = "A later model that follows PaLM: it names PaLM and LLaMA as users of RoPE and removes biases for most layers following the PaLM paper."
+url = "https://arxiv.org/html/2309.16609#S2.SS3"

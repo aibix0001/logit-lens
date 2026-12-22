@@ -1,0 +1,57 @@
+title = "Learning rate"
+aka = ["step size"]
+needs = ["gradient-descent"]
+order = 105
+status = "card"
+summary = "The learning rate is the factor by which the gradient is multiplied to get the step of the parameters. It decides how far each training step moves."
+body = """
+The gradient gives a direction for every parameter, but not a distance. [[gradient-descent]] moves the parameters against the gradient by the gradient times the learning rate. A rate that is too small makes training very slow. A rate that is too large makes the loss go up: training diverges.
+
+Bengio calls the learning rate often the single most important setting, the one to tune if there is time for only one. He gives typical values from 0.000001 to 1 and a default of 0.01 for standard networks trained with [[stochastic-gradient-descent]], with the warning not to rely on it. His rule of thumb: the best rate is usually within a factor of 2 of the largest rate that does not diverge. So start high and divide by 3 while training diverges.
+
+Smith describes a test that needs one short run. Let the rate rise linearly over a few epochs and plot the accuracy against the rate. Good rates lie between the point where the accuracy starts to rise and the point where it becomes ragged or falls.
+
+In current practice the rate changes during training (see [[learning-rate-schedule]] and [[warmup]]). [[adam]] scales the step of every parameter on its own, but a global rate still multiplies all of them; the Adam paper suggests 0.001. A larger [[batch-size]] allows a somewhat larger rate.
+"""
+why = "A wrong learning rate is the most common reason that a training run fails or wastes compute. Every fine-tuning recipe starts with this number."
+formula = ["theta = theta - lr * gradient"]
+
+[[papers]]
+paper = "Practical recommendations for gradient-based training of deep architectures"
+authors = "Bengio"
+year = 2012
+section = "2.1 Gradient Descent and Learning Rate"
+covers = "Gives the update rule with the learning rate, states that the loss rises when the rate is too large and that the optimal rate is usually within a factor of 2 of the largest rate that does not diverge; a larger mini-batch allows a small increase of the rate."
+url = "https://arxiv.org/html/1206.5533#S2.SS1"
+
+[[papers]]
+paper = "Practical recommendations for gradient-based training of deep architectures"
+authors = "Bengio"
+year = 2012
+section = "3.1.1 Hyper-Parameters of the Approximate Optimization"
+covers = "Lists the settings of the optimizer; the initial learning rate is often the single most important one, with typical values below 1 and above 1e-6 and a default of 0.01 that should not be relied on."
+url = "https://arxiv.org/html/1206.5533#S3.SS1.SSS1"
+
+[[papers]]
+paper = "Cyclical Learning Rates for Training Neural Networks"
+authors = "Smith"
+year = 2015
+section = "3.3 How can one estimate reasonable minimum and maximum boundary values?"
+covers = "The LR range test: run the model for several epochs while the learning rate increases linearly, plot accuracy against the rate, and take the rates where accuracy starts to rise and where it becomes ragged or falls."
+url = "https://arxiv.org/html/1506.01186#S3.SS3"
+
+[[papers]]
+paper = "Adam: A Method for Stochastic Optimization"
+authors = "Kingma and Ba"
+year = 2014
+section = "2 ALGORITHM"
+covers = "The pseudo-code of Adam takes a stepsize alpha, with 0.001 as a good default, that multiplies the per-parameter update."
+url = "https://arxiv.org/pdf/1412.6980#page=2"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [257, 260]
+symbol = "param_group['lr'] = lr"
+shows = "At every step the training loop computes the learning rate for this step and writes it into the optimizer."

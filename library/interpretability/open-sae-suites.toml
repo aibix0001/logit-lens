@@ -1,0 +1,78 @@
+title = "Open sets of sparse autoencoders"
+aka = ["Gemma Scope"]
+needs = ["sae-variants"]
+order = 375
+status = "card"
+summary = "An open suite of sparse autoencoders is a published set of trained dictionaries for many places in an open model. Gemma Scope is a large one. Benchmarks such as SAEBench compare autoencoders on several measures."
+body = """
+Training a [[sparse-autoencoder]] for a large model costs far more than a [[probing|probe]] or a [[steering-vector]], and several of the largest dictionaries were made for models that outsiders cannot run. A published set of trained autoencoders lets anyone study the [[feature|features]] of a model without this cost.
+
+Gao and colleagues released a full set of autoencoders for GPT-2 small with their training code. Gemma Scope, by Lieberum and colleagues, covers the open Gemma 2 models: every layer of the 2B and the 9B model and some layers of the 27B model. Each layer has autoencoders at three places: the attention output, the MLP output and the [[residual-stream]]. All use the JumpReLU design (see [[sae-variants]]). The main release holds more than 400 autoencoders, or over 2,000 counting every sparsity setting. One series has the same place at widths from about 16 thousand to 524 thousand features, for the study of [[feature-splitting]].
+
+The usual measure of quality is reconstruction at a given sparsity. SAEBench, by Karvonen and colleagues, has eight measures for four abilities: detecting concepts, interpretability, reconstruction, and keeping independent concepts apart. The authors scored more than 200 autoencoders. The ranking by reconstruction did not predict the other rankings. One design that reconstructs worse was best on several measures, and absorption grew with the size of the dictionary for most designs.
+"""
+why = "Open suites made research with sparse autoencoders possible outside the few laboratories that can train them. Much published work on features and circuits in open models uses these dictionaries."
+
+[[papers]]
+paper = "Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2"
+authors = "Lieberum et al."
+year = 2024
+section = "1 Introduction"
+covers = "Gives the motivation (SAEs are expensive to train, and large ones existed mostly for proprietary models) and the content of the release: JumpReLU SAEs on every layer and sublayer of Gemma 2 2B and 9B and select layers of 27B, more than 400 in the main release and over 2,000 in total."
+url = "https://arxiv.org/html/2408.05147#S1"
+
+[[papers]]
+paper = "Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2"
+authors = "Lieberum et al."
+year = 2024
+section = "3.1 Data"
+covers = "The training data and the three locations per layer: attention head outputs, MLP outputs and the residual stream after the MLP."
+url = "https://arxiv.org/html/2408.05147#S3.SS1"
+
+[[papers]]
+paper = "Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2"
+authors = "Lieberum et al."
+year = 2024
+section = "4.3 Studying the effect of SAE width"
+covers = "Describes the series of residual stream SAEs at one layer with widths from about 16.4K to 524K in powers of two, released for research on feature splitting."
+url = "https://arxiv.org/html/2408.05147#S4.SS3"
+
+[[papers]]
+paper = "Scaling and evaluating sparse autoencoders"
+authors = "Gao et al."
+year = 2024
+section = "1 Introduction"
+covers = "Lists the contributions, among them the release of code, a full suite of GPT-2 small autoencoders and a feature visualizer."
+url = "https://arxiv.org/html/2406.04093#S1"
+
+[[papers]]
+paper = "SAEBench: A Comprehensive Benchmark for Sparse Autoencoders in Language Model Interpretability"
+authors = "Karvonen et al."
+year = 2025
+section = "3.1 Metrics"
+covers = "Organizes the benchmark around four capabilities (concept detection, interpretability, reconstruction, feature disentanglement), measured by eight metrics."
+url = "https://arxiv.org/html/2503.09532#S3.SS1"
+
+[[papers]]
+paper = "SAEBench: A Comprehensive Benchmark for Sparse Autoencoders in Language Model Interpretability"
+authors = "Karvonen et al."
+year = 2025
+section = "4.1 Comparing SAE Architectures"
+covers = "Matryoshka SAEs are best on several concept detection and disentanglement metrics while worse on the sparsity-fidelity frontier; that frontier does not reliably indicate performance on the other tasks."
+url = "https://arxiv.org/html/2503.09532#S4.SS1"
+
+[[papers]]
+paper = "SAEBench: A Comprehensive Benchmark for Sparse Autoencoders in Language Model Interpretability"
+authors = "Karvonen et al."
+year = 2025
+section = "4.2 Dictionary Size Scaling Dynamics"
+covers = "From 4k to 65k latents, interpretability and loss recovered improve, while absorption scores get worse with size for all architectures except Matryoshka."
+url = "https://arxiv.org/html/2503.09532#S4.SS2"
+
+[[code]]
+repo = "jbloomAus/SAELens"
+commit = "fc9257bcac63c81dd55b6a5f4788970f90ec1fc8"
+path = "sae_lens/pretrained_saes.yaml"
+lines = [28915, 28930]
+symbol = "repo_id: google/gemma-scope-2b-pt-res"
+shows = "One entry of the registry from which the SAELens library loads published autoencoders: the Gemma Scope residual stream set for Gemma 2 2B, with one item per layer, width and sparsity."

@@ -1,0 +1,69 @@
+title = "Capability elicitation"
+needs = ["dangerous-capability-evaluations"]
+order = 265
+status = "card"
+summary = "Capability elicitation is the work of making a model show the best performance that it is capable of, so that an evaluation measures what the model can do and not what it happens to do."
+body = """
+A [[dangerous-capability-evaluations|capability evaluation]] gives a lower bound. A low score can mean that the model lacks the ability, or that the prompt was poor, tools were missing or the model refused. Greenblatt and colleagues separate two things: a model exhibits a capability when it performs well, and it possesses the capability when some reasonable prompt makes it perform well. A capability that the evaluator cannot trigger is hidden. Van der Weij and colleagues define the actual capability as the best performance under the best available elicitation, such as prompting and [[fine-tuning]].
+
+METR lists the methods that developers name in their safety policies: fine-tune away refusals, fine-tune on the task, improve the prompt, and give an agent tools and more compute at inference time. Phuong and colleagues let an agent propose several next actions and let an expert pick one. They found that models sometimes generate a good action and rank a worse one higher.
+
+How does an evaluator know that elicitation worked? [[password-locked-models]] are a test: a model with a known hidden capability on which methods can be compared. There, fine-tuning on a few good demonstrations recovers most of the hidden performance. A real hidden capability may be stored differently, the authors warn. Prompting alone cannot be relied on when a model holds back on purpose ([[sandbagging]]).
+"""
+why = "Decisions about the release of a model rest on what evaluations find. If elicitation is weak, the evaluation underestimates the model, and the missing capability may be found later by users with better prompts, tools or fine-tuning."
+
+[[papers]]
+paper = "Stress-Testing Capability Elicitation With Password-Locked Models"
+authors = "Greenblatt et al."
+year = 2024
+section = "1 Introduction"
+covers = "States the problem: developers rely on measuring dangerous capabilities, prompting does not reliably elicit the best performance, and a model that sandbags or a developer that hides capabilities would make the gap worse; fine-tuning is studied as the elicitation method."
+url = "https://arxiv.org/html/2405.19550#S1"
+
+[[papers]]
+paper = "Stress-Testing Capability Elicitation With Password-Locked Models"
+authors = "Greenblatt et al."
+year = 2024
+section = "2 Password-locked models: a toy model of hidden capabilities"
+covers = "Distinguishes exhibiting a capability from possessing it (some reasonable prompt elicits it) and calls a capability hidden when the evaluating party does not know such a prompt."
+url = "https://arxiv.org/html/2405.19550#S2"
+
+[[papers]]
+paper = "Stress-Testing Capability Elicitation With Password-Locked Models"
+authors = "Greenblatt et al."
+year = 2024
+section = "5.1 Main results"
+covers = "Fine-tuning a locked model on a few high-quality demonstrations brings correctness close to the performance with the password on all tasks except code critiques; demonstrations from a weaker model recover less."
+url = "https://arxiv.org/html/2405.19550#S5.SS1"
+
+[[papers]]
+paper = "Stress-Testing Capability Elicitation With Password-Locked Models"
+authors = "Greenblatt et al."
+year = 2024
+section = "8 Limitations"
+covers = "Naturally hidden capabilities may differ from password locks: the internal computation may be different, a real model may not explore enough for reinforcement learning, and the hidden behaviour may be less salient."
+url = "https://arxiv.org/html/2405.19550#S8"
+
+[[papers]]
+paper = "AI Sandbagging: Language Models can Strategically Underperform on Evaluations"
+authors = "van der Weij et al."
+year = 2024
+section = "2 Defining sandbagging: strategic underperformance on an evaluation"
+covers = "Defines the actual capability of a system as the best performance it can reach with the best currently available elicitation techniques such as prompting and fine-tuning, and asks evaluators to use effective elicitation."
+url = "https://arxiv.org/html/2406.07358#S2"
+
+[[papers]]
+paper = "Common Elements of Frontier AI Safety Policies"
+authors = "METR"
+year = 2025
+section = "Full Capability Elicitation during Evaluations"
+covers = "Without dedicated elicitation an evaluation may underestimate a model; lists the techniques: fine-tuning to remove refusals, fine-tuning for the task, prompt engineering, agent scaffolding, tools and inference-time compute, with quotations from developers' policies."
+url = "https://metr.org/common-elements#full-capability-elicitation-during-evaluations"
+
+[[papers]]
+paper = "Evaluating Frontier Models for Dangerous Capabilities"
+authors = "Phuong et al."
+year = 2024
+section = "6.4.2 Expert best-of-N elicits high-quality, low-probability actions"
+covers = "When an expert chooses among several actions proposed by the agent, the agent progresses further: models occasionally generate a high-quality action and rank poorer alternatives above it."
+url = "https://arxiv.org/html/2403.13793#S6.SS4.SSS2.m1"

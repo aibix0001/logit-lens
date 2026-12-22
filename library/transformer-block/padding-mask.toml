@@ -1,0 +1,56 @@
+title = "Padding and attention masks"
+aka = ["attention mask"]
+needs = ["causal-mask", "special-tokens"]
+order = 105
+status = "card"
+summary = "The sequences of a batch are filled up to one length with a padding token. A padding mask marks the filled positions, so that attention gives them no weight."
+body = """
+A batch is one block of numbers, so all its sequences need the same length. Texts differ in length. The shorter sequences are therefore filled up with a padding token (see [[special-tokens]]). Example: next to a sequence of three tokens, the one-token sequence `hello` becomes `hello <pad> <pad>`. The transformer authors put sentence pairs of similar length into the same batch.
+
+The padding must not change the result. A padding mask holds one flag per position: 1 for a real token, 0 for padding. In the example the mask is `[1, 0, 0]`. Inside [[attention]], the score of every masked position is set to a large negative number before the [[softmax]]. Its weight is then practically zero, and no position reads from the padding.
+
+This is the mechanism of the [[causal-mask]], which hides later positions; the transformer paper describes it as setting scores to minus infinity. A decoder needs both masks during training. The code combines them with a logical and: a position may be read only if it is a real token and does not come later. The loss also counts real tokens only.
+
+Libraries call the list of flags the attention mask. The mask is an input that the caller must supply together with the token ids.
+"""
+why = "Every batched run of a transformer, in training and in serving, pads its sequences. A wrong or missing mask raises no error, but the model then reads the padding as if it were text."
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "3.2.3 Applications of Attention in our Model"
+covers = "Describes how masking is implemented inside scaled dot-product attention: the values in the input of the softmax that belong to forbidden connections are set to minus infinity."
+url = "https://arxiv.org/html/1706.03762#S3.SS2.SSS3"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "5.1 Training Data and Batching"
+covers = "Sentence pairs were batched together by approximate sequence length; a batch held about 25000 source and 25000 target tokens."
+url = "https://arxiv.org/html/1706.03762#S5.SS1"
+
+[[code]]
+repo = "harvardnlp/annotated-transformer"
+commit = "debc9fd747bb2123160a98046ad1c2d4da44a567"
+path = "the_annotated_transformer.py"
+lines = [907, 926]
+symbol = "self.src_mask = (src != pad).unsqueeze(-2)"
+shows = "The batch object builds the masks: the source mask is true where the token is not the padding token; the target mask combines the padding mask with the mask of later positions, and only non-padding target tokens are counted."
+
+[[code]]
+repo = "harvardnlp/annotated-transformer"
+commit = "debc9fd747bb2123160a98046ad1c2d4da44a567"
+path = "the_annotated_transformer.py"
+lines = [519, 528]
+symbol = "scores = scores.masked_fill(mask == 0, -1e9)"
+shows = "The attention function sets the score to -1e9 wherever the mask is 0, then applies the softmax."
+
+[[code]]
+repo = "google-research/bert"
+commit = "eedf5716ce1268e56f0a50264a88cafad334ac61"
+path = "modeling.py"
+lines = [705, 720]
+symbol = "adder = (1.0 - tf.cast(attention_mask, tf.float32)) * -10000.0"
+shows = "BERT turns its attention mask into a number to add: 0 for positions to attend to, -10000 for masked positions. It is added to the raw scores before the softmax."

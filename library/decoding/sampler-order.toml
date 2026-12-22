@@ -1,0 +1,64 @@
+title = "Order of the sampling steps"
+aka = ["sampler chain", "logits processors"]
+needs = ["temperature", "top-k-sampling", "top-p-sampling"]
+order = 135
+status = "card"
+summary = "A sampler applies several steps to the scores of the next token, one after the other: penalties, temperature, top-k, top-p, min-p. Each step works on the result of the step before, so their order changes the outcome."
+body = """
+[[temperature]], [[top-k-sampling]], [[top-p-sampling]], [[min-p-sampling]] and a [[repetition-penalty]] are not alternatives. A library applies every step that is switched on, as a chain. Each step changes the scores of the tokens, and at the end one token is drawn (see [[sampling]]).
+
+No standard fixes the order. The transformers library builds a list of logits processors: penalties first, then temperature, top-k, top-p and min-p. The default chain of llama.cpp starts with the penalties too, but then runs top-k, top-p and min-p, and applies the temperature last.
+
+The order matters where a step looks at probabilities. Temperature keeps the ranking of the tokens, so top-k keeps the same tokens before or after it. Top-p and min-p do not. Example: three tokens have the probabilities 0.5, 0.3 and 0.2, and top-p is 0.75. Top-p alone keeps two tokens, since 0.5 + 0.3 passes 0.75. With a temperature of 2 applied first, the probabilities become about 0.42, 0.32 and 0.26, and top-p keeps all three. A high temperature before the cut lets more unlikely tokens in. After the cut it only reshapes the tokens that are left.
+
+The same settings can therefore give different text in two programs. The min-p authors describe their cut as a step after temperature scaling. They found no benefit in combining several cuts and recommend one main cut.
+"""
+why = "Local inference tools expose the sampler chain as a setting, and hosted APIs fix one order without showing it. Knowing the order explains why the same temperature and top-p behave differently across tools."
+
+[[papers]]
+paper = "Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs"
+authors = "Nguyen et al."
+year = 2024
+section = "Integration into Decoding Pipelines."
+covers = "Min-p is implemented as a logits processor in common frameworks: after temperature scaling the scaled threshold is computed, and tokens below it are removed before sampling."
+url = "https://arxiv.org/html/2407.01082#S3.SS4.SSS0.Px1"
+
+[[papers]]
+paper = "Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs"
+authors = "Nguyen et al."
+year = 2024
+section = "Parameter Selection Guidelines."
+covers = "Recommends min-p as the primary truncation method: in the authors' experiments with combined samplers, several truncation methods together led to double normalization and worse results."
+url = "https://arxiv.org/html/2407.01082#S3.SS4.SSS0.Px2"
+
+[[papers]]
+paper = "Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs"
+authors = "Nguyen et al."
+year = 2024
+section = "Combined Sampling Approaches:"
+covers = "The authors' tests found no benefit in combining truncation methods; they note that there is little research on combinations and that these are hard to test."
+url = "https://arxiv.org/html/2407.01082#A4.SS2.SSS0.Px4"
+
+[[code]]
+repo = "huggingface/transformers"
+commit = "0012fdd57534259b2415c32ae0b7430bdf6bc4ea"
+path = "src/transformers/generation/utils.py"
+lines = [1645, 1661]
+symbol = "processors.append(TemperatureLogitsWarper(generation_config.temperature))"
+shows = "The list of logits processors for sampling is built in a fixed order: temperature, then top-k, top-p and min-p. A comment notes that min-p is applied after temperature scaling."
+
+[[code]]
+repo = "ggml-org/llama.cpp"
+commit = "a1798caa4710c4e0a59bdad63f2e8aae69e1b65f"
+path = "common/common.h"
+lines = [273, 283]
+symbol = "COMMON_SAMPLER_TYPE_TEMPERATURE"
+shows = "The default order of the samplers in llama.cpp: penalties first, then the cuts (top-k, typical, top-p, min-p among them), and temperature as the last entry."
+
+[[code]]
+repo = "ggml-org/llama.cpp"
+commit = "a1798caa4710c4e0a59bdad63f2e8aae69e1b65f"
+path = "include/llama.h"
+lines = [1397, 1408]
+symbol = "llama_sampler_chain_add(smpl, llama_sampler_init_temp (0.8));"
+shows = "The usage example of the sampler chain: steps are added one by one (top-k, top-p, temperature), and the chain ends with a sampler that selects the token."

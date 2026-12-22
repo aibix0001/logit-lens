@@ -1,0 +1,67 @@
+title = "Why the most probable text is often poor"
+aka = ["MAP decoding", "beam search curse"]
+needs = ["beam-search"]
+order = 175
+status = "card"
+summary = "MAP decoding searches for the single most probable output of a model. For translation and language models this output is often poor: too short, empty or repetitive. Beam search gives good text because it fails to find it."
+body = """
+A model defines a probability for every possible output. Maximum a posteriori (MAP) decoding returns the output with the highest probability, the mode of the distribution. There are far too many outputs to try them all, so [[greedy-decoding]] and [[beam-search]] only approximate this search.
+
+Stahlberg and Byrne built an exact search for translation. For 51.8% of their test sentences the transformer gave the highest probability to the empty translation. Beam search with 10 hypotheses missed the best-scoring output for 57.7% of the sentences, and these search errors protected it: it reached 30.3 BLEU, the exact search 2.1. Larger beams made fewer search errors and gave worse translations: the beam search curse.
+
+Eikema and Aziz do not blame the model. Its probability is spread over a huge number of outputs, so the mode can hold a tiny share of it and says little about the rest. Among 1,000 samples, the output of beam search was missing for 8% to 46% of held-out inputs and for over 90% in a low-resource setting; an empty output was rare. They propose to decide with [[minimum-bayes-risk]] over samples.
+
+Meister and colleagues find that beam search prefers outputs whose surprise is spread evenly over the tokens. Exact search with this preference added comes close to the quality of beam search.
+
+[[length-normalization]] patches the short outputs. [[neural-text-degeneration]] covers open-ended text.
+"""
+why = "The finding separates two questions: how good the distribution of a model is, and how to pick one output from it. A better search does not give better text, which is one reason that chat models sample."
+formula = ["y* = argmax over y of P(y | x)  (x: input, y: whole output sequence)"]
+
+[[papers]]
+paper = "On NMT Search Errors and Model Errors: Cat Got Your Tongue?"
+authors = "Stahlberg and Byrne"
+year = 2019
+section = "3 Results without Length Constraints"
+covers = "With exact search the model prefers the empty translation for 51.8% of the sentences and BLEU falls from 30.3 (beam of 10, 57.7% search errors) to 2.1; larger beams reduce search errors but shorten the translations; other architectures show the same."
+url = "https://arxiv.org/html/1908.10090#S3"
+
+[[papers]]
+paper = "On NMT Search Errors and Model Errors: Cat Got Your Tongue?"
+authors = "Stahlberg and Byrne"
+year = 2019
+section = "1 Introduction"
+covers = "States decoding as the search for the most likely translation, explains that the search space grows exponentially with the length, and gives beam search as an algorithm."
+url = "https://arxiv.org/html/1908.10090#S1"
+
+[[papers]]
+paper = "Is MAP Decoding All You Need? The Inadequacy of the Mode in Neural Machine Translation"
+authors = "Eikema and Aziz"
+year = 2020
+section = "4 Biased Statistics and the Inadequacy of the Mode"
+covers = "Argues that the mode is a poor summary of a distribution that is spread over a huge space: it can hold a tiny part of the probability mass, so properties of the mode say little about the learned distribution."
+url = "https://arxiv.org/html/2005.10283#S4"
+
+[[papers]]
+paper = "Is MAP Decoding All You Need? The Inadequacy of the Mode in Neural Machine Translation"
+authors = "Eikema and Aziz"
+year = 2020
+section = "7.2 Sampling the Mode"
+covers = "Counts how often the beam search output occurs among 1,000 unbiased samples (for 54.3% to 92.2% of inputs on held-out data, far less in low-resource settings) and finds that the empty sequence, when sampled at all, occurs about once."
+url = "https://arxiv.org/html/2005.10283#S7.SS2"
+
+[[papers]]
+paper = "If Beam Search is the Answer, What was the Question?"
+authors = "Meister, Vieira and Cotterell"
+year = 2020
+section = "2.1 Beam Search"
+covers = "Defines beam search and notes that small beams make many search errors, while beams larger than 5 can hurt the quality metrics, which earlier work called a curse."
+url = "https://arxiv.org/html/2010.02650#S2.SS1"
+
+[[papers]]
+paper = "If Beam Search is the Answer, What was the Question?"
+authors = "Meister, Vieira and Cotterell"
+year = 2020
+section = "6.1 Exact Decoding"
+covers = "Exact decoding of the MAP objective with a regularizer for evenly spread surprisal: a stronger regularizer removes the quality loss of exact search and approaches the BLEU of beam search."
+url = "https://arxiv.org/html/2010.02650#S6.SS1"

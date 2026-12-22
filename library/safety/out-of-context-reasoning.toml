@@ -1,0 +1,79 @@
+title = "Out-of-context reasoning"
+needs = ["situational-awareness"]
+order = 252
+status = "card"
+summary = "Out-of-context reasoning is when a model draws a conclusion from facts that it met only in training and that the prompt neither holds nor points to. It contrasts with reasoning over text in the context window."
+body = """
+In [[in-context-learning]] the facts that a model needs stand in the prompt. In out-of-context reasoning they are only in the weights, put there by training documents that the prompt does not mention. Berglund and colleagues give the safety reason for the study: a model that has read papers about a safety test could recognise the test and pass it with no hint in the prompt. That is a building block of [[situational-awareness]].
+
+Their experiment fine-tunes a model on descriptions of invented chatbots and then prompts it as one of them. GPT-3 reaches 17% accuracy, and only when each description appears in many paraphrases. When the prompt uses a second name for the chatbot, and the link between the names stands in another document, the best model reaches 9%.
+
+Treutlein and colleagues show a form that they call inductive: no document states the fact. GPT-3.5 is fine-tuned only on distances between "City 50337" and known cities. Asked which city this is, the models name the right one 56% of the time. In another task a model learns a function from pairs of input and output and can then write down its definition.
+
+One limit is the reversal curse. A model fine-tuned on "A is B" does not learn "B is A": asked in the reverse order, its accuracy is near 0%.
+"""
+why = "The ability decides two safety questions: whether deleting a dangerous fact from the training data is enough when hints to it remain, and whether a model can know about its own tests without being told."
+
+[[papers]]
+paper = "Taken out of context: On measuring situational awareness in LLMs"
+authors = "Berglund et al."
+year = 2023
+section = "2.4 Out-of-context reasoning – a building block for situational awareness"
+covers = "Defines sophisticated out-of-context reasoning: the model's output on a prompt is influenced by a training document that is related to the prompt in a non-obvious way and is not referenced in it, as when a model would pass a safety evaluation by recalling papers that describe it."
+url = "https://arxiv.org/html/2309.00667#S2.SS4"
+
+[[papers]]
+paper = "Taken out of context: On measuring situational awareness in LLMs"
+authors = "Berglund et al."
+year = 2023
+section = "3.1.3 Results for Experiment 1b"
+covers = "With paraphrased descriptions GPT-3-175B reaches 17% accuracy against about 2% for an untrained baseline; without paraphrases it stays at the baseline; accuracy grows with model size, and recalling descriptions is easier than acting on them."
+url = "https://arxiv.org/html/2309.00667#S3.SS1.SSS3"
+
+[[papers]]
+paper = "Taken out of context: On measuring situational awareness in LLMs"
+authors = "Berglund et al."
+year = 2023
+section = "3.1.4 Experiment 1c: Combining out-of-context information from two documents (2-hop)"
+covers = "The prompt names the chatbot by an alias that is linked to its name only in a separate fine-tuning document; combining the two documents is harder, and the best model scores 9%."
+url = "https://arxiv.org/html/2309.00667#S3.SS1.SSS4"
+
+[[papers]]
+paper = "Connecting the Dots: LLMs can Infer and Verbalize Latent Structure from Disparate Training Data"
+authors = "Treutlein et al."
+year = 2024
+section = "1 Introduction"
+covers = "The motivation: a hazardous fact that is redacted from the training data may still be inferred from implicit evidence spread over many documents; inductive out-of-context reasoning is defined as inferring such a latent value in training and using it afterwards."
+url = "https://arxiv.org/html/2406.14546#S1"
+
+[[papers]]
+paper = "Connecting the Dots: LLMs can Infer and Verbalize Latent Structure from Disparate Training Data"
+authors = "Treutlein et al."
+year = 2024
+section = "3.3 Locations"
+covers = "GPT-3.5 fine-tuned on distances between an unnamed city and known cities answers questions about the hidden city; asked which city the code name stands for, it gives the correct city 56% of the time on average."
+url = "https://arxiv.org/html/2406.14546#S3.SS3"
+
+[[papers]]
+paper = "Connecting the Dots: LLMs can Infer and Verbalize Latent Structure from Disparate Training Data"
+authors = "Treutlein et al."
+year = 2024
+section = "3.4 Functions"
+covers = "Models trained to predict outputs of unnamed arithmetic functions can state the definitions of most simple functions in free form, invert them and, weakly, compose them."
+url = "https://arxiv.org/html/2406.14546#S3.SS4"
+
+[[papers]]
+paper = "Connecting the Dots: LLMs can Infer and Verbalize Latent Structure from Disparate Training Data"
+authors = "Treutlein et al."
+year = 2024
+section = "4 Discussion and limitations"
+covers = "The limits: performance has high variance and depends on the prompt, the latent structures are simple, and the models were fine-tuned on special datasets, so the authors do not expect the ability in safety-relevant contexts yet."
+url = "https://arxiv.org/html/2406.14546#S4"
+
+[[papers]]
+paper = "The Reversal Curse: LLMs trained on “A is B” fail to learn “B is A”"
+authors = "Berglund et al."
+year = 2023
+section = "2.1.2 Results"
+covers = "Fine-tuned on invented facts in one order, GPT-3-175B answers well in the same order (96.7% for description to name) and close to 0% when the order is reversed, no better than chance."
+url = "https://arxiv.org/html/2309.12288#S2.SS1.SSS2"

@@ -1,0 +1,57 @@
+title = "Group relative policy optimization"
+aka = ["GRPO"]
+needs = ["ppo", "advantage-estimation"]
+order = 165
+status = "card"
+summary = "GRPO is a variant of PPO without a value network. The model writes a group of answers to each question, and the advantage of an answer is its reward compared with the other answers of the group."
+body = """
+[[ppo]] gets the advantage of every sampled action from a learned value function (see [[advantage-estimation]]). For a language model this is a second network about as large as the model in training. Shao and colleagues add that it is hard to train: usually only the last token of an answer receives a reward.
+
+Group relative policy optimization (GRPO) replaces the value function with a comparison. For each question the old policy samples a group of `G` answers, and a [[reward-model]] or a rule scores each one. The advantage of an answer is its reward minus the mean of the group, divided by the standard deviation of the group. Every token of the answer gets this number. With rewards 1, 0, 0, 1 the mean is 0.5: two answers get a positive advantage, two a negative one. If all answers get the same reward, the differences are zero and the question teaches nothing.
+
+The rest is close to PPO: the ratio of new to old token probability, clipped to the range from `1 - ε` to `1 + ε`, times the advantage. A penalty on the [[kl-divergence]] from a reference model is added to the loss, not to the reward of each token as in [[rlhf]].
+
+For DeepSeek-R1-Zero the authors sampled 16 answers for each of 32 questions per step (see [[verifiable-rewards]]).
+"""
+why = "GRPO is the algorithm behind DeepSeek-R1 and is widely used to train open reasoning models, because it needs no second network beside the model."
+formula = ["A_i = (r_i - mean(r_1, ..., r_G)) / std(r_1, ..., r_G)   (r_i: reward of answer i in a group of G answers to one question)"]
+
+[[papers]]
+paper = "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"
+authors = "Shao et al."
+year = 2024
+section = "4.1.1 From PPO to GRPO"
+covers = "Introduces GRPO: the cost and difficulty of the value function in PPO, the group of sampled outputs whose average reward is the baseline, the clipped objective with a KL term added directly to the loss, and the algorithm in pseudocode."
+url = "https://arxiv.org/html/2402.03300#S4.SS1.SSS1"
+
+[[papers]]
+paper = "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"
+authors = "Shao et al."
+year = 2024
+section = "4.1.2 Outcome Supervision RL with GRPO"
+covers = "The advantage with a reward at the end of each output: the rewards of a group are normalized by the group mean and standard deviation, and every token of an output gets the normalized reward as its advantage."
+url = "https://arxiv.org/html/2402.03300#S4.SS1.SSS2"
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "2.1 Group Relative Policy Optimization"
+covers = "GRPO as used for DeepSeek-R1-Zero, with the settings: 16 outputs per question, 32 questions per training step, a KL coefficient of 0.001, and a reference model replaced by the latest policy every 400 steps."
+url = "https://arxiv.org/html/2501.12948#S2.SS1"
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "A.3 A Comparison of GRPO and PPO"
+covers = "Compares the two: PPO needs a value model of similar size whose prediction is hard for long reasoning outputs, and it adds the KL penalty to the reward of each token, while GRPO adds an estimate of the KL divergence to the loss."
+url = "https://arxiv.org/html/2501.12948#A1.SS3"
+
+[[code]]
+repo = "huggingface/trl"
+commit = "0c20001ed88dc3d83b67143c3b5acd8766b1c2fb"
+path = "trl/trainer/grpo_trainer.py"
+lines = [3089, 3112]
+symbol = "advantages = rewards - mean_grouped_rewards"
+shows = "The group-relative advantage: the rewards are viewed as groups of num_generations answers per prompt, and each reward has the mean of its group subtracted and is divided by a standard deviation."

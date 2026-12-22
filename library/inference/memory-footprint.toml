@@ -1,5 +1,5 @@
 title = "Memory footprint of a model"
-needs = ["parameter-count", "floating-point-formats"]
+needs = ["parameter-count", "floating-point-formats", "kv-cache"]
 order = 90
 status = "card"
 summary = "The memory that a model needs to run is the sum of three parts: the weights, the KV cache of all running requests, and short-lived working tensors. The weights are fixed, the cache grows with text length and batch size."

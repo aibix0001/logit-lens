@@ -1,0 +1,67 @@
+title = "Ranking metrics for retrieval"
+aka = ["recall@k", "nDCG", "MRR"]
+needs = ["benchmark", "dense-retrieval"]
+order = 155
+status = "card"
+summary = "Ranking metrics score a retriever by where the relevant documents appear in its ranked list. Recall@k counts how many of them are in the top k. MRR and nDCG also reward a place near the top."
+body = """
+A retriever such as [[sparse-retrieval|BM25]] or a [[dense-retrieval|dense retriever]] returns a ranked list of documents for each query. A test collection states which documents are relevant. Most ranking metrics look only at the top k results, written Metric@k, and are averaged over all queries.
+
+Recall@k is the share of the relevant documents that appear in the top k; their order there does not count. For question answering, Karpukhin and colleagues use top-k accuracy: the share of questions whose top k passages contain the answer. Their dense retriever reached 78.4% for k = 20 on Natural Questions, BM25 59.1%.
+
+The reciprocal rank is 1 divided by the rank of the first relevant result. Its mean over the queries is MRR. It fits tasks where one result is enough. MS MARCO, where a query has one or very few relevant passages, is scored with MRR@10.
+
+nDCG handles graded relevance. Each result adds a gain that grows with its grade and shrinks with the logarithm of its rank. The sum is divided by that of the ideal ordering. The BEIR benchmark chose nDCG@10 as its single metric, because it works for binary and for graded labels.
+
+A caution from Lin, Nogueira and Yates: unjudged documents count as not relevant, so a system can score low for finding good documents that no annotator saw.
+"""
+why = "Every retrieval benchmark reports one of these numbers, and so do [[embedding-benchmarks]] and a [[rag-evaluation]]. The right metric depends on the task: is one good result enough, or are all relevant ones needed?"
+formula = ["Recall@k = (relevant documents in the top k) / (all relevant documents)", "RR = 1 / (rank of the first relevant document)", "DCG@k = sum over ranks i = 1..k of (2^rel_i − 1) / log2(i + 1)", "nDCG@k = DCG@k / DCG@k of the ideal ranking"]
+
+[[papers]]
+paper = "Pretrained Transformers for Text Ranking: BERT and Beyond"
+authors = "Lin, Nogueira and Yates"
+year = 2020
+section = "2.5 Ranking Metrics"
+covers = "Defines the cutoff notation Metric@k, precision, recall, reciprocal rank, average precision and nDCG with their formulas and weak points, the mean over queries, and the rule that unjudged documents count as not relevant."
+url = "https://arxiv.org/html/2010.06467#S2.SS5"
+
+[[papers]]
+paper = "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+authors = "Thakur et al."
+year = 2021
+section = "3.3 Evaluation Metric"
+covers = "Why BEIR reports nDCG@10 for all data sets: precision and recall ignore the rank, MRR and MAP cannot use graded relevance, and nDCG works for binary and graded judgements."
+url = "https://arxiv.org/html/2104.08663#S3.SS3"
+
+[[papers]]
+paper = "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+authors = "Thakur et al."
+year = 2021
+section = "Appendix G Capped Recall@k Score"
+covers = "The formula of Recall@k, and a capped variant for queries with more than k relevant documents, where plain recall cannot reach 1."
+url = "https://arxiv.org/html/2104.08663#A7"
+
+[[papers]]
+paper = "Dense Passage Retrieval for Open-Domain Question Answering"
+authors = "Karpukhin et al."
+year = 2020
+section = "5.1 Main Results"
+covers = "Compares retrievers by top-k accuracy for k = 20 and k = 100 on five question answering data sets; on Natural Questions the dense retriever reaches 78.4% top-20 accuracy against 59.1% for BM25."
+url = "https://arxiv.org/html/2004.04906#S5.SS1"
+
+[[papers]]
+paper = "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT"
+authors = "Khattab and Zaharia"
+year = 2020
+section = "4.1.1. Datasets & Metrics"
+covers = "Describes MS MARCO passage ranking: 8.8 million passages, one or very few passages marked relevant for each query, and MRR@10 as the official metric."
+url = "https://arxiv.org/html/2004.12832#S4.SS1.SSS1"
+
+[[papers]]
+paper = "MS MARCO: A Human Generated MAchine Reading COmprehension Dataset"
+authors = "Bajaj et al."
+year = 2016
+section = "3.1 The passage ranking dataset"
+covers = "States that the relevance labels of the passage ranking data are incomplete: editors did not judge every passage, so the collection likely holds unmarked passages that answer a question."
+url = "https://arxiv.org/html/1611.09268#S3.SS1"

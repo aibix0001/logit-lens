@@ -1,0 +1,72 @@
+title = "DeepSeek"
+needs = ["llama", "mixture-of-experts"]
+order = 337
+status = "card"
+summary = "DeepSeek-V3 (2024) is an openly released mixture-of-experts model with 671 billion parameters, of which 37 billion are active for each token. DeepSeek-R1 (2025) is a reasoning model trained from it with reinforcement learning."
+body = """
+The DeepSeek-V3 report follows one aim: a model near the best closed models at low training cost. It places the model among the open series [[llama]], Qwen and Mistral. Two parts of the transformer are changed.
+
+The MLP blocks are [[mixture-of-experts]] layers with many small experts. A layer has 256 routed experts, of which 8 process a token, and 1 shared expert that processes every token. Usually an extra loss term keeps the load on the experts even, which can hurt quality. V3 instead shifts the routing scores by a bias per expert and lowers the bias of an overloaded expert. The attention is Multi-head Latent Attention. It compresses keys and values into one small vector per token, which makes the [[kv-cache]] much smaller.
+
+Training adds multi-token prediction: each position predicts the next token and one more. Parts of the training run in 8-bit floating point numbers (see [[mixed-precision]]). The model saw 14.8 trillion tokens; the context was then extended to 128,000 tokens. The authors give the cost as 2.788 million GPU hours, about 5.6 million dollars at rental prices, earlier experiments not counted.
+
+DeepSeek-R1 starts from the V3 base model. Its first form, R1-Zero, skips supervised fine-tuning: reinforcement learning rewards only correct final answers, and the model learns to write long chains of thought (see [[reasoning-models]]). Smaller models were distilled from R1 ([[knowledge-distillation]]).
+"""
+why = "The V3 report states a full training cost of a few million dollars for a model that it compares with the leading closed ones. R1 made public how a reasoning model can be trained."
+formula = ["h' = u + sum over shared experts of FFN_s(u) + sum over routed experts of g_i * FFN_r,i(u)  (g_i is zero for all but the top K routed experts)"]
+
+[[papers]]
+paper = "DeepSeek-V3 Technical Report"
+authors = "DeepSeek-AI (Liu et al.)"
+year = 2024
+section = "1 Introduction"
+covers = "The overview: 671B parameters with 37B activated per token, 14.8T training tokens, context extension to 128K, FP8 mixed precision training, results compared with open-source and closed-source models, and the cost table of 2.788M H800 GPU hours or $5.576M."
+url = "https://arxiv.org/html/2412.19437#S1"
+
+[[papers]]
+paper = "DeepSeek-V3 Technical Report"
+authors = "DeepSeek-AI (Liu et al.)"
+year = 2024
+section = "2.1.1 Multi-Head Latent Attention"
+covers = "Multi-head Latent Attention: a low-rank joint compression of keys and values into a latent vector, so that only this vector and a positional key are cached during generation."
+url = "https://arxiv.org/html/2412.19437#S2.SS1.SSS1"
+
+[[papers]]
+paper = "DeepSeek-V3 Technical Report"
+authors = "DeepSeek-AI (Liu et al.)"
+year = 2024
+section = "Basic Architecture of DeepSeekMoE."
+covers = "The MoE layer with finer-grained experts, some of them shared: the output is the input plus the shared experts plus the gated top-K routed experts, with gate values from a sigmoid affinity score."
+url = "https://arxiv.org/html/2412.19437#S2.SS1.SSS2.Px1"
+
+[[papers]]
+paper = "DeepSeek-V3 Technical Report"
+authors = "DeepSeek-AI (Liu et al.)"
+year = 2024
+section = "Auxiliary-Loss-Free Load Balancing."
+covers = "Load balancing without an auxiliary loss, which can impair model performance: a bias term per expert is added to the affinity scores for routing only and is adjusted after every step according to the load of the expert."
+url = "https://arxiv.org/html/2412.19437#S2.SS1.SSS2.Px2"
+
+[[papers]]
+paper = "DeepSeek-V3 Technical Report"
+authors = "DeepSeek-AI (Liu et al.)"
+year = 2024
+section = "2.2 Multi-Token Prediction"
+covers = "The multi-token prediction objective, which extends the prediction to several future tokens at each position with sequential modules that keep the causal chain."
+url = "https://arxiv.org/html/2412.19437#S2.SS2"
+
+[[papers]]
+paper = "DeepSeek-V3 Technical Report"
+authors = "DeepSeek-AI (Liu et al.)"
+year = 2024
+section = "Model Hyper-Parameters."
+covers = "The numbers of the model: 1 shared and 256 routed experts per MoE layer, 8 routed experts active per token, and a multi-token prediction depth of 1, which means one additional token."
+url = "https://arxiv.org/html/2412.19437#S4.SS2.SSS0.Px1"
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "1 Introduction"
+covers = "DeepSeek-R1-Zero builds on DeepSeek-V3-Base with reinforcement learning, a reward based only on the correctness of final answers and no supervised fine-tuning before it; DeepSeek-R1 adds further stages, and smaller models are distilled from it."
+url = "https://arxiv.org/html/2501.12948#S1"

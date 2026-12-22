@@ -1,6 +1,6 @@
 title = "Prompt caching"
 aka = ["prefix caching"]
-needs = ["kv-cache"]
+needs = ["kv-cache", "prefill-and-decode"]
 order = 70
 status = "card"
 summary = "Prompt caching keeps the KV cache of a text that many requests begin with, such as a long system prompt. A new request with the same beginning skips the computation for that part."

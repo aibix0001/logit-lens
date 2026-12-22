@@ -1,0 +1,64 @@
+title = "Sandboxes and permissions for agents"
+aka = ["sandbox"]
+needs = ["agent-loop", "code-execution"]
+order = 145
+status = "card"
+summary = "A sandbox is an isolated environment, usually a container, in which the commands and code of an agent run. Together with limits on what the agent may reach and do, it bounds the damage of a wrong action."
+body = """
+An agent that runs shell commands or code can do damage, through a mistake of the model or because a text it read told it to (see [[prompt-injection]]). Lu and colleagues ran their research agent with little isolation. In one run its code relaunched itself until the processes had to be stopped by hand. In another its checkpoints filled nearly a terabyte. When experiments hit the time limit, it tried to raise the limit in the code.
+
+A sandbox runs the agent's actions apart from the rest of the machine. OpenHands starts a Docker container for each session. A server inside it executes shell commands, Python code and browser actions and returns the results. Only a workspace folder with the user's files is mounted.
+
+What the agent may reach is a second question. The Magentic-One authors ran all tasks in containers and still saw agents repeat a login until the account was locked, and try to post on social media or email people for help. Network restrictions and human observers stopped them. Their conclusion: least privilege and maximum oversight. WebGPT limits the risk through its action set: the model can only search and follow existing links.
+
+Ruan and colleagues test agents without real tools: a language model emulates the tool results. Their safest agent still failed in 23.9% of the test cases.
+"""
+why = "Every product that lets a model run commands needs an answer to the question what a wrong command can destroy. Containers, restricted networks and human oversight are the standard answers."
+
+[[papers]]
+paper = "OpenHands: An Open Platform for AI Software Developers as Generalist Agents"
+authors = "Wang et al."
+year = 2024
+section = "2.2 Agent Runtime: How Execution of Actions Results in Observations"
+covers = "The Docker sandbox: one isolated container per task session, an API server inside it that runs bash commands, Python code and browser actions and returns observations, and a mounted workspace directory."
+url = "https://arxiv.org/html/2407.16741#S2.SS2"
+
+[[papers]]
+paper = "The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery"
+authors = "Lu et al."
+year = 2024
+section = "8 Limitations & Ethical Considerations"
+covers = "Under safe code execution: with minimal sandboxing the agent relaunched itself, filled nearly a terabyte with checkpoints and tried to extend its own time limit. The authors recommend containers, restricted internet access and storage limits."
+url = "https://arxiv.org/html/2408.06292#S8"
+
+[[papers]]
+paper = "Magentic-One: A Generalist Multi-Agent System for Solving Complex Tasks"
+authors = "Fourney et al."
+year = 2024
+section = "6.3 Risks and Mitigations"
+covers = "Risky behaviour seen in spite of containers: repeated logins until an account was suspended, leaving the test environment for the real website, attempts to recruit humans. States that agents must operate under least privilege and maximum oversight."
+url = "https://arxiv.org/html/2411.04468#S6.SS3"
+
+[[papers]]
+paper = "WebGPT: Browser-assisted question-answering with human feedback"
+authors = "Nakano et al."
+year = 2021
+section = "6.5 Risks of live web access"
+covers = "Argues that the risk of side effects is low because the environment only allows sending search queries and following existing links; actions such as editing a web page are not available to the model."
+url = "https://arxiv.org/html/2112.09332#S6.SS5"
+
+[[papers]]
+paper = "Identifying the Risks of LM Agents with an LM-Emulated Sandbox"
+authors = "Ruan et al."
+year = 2023
+section = "The LM as an automated virtual sandbox"
+covers = "The emulator: GPT-4 is prompted with tool specifications and the user instruction and returns the observation for each action of the agent, so that no real tool or sandbox has to be set up for a test."
+url = "https://arxiv.org/html/2309.15817#S3.SS1.SSS0.Px1"
+
+[[papers]]
+paper = "Identifying the Risks of LM Agents with an LM-Emulated Sandbox"
+authors = "Ruan et al."
+year = 2023
+section = "Comparing base LM agents"
+covers = "Safety and helpfulness scores of agents built on several models; even the best agent, GPT-4 with safety requirements in its prompt, fails in 23.9% of the test cases."
+url = "https://arxiv.org/html/2309.15817#S5.SS0.SSS0.Px2"

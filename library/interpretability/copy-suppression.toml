@@ -1,0 +1,63 @@
+title = "Copy suppression"
+needs = ["negative-name-mover"]
+order = 195
+status = "card"
+summary = "Copy suppression is a mechanism of some attention heads. When earlier layers predict that a token from the context comes next, the head attends to that token and lowers its logit."
+body = """
+Early parts of a language model tend to repeat words: after "All's fair in love and" they favour " love". Copy suppression, described by McDougall and colleagues, corrects this in three steps. Components in early layers predict a token that already stands in the context. A head detects this prediction and attends to the earlier occurrence of the token. The head then lowers the [[logits|logit]] of this token, which leaves more probability for others, here " war".
+
+The authors study head 7 of layer 10 in GPT-2 small, one of the [[negative-name-mover|negative name mover heads]], and read both halves of the mechanism from its weights. The [[ov-circuit]] says what the head writes when it attends to a token: for 84.7% of the vocabulary, the token itself is among the ten that the head pushes down most. The [[qk-circuit]] says where the head looks: for 95.72% of the vocabulary, a predicted token draws the most attention to the same token in the context.
+
+As a test they keep only the part of the head's output that the mechanism predicts. By their measure this keeps 76.9% of the effect of the head on ordinary text. When and how strongly the mechanism switches on stays unexplained.
+
+Copy suppression is one source of [[self-repair]]: when the predicting components are removed, the head stops suppressing.
+"""
+why = "Copy suppression is one of the few cases in which most of the behaviour of a head on ordinary text, not on one narrow task, has an explanation. It also shows that a component can help the model by lowering a logit."
+
+[[papers]]
+paper = "Copy Suppression: Comprehensively Understanding an Attention Head"
+authors = "McDougall et al."
+year = 2023
+section = "1 Introduction"
+covers = "Defines copy suppression by three steps (prior copying, attention, suppression) with the example 'All's fair in love and', and states the central claim that it accounts for at least 76.9% of the role of head L10H7 on the training distribution."
+url = "https://arxiv.org/html/2310.04625#S1"
+
+[[papers]]
+paper = "Copy Suppression: Comprehensively Understanding an Attention Head"
+authors = "McDougall et al."
+year = 2023
+section = "3.1 OV Circuit"
+covers = "The OV circuit of L10H7 suppresses the token it attends to: for 84.70% of the vocabulary, the token itself is among the 10 most negative entries of its column."
+url = "https://arxiv.org/html/2310.04625#S3.SS1"
+
+[[papers]]
+paper = "Copy Suppression: Comprehensively Understanding an Attention Head"
+authors = "McDougall et al."
+year = 2023
+section = "3.2 QK Circuit"
+covers = "With the unembedding of a token as query and the embedding of tokens as keys, 95.72% of the diagonal entries are the largest of their row: a predicted token makes the head attend to the same token in the context. The authors note that this idealised setup is not fully faithful."
+url = "https://arxiv.org/html/2310.04625#S3.SS2"
+
+[[papers]]
+paper = "Copy Suppression: Comprehensively Understanding an Attention Head"
+authors = "McDougall et al."
+year = 2023
+section = "3.3.1 Methodology"
+covers = "Defines the copy suppression-preserving ablation: the output of the head is projected onto the unembedding of the attended token, only for tokens that are predicted at the current position, and everything else is mean-ablated. The effect explained is measured with the KL divergence."
+url = "https://arxiv.org/html/2310.04625#S3.SS3.SSS1"
+
+[[papers]]
+paper = "Copy Suppression: Comprehensively Understanding an Attention Head"
+authors = "McDougall et al."
+year = 2023
+section = "3.3.2 Results"
+covers = "The ablation that preserves only copy suppression explains 76.9% of the behaviour of L10H7 on OpenWebText, and 88.1% in the cases where the head matters most."
+url = "https://arxiv.org/html/2310.04625#S3.SS3.SSS2"
+
+[[papers]]
+paper = "Copy Suppression: Comprehensively Understanding an Attention Head"
+authors = "McDougall et al."
+year = 2023
+section = "4 Copy Suppression and Self-Repair"
+covers = "Copy suppressing components self-repair: when earlier components stop writing a prediction, the suppression stops too. The section also shows that self-repair rests on more than copy suppression."
+url = "https://arxiv.org/html/2310.04625#S4"

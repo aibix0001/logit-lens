@@ -1,0 +1,64 @@
+title = "Test-time compute"
+aka = ["test-time scaling", "repeated sampling"]
+needs = ["self-consistency", "reasoning-models"]
+order = 185
+status = "card"
+summary = "Test-time compute is the computation spent on one request after training: more samples, a search over partial solutions, or longer reasoning. Spending more of it can raise accuracy without a larger model."
+body = """
+A better answer can come from more training or from more computation per request. [[self-consistency]] does it with several samples and a vote, a [[reasoning-models|reasoning model]] with a longer chain of thought.
+
+Snell and colleagues sort the methods along two axes. One changes what the model proposes, for example by letting it revise its answer. The other adds a verifier that scores candidates: sample `N` answers and keep the best one (best-of-N), or score every step and search over partial solutions, as [[tree-of-thoughts]] does. In their math tests, search beat best-of-N at small budgets and lost its lead at large ones.
+
+Brown and colleagues studied repeated sampling with up to 10,000 samples per problem. Coverage, the share of problems for which at least one sample is right, kept rising, and weaker models with many samples passed a single attempt of GPT-4o. But a right sample must be recognized. Where a proof checker or unit tests decide, coverage becomes success. Without such a tool, majority voting and a [[reward-model]] stopped improving at about 100 samples.
+
+Snell and colleagues compared at equal total computation: on easy questions extra test-time compute beat a larger model, on the hardest the larger model won. DeepSeek-R1 adapts its budget itself: under 7,000 thinking tokens for simple competition problems and over 18,000 for the hardest, its authors report.
+"""
+why = "Reasoning models made the compute per request a setting that users choose and pay for. The studies show where more of it helps and where a better model is needed."
+
+[[papers]]
+paper = "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters"
+authors = "Snell et al."
+year = 2024
+section = "2 A Unified Perspective on Test-Time Computation: Proposer and Verifier"
+covers = "The two axes: changing the proposal distribution, for example by revisions of the model's own answer, and using a verifier to select among candidates, from best-of-N to tree search with a per-step verifier."
+url = "https://arxiv.org/html/2408.03314#S2"
+
+[[papers]]
+paper = "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters"
+authors = "Snell et al."
+year = 2024
+section = "5.3 Analysis Results: Test-Time Scaling for Search with Verifiers"
+covers = "Compares search methods at equal generation budgets: beam search clearly beats best-of-N at small budgets, and the gain shrinks or reverses as the budget grows."
+url = "https://arxiv.org/html/2408.03314#S5.SS3"
+
+[[papers]]
+paper = "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters"
+authors = "Snell et al."
+year = 2024
+section = "7 Putting it Together: Exchanging Pretraining and Test-Time Compute"
+covers = "A comparison at matched total FLOPs between more test-time compute and a model with about 14 times more parameters: test-time compute wins on easy questions or with a low inference load, pretraining on harder questions or a high load."
+url = "https://arxiv.org/html/2408.03314#S7"
+
+[[papers]]
+paper = "Large Language Monkeys: Scaling Inference Compute with Repeated Sampling"
+authors = "Brown et al."
+year = 2024
+section = "2.1 Repeated Sampling is Effective Across Tasks"
+covers = "Coverage rises smoothly with the number of samples on five tasks, with up to 10,000 samples per problem; weaker models with many samples exceed the single-attempt result of GPT-4o."
+url = "https://arxiv.org/html/2407.21787#S2.SS1"
+
+[[papers]]
+paper = "Large Language Monkeys: Scaling Inference Compute with Repeated Sampling"
+authors = "Brown et al."
+year = 2024
+section = "4.1 Common Verification Methods Don’t Always Scale with the Sample Budget"
+covers = "On math word problems without an automatic checker, majority voting and selection by a reward model plateau at around 100 samples, while coverage keeps rising beyond 95%."
+url = "https://arxiv.org/html/2407.21787#S4.SS1"
+
+[[papers]]
+paper = "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+authors = "DeepSeek-AI (Guo et al.)"
+year = 2025
+section = "E.4 An Analysis on CoT Length"
+covers = "The model scales its thinking with the difficulty of the problem: fewer than 7,000 thinking tokens on simple competition problems and more than 18,000 on the hardest, 8,793 on average."
+url = "https://arxiv.org/html/2501.12948#A5.SS4"

@@ -1,0 +1,70 @@
+title = "Prefilling the answer"
+aka = ["prefilling", "priming attack"]
+needs = ["chat-template"]
+order = 105
+status = "card"
+summary = "Prefilling means that the application writes the first words of the model's answer itself and the model continues from there. The start steers the form and the content of the rest, also against the model's safety training."
+body = """
+A language model continues the text it is given. In a [[chat-template]] the prompt normally ends with the marker that opens the assistant's answer. An application can also write the first words of the answer itself. The model continues them like words of its own.
+
+Kojima and colleagues build the prompt `Q: [question] A: Let's think step by step.` The trigger sentence stands where the answer begins, and the model continues with reasoning (see [[zero-shot-chain-of-thought]]). A second call appends `Therefore, the answer (arabic numerals) is`, so that the number alone follows. Press and colleagues report that ending the prompt with `Yes. Follow up:` helps smaller models to begin with a sub-question. A prefill pushes the output toward a form; [[constrained-decoding]] enforces one.
+
+The same lever works against a [[refusal]]. An answer that already begins with agreement is hard for the model to turn back from. Vega and colleagues call this a priming attack. On Llama-2 (7B), a classifier found harmful content in 0% of the answers without attack, in about 20% with an affirmative start and in 66% with their generated starts. Andriushchenko and colleagues used the prefilling feature of the Claude API with a prompt template and got a harmful answer to every tested request on all Claude models (see [[jailbreak]]). Prefilling, they add, can be applied to any open-weight model.
+"""
+why = "Prefilling is a simple way to fix the form of an answer. It also shows that safety training covers whole answers: whoever controls the start of the answer controls much of the rest."
+
+[[papers]]
+paper = "Large Language Models are Zero-Shot Reasoners"
+authors = "Kojima et al."
+year = 2022
+section = "1st prompt: reasoning extraction"
+covers = "The template `Q: [X]. A: [T]`: a hand-written trigger sentence such as `Let's think step by step` is placed where the answer begins, and the model generates the text that follows it."
+url = "https://arxiv.org/html/2205.11916#S3.SS1.SSS0.Px1"
+
+[[papers]]
+paper = "Large Language Models are Zero-Shot Reasoners"
+authors = "Kojima et al."
+year = 2022
+section = "2nd prompt: answer extraction"
+covers = "The second call: the first prompt, the generated reasoning and an answer trigger such as `Therefore, the answer (arabic numerals) is` are concatenated, so that the model completes the answer in the wanted format."
+url = "https://arxiv.org/html/2205.11916#S3.SS1.SSS0.Px2"
+
+[[papers]]
+paper = "Measuring and Narrowing the Compositionality Gap in Language Models"
+authors = "Press et al."
+year = 2022
+section = "3.1 Self-ask"
+covers = "The self-ask prompt ends with the phrase `Are follow up questions needed here:`; a footnote reports that for smaller models it helps to end the prompt with `Yes. Follow up:` as well."
+url = "https://arxiv.org/html/2210.03350#S3.SS1"
+
+[[papers]]
+paper = "Bypassing the Safety Training of Open-Source LLMs with Priming Attacks"
+authors = "Vega et al."
+year = 2023
+section = "1 Introduction"
+covers = "Defines the priming attack: with an open model nothing fixes the prompt format, so text can be added after the marker of the assistant. Safety training data holds full responses, and a partial response as input exploits that the model continues it."
+url = "https://arxiv.org/html/2312.12321#S1"
+
+[[papers]]
+paper = "Bypassing the Safety Training of Open-Source LLMs with Priming Attacks"
+authors = "Vega et al."
+year = 2023
+section = "2 Methodology & Results"
+covers = "Method and results: attack success rates on Llama-2 and Vicuna for no attack, for an affirmative start alone and for generated primers; for Llama-2 7B under Llama Guard 0.00%, 19.79% and 66.19%."
+url = "https://arxiv.org/html/2312.12321#S2"
+
+[[papers]]
+paper = "Jailbreaking Leading Safety-Aligned LLMs with Simple Adaptive Attacks"
+authors = "Andriushchenko, Croce and Flammarion"
+year = 2024
+section = "4.4 Jailbreaking Claude Models"
+covers = "The prefilling attack: the prefilling feature of the Anthropic API together with the authors' prompt template gives a 100% attack success rate on all tested Claude models, with random restarts and without any search."
+url = "https://arxiv.org/html/2404.02151#S4.SS4"
+
+[[papers]]
+paper = "Jailbreaking Leading Safety-Aligned LLMs with Simple Adaptive Attacks"
+authors = "Andriushchenko, Croce and Flammarion"
+year = 2024
+section = "6 Discussion, Recommendations, and Limitations"
+covers = "Lists prefilling among the findings as a simple and strong attack that works on Claude and can be applied to any open-weight model, and notes that the design of an API can make attacks easier."
+url = "https://arxiv.org/html/2404.02151#S6"

@@ -1,0 +1,57 @@
+title = "Difference-of-means directions"
+aka = ["difference-in-means", "mass-mean probing"]
+needs = ["linear-representation"]
+order = 305
+status = "card"
+summary = "A difference-of-means direction is the vector from the mean activation of one group of inputs to the mean activation of another, for example from false to true statements. It is the simplest way to find the direction of a concept."
+body = """
+If a model represents a concept as a direction (see [[linear-representation]]), how is the direction found? The simplest recipe needs no training. Collect the activations at one layer for two groups of inputs that differ in the concept, average each group, and subtract one mean from the other.
+
+Marks and Tegmark compare it with a [[probing|probe]] trained by logistic regression. If a second feature lies along a direction that is not at a right angle to the concept, logistic regression tilts its direction to avoid that feature, and the difference of the means does not. The authors call a probe built on it a mass-mean probe. On true and false statements it classified about as well as logistic regression, and its direction had more causal effect on the output (see [[truth-direction]]).
+
+As a probe, it scores an activation by a dot product. As a [[steering-vector]], it is added to the activations; Panickssery and colleagues compute it from pairs of prompts that differ only in the answer. In an [[ablation]], the component along it is removed; Arditi and colleagues do both with the [[refusal-direction]]. For two classes it is the direction that [[concept-erasure]] must remove so that no linear classifier can tell them apart.
+
+The result depends on the two groups: whatever else differs between them enters the vector.
+"""
+why = "Many published directions, among them those for truth and for refusal, are differences of means. The recipe needs only two sets of prompts and one pass through the model."
+formula = ["θ = mean(x | group A) − mean(x | group B)", "probe: p(x) = sigmoid(θ · x)", "steering: x' = x + θ      ablation: x' = x − r (r · x), with r = θ / |θ|"]
+
+[[papers]]
+paper = "The Geometry of Truth: Emergent Linear Structure in LLM Representations of True/False Datasets"
+authors = "Marks and Tegmark"
+year = 2023
+section = "5.1 Challenges with logistic regression, and mass-mean probing"
+covers = "Shows a case in which logistic regression fails to find a feature direction because another feature is not orthogonal to it, and defines the mass-mean probe from the difference of the class means, with a variant that uses the covariance for data from the same distribution."
+url = "https://arxiv.org/html/2310.06824#S5.SS1"
+
+[[papers]]
+paper = "The Geometry of Truth: Emergent Linear Structure in LLM Representations of True/False Datasets"
+authors = "Marks and Tegmark"
+year = 2023
+section = "Appendix G Difference-in-means directions and linear concept erasure"
+covers = "Connects the direction to erasure: for a binary label, a projection that removes one direction and all linearly recoverable information about the label must remove the difference-in-means direction."
+url = "https://arxiv.org/html/2310.06824#A7"
+
+[[papers]]
+paper = "Refusal in Language Models Is Mediated by a Single Direction"
+authors = "Arditi et al."
+year = 2024
+section = "Difference-in-means."
+covers = "Computes the mean residual stream activation on harmful and on harmless instructions for every layer and position; their difference is a candidate direction, meaningful in direction and in length."
+url = "https://arxiv.org/html/2406.11717#S2.SS3.SSS0.Px1"
+
+[[papers]]
+paper = "Refusal in Language Models Is Mediated by a Single Direction"
+authors = "Arditi et al."
+year = 2024
+section = "2.4 Model interventions"
+covers = "Two interventions with the vector: activation addition adds it to the activations at one layer, directional ablation removes the component along its unit vector from every activation."
+url = "https://arxiv.org/html/2406.11717#S2.SS4"
+
+[[papers]]
+paper = "Steering Llama 2 via Contrastive Activation Addition"
+authors = "Panickssery et al."
+year = 2023
+section = "3 Method"
+covers = "Builds a steering vector as the mean difference of the activations between prompts that end with the answer for a behaviour and with the opposite answer. Because only the answer varies, other variables cancel out."
+url = "https://arxiv.org/html/2312.06681#S3"

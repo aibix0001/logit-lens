@@ -1,0 +1,80 @@
+title = "Visual grounding"
+aka = ["referring expressions", "Kosmos-2"]
+needs = ["vision-language-model"]
+order = 75
+status = "card"
+summary = "Visual grounding links words to places in an image. The model answers with a bounding box, written as special location tokens or as plain numbers, and it can read boxes that the user gives."
+body = """
+A [[vision-language-model]] that writes only prose cannot point. The standard test of visual grounding is referring expression comprehension: the model gets a phrase that describes one object and must return the box around it. In the RefCOCO datasets (Yu and colleagues, 2016) each image holds several objects of the same category, so the category name is not enough. An answer is correct when predicted and true box overlap in more than half of their union.
+
+Kosmos-2 (Peng and colleagues, 2023) divides the image into 32 × 32 cells and adds one location token for each cell to the [[vocabulary]]. Two of them, for the top-left and the bottom-right corner, make a box. [[special-tokens]] mark the words that the box belongs to, like a link in Markdown. Kosmos-2 trains on 91 million web images whose captions a detection model linked to boxes.
+
+Shikra (Chen and colleagues, 2023) leaves the vocabulary alone. It writes a box as four numbers with three decimals, in ordinary text. In the authors' small comparison, numbers gave better results than extra tokens but cost more tokens.
+
+Without such training the skill is missing. Asked in which quarter of the image an object lies, LLaVA reached 25.96% in the Shikra paper, the level of guessing. An agent that works from screenshots needs this skill (see [[computer-use]]).
+"""
+why = "Pointing ties an answer to a place in the image, so a person or a program can check it and use it. An agent that clicks on a screenshot depends on it."
+
+[[papers]]
+paper = "Modeling Context in Referring Expressions"
+authors = "Yu et al."
+year = 2016
+section = "4.1 Datasets & Analysis"
+covers = "How the datasets were collected: images with several objects of the same category; RefCOCO and RefCOCO+ with the two-player ReferitGame, in which one player writes an expression for a target object and the other clicks on the object; RefCOCOg without interaction, with 85,474 expressions for 54,822 objects."
+url = "https://arxiv.org/html/1608.00272#S4.SS1"
+
+[[papers]]
+paper = "Kosmos-2: Grounding Multimodal Large Language Models to the World"
+authors = "Peng et al."
+year = 2023
+section = "3.1 Grounded Input Representations"
+covers = "Boxes as tokens: the image is divided into P×P bins with one location token each, added to the word vocabulary; a box is the location tokens of its top-left and bottom-right corner between boundary tokens, attached to its text span in a format like a Markdown hyperlink."
+url = "https://arxiv.org/html/2306.14824#S3.SS1"
+
+[[papers]]
+paper = "Kosmos-2: Grounding Multimodal Large Language Models to the World"
+authors = "Peng et al."
+year = 2023
+section = "Training Setup"
+covers = "The numbers of the trained model: width and height are divided into 32 bins, so 32×32 location tokens are added to the vocabulary; a grounding token in front of a caption tells the model to produce boxes."
+url = "https://arxiv.org/html/2306.14824#S3.SS3.SSS0.Px1"
+
+[[papers]]
+paper = "Kosmos-2: Grounding Multimodal Large Language Models to the World"
+authors = "Peng et al."
+year = 2023
+section = "2 Construction of Web-Scale Grounded Image-Text Pairs (GrIT)"
+covers = "The training data GrIT: noun phrases and referring expressions are extracted from web captions and linked to boxes by a pretrained grounding model; the result is about 91 million images, 115 million text spans and 137 million boxes."
+url = "https://arxiv.org/html/2306.14824#S2.2"
+
+[[papers]]
+paper = "Kosmos-2: Grounding Multimodal Large Language Models to the World"
+authors = "Peng et al."
+year = 2023
+section = "4.1.2 Referring Expression Comprehension"
+covers = "The test on RefCOCO, RefCOCO+ and RefCOCOg: the referring expression is the input, and a predicted box counts as correct only if its intersection over union with the true box is greater than 0.5."
+url = "https://arxiv.org/html/2306.14824#S4.SS1.SSS2"
+
+[[papers]]
+paper = "Shikra: Unleashing Multimodal LLM’s Referential Dialogue Magic"
+authors = "Chen et al."
+year = 2023
+section = "5.2 Numerical representation of position"
+covers = "Coordinates as text: a box is written as [xmin, ymin, xmax, ymax], normalized by the image size, with three decimal places; the numbers can stand anywhere in the input or the output and are tokenized like regular text."
+url = "https://arxiv.org/html/2306.15195#S5.SS2"
+
+[[papers]]
+paper = "Shikra: Unleashing Multimodal LLM’s Referential Dialogue Magic"
+authors = "Chen et al."
+year = 2023
+section = "6.2 Location tokens or just numbers?"
+covers = "The comparison of two toy models trained with the two representations: plain numbers give better results and need no change of the vocabulary, but they take more tokens for each coordinate."
+url = "https://arxiv.org/html/2306.15195#S6.SS2"
+
+[[papers]]
+paper = "Shikra: Unleashing Multimodal LLM’s Referential Dialogue Magic"
+authors = "Chen et al."
+year = 2023
+section = "4 Chessboard Test for Current MLLM"
+covers = "The chessboard test: LLaVA-13B must choose in which of four parts of the image an object lies, on 2,400 images, and reaches 25.96% accuracy, comparable to random selection."
+url = "https://arxiv.org/html/2306.15195#S4"

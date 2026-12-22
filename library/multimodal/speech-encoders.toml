@@ -1,0 +1,104 @@
+title = "Self-supervised speech encoders"
+aka = ["wav2vec 2.0", "HuBERT"]
+needs = ["masked-language-modeling", "contrastive-learning"]
+order = 85
+status = "card"
+summary = "A self-supervised speech encoder learns from audio without transcripts: it hides parts of a recording and predicts them. wav2vec 2.0 and HuBERT then need very little transcribed speech to recognize words."
+body = """
+A speech encoder of this kind learns from audio without transcripts, by [[self-supervised-learning]]: it hides spans of a recording and predicts what was there, as [[masked-language-modeling]] does with text. But audio has no tokens that could be the answer.
+
+wav2vec 2.0 (Baevski and colleagues, 2020) turns the waveform into one vector for about every 20 milliseconds. About half of the vectors are masked, and a transformer reads the sequence. A quantizer, trained jointly, replaces each original vector by entries of small codebooks. For each masked position the transformer output must pick the true quantized vector among 100 others from the same recording, a task of [[contrastive-learning]].
+
+HuBERT (Hsu and colleagues, 2021) makes the answers before training. The k-means algorithm sorts simple acoustic features into 100 clusters, and the cluster number is the label of a frame. The model predicts the labels of the masked frames, as [[bert]] predicts words. Then the clustering runs again on hidden vectors of the trained model, and training goes on with better labels.
+
+For speech recognition a small output layer is added and the model is fine-tuned on transcribed speech. With 10 minutes of it, wav2vec 2.0 reached a word error rate of 5.2% on the clean LibriSpeech test set, and HuBERT 4.7%. The cluster numbers also serve as tokens in [[spoken-language-models]].
+"""
+why = "Transcribed speech is the bottleneck for new languages and domains. Pre-training on plain audio moves most of the learning to data that needs no labels."
+
+[[papers]]
+paper = "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations"
+authors = "Baevski et al."
+year = 2020
+section = "2 Model"
+covers = "The three parts: a convolutional feature encoder on the raw waveform, a transformer that builds context representations over the whole sequence, and a quantization module that picks one entry from each of several codebooks to form the discrete targets."
+url = "https://arxiv.org/html/2006.11477#S2"
+
+[[papers]]
+paper = "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations"
+authors = "Baevski et al."
+year = 2020
+section = "3.1 Masking"
+covers = "Spans of the feature encoder outputs are replaced by a shared trained vector before they enter the transformer; the inputs of the quantization module are not masked."
+url = "https://arxiv.org/html/2006.11477#S3.SS1"
+
+[[papers]]
+paper = "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations"
+authors = "Baevski et al."
+year = 2020
+section = "3.2 Objective"
+covers = "The contrastive task: from the transformer output at a masked time step the model must identify the true quantized representation among distractors sampled from other masked time steps of the same utterance; a diversity loss makes the model use all codebook entries."
+url = "https://arxiv.org/html/2006.11477#S3.SS2"
+
+[[papers]]
+paper = "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations"
+authors = "Baevski et al."
+year = 2020
+section = "4.2 Pre-training"
+covers = "The numbers of the setup: about 49% of all time steps are masked, the encoder output has a stride of about 20 ms, and the contrastive loss uses 100 distractors."
+url = "https://arxiv.org/html/2006.11477#S4.SS2"
+
+[[papers]]
+paper = "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations"
+authors = "Baevski et al."
+year = 2020
+section = "3.3 Fine-tuning"
+covers = "Fine-tuning for speech recognition: a randomly initialized linear projection on top of the transformer maps to the characters of the task, and the model is trained with a CTC loss."
+url = "https://arxiv.org/html/2006.11477#S3.SS3"
+
+[[papers]]
+paper = "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations"
+authors = "Baevski et al."
+year = 2020
+section = "5.1 Low-Resource Labeled Data Evaluation"
+covers = "The large model, pre-trained on unlabeled LibriVox audio and fine-tuned on 10 minutes of labeled data, reaches a word error rate of 5.2 on the clean and 8.6 on the other test set of Librispeech."
+url = "https://arxiv.org/html/2006.11477#S5.SS1"
+
+[[papers]]
+paper = "HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units"
+authors = "Hsu et al."
+year = 2021
+section = "II-A Learning the Hidden Units for HuBERT"
+covers = "The idea of the targets: a simple clustering model such as k-means gives each frame of an utterance a discrete hidden unit, and these units correlate with the acoustic units of speech."
+url = "https://arxiv.org/html/2106.07447#S2.SS1.6"
+
+[[papers]]
+paper = "HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units"
+authors = "Hsu et al."
+year = 2021
+section = "II-B Representation Learning via Masked Prediction"
+covers = "Masked prediction: spans of frames are replaced by a mask embedding as in wav2vec 2.0, and the model predicts the cluster of each frame with a cross-entropy loss; computing the loss on the masked frames only forces it to learn the long-range structure of speech."
+url = "https://arxiv.org/html/2106.07447#S2.SS2.6"
+
+[[papers]]
+paper = "HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units"
+authors = "Hsu et al."
+year = 2021
+section = "II-D Iterative Refinement of Cluster Assignments"
+covers = "A pre-trained model gives better representations than raw acoustic features, so a new generation of clusters is made from its latent representations and learning proceeds with the new units."
+url = "https://arxiv.org/html/2106.07447#S2.SS4.6"
+
+[[papers]]
+paper = "HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units"
+authors = "Hsu et al."
+year = 2021
+section = "IV-B Unsupervised Unit Discovery"
+covers = "The settings: k-means with 100 clusters on 39-dimensional MFCC features for the first iteration, and k-means with 500 clusters on features from a transformer layer of the previous model for the later iterations."
+url = "https://arxiv.org/html/2106.07447#S4.SS2.6"
+
+[[papers]]
+paper = "HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units"
+authors = "Hsu et al."
+year = 2021
+section = "V-A Main Results: Low- and High-Resource Setups"
+covers = "With 10 minutes of labeled data the HuBERT Large model reaches a word error rate of 4.7% on test-clean and 7.6% on test-other, 0.1 and 0.6 points lower than wav2vec 2.0 Large."
+url = "https://arxiv.org/html/2106.07447#S5.SS1.6"

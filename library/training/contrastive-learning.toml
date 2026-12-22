@@ -1,6 +1,6 @@
 title = "Contrastive learning"
 aka = ["InfoNCE"]
-needs = ["cross-entropy-loss"]
+needs = ["cross-entropy-loss", "cosine-similarity", "temperature"]
 order = 90
 status = "card"
 summary = "Contrastive learning trains a model to give similar vectors to inputs that belong together and different vectors to all others. The InfoNCE loss makes this a classification: find the true partner among many wrong ones."

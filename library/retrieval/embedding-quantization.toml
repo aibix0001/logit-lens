@@ -1,0 +1,80 @@
+title = "Binary and scalar quantization of embeddings"
+aka = ["binary embeddings"]
+needs = ["dense-retrieval"]
+order = 105
+status = "card"
+summary = "Embedding quantization stores each number of an embedding with fewer bits: one in binary quantization, eight in scalar quantization. The index shrinks by a factor of 32 or 4, and a second scoring step recovers most of the lost accuracy."
+body = """
+[[dense-retrieval]] keeps one vector per passage in memory, usually as 32-bit floats: 65 GB for Wikipedia in the tests of Yamada and colleagues. Embedding quantization codes each dimension on its own with fewer bits. ([[product-quantization]] codes groups of dimensions with learned tables.)
+
+Binary quantization keeps one bit per dimension: 1 if the value is above 0, otherwise 0. Two binary vectors are compared by their Hamming distance, the number of positions in which the bits differ, a very fast operation. Scalar quantization to 8 bits maps each dimension to one of 256 levels between the smallest and the largest value that it takes on a calibration set.
+
+The usual repair for the lost precision is a second step: find candidates by Hamming distance, then score them again with the float vector of the query against the binary vectors of the passages. The binary passage retriever of Yamada and colleagues trains its encoders for this, with a `tanh` that gets steeper during training in place of the sign function. Its index takes 2 GB, and its recall in the top 20 was close to the float model. For models not trained for it, Shakir and colleagues report about 96% of the float quality for binary vectors with rescoring and about 99.3% for 8-bit vectors.
+
+Cutting dimensions is a separate saving (see [[matryoshka-embeddings]]).
+"""
+why = "The memory for vectors is the main cost of a large vector index. Binary and 8-bit vectors are options in the common vector databases and embedding APIs."
+
+[[papers]]
+paper = "Efficient Passage Retrieval with Hashing for Open-domain Question Answering"
+authors = "Yamada, Asai and Hajishirzi"
+year = 2021
+section = "3.2 Model Architecture"
+covers = "The hash layer: the binary code is the sign of each embedding value; during training a scaled tanh that grows steeper with the training steps approximates the sign function."
+url = "https://arxiv.org/html/2106.00882#S3.SS2"
+
+[[papers]]
+paper = "Efficient Passage Retrieval with Hashing for Open-domain Question Answering"
+authors = "Yamada, Asai and Hajishirzi"
+year = 2021
+section = "3.3 Two-stage Approach"
+covers = "Candidate generation by Hamming distance between binary codes, then reranking of 1,000 candidates by the inner product of the continuous query embedding with the binary passage codes."
+url = "https://arxiv.org/html/2106.00882#S3.SS3"
+
+[[papers]]
+paper = "Efficient Passage Retrieval with Hashing for Open-domain Question Answering"
+authors = "Yamada, Asai and Hajishirzi"
+year = 2021
+section = "Main results"
+covers = "The index shrinks from 65 GB to 2 GB; recall for the top 20 and more passages and answer accuracy are similar to the float model, while top-1 recall is lower."
+url = "https://arxiv.org/html/2106.00882#S4.SS1.SSS0.Px1"
+
+[[papers]]
+paper = "The Faiss Library"
+authors = "Douze et al."
+year = 2024
+section = "Scalar quantizers."
+covers = "Scalar quantizers encode each dimension of a vector independently: with one bit by comparison to a threshold, or uniformly with 8, 6 or 4 bits using a scale and an offset."
+url = "https://arxiv.org/html/2401.08281#S4.SS1.SSS0.Px2"
+
+[[papers]]
+paper = "The Faiss Library"
+authors = "Douze et al."
+year = 2024
+section = "4.5 Binary indexes"
+covers = "Search over binary vectors by Hamming distance: a crude approximation of the continuous distance that is fast to compute, with exhaustive and non-exhaustive index types."
+url = "https://arxiv.org/html/2401.08281#S4.SS5"
+
+[[papers]]
+paper = "Binary and Scalar Embedding Quantization for Significantly Faster & Cheaper Retrieval"
+authors = "Shakir, Aarsen and Lee"
+year = 2024
+section = "Binary Quantization"
+covers = "Binary quantization as a post-processing step: threshold the normalized embedding at 0, search by Hamming distance, then rescore the candidates with the float query embedding; a 32 times smaller index."
+url = "https://huggingface.co/blog/embedding-quantization#binary-quantization"
+
+[[papers]]
+paper = "Binary and Scalar Embedding Quantization for Significantly Faster & Cheaper Retrieval"
+authors = "Shakir, Aarsen and Lee"
+year = 2024
+section = "Scalar (int8) Quantization"
+covers = "Scalar quantization to int8: the range of each dimension is taken from a calibration set of embeddings and divided into 256 levels; the vectors are 4 times smaller."
+url = "https://huggingface.co/blog/embedding-quantization#scalar-int8-quantization"
+
+[[papers]]
+paper = "Binary and Scalar Embedding Quantization for Significantly Faster & Cheaper Retrieval"
+authors = "Shakir, Aarsen and Lee"
+year = 2024
+section = "Performance Summarization"
+covers = "The summary table: int8 saves exactly 4 times the memory and keeps about 99.3% of the retrieval performance; binary saves exactly 32 times and keeps about 96% with rescoring."
+url = "https://huggingface.co/blog/embedding-quantization#performance-summarization"

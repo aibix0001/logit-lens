@@ -1,0 +1,81 @@
+title = "High-resolution images by tiling"
+aka = ["AnyRes", "dynamic resolution"]
+needs = ["visual-projection"]
+order = 55
+status = "card"
+summary = "An image encoder accepts one small, fixed image size. Tiling cuts a large image into pieces of that size, encodes each piece and a shrunk copy of the whole, and gives the language model all the tokens."
+body = """
+The image encoder of a [[vision-language-model]] is trained on one small size, for example 336 × 336 pixels in LLaVA-1.5. A larger image is shrunk to that size, and small text becomes unreadable. A wide or tall image must be padded or stretched. Xu and colleagues (2024) show in pilot experiments that both cost quality.
+
+Tiling keeps the encoder. The model picks a grid that fits the shape of the image, resizes the image to that grid and cuts it into tiles of the encoder's size. The encoder reads each tile on its own. Many systems add a shrunk copy of the whole image for the overview. LLaVA-OneVision calls this AnyRes (see the formula). InternVL 1.5 (Chen and colleagues, 2024) chooses among 35 grids of 1 to 12 tiles of 448 × 448 pixels.
+
+The price is tokens. In InternVL 1.5 a tile takes 256 tokens and a training image takes up to 3,328 of the [[context-window]]. LLaVA-UHD reduces each tile from 576 to 64 tokens with learned query vectors, the idea of the [[q-former]]. The language model must also learn how the tiles lie. LLaVA-UHD writes a comma between the tiles of a row and a line break between rows.
+
+Xu and colleagues report 6.4 points more accuracy on TextVQA than LLaVA-1.5, the model they build on.
+"""
+why = "Documents, screenshots and charts need many more pixels than an image encoder takes. Tiling provides them without a new encoder, and it makes images the largest consumer of the context window."
+formula = ["L = (a × b + 1) × T   (a × b: grid of tiles, +1: the copy of the whole image, T: tokens for one tile, L: all visual tokens)"]
+
+[[papers]]
+paper = "LLaVA-UHD: an LMM Perceiving Any Aspect Ratio and High-Resolution Images"
+authors = "Xu et al."
+year = 2024
+section = "2.3 Conclusions on Pilot Experiments"
+covers = "The conclusion of the pilot experiments on GPT-4V and LLaVA-1.5: padding, shape-distorting resizing and repetitive slicing can waste computation, lower the capability of the model and open it to adversarial attacks."
+url = "https://arxiv.org/html/2403.11703#S2.SS3"
+
+[[papers]]
+paper = "LLaVA-UHD: an LMM Perceiving Any Aspect Ratio and High-Resolution Images"
+authors = "Xu et al."
+year = 2024
+section = "3.1 Modularized Visual Encoding"
+covers = "The slicing strategy: the number of slices follows from the area of the image divided by the area the encoder was trained on, and the split into rows and columns is chosen so that the slices stay close to the encoder's standard shape, without padding or distortion."
+url = "https://arxiv.org/html/2403.11703#S3.SS1"
+
+[[papers]]
+paper = "LLaVA-UHD: an LMM Perceiving Any Aspect Ratio and High-Resolution Images"
+authors = "Xu et al."
+year = 2024
+section = "3.2 Compression Layer"
+covers = "A shared perceiver resampler reduces the tokens of each slice from 576 to 64 with query vectors and cross-attention; a 672×1008 image would give 3,456 visual tokens in LLaVA-1.5."
+url = "https://arxiv.org/html/2403.11703#S3.SS2"
+
+[[papers]]
+paper = "LLaVA-UHD: an LMM Perceiving Any Aspect Ratio and High-Resolution Images"
+authors = "Xu et al."
+year = 2024
+section = "3.3 Spatial Schema for Image Slices"
+covers = "Two special tokens tell the language model how the slices are arranged: a comma separates the slices of a row and a newline separates the rows."
+url = "https://arxiv.org/html/2403.11703#S3.SS3"
+
+[[papers]]
+paper = "LLaVA-UHD: an LMM Perceiving Any Aspect Ratio and High-Resolution Images"
+authors = "Xu et al."
+year = 2024
+section = "4.3 Main Results"
+covers = "The result against the LLaVA-1.5 backbone: 6.4 points more accuracy on TextVQA and 3.2 points more on POPE, explained by blurred content in low-resolution images."
+url = "https://arxiv.org/html/2403.11703#S4.SS3"
+
+[[papers]]
+paper = "How Far Are We to GPT-4V? Closing the Gap to Commercial Multimodal Models with Open-Source Suites"
+authors = "Chen et al."
+year = 2024
+section = "3.1 Overall Architecture"
+covers = "The dynamic resolution strategy in one paragraph: tiles of 448×448 pixels, 1 to 12 in training and up to 40 in testing; a pixel shuffle reduces the visual tokens to a quarter, so that one 448×448 image takes 256 tokens."
+url = "https://arxiv.org/html/2404.16821#S3.SS1"
+
+[[papers]]
+paper = "How Far Are We to GPT-4V? Closing the Gap to Commercial Multimodal Models with Open-Source Suites"
+authors = "Chen et al."
+year = 2024
+section = "3.3 Dynamic High-Resolution"
+covers = "The steps: match the image to one of 35 predefined aspect ratios of 1 to 12 tiles, resize it (800×1300 becomes 896×1344), cut it into 448×448 tiles and add a thumbnail of the whole image; 256 to 3,328 visual tokens in training."
+url = "https://arxiv.org/html/2404.16821#S3.SS3"
+
+[[papers]]
+paper = "LLaVA-OneVision: Easy Visual Task Transfer"
+authors = "Li et al."
+year = 2024
+section = "3.2 Visual Representations"
+covers = "AnyRes: an image is divided into a×b crops plus a resized base image, which gives L = (a×b+1)×T visual tokens; above a threshold the tokens for each crop are reduced with bilinear interpolation."
+url = "https://arxiv.org/html/2408.03326#S3.SS2"

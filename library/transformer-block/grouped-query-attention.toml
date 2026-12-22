@@ -1,6 +1,6 @@
 title = "Grouped-query and multi-query attention"
 aka = ["GQA", "MQA"]
-needs = ["multi-head-attention"]
+needs = ["multi-head-attention", "kv-cache"]
 order = 280
 status = "card"
 summary = "Grouped-query attention lets several query heads share one key head and one value head. Multi-query attention is the extreme case with one key and value head for all. Both shrink the key-value cache."

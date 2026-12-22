@@ -1,0 +1,56 @@
+title = "Highway networks"
+needs = ["lstm"]
+order = 135
+status = "card"
+summary = "A highway network gives every layer learned gates in the style of the LSTM. They decide for each unit how much of the input is transformed and how much passes through unchanged. Networks with hundreds of layers became trainable."
+body = """
+In 2015 a plain network became harder to train with every added layer. Srivastava, Greff and Schmidhuber took a remedy from the [[lstm]], which uses gates to carry information over many time steps.
+
+A plain layer computes y = H(x). A highway layer adds a transform gate T(x), a [[sigmoid-and-tanh|sigmoid]] layer with outputs between 0 and 1, and sets the carry gate to 1 − T(x). Where T is near 0, a unit copies its input. Where T is near 1, it behaves as in a plain layer. The gates depend on the input, so each unit makes this choice anew for every example. The bias of the gate starts at a negative value, and a new network mostly copies. The authors took this from the practice of biasing LSTM gates. Signals and gradients can then cross many layers on what the authors call information highways.
+
+In their experiments plain networks trained worse with growing depth, while highway networks with up to 100 layers trained well with stochastic [[gradient-descent]] and momentum.
+
+[[residual-networks]] appeared in the same year. He and colleagues name highway networks as concurrent work and point to the difference: their own shortcut has no gate and no parameters, and it is never closed. This simpler form is the [[residual-connection]] of every transformer block.
+"""
+why = "Highway networks link the LSTM to the transformer. The gated path through time became a gated path through depth, and then the plain skip connection of the residual stream."
+formula = ["y = H(x) * T(x) + x * (1 - T(x))", "T(x) = sigmoid(W_T x + b_T)"]
+
+[[papers]]
+paper = "Highway Networks"
+authors = "Srivastava, Greff and Schmidhuber"
+year = 2015
+section = "2 Highway Networks"
+covers = "Defines the highway layer with a transform gate T and a carry gate C, sets C = 1 - T, and shows that the layer moves smoothly between a plain layer and one that passes its input through."
+url = "https://arxiv.org/html/1505.00387#S2"
+
+[[papers]]
+paper = "Highway Networks"
+authors = "Srivastava, Greff and Schmidhuber"
+year = 2015
+section = "2.2 Training Deep Highway Networks"
+covers = "Defines the transform gate as a sigmoid of a linear map and initializes its bias with a negative value, so that the network first tends to carry; the scheme is inspired by the bias of LSTM gates proposed by Gers and colleagues."
+url = "https://arxiv.org/html/1505.00387#S2.SS2"
+
+[[papers]]
+paper = "Highway Networks"
+authors = "Srivastava, Greff and Schmidhuber"
+year = 2015
+section = "3.1 Optimization"
+covers = "Compares plain and highway networks of several depths, all trained with SGD with momentum: plain networks get harder to optimize with depth, highway networks do not."
+url = "https://arxiv.org/html/1505.00387#S3.SS1"
+
+[[papers]]
+paper = "Training Very Deep Networks"
+authors = "Srivastava, Greff and Schmidhuber"
+year = 2015
+section = "4 Analysis"
+covers = "Looks inside trained highway networks with 50 layers: the transform gates are sparse and selective, most block outputs stay constant over many layers, and the gates route different inputs differently."
+url = "https://arxiv.org/html/1507.06228#S4"
+
+[[papers]]
+paper = "Deep Residual Learning for Image Recognition"
+authors = "He et al."
+year = 2015
+section = "2 Related Work"
+covers = "Names highway networks as concurrent work with gated shortcuts that have parameters and can close, in contrast to identity shortcuts, which are parameter-free and never closed."
+url = "https://arxiv.org/html/1512.03385#S2"

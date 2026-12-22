@@ -1,0 +1,39 @@
+title = "Privileged basis"
+needs = ["residual-stream", "neuron"]
+order = 15
+status = "card"
+summary = "A basis is privileged when the architecture makes its single coordinates special, as an activation function does for the neurons of an MLP layer. Only there does it make sense to ask what one coordinate means."
+body = """
+The activations at one place in a model form a vector. Do its single coordinates mean anything, or only directions that have to be found first?
+
+Take a representation that only linear operations touch, such as the [[token-embedding]] or the [[residual-stream]]. Multiply it by any invertible matrix `M`, and multiply the weights that read it by the inverse of `M`. The model computes exactly the same output, but every coordinate now holds a different mix. Elhage and colleagues call this a non-privileged basis.
+
+An [[activation-function]] such as [[relu]] acts on every coordinate separately, so the same trick would change the result. This breaks the symmetry: the coordinates, which are the [[neuron|neurons]], form a privileged basis. In a transformer the activations inside an [[mlp-block]] have one. The token embeddings, the residual stream and the attention vectors do not.
+
+A privileged basis makes it plausible that a feature lines up with a neuron. It does not guarantee it: with [[superposition]], neurons are often [[polysemanticity|polysemantic]]. In a toy model, the authors show that a ReLU on the hidden layer makes many neurons hold one feature each. Where no basis is privileged, the directions that matter must be found, for example as the difference between the embeddings of "man" and "woman". Finding them is the task of a [[probing|probe]] or a [[sparse-autoencoder]].
+"""
+why = "The idea explains why single neurons can be studied in the MLP layers of a transformer but not in its residual stream, where a method must first find the directions that matter."
+
+[[papers]]
+paper = "Toy Models of Superposition"
+authors = "Elhage et al."
+year = 2022
+section = "Privileged vs Non-privileged Bases"
+covers = "Defines the two cases: a word embedding can be transformed by any matrix M, with the inverse applied to the following weights, without changing the model; an activation function breaks this symmetry and makes the basis directions, the neurons, special. A privileged basis does not guarantee that features align with it."
+url = "https://transformer-circuits.pub/2022/toy_model/index.html#motivation-privileged"
+
+[[papers]]
+paper = "Softmax Linear Units"
+authors = "Elhage et al."
+year = 2022
+section = "3.2 Decomposing Activations and the Role of Bases"
+covers = "Explains that a representation surrounded by linear operations can be freely rotated and has no special basis, while a coordinate-wise nonlinearity such as ReLU privileges the default basis. In transformers, token embeddings, residual stream and attention vectors are non-privileged, MLP activations are privileged."
+url = "https://transformer-circuits.pub/2022/solu/index.html#section-3-2"
+
+[[papers]]
+paper = "Toy Models of Superposition"
+authors = "Elhage et al."
+year = 2022
+section = "Superposition in a Privileged Basis"
+covers = "Adds a ReLU to the hidden layer of the toy model. The hidden layer then has a privileged basis, and features align with neurons in a structured way; many neurons are dedicated to one feature."
+url = "https://transformer-circuits.pub/2022/toy_model/index.html#privileged-basis"

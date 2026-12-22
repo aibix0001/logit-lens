@@ -1,6 +1,6 @@
 title = "Selecting examples for a prompt"
 aka = ["retrieved demonstrations"]
-needs = ["few-shot-prompting"]
+needs = ["few-shot-prompting", "prompt-sensitivity", "dense-retrieval"]
 order = 80
 status = "card"
 summary = "Example selection picks the examples of a few-shot prompt for each input, instead of using one fixed or random set. The usual method retrieves the solved examples that are most similar to the input."

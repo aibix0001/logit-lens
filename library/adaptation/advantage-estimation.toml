@@ -1,0 +1,65 @@
+title = "Value function and advantage estimation"
+aka = ["baseline", "actor-critic", "GAE"]
+needs = ["policy-gradient"]
+order = 155
+status = "card"
+summary = "A value function predicts the reward that a policy will collect from a state. The advantage of an action is how much better it turned out than this prediction, and it replaces the raw reward in a policy gradient step."
+body = """
+A [[policy-gradient]] step scales the gradient of each sampled action by the return that followed it, the sum of the later rewards. One return depends on many random choices, so it is noisy. Subtracting a baseline, a number that depends only on the state, lowers the noise and keeps the estimate unbiased.
+
+The usual baseline is a learned value function `V(s)`: a prediction of the return from state `s`, trained by regression on observed returns. The return minus `V(s)` estimates the advantage of the action: how much better it was than the policy's average behaviour in that state. The policy is then called the actor and the value function the critic.
+
+The one-step estimate `δ_t` below uses one real reward and then trusts `V`: low variance, but biased where `V` is wrong. The full return minus `V(s_t)` has no such bias and a high variance. Generalized advantage estimation (GAE) by Schulman and colleagues averages the estimates over all step counts, with weights that shrink by a factor `λ` per step. `λ = 0` gives the one-step estimate, `λ = 1` the full return minus the baseline.
+
+[[ppo]] uses GAE. For a language model the critic is typically a second model as large as the policy, and it is hard to train when only the last token gets a reward. [[grpo]] drops it.
+"""
+why = "The advantage is the number that tells a reinforcement learning step which sampled answers to make more probable. How it is estimated separates PPO, with a critic model, from GRPO, without one."
+formula = ["δ_t = r_t + γ V(s_t+1) - V(s_t)   (r_t: reward at step t, γ: discount factor, V: value function)", "A_t = sum over l ≥ 0 of (γ λ)^l * δ_t+l   (GAE; λ between 0 and 1)"]
+
+[[papers]]
+paper = "Asynchronous Methods for Deep Reinforcement Learning"
+authors = "Mnih et al."
+year = 2016
+section = "3 Reinforcement Learning Background"
+covers = "The background: subtracting a learned baseline from the return lowers the variance of the policy gradient and keeps it unbiased; with a value function as baseline the difference estimates the advantage; the policy is the actor and the baseline the critic."
+url = "https://arxiv.org/html/1602.01783#S3"
+
+[[papers]]
+paper = "Asynchronous Methods for Deep Reinforcement Learning"
+authors = "Mnih et al."
+year = 2016
+section = "4 Asynchronous RL Framework"
+covers = "The advantage actor-critic algorithm: a policy and a value function, updated with an advantage estimate from up to n real rewards plus the value of the state reached. In practice the two share all layers except their outputs."
+url = "https://arxiv.org/html/1602.01783#S4"
+
+[[papers]]
+paper = "High-Dimensional Continuous Control Using Generalized Advantage Estimation"
+authors = "Schulman et al."
+year = 2015
+section = "3 Advantage function estimation"
+covers = "Defines the one-step residual δ and the k-step advantage estimators, and GAE as their exponentially weighted average, which simplifies to a sum of residuals discounted by γλ. Discusses the special cases λ = 0 and λ = 1 as a trade of bias against variance."
+url = "https://arxiv.org/html/1506.02438#S3"
+
+[[papers]]
+paper = "High-Dimensional Continuous Control Using Generalized Advantage Estimation"
+authors = "Schulman et al."
+year = 2015
+section = "5 Value Function Estimation"
+covers = "How the value function is trained: a regression of its prediction onto the discounted sum of observed rewards, here with a trust region that limits the change per iteration."
+url = "https://arxiv.org/html/1506.02438#S5"
+
+[[papers]]
+paper = "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"
+authors = "Shao et al."
+year = 2024
+section = "4.1.1 From PPO to GRPO"
+covers = "The case of language models: PPO computes the advantage with GAE from a learned value function, which is typically another model of comparable size to the policy and is hard to train when only the last token gets a reward."
+url = "https://arxiv.org/html/2402.03300#S4.SS1.SSS1"
+
+[[code]]
+repo = "vwxyzjn/cleanrl"
+commit = "fe8d8a03c41a7ef5b523e2e354bd01c363e786bb"
+path = "cleanrl/ppo.py"
+lines = [218, 231]
+symbol = "advantages[t] = lastgaelam = delta + args.gamma * args.gae_lambda * nextnonterminal * lastgaelam"
+shows = "GAE as a backward loop over the collected steps: the one-step residual delta from reward and value predictions, then the running sum discounted by gamma times lambda. The targets for the value function are the advantages plus the values."

@@ -1,0 +1,48 @@
+title = "Scheduled sampling"
+needs = ["exposure-bias"]
+order = 270
+status = "card"
+summary = "Scheduled sampling is a training method against exposure bias. For each token the model is given either the true previous token or its own prediction, and the share of own predictions grows during training."
+body = """
+With [[teacher-forcing]] a model sees only true previous tokens during training, but its own output during generation (see [[exposure-bias]]). Scheduled sampling, by Bengio and colleagues, mixes the two during training.
+
+For every token a coin is tossed. With probability epsilon the model is given the true previous token, otherwise its own estimate: a token sampled from its prediction, or the most probable one. The target stays the true next token. Epsilon starts at 1, which is plain teacher forcing, and falls along a schedule: linear, exponential or inverse sigmoid. Early in training the model's own tokens are close to random and would slow learning; later the model should practise under the conditions of generation. This is a form of [[curriculum-learning]].
+
+The authors report a gain on image captioning, from 28.8 to 30.6 BLEU-4. A model that always received its own predictions reached 11.2, and one coin per sequence was as poor.
+
+Huszár analysed the objective. It is not consistent: even with unlimited data its optimum is not the true distribution. As epsilon goes to 0, the best model predicts each token from its position alone and ignores the tokens before it. He suggests that the reported gains came from training that stopped before convergence. Lamb and colleagues repeat the objection. The pretraining of current language models uses teacher forcing alone.
+"""
+why = "Scheduled sampling is the best-known attempt to train a model on its own output. Its critique shows why the simple fix for exposure bias is not sound, and why teacher forcing stayed the standard."
+formula = ["input at step t = true token y_(t-1) with probability epsilon_i, else the model's own estimate  (i: training step)", "inverse sigmoid decay: epsilon_i = k / (k + exp(i / k))"]
+
+[[papers]]
+paper = "Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks"
+authors = "Bengio et al."
+year = 2015
+section = "2.4 Bridging the Gap with Scheduled Sampling"
+covers = "Defines the method: a coin toss per token chooses the true previous token with probability epsilon or the model's own estimate, and epsilon decreases during training by a linear, exponential or inverse sigmoid schedule, as a curriculum."
+url = "https://arxiv.org/html/1506.03099#S2.SS4"
+
+[[papers]]
+paper = "Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks"
+authors = "Bengio et al."
+year = 2015
+section = "4.1 Image Captioning"
+covers = "Results on MSCOCO: scheduled sampling raises BLEU-4 from 28.8 to 30.6; always sampling gives 11.2; flipping the coin once per sequence is as poor as always sampling."
+url = "https://arxiv.org/html/1506.03099#S4.SS1"
+
+[[papers]]
+paper = "How (not) to Train your Generative Model: Scheduled Sampling, Likelihood, Adversary?"
+authors = "Huszár"
+year = 2015
+section = "4.1 Scheduled sampling formulated as KL divergence minimisation"
+covers = "Writes the objective of scheduled sampling as a divergence for sequences of length 2 and shows that it is not consistent: for epsilon near 0 its optimum is the factorised distribution, a model that ignores the prefix; the reported gains may stem from training that was not run to convergence."
+url = "https://arxiv.org/html/1511.05101#S4.SS1"
+
+[[papers]]
+paper = "Professor Forcing: A New Algorithm for Training Recurrent Networks"
+authors = "Lamb et al."
+year = 2016
+section = "3 Related Work"
+covers = "Places scheduled sampling next to professor forcing: it improves some tasks, but it is not a consistent estimation strategy; its practical advantage is that it needs no discriminator network."
+url = "https://arxiv.org/html/1610.09038#S3"

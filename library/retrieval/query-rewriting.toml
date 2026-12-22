@@ -1,0 +1,56 @@
+title = "Query rewriting"
+aka = ["query expansion"]
+needs = ["retrieval-augmented-generation"]
+order = 125
+status = "card"
+summary = "Query rewriting lets a language model turn the user's input into one or more better search queries before retrieval. Query expansion, a relative, adds generated text to the query instead of replacing it."
+body = """
+In [[retrieval-augmented-generation]] the user's input usually goes to the retriever unchanged. But a question written for a person is not always a good search query: it can be long, contain several questions, or use other words than the documents. Query rewriting adds a step before the search.
+
+Ma and colleagues call their pipeline rewrite-retrieve-read. In the first version a large model with a few examples writes the queries: none, one or several. In the second version a small model (T5-large) rewrites. It is trained first on rewrites of the large model and then with reinforcement learning ([[ppo]]), where the reward is the quality of the reader's final answer. On the multi-hop questions of HotpotQA, a web search with the raw question made the answers worse than no retrieval (30.5% against 32.4% exact match). The trained rewriter reached 34.4%.
+
+Query expansion keeps the query and adds text. query2doc by Wang and colleagues asks a model for a short passage that answers the query. For BM25 (see [[sparse-retrieval]]) the query is repeated five times and the passage appended, so that the query words keep their weight. [[hypothetical-document-embeddings]] searches with a generated passage alone.
+
+The price is a model call before every search; the query2doc authors measured more than two seconds. For questions that need several searches in a row see [[multi-hop-retrieval]].
+"""
+why = "In a chat the latest message alone is often a poor query. Most retrieval pipelines and search agents therefore let a model write the query."
+
+[[papers]]
+paper = "Query Rewriting for Retrieval-Augmented Large Language Models"
+authors = "Ma et al."
+year = 2023
+section = "3.1 Rewrite-Retrieve-Read"
+covers = "The pipeline of three steps: generate a query for the needed knowledge, retrieve, read. In the simple form a few-shot prompted LLM writes the queries, and the output can be none, one or several."
+url = "https://arxiv.org/html/2305.14283#S3.SS1.2"
+
+[[papers]]
+paper = "Query Rewriting for Retrieval-Augmented Large Language Models"
+authors = "Ma et al."
+year = 2023
+section = "3.2 Trainable Scheme"
+covers = "The trainable rewriter: a T5-large model, warmed up on pseudo data from the LLM and then trained with policy gradient reinforcement learning (PPO), with a reward computed from the reader's final output."
+url = "https://arxiv.org/html/2305.14283#S3.SS2"
+
+[[papers]]
+paper = "Query Rewriting for Retrieval-Augmented Large Language Models"
+authors = "Ma et al."
+year = 2023
+section = "5.3 Results"
+covers = "Results on open-domain question answering: on HotpotQA plain retrieval hurts the reader (30.47 against 32.36 exact match), and rewriting brings 32.80 with the LLM rewriter and 34.38 with the trained one."
+url = "https://arxiv.org/html/2305.14283#S5.SS3"
+
+[[papers]]
+paper = "Query2doc: Query Expansion with Large Language Models"
+authors = "Wang, Yang and Wei"
+year = 2023
+section = "2 Method"
+covers = "The method: a few-shot prompt makes an LLM write a passage that answers the query. For BM25 the query is repeated n = 5 times and concatenated with the passage; for dense retrieval query and passage are joined by a separator token."
+url = "https://arxiv.org/html/2303.07678#S2"
+
+[[papers]]
+paper = "Query2doc: Query Expansion with Large Language Models"
+authors = "Wang, Yang and Wei"
+year = 2023
+section = "Limitations"
+covers = "The cost: the LLM call takes more than 2000 ms per query in the authors' measurement, and the search of the inverted index also gets slower because the expanded query has more terms."
+url = "https://arxiv.org/html/2303.07678#Sx1"

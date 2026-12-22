@@ -1,6 +1,6 @@
 title = "Reinforcement learning from human feedback"
 aka = ["RLHF"]
-needs = ["reward-model", "ppo"]
+needs = ["reward-model", "ppo", "instruction-tuning"]
 order = 180
 status = "card"
 summary = "RLHF fine-tunes a language model toward the outputs that people prefer. Human comparisons train a reward model, and reinforcement learning then raises the model's reward while a penalty keeps it close to its starting point."

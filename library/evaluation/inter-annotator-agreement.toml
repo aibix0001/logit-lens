@@ -1,0 +1,65 @@
+title = "Agreement between annotators"
+aka = ["inter-annotator agreement", "Cohen's kappa"]
+needs = ["human-evaluation"]
+order = 235
+status = "card"
+summary = "Agreement between annotators measures how often people who label the same items independently give the same label. Coefficients such as Cohen's kappa subtract the agreement expected by chance. Low agreement means that the labels are not reliable."
+body = """
+Benchmark labels and the ratings of a [[human-evaluation]] come from people, and people differ. To show that such data are reliable, several annotators label the same items independently. If they agree, they understood the guidelines alike. Artstein and Poesio name the limit: agreement is needed for validity but does not prove it, because two annotators can share the same prejudice.
+
+The simplest measure is observed agreement, the share of items with equal labels. It cannot be compared between studies, because some agreement arises by chance: more with few categories, and more when one category dominates. In their example 95% of the items belong to one class. Two annotators who label at random with these frequencies agree on 90.5%.
+
+Chance-corrected coefficients report how much of the possible agreement beyond chance was reached: 1 is perfect, 0 is chance level. They differ in the model of chance. Cohen's kappa estimates a separate label distribution for each annotator. In the survey's example two coders agree on 70 of 100 items, and kappa is about 0.35. No threshold is firm. Computational linguistics mostly asked for values above 0.8.
+
+Evaluations of language models report such numbers too. Zheng and colleagues report that GPT-4 as a judge agreed with human experts on 85% of the non-tied votes, more than the humans among themselves (81%); see [[llm-as-judge]].
+"""
+why = "Human labels are the reference for benchmarks and for automatic metrics. Agreement shows how far this reference can be trusted, and it is the bar that an automatic judge is measured against."
+formula = ["κ = (A_o − A_e) / (1 − A_e)", "A_o: observed agreement, A_e: agreement expected by chance"]
+
+[[papers]]
+paper = "Inter-Coder Agreement for Computational Linguistics"
+authors = "Artstein and Poesio"
+year = 2008
+section = "2.1 Agreement, Reliability, and Validity"
+covers = "Why agreement is measured: hand-coded data must be shown to be reliable, and coders who agree have understood the guidelines alike. Reliability is a prerequisite for validity but cannot ensure it. The section starts at the end of this page."
+url = "https://aclanthology.org/J08-4004.pdf#page=2"
+
+[[papers]]
+paper = "Inter-Coder Agreement for Computational Linguistics"
+authors = "Artstein and Poesio"
+year = 2008
+section = "2.3 Agreement Without Chance Correction"
+covers = "Defines observed (percentage) agreement and gives two reasons why it cannot be compared across studies: chance agreement grows with fewer categories and with a skewed distribution of the categories (the 95% example, on the next page)."
+url = "https://aclanthology.org/J08-4004.pdf#page=4"
+
+[[papers]]
+paper = "Inter-Coder Agreement for Computational Linguistics"
+authors = "Artstein and Poesio"
+year = 2008
+section = "2.4 Chance-Corrected Coefficients for Measuring Agreement between Two Coders"
+covers = "The common formula (A_o − A_e) / (1 − A_e) of S, pi and kappa, and how the three differ in the assumed chance distribution. A table on the next page computes them for the example with 70 agreements in 100 items (kappa about 0.348)."
+url = "https://aclanthology.org/J08-4004.pdf#page=5"
+
+[[papers]]
+paper = "Inter-Coder Agreement for Computational Linguistics"
+authors = "Artstein and Poesio"
+year = 2008
+section = "4.1.3 Interpreting the Value of Kappa-Like Coefficients"
+covers = "Discusses which values count as adequate: the lenient scale of Landis and Koch, and the convention followed in computational linguistics that values above 0.8 are good and values from 0.67 to 0.8 allow tentative conclusions."
+url = "https://aclanthology.org/J08-4004.pdf#page=22"
+
+[[papers]]
+paper = "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena"
+authors = "Zheng et al."
+year = 2023
+section = "4.2 High agreement between GPT-4 and humans"
+covers = "A use in LLM evaluation: on MT-bench the agreement between GPT-4 and human experts reaches 85% without ties, against 81% among humans. The table also gives the agreement of two random judges as a baseline."
+url = "https://arxiv.org/html/2306.05685#S4.SS2"
+
+[[papers]]
+paper = "Measuring what Matters: Construct Validity in Large Language Model Benchmarks"
+authors = "Bean et al."
+year = 2025
+section = "Appendix D Inter-rater Agreement"
+covers = "A second use: two reviewers code 46 benchmark papers independently. The authors report percent agreement (mean 68.1%) and a kappa that assumes uniform chance (mean 0.524), and explain the choice with imbalanced labels."
+url = "https://arxiv.org/html/2511.04703#A4"

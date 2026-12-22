@@ -1,5 +1,5 @@
 title = "Quadratic cost of attention"
-needs = ["self-attention"]
+needs = ["self-attention", "kv-cache"]
 order = 290
 status = "card"
 summary = "Self-attention compares every position with every other one. For n tokens this takes n × n scores, so time and memory grow with the square of the sequence length."

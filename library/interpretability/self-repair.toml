@@ -1,0 +1,64 @@
+title = "Self-repair"
+aka = ["backup heads", "Hydra effect"]
+needs = ["ablation", "ioi-circuit"]
+order = 225
+status = "card"
+summary = "Self-repair means that after a component of a model is removed, later components change their output and make up for a part of the loss. An ablation then shows less than the component contributes."
+body = """
+An [[ablation]] removes a component and takes the drop in performance as the importance of that component. This assumes that the rest of the model goes on as before. Often it does not.
+
+Wang and colleagues met the effect in the [[ioi-circuit]]. They knocked out all [[name-mover-head|name mover heads]] at once, and the [[logit-difference]] fell by only 5%. Other heads, which they call backup name mover heads, had taken over the role. McGrath and colleagues found the same in the larger Chinchilla 7B: after the ablation of an attention layer, a later attention layer raised its contribution. They call this the Hydra effect. MLP layers that normally cancel a part of the attention output also cancelled less. The repair was partial. The model was trained without [[dropout]], which rules out the cause that Wang and colleagues had guessed.
+
+Rushing and Nanda measured self-repair for single heads on ordinary text. It exists across model families, but it is incomplete and noisy. They trace a part of it to the final [[layer-normalization]]: the ablation changes the scaling factor, and the normalization then amplifies the logits that remain. [[copy-suppression]] is another mechanism.
+
+The consequence concerns method. What a component writes to the output (see [[direct-logit-attribution]]) and what its ablation changes can differ widely, and neither alone tells how important the component is.
+"""
+why = "Ablation and patching are the standard tests for the role of a component. Self-repair makes them understate the role, so every circuit found with them has to be read with this effect in mind."
+
+[[papers]]
+paper = "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small"
+authors = "Wang et al."
+year = 2022
+section = "3.4 Did we miss anything? The Story of the Backup Name Movers Heads"
+covers = "After a knockout of all name mover heads the logit difference drops by only 5%, because eight other heads, the backup name mover heads, compensate. The authors guess that dropout during training is the cause."
+url = "https://arxiv.org/html/2211.00593#S3.SS4"
+
+[[papers]]
+paper = "The Hydra Effect: Emergent Self-repair in Language Model Computations"
+authors = "McGrath et al."
+year = 2023
+section = "2.5.2 Results"
+covers = "In Chinchilla 7B, which was trained without dropout, an attention layer downstream of an ablated one increases its impact on the logits (the Hydra effect), and downstream MLP layers that act as erasure reduce their negative impact."
+url = "https://arxiv.org/html/2307.15771#S2.SS5.SSS2"
+
+[[papers]]
+paper = "The Hydra Effect: Emergent Self-repair in Language Model Computations"
+authors = "McGrath et al."
+year = 2023
+section = "4.2 Results"
+covers = "Over the whole Counterfact dataset: compensation is strongest at intermediate and late layers and does not fully restore the output, so ablations keep a total effect that is smaller than without the repair."
+url = "https://arxiv.org/html/2307.15771#S4.SS2"
+
+[[papers]]
+paper = "Explorations of Self-Repair in Language Models"
+authors = "Rushing and Nanda"
+year = 2024
+section = "2.2 Self-Repair Exists, but Imperfectly"
+covers = "Measures direct effect and the change of the logit after resample ablation for every head of Pythia-1B on one million tokens; many heads are partly self-repaired, and this holds across model sizes and families."
+url = "https://arxiv.org/html/2402.15390#S2.SS2"
+
+[[papers]]
+paper = "Explorations of Self-Repair in Language Models"
+authors = "Rushing and Nanda"
+year = 2024
+section = "3.1 An Argument for LayerNorm Self-Repair"
+covers = "Shows for a head in the last layer how the final LayerNorm repairs: the scaling factor is smaller after the ablation, which amplifies the existing logit of the correct token."
+url = "https://arxiv.org/html/2402.15390#S3.SS1"
+
+[[papers]]
+paper = "Explorations of Self-Repair in Language Models"
+authors = "Rushing and Nanda"
+year = 2024
+section = "5.1 Implications of Imperfect Self-Repair for Interpretability Efforts"
+covers = "Self-repair makes ablations an unreliable measure of the role of a component: its direct effect and the change of the logits after its ablation may be very different."
+url = "https://arxiv.org/html/2402.15390#S5.SS1"

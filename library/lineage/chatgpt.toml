@@ -1,0 +1,53 @@
+title = "ChatGPT"
+needs = ["instructgpt", "chat-template"]
+order = 305
+status = "card"
+summary = "ChatGPT is the chat assistant that OpenAI released as a free research preview in 2022. It is a GPT-3.5 model, fine-tuned on dialogues with supervised learning and with reinforcement learning from human feedback."
+body = """
+ChatGPT made the dialogue the interface to a language model. [[gpt-3]] continued a text, and [[instructgpt]] answered one instruction. ChatGPT gets the conversation so far as its input at every turn (see [[chat-template]]) and can answer follow-up questions. OpenAI's announcement says that the dialogue format lets it admit mistakes, challenge false premises and reject inappropriate requests.
+
+OpenAI calls ChatGPT a sibling model of InstructGPT, trained with the same method, [[rlhf]]. First, human trainers wrote conversations in which they played both sides, the user and the assistant. This set was mixed with the InstructGPT data, converted to dialogues, and used for [[supervised-fine-tuning]]. Second, trainers ranked alternative answers to messages from their chats with the model, and a [[reward-model]] learned from the rankings. Third, the model was fine-tuned against the reward model with [[ppo]]. The steps were repeated several times. The starting point was a model of the GPT-3.5 series, which finished training in early 2022.
+
+The announcement also lists limits: answers that sound plausible and are wrong (see [[hallucination]]), different answers after small changes of the wording ([[prompt-sensitivity]]), verbose answers, and a guess where a question to the user would be better. OpenAI explains the first: the reinforcement learning has no source of truth, and a more cautious model declines questions that it can answer.
+"""
+why = "The chat form of ChatGPT became the usual way to use a language model. The Qwen2 report names its appearance as the start of the worldwide enthusiasm for large language models."
+
+[[papers]]
+paper = "Introducing ChatGPT"
+authors = "OpenAI"
+year = 2022
+section = "Introducing ChatGPT"
+covers = "The announcement: a model that interacts in a conversational way, can answer follow-up questions, admit mistakes, challenge incorrect premises and reject inappropriate requests; a sibling model to InstructGPT, free during the research preview."
+url = "https://openai.com/index/chatgpt/#main"
+
+[[papers]]
+paper = "Introducing ChatGPT"
+authors = "OpenAI"
+year = 2022
+section = "Methods"
+covers = "The training: supervised fine-tuning on conversations in which trainers played both sides, mixed with the InstructGPT data; a reward model from ranked alternative completions; fine-tuning with PPO, repeated several times; the base is a model of the GPT-3.5 series."
+url = "https://openai.com/index/chatgpt/#methods"
+
+[[papers]]
+paper = "Introducing ChatGPT"
+authors = "OpenAI"
+year = 2022
+section = "Limitations"
+covers = "The limits that OpenAI names: plausible-sounding but incorrect answers and three reasons why this is hard to fix, sensitivity to the phrasing of the input, verbosity, guessing in place of clarifying questions, and harmful or biased answers."
+url = "https://openai.com/index/chatgpt/#limitations"
+
+[[papers]]
+paper = "Training language models to follow instructions with human feedback"
+authors = "Ouyang et al."
+year = 2022
+section = "3.1 High-level methodology"
+covers = "The method that ChatGPT shares with InstructGPT: a supervised policy from demonstrations, a reward model from comparisons, and optimization of the policy against the reward model with PPO."
+url = "https://arxiv.org/html/2203.02155#S3.SS1"
+
+[[papers]]
+paper = "Qwen2 Technical Report"
+authors = "Yang et al."
+year = 2024
+section = "1 Introduction"
+covers = "A later view of the effect: after the emergence of ChatGPT the enthusiasm for large language models escalated globally."
+url = "https://arxiv.org/html/2407.10671#S1"

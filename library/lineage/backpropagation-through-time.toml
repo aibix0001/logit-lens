@@ -1,0 +1,55 @@
+title = "Backpropagation through time"
+aka = ["BPTT", "truncated BPTT"]
+needs = ["recurrent-neural-network", "backpropagation"]
+order = 75
+status = "card"
+summary = "Backpropagation through time (BPTT) trains a recurrent network: it unrolls the network into one layer per time step and applies backpropagation to this deep network. The truncated form stops the backward pass after a fixed number of steps."
+body = """
+A [[recurrent-neural-network]] uses the same weights at every time step, and its state at one step depends on all earlier steps. To get the gradient, BPTT writes the network as a deep network with one copy of the layer per time step. [[backpropagation]] then runs through this unrolled network from the last step to the first. All copies share the weights, so the gradient of a weight is the sum of what every step contributes.
+
+Pascanu, Mikolov and Bengio write the gradient as such a sum. A term that links step t to an earlier step k contains a product of t − k Jacobian matrices, which carries the error back in time. A long product can shrink towards zero or grow very large: the problem of [[vanishing-gradients]] and of exploding gradients (see [[gradient-clipping]]).
+
+Full BPTT needs the whole sequence for one update. Truncated BPTT cuts the backward pass after a fixed number of steps and still carries the state forward. Graves trained an [[lstm]] on Wikipedia in this way: the error went back only to the start of each sequence of 100 bytes, and the state was reset only every 100 sequences. The network could still use up to 10,000 earlier characters. [[transformer-xl]] reuses the idea for cached segments; its authors call this analogous to truncated BPTT.
+"""
+why = "BPTT shows why recurrent networks were hard to train on long texts: the error signal must pass through every time step between two words. In a transformer, attention connects any two positions in one step."
+formula = ["dE/dtheta = sum over t of dE_t/dtheta", "dE_t/dtheta = sum over k <= t of (dE_t/dx_t) (dx_t/dx_k) (d+x_k/dtheta)", "dx_t/dx_k = product over i = k+1 .. t of dx_i/dx_(i-1)"]
+
+[[papers]]
+paper = "On the difficulty of training Recurrent Neural Networks"
+authors = "Pascanu, Mikolov and Bengio"
+year = 2012
+section = "1.1 Training recurrent networks"
+covers = "Describes Backpropagation Through Time: the recurrent model is represented as a deep multi-layer one and backpropagation is applied to the unrolled model; writes the gradient as a sum over time steps of terms that contain a product of Jacobian matrices."
+url = "https://arxiv.org/html/1211.5063#S1.SS1"
+
+[[papers]]
+paper = "On the difficulty of training Recurrent Neural Networks"
+authors = "Pascanu, Mikolov and Bengio"
+year = 2012
+section = "2 Exploding and Vanishing Gradients"
+covers = "Explains how the long-term components of this gradient explode or vanish, depending on the product of Jacobians."
+url = "https://arxiv.org/html/1211.5063#S2"
+
+[[papers]]
+paper = "Generating Sequences With Recurrent Neural Networks"
+authors = "Graves"
+year = 2013
+section = "3.2 Wikipedia Experiments"
+covers = "Truncated backpropagation in practice: the state is reset only every 100 sequences, the error is backpropagated only to the start of each 100-byte sequence, so the gradient is approximate; earlier work found that this speeds up training."
+url = "https://arxiv.org/html/1308.0850#S3.SS2"
+
+[[papers]]
+paper = "Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context"
+authors = "Dai et al."
+year = 2019
+section = "3.2 Segment-Level Recurrence with State Reuse"
+covers = "Calls the reuse of cached hidden states, with the gradient kept within one segment, analogous to truncated BPTT as used for recurrent language models."
+url = "https://arxiv.org/html/1901.02860#S3.SS2"
+
+[[papers]]
+paper = "Attention Is All You Need"
+authors = "Vaswani et al."
+year = 2017
+section = "4 Why Self-Attention"
+covers = "Compares the length of the path that signals travel between two positions: a constant number of steps for self-attention, a number that grows with the distance for a recurrent layer."
+url = "https://arxiv.org/html/1706.03762#S4"

@@ -1,0 +1,62 @@
+title = "Feature splitting"
+aka = ["feature absorption"]
+needs = ["feature"]
+order = 365
+status = "card"
+summary = "Feature splitting means that one feature of a small sparse autoencoder becomes several narrower features in a larger one. Feature absorption is a harmful variant: a general feature stops firing where a more specific one takes over."
+body = """
+A [[sparse-autoencoder]] has a fixed number of [[feature|features]]. A larger one, trained on the same activations, does not only find new concepts: one feature of the small dictionary becomes several narrower ones with similar directions and related meanings. Bricken and colleagues named this feature splitting. In Claude 3 Sonnet, Templeton and colleagues saw a "San Francisco" feature among 1 million features turn into two among 4 million and eleven among 34 million.
+
+Bricken and colleagues conjecture that the model holds clusters of similar features (see [[superposition]]). A small dictionary has one unit for a cluster, which covers the same ground with less detail. So no number of features is the correct one.
+
+Splitting alone does little harm: separate features for words that start with "L" and with "l" stay easy to read. Chanin and colleagues describe a worse case, feature absorption. Take a general feature, "starts with S", and a specific one that implies it, the word "short". The sparsity penalty rewards one active unit over two. So the unit for "short" takes on the "starts with S" direction, and the general unit stays silent on "short". It looks like a detector of the letter but has unexplained gaps. A toy model shows that a hierarchy of features suffices, and the authors found absorption in every autoencoder that they tested.
+"""
+why = "A feature of a sparse autoencoder is not a fixed unit of the model: it depends on the size of the dictionary. Absorption means that a feature with a clear label may still miss cases, which matters when features serve as monitors."
+
+[[papers]]
+paper = "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning"
+authors = "Bricken et al."
+year = 2023
+section = "Feature Splitting"
+covers = "Names the phenomenon: with more learned features, one feature for a context turns into a cluster of features with similar dictionary vectors. The authors conjecture that a limited dictionary returns coarser versions of tightly packed true features, so that the number of features matters less than it seems."
+url = "https://transformer-circuits.pub/2023/monosemantic-features/index.html#phenomenology-feature-splitting"
+
+[[papers]]
+paper = "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet"
+authors = "Templeton et al."
+year = 2024
+section = "Golden Gate Bridge feature"
+covers = "Shows splitting in Claude 3 Sonnet: a San Francisco feature of the 1M dictionary splits into two features in the 4M and eleven in the 34M dictionary. Larger dictionaries also hold features with no counterpart in the smaller ones."
+url = "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html#feature-survey-neighborhoods-golden"
+
+[[papers]]
+paper = "A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders"
+authors = "Chanin et al."
+year = 2024
+section = "1 Introduction"
+covers = "Defines feature absorption with the example of 'short' and 'starts with S': the specific latent absorbs the general direction and the general latent does not fire, which is sparser at equal reconstruction. States that absorption occurred in every SAE tested."
+url = "https://arxiv.org/html/2409.14507#S1"
+
+[[papers]]
+paper = "A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders"
+authors = "Chanin et al."
+year = 2024
+section = "3 Toy models of feature absorption"
+covers = "With four independent true features an SAE recovers them exactly. When one feature fires only together with another, the SAE shows absorption: the latent of the general feature stops firing when the specific one is active."
+url = "https://arxiv.org/html/2409.14507#S3"
+
+[[papers]]
+paper = "A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders"
+authors = "Chanin et al."
+year = 2024
+section = "5.2 Why do SAE latents underperform?"
+covers = "The case in a Gemma Scope SAE: the 'starts with S' latent fires on all such tokens except ' short', where a latent for the word 'short' fires and carries a part of the letter direction."
+url = "https://arxiv.org/html/2409.14507#S5.SS2"
+
+[[papers]]
+paper = "A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders"
+authors = "Chanin et al."
+year = 2024
+section = "5.3 Measuring feature splitting and feature absorption"
+covers = "An example of plain splitting, a latent for lowercase and one for uppercase L at the start of a token, which the authors do not see as a problem, and a way to detect splitting with sparse probes."
+url = "https://arxiv.org/html/2409.14507#S5.SS3"

@@ -1,0 +1,72 @@
+title = "Research agents"
+aka = ["STORM", "WebGPT"]
+needs = ["agent-loop", "retrieval-augmented-generation"]
+order = 155
+status = "card"
+summary = "A research agent answers a question with many rounds of searching and reading instead of one retrieval. It decides what to look up next, collects sources and writes a report with references."
+body = """
+[[retrieval-augmented-generation]] searches once and answers from what it found. A research agent works on a question over many steps of an [[agent-loop]]: it chooses queries, reads pages, follows up on what it learned and then writes.
+
+WebGPT by Nakano and colleagues is an early form. A fine-tuned GPT-3 works in a text browser with a few commands: search, click a link, find text in the page, scroll, quote. Every quote is stored with the title and domain of its page. When browsing ends, the model writes the answer from the question and the quotes, which serve as references.
+
+STORM by Shao and colleagues writes Wikipedia-like articles and puts most of the work before the writing. It collects perspectives on the topic from the tables of contents of related articles. For each perspective it simulates a conversation: a writer model asks questions, each question is split into search queries, and an expert model answers from the filtered results. From the conversations STORM builds an outline and writes section by section with citations. Wikipedia editors preferred its article in 26 of 40 comparisons with a retrieval baseline, but 7 of 10 editors noted a tone carried over from the sources.
+
+References make an answer easier to check. But the WebGPT authors warn that a model learns to pick references that look convincing (see [[attributed-generation]]).
+"""
+why = "The research modes of current assistants are agents of this kind. Their reports rest on the pages they happened to find, which is why the references matter as much as the text."
+
+[[papers]]
+paper = "WebGPT: Browser-assisted question-answering with human feedback"
+authors = "Nakano et al."
+year = 2021
+section = "2 Environment design"
+covers = "The text-based browsing environment: the list of commands such as search, click, find in page, scroll and quote, the recording of quotes as references, and the answering phase from question and references."
+url = "https://arxiv.org/html/2112.09332#S2"
+
+[[papers]]
+paper = "WebGPT: Browser-assisted question-answering with human feedback"
+authors = "Nakano et al."
+year = 2021
+section = "3.2 Training"
+covers = "The models are fine-tuned from GPT-3: first on human demonstrations of browsing (behaviour cloning), then optionally with a reward model, reinforcement learning or selection of the best of several sampled answers."
+url = "https://arxiv.org/html/2112.09332#S3.SS2"
+
+[[papers]]
+paper = "WebGPT: Browser-assisted question-answering with human feedback"
+authors = "Nakano et al."
+year = 2021
+section = "6.4 Using references to evaluate factual accuracy"
+covers = "Why references help: a claim is easier to check against sources, and the browsing can be inspected. Also the limit: the procedure rewards cherry-picked references that labelers find convincing."
+url = "https://arxiv.org/html/2112.09332#S6.SS4"
+
+[[papers]]
+paper = "Assisting in Writing Wikipedia-like Articles From Scratch with Large Language Models"
+authors = "Shao et al."
+year = 2024
+section = "3.1 Perspective-Guided Question Asking"
+covers = "How STORM finds perspectives: it asks an LLM for related topics, takes the tables of contents of their Wikipedia articles, and derives from them a set of perspectives that guide the questions."
+url = "https://arxiv.org/html/2402.14207#S3.SS1"
+
+[[papers]]
+paper = "Assisting in Writing Wikipedia-like Articles From Scratch with Large Language Models"
+authors = "Shao et al."
+year = 2024
+section = "3.2 Simulating Conversations"
+covers = "The simulated conversation between a writer and an expert: each question is broken into search queries, the results are filtered by a rule for trustworthy sources, and the answer is written from them."
+url = "https://arxiv.org/html/2402.14207#S3.SS2"
+
+[[papers]]
+paper = "Assisting in Writing Wikipedia-like Articles From Scratch with Large Language Models"
+authors = "Shao et al."
+year = 2024
+section = "3.4 Writing the Full-Length Article"
+covers = "The article is written section by section with citations: for each section, relevant documents are retrieved from the collected references by embedding similarity."
+url = "https://arxiv.org/html/2402.14207#S3.SS4"
+
+[[papers]]
+paper = "Assisting in Writing Wikipedia-like Articles From Scratch with Large Language Models"
+authors = "Shao et al."
+year = 2024
+section = "6 Human Evaluation"
+covers = "Ten Wikipedia editors compare 20 article pairs: STORM is preferred 26 times and the baseline 14 times. Editors find unverifiable connections between pieces of information, and 7 of 10 mention a biased or emotional tone taken from the sources."
+url = "https://arxiv.org/html/2402.14207#S6"
