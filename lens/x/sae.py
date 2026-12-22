@@ -28,7 +28,7 @@ LIMITS = {
 }
 PENALTY = (0.5, 20.0)  # weight of the L1 term
 CHUNK = 128  # tokens of text per forward pass; the start token is put in front
-MAX_TOKENS = 131_072  # of the library text, counted from its start
+MAX_TOKENS = 262_144  # of the library text, counted from its start; a longer text is cut
 MIN_TOKENS = 4 * CHUNK
 HELD_OUT_EVERY = 10  # every tenth piece of text is kept out of training
 BATCH = 1024  # residual vectors per update
@@ -105,7 +105,9 @@ class Job:
         self.model_lock = model_lock
         self.config = check(config, model.n_layers)
         tokenizer = model.bridge.tokenizer
-        ids = tokenizer(text, add_special_tokens=False, verbose=False)["input_ids"][:MAX_TOKENS]
+        ids = tokenizer(text, add_special_tokens=False, verbose=False)["input_ids"]
+        self.text_tokens = len(ids)
+        ids = ids[:MAX_TOKENS]
         if len(ids) < MIN_TOKENS:
             raise ValueError(f"the text has {len(ids)} tokens; at least {MIN_TOKENS} are needed")
         pieces = len(ids) // CHUNK  # a last, shorter piece is left out
@@ -139,6 +141,9 @@ class Job:
             "config": self.config,
             "width": self.model.d_model,
             "tokens": self.ids.numel(),
+            # the whole text; more than `tokens` when the text was cut or a last, shorter piece was left out
+            "text_tokens": self.text_tokens,
+            "cut": self.text_tokens > MAX_TOKENS,
             "held_out_tokens": int(self.held_out_pieces.sum()) * CHUNK,
             "chunk": CHUNK,
             "batch": BATCH,

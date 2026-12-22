@@ -488,6 +488,9 @@ export interface SaeRun {
   config: SaeConfig
   width: number
   tokens: number
+  /** the whole text; more than `tokens` when the text was cut or a last, shorter piece was left out */
+  text_tokens: number
+  cut: boolean
   held_out_tokens: number
   chunk: number
   batch: number
