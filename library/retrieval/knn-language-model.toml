@@ -1,0 +1,4 @@
+title = "Nearest-neighbour language model"
+aka = ["kNN-LM"]
+needs = ["dense-retrieval", "next-token-distribution"]
+order = 170

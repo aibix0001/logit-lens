@@ -1,0 +1,4 @@
+title = "Long-term memory for assistants"
+aka = ["MemGPT"]
+needs = ["retrieval-augmented-generation"]
+order = 210

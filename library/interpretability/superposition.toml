@@ -1,0 +1,4 @@
+title = "Superposition"
+aka = ["toy models of superposition"]
+needs = ["linear-representation"]
+order = 330

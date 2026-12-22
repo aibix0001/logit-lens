@@ -1,0 +1,3 @@
+title = "Mistral and Mixtral"
+needs = ["llama", "grouped-query-attention", "mixture-of-experts"]
+order = 330

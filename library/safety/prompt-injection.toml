@@ -1,0 +1,4 @@
+title = "Prompt injection"
+aka = ["indirect prompt injection"]
+needs = ["system-prompt", "tool-use"]
+order = 160

@@ -1,0 +1,3 @@
+title = "Foundation model"
+needs = ["pretraining", "fine-tuning"]
+order = 280

@@ -1,0 +1,3 @@
+title = "GPT-2"
+needs = ["gpt-1", "byte-level-bpe"]
+order = 190

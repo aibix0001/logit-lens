@@ -1,0 +1,3 @@
+title = "Membership inference"
+needs = ["memorization"]
+order = 70

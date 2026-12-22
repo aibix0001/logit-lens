@@ -1,0 +1,4 @@
+title = "Attributed generation"
+aka = ["citations"]
+needs = ["retrieval-augmented-generation"]
+order = 150

@@ -1,0 +1,4 @@
+title = "Pruning"
+aka = ["SparseGPT", "Wanda"]
+needs = ["memory-footprint", "lottery-ticket"]
+order = 140

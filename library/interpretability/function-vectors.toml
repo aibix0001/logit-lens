@@ -1,0 +1,4 @@
+title = "Function vectors"
+aka = ["task vectors"]
+needs = ["in-context-learning", "steering-vector"]
+order = 450

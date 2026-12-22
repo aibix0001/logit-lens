@@ -1,0 +1,3 @@
+title = "GPT-3"
+needs = ["gpt-2", "few-shot-prompting"]
+order = 270

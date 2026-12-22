@@ -1,0 +1,4 @@
+title = "Calibrating few-shot predictions"
+aka = ["contextual calibration"]
+needs = ["prompt-sensitivity"]
+order = 70

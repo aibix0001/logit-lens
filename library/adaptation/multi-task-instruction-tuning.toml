@@ -1,0 +1,4 @@
+title = "Instruction tuning on many tasks"
+aka = ["FLAN"]
+needs = ["instruction-tuning"]
+order = 70

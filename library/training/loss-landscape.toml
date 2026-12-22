@@ -1,0 +1,4 @@
+title = "Loss landscape"
+aka = ["sharpness", "flat minima"]
+needs = ["gradient-descent"]
+order = 420

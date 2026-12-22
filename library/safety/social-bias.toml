@@ -1,0 +1,4 @@
+title = "Social bias"
+aka = ["stereotypes", "fairness"]
+needs = ["pretraining-data"]
+order = 30

@@ -1,0 +1,3 @@
+title = "Mirostat"
+needs = ["top-k-sampling", "entropy"]
+order = 130

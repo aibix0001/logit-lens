@@ -1,0 +1,4 @@
+title = "Computer and browser use"
+aka = ["GUI agents", "web agents"]
+needs = ["agent-loop", "vision-language-model"]
+order = 150

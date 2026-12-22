@@ -1,0 +1,4 @@
+title = "Refusal direction"
+aka = ["abliteration"]
+needs = ["steering-vector", "refusal"]
+order = 190

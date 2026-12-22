@@ -1,0 +1,3 @@
+title = "Attribution patching"
+needs = ["activation-patching", "backpropagation"]
+order = 230

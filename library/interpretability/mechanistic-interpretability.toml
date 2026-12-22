@@ -1,0 +1,4 @@
+title = "Mechanistic interpretability"
+aka = ["reverse engineering"]
+needs = ["transformer"]
+order = 10

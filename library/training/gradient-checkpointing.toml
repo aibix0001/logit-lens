@@ -1,0 +1,4 @@
+title = "Gradient checkpointing"
+aka = ["activation checkpointing"]
+needs = ["backpropagation"]
+order = 290

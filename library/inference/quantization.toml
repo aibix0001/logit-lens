@@ -1,0 +1,3 @@
+title = "Quantization"
+needs = ["memory-footprint"]
+order = 100

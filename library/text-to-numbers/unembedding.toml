@@ -1,0 +1,4 @@
+title = "Unembedding"
+aka = ["output embedding", "language-model head"]
+needs = ["token-embedding"]
+order = 220

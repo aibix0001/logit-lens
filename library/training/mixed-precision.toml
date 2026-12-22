@@ -1,0 +1,4 @@
+title = "Mixed-precision training"
+aka = ["automatic mixed precision"]
+needs = ["floating-point-formats", "backpropagation"]
+order = 280

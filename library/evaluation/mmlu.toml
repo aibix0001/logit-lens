@@ -1,0 +1,4 @@
+title = "MMLU"
+aka = ["multiple-choice knowledge benchmark"]
+needs = ["benchmark"]
+order = 70

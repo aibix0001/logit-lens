@@ -1,0 +1,4 @@
+title = "Token log-probabilities"
+aka = ["logprobs"]
+needs = ["next-token-distribution"]
+order = 230

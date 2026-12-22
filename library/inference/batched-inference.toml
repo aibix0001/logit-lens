@@ -1,0 +1,4 @@
+title = "Batched inference"
+aka = ["static batching"]
+needs = ["kv-cache"]
+order = 40

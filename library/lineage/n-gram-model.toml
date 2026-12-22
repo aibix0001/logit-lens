@@ -1,0 +1,4 @@
+title = "N-gram language model"
+aka = ["Markov model of text"]
+needs = ["language-modeling"]
+order = 10

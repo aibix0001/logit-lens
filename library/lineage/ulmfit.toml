@@ -1,0 +1,4 @@
+title = "Language-model fine-tuning for transfer"
+aka = ["ULMFiT"]
+needs = ["lstm", "pretraining"]
+order = 160

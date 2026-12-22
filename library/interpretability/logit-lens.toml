@@ -1,0 +1,4 @@
+title = "Logit lens"
+needs = ["residual-stream", "unembedding"]
+order = 20
+exhibit = "lens/lens"

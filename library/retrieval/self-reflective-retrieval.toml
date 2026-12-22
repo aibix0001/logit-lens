@@ -1,0 +1,4 @@
+title = "Self-reflective retrieval"
+aka = ["Self-RAG"]
+needs = ["retrieval-augmented-generation"]
+order = 140

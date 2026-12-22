@@ -1,0 +1,4 @@
+title = "Gated recurrent unit"
+aka = ["GRU"]
+needs = ["lstm"]
+order = 90

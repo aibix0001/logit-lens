@@ -1,0 +1,3 @@
+title = "Continual learning"
+needs = ["catastrophic-forgetting"]
+order = 40

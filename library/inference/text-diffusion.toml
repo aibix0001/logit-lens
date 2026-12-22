@@ -1,0 +1,4 @@
+title = "Diffusion language models"
+aka = ["discrete diffusion"]
+needs = ["non-autoregressive-generation"]
+order = 200

@@ -1,0 +1,4 @@
+title = "Minimum Bayes risk decoding"
+aka = ["MBR"]
+needs = ["sampling"]
+order = 180

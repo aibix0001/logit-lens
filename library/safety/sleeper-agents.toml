@@ -1,0 +1,4 @@
+title = "Sleeper agents"
+aka = ["deceptive behaviour that survives training"]
+needs = ["data-poisoning"]
+order = 100

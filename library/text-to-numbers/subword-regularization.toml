@@ -1,0 +1,4 @@
+title = "Subword regularization"
+aka = ["BPE-dropout"]
+needs = ["byte-pair-encoding", "unigram-tokenization"]
+order = 130

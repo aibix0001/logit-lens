@@ -1,0 +1,4 @@
+title = "Variants of sparse autoencoders"
+aka = ["gated SAE", "JumpReLU", "TopK"]
+needs = ["sparse-autoencoder"]
+order = 370

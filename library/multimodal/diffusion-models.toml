@@ -1,0 +1,4 @@
+title = "Diffusion models"
+aka = ["latent diffusion"]
+needs = ["clip"]
+order = 140

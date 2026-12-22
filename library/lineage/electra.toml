@@ -1,0 +1,4 @@
+title = "ELECTRA"
+aka = ["replaced token detection"]
+needs = ["bert"]
+order = 240

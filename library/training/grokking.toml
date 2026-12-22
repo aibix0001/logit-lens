@@ -1,0 +1,4 @@
+title = "Grokking"
+aka = ["delayed generalization"]
+needs = ["overfitting", "weight-decay"]
+order = 400

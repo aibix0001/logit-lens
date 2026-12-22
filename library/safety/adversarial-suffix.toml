@@ -1,0 +1,4 @@
+title = "Adversarial suffixes"
+aka = ["GCG", "universal attacks"]
+needs = ["jailbreak", "backpropagation"]
+order = 140

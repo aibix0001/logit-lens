@@ -1,0 +1,3 @@
+title = "Contrastive search"
+needs = ["neural-text-degeneration"]
+order = 190

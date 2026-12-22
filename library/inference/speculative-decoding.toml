@@ -1,0 +1,4 @@
+title = "Speculative decoding"
+aka = ["draft model", "assisted generation"]
+needs = ["autoregressive-generation", "sampling"]
+order = 180

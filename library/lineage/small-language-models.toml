@@ -1,0 +1,4 @@
+title = "Small language models"
+aka = ["Phi", "TinyStories"]
+needs = ["llama"]
+order = 340

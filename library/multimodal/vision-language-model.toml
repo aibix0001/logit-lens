@@ -1,0 +1,4 @@
+title = "Vision-language model"
+aka = ["VLM"]
+needs = ["clip", "decoder-only"]
+order = 40

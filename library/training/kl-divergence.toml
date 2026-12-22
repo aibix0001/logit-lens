@@ -1,0 +1,4 @@
+title = "Kullback-Leibler divergence"
+aka = ["KL divergence", "relative entropy"]
+needs = ["cross-entropy-loss"]
+order = 40

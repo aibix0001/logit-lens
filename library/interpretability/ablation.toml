@@ -1,0 +1,4 @@
+title = "Ablation"
+aka = ["zero ablation", "mean ablation", "resample ablation"]
+needs = ["residual-stream"]
+order = 200

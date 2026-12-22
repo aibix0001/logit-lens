@@ -1,0 +1,3 @@
+title = "Linear representation hypothesis"
+needs = ["probing", "embedding-geometry"]
+order = 300

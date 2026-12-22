@@ -1,0 +1,4 @@
+title = "Neural probabilistic language model"
+aka = ["feed-forward language model"]
+needs = ["n-gram-model", "token-embedding"]
+order = 40

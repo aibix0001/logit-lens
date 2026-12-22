@@ -1,0 +1,4 @@
+title = "Arena rankings"
+aka = ["Chatbot Arena", "Elo rating"]
+needs = ["human-evaluation"]
+order = 240

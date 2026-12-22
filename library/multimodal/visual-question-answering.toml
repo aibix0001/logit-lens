@@ -1,0 +1,4 @@
+title = "Visual question answering benchmarks"
+aka = ["VQA"]
+needs = ["vision-language-model", "benchmark"]
+order = 80

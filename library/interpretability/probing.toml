@@ -1,0 +1,4 @@
+title = "Probing classifiers"
+aka = ["linear probe"]
+needs = ["residual-stream"]
+order = 290

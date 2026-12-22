@@ -1,0 +1,4 @@
+title = "Repetition penalties"
+aka = ["frequency penalty", "presence penalty", "no-repeat n-gram"]
+needs = ["neural-text-degeneration"]
+order = 140

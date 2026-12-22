@@ -1,0 +1,4 @@
+title = "Code execution as a tool"
+aka = ["program-aided language models", "PAL"]
+needs = ["tool-use"]
+order = 30

@@ -1,0 +1,4 @@
+title = "Decomposition prompting"
+aka = ["least-to-most prompting"]
+needs = ["chain-of-thought"]
+order = 150

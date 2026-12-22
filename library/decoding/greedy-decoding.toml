@@ -1,0 +1,5 @@
+title = "Greedy decoding"
+aka = ["argmax decoding"]
+needs = ["autoregressive-generation"]
+order = 40
+exhibit = "lens/gen"

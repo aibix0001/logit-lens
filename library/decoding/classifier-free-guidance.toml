@@ -1,0 +1,4 @@
+title = "Classifier-free guidance for text"
+aka = ["CFG"]
+needs = ["contrastive-decoding"]
+order = 210

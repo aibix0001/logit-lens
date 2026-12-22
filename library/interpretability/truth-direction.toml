@@ -1,0 +1,4 @@
+title = "Directions for truth"
+aka = ["geometry of truth"]
+needs = ["linear-representation"]
+order = 310

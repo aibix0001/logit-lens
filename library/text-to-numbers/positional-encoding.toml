@@ -1,0 +1,4 @@
+title = "Positional encoding"
+aka = ["position embedding"]
+needs = ["token-embedding"]
+order = 240

@@ -1,0 +1,3 @@
+title = "Locally typical sampling"
+needs = ["top-p-sampling", "entropy"]
+order = 110

@@ -1,0 +1,4 @@
+title = "Speech recognition with transformers"
+aka = ["Whisper"]
+needs = ["encoder-decoder"]
+order = 90

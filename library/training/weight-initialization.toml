@@ -1,0 +1,4 @@
+title = "Weight initialization"
+aka = ["Xavier initialization", "He initialization"]
+needs = ["vanishing-gradients"]
+order = 220

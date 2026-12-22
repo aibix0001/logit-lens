@@ -1,0 +1,4 @@
+title = "Cross-attention"
+aka = ["encoder-decoder attention"]
+needs = ["multi-head-attention"]
+order = 130

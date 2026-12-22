@@ -1,0 +1,4 @@
+title = "Agent loop"
+aka = ["LLM agent"]
+needs = ["react"]
+order = 50

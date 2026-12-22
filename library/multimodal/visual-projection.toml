@@ -1,0 +1,4 @@
+title = "Projecting image features into token space"
+aka = ["LLaVA"]
+needs = ["vision-language-model"]
+order = 50

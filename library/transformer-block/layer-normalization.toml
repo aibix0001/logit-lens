@@ -1,0 +1,4 @@
+title = "Layer normalization"
+aka = ["LayerNorm"]
+needs = ["residual-stream"]
+order = 170

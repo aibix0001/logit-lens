@@ -1,0 +1,4 @@
+title = "Induction head"
+needs = ["composition", "previous-token-head"]
+order = 150
+exhibit = "lens/heads"

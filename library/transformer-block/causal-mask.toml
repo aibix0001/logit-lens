@@ -1,0 +1,5 @@
+title = "Causal mask"
+aka = ["look-ahead mask", "masked self-attention"]
+needs = ["self-attention"]
+order = 100
+exhibit = "lens/visual"

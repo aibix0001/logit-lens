@@ -1,0 +1,4 @@
+title = "Grounding language in robot actions"
+aka = ["SayCan"]
+needs = ["planning"]
+order = 160

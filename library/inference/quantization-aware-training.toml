@@ -1,0 +1,3 @@
+title = "Quantization-aware training"
+needs = ["quantization", "backpropagation"]
+order = 120

@@ -1,0 +1,4 @@
+title = "RMSNorm"
+aka = ["root mean square normalization"]
+needs = ["layer-normalization"]
+order = 190

@@ -1,0 +1,3 @@
+title = "BART"
+needs = ["encoder-decoder", "masked-language-modeling"]
+order = 250

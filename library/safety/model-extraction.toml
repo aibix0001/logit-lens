@@ -1,0 +1,4 @@
+title = "Model stealing"
+aka = ["model extraction"]
+needs = ["logprobs"]
+order = 330

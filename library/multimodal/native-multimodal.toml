@@ -1,0 +1,4 @@
+title = "Native multimodal models"
+aka = ["any-to-any models"]
+needs = ["vision-language-model", "audio-tokens"]
+order = 120

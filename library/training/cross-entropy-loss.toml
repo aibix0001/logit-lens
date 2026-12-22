@@ -1,0 +1,4 @@
+title = "Cross-entropy loss"
+aka = ["negative log-likelihood"]
+needs = ["language-modeling", "softmax"]
+order = 30

@@ -1,0 +1,3 @@
+title = "Beam search"
+needs = ["greedy-decoding"]
+order = 150

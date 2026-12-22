@@ -1,0 +1,4 @@
+title = "Discrete image tokens"
+aka = ["VQ-VAE", "VQGAN"]
+needs = ["token", "vision-transformer"]
+order = 20

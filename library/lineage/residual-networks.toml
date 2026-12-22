@@ -1,0 +1,4 @@
+title = "Residual networks"
+aka = ["ResNet"]
+needs = ["vanishing-gradients"]
+order = 140

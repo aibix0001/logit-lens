@@ -1,0 +1,4 @@
+title = "Human evaluation"
+aka = ["pairwise comparison"]
+needs = ["benchmark"]
+order = 230

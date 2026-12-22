@@ -1,0 +1,4 @@
+title = "Agent benchmarks"
+aka = ["WebArena", "GAIA"]
+needs = ["benchmark", "agent-loop"]
+order = 130

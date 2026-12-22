@@ -1,0 +1,4 @@
+title = "Autoregressive generation"
+needs = ["decoder-only", "next-token-distribution"]
+order = 30
+exhibit = "lens/gen"

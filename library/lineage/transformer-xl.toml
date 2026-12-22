@@ -1,0 +1,4 @@
+title = "Transformer-XL"
+aka = ["segment-level recurrence"]
+needs = ["decoder-only", "relative-positions"]
+order = 200

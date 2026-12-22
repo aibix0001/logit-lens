@@ -1,0 +1,4 @@
+title = "Automated circuit discovery"
+aka = ["ACDC"]
+needs = ["path-patching"]
+order = 270

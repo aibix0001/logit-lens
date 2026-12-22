@@ -1,0 +1,4 @@
+title = "Interleaved image-text models"
+aka = ["Flamingo"]
+needs = ["vision-language-model", "cross-attention"]
+order = 70

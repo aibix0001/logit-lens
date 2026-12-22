@@ -1,0 +1,4 @@
+title = "Spoken language models"
+aka = ["AudioLM"]
+needs = ["audio-tokens", "decoder-only"]
+order = 110

@@ -1,0 +1,4 @@
+title = "Sparse retrieval"
+aka = ["BM25", "TF-IDF"]
+needs = ["token"]
+order = 10

@@ -1,0 +1,4 @@
+title = "Linear-time attention"
+aka = ["Performer", "Linformer", "Reformer"]
+needs = ["attention-complexity"]
+order = 310

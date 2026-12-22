@@ -1,0 +1,3 @@
+title = "SWE-bench"
+needs = ["code-benchmarks", "software-engineering-agents"]
+order = 120

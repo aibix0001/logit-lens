@@ -1,0 +1,4 @@
+title = "Late interaction"
+aka = ["ColBERT"]
+needs = ["dense-retrieval"]
+order = 70

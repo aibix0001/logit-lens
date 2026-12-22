@@ -1,0 +1,3 @@
+title = "Chunking"
+needs = ["retrieval-augmented-generation"]
+order = 120

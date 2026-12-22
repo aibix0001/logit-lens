@@ -1,0 +1,4 @@
+title = "Decoder-only transformer"
+aka = ["causal language model"]
+needs = ["transformer", "causal-mask"]
+order = 240

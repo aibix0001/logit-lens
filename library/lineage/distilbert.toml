@@ -1,0 +1,3 @@
+title = "DistilBERT"
+needs = ["bert", "knowledge-distillation"]
+order = 230

@@ -1,0 +1,3 @@
+title = "Prompt compression"
+needs = ["long-context"]
+order = 200

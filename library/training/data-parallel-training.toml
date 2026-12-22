@@ -1,0 +1,4 @@
+title = "Data-parallel training"
+aka = ["distributed training"]
+needs = ["batch-size"]
+order = 300

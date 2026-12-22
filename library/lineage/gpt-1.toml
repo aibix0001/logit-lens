@@ -1,0 +1,4 @@
+title = "GPT"
+aka = ["generative pre-training"]
+needs = ["decoder-only", "pretraining"]
+order = 170

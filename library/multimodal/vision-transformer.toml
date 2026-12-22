@@ -1,0 +1,4 @@
+title = "Vision transformer"
+aka = ["ViT", "image patches"]
+needs = ["encoder-only"]
+order = 10

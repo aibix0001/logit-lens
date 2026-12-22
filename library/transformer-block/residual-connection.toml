@@ -1,0 +1,4 @@
+title = "Residual connection"
+aka = ["skip connection"]
+needs = ["linear-layer"]
+order = 150

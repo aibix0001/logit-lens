@@ -1,0 +1,4 @@
+title = "Steering vector"
+aka = ["activation addition"]
+needs = ["linear-representation"]
+order = 420

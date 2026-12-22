@@ -1,0 +1,4 @@
+title = "Mathematical reasoning benchmarks"
+aka = ["GSM8K", "MATH"]
+needs = ["benchmark", "chain-of-thought"]
+order = 100

@@ -1,0 +1,4 @@
+title = "GraphRAG"
+aka = ["knowledge-graph retrieval"]
+needs = ["retrieval-augmented-generation"]
+order = 160

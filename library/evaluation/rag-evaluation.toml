@@ -1,0 +1,4 @@
+title = "Evaluation of retrieval-augmented generation"
+aka = ["RAGAS"]
+needs = ["retrieval-augmented-generation", "llm-as-judge"]
+order = 170

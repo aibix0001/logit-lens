@@ -1,0 +1,4 @@
+title = "Learning-rate schedule"
+aka = ["cosine decay", "linear decay"]
+needs = ["stochastic-gradient-descent"]
+order = 180

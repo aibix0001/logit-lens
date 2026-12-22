@@ -1,0 +1,4 @@
+title = "Few-shot prompting"
+aka = ["in-context examples", "demonstrations"]
+needs = ["zero-shot-prompting"]
+order = 30

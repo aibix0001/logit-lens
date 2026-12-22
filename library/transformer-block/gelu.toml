@@ -1,0 +1,4 @@
+title = "GELU"
+aka = ["Gaussian error linear unit"]
+needs = ["relu"]
+order = 40

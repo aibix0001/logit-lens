@@ -1,0 +1,4 @@
+title = "Knowledge distillation"
+aka = ["teacher and student"]
+needs = ["kl-divergence", "temperature"]
+order = 430

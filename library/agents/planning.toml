@@ -1,0 +1,4 @@
+title = "Planning with language models"
+aka = ["plan-and-execute"]
+needs = ["agent-loop"]
+order = 60

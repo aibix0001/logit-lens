@@ -1,0 +1,3 @@
+title = "Learning-rate warmup"
+needs = ["learning-rate-schedule", "adam"]
+order = 190

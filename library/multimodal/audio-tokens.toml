@@ -1,0 +1,4 @@
+title = "Neural audio codecs"
+aka = ["SoundStream", "EnCodec"]
+needs = ["image-tokens"]
+order = 100

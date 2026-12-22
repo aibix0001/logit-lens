@@ -1,0 +1,4 @@
+title = "Abstraction and Reasoning Corpus"
+aka = ["ARC-AGI"]
+needs = ["benchmark"]
+order = 150

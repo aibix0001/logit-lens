@@ -1,0 +1,4 @@
+title = "Non-autoregressive generation"
+aka = ["parallel decoding"]
+needs = ["autoregressive-generation"]
+order = 190

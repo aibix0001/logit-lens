@@ -1,0 +1,4 @@
+title = "Differentially private training"
+aka = ["DP-SGD"]
+needs = ["stochastic-gradient-descent", "memorization"]
+order = 80

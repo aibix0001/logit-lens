@@ -1,0 +1,3 @@
+title = "Text watermarking"
+needs = ["sampling", "logit-bias"]
+order = 310
