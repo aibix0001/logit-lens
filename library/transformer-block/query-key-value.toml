@@ -1,6 +1,7 @@
 title = "Queries, keys and values"
 needs = ["attention"]
 order = 70
+exhibit = "attention"
 status = "card"
 summary = "In attention, every position produces three vectors: a query that says what it looks for, a key that says what it offers, and a value that holds what it passes on."
 body = """

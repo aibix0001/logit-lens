@@ -1,6 +1,7 @@
 title = "Self-attention"
 needs = ["scaled-dot-product-attention"]
 order = 90
+exhibit = "attention"
 status = "card"
 summary = "Self-attention is attention in which queries, keys and values all come from the same sequence. Every position looks at the positions of its own sequence and takes in information from them."
 body = """
