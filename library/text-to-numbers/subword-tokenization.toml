@@ -1,6 +1,7 @@
 title = "Subword tokenization"
 needs = ["out-of-vocabulary"]
 order = 70
+exhibit = "tokenizer"
 status = "card"
 summary = "Subword tokenization cuts text into pieces that are smaller than words but larger than characters, so that a limited vocabulary can write every word."
 body = """

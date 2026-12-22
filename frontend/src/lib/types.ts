@@ -102,6 +102,8 @@ export interface Meta {
   max_tokens_cap: number
   /** the smallest limit a request may ask for */
   min_tokens: number
+  /** limits of the smaller exhibits */
+  exhibits: { tokenizer_max_chars: number; kvcache_max_new_tokens: number }
   lenses: string[]
   classes: string[]
   thresholds: {
@@ -221,4 +223,80 @@ export interface Provider {
 export interface SettingsData {
   local: { device: string; gpu: string | null; model: string }
   providers: Provider[]
+}
+
+// ---- exhibits beyond the Lens pages
+
+/** A symbol of the vocabulary. `text` is null when the bytes are not whole characters. */
+export interface Piece {
+  bytes: number[]
+  text: string | null
+  id?: number
+}
+
+export interface TokenizerWord {
+  start: number
+  end: number
+  /** the bytes the word starts from */
+  symbols: Piece[]
+  steps: { rank: number; pair: Piece[]; symbols: Piece[] }[]
+  pieces: Piece[]
+}
+
+export interface TokenizerResult {
+  chars: number
+  bytes: number
+  tokens: number
+  merges: number
+  vocab: number
+  words: TokenizerWord[]
+  /** the merges replayed for this page give the tokenizer's own result */
+  agrees: boolean
+}
+
+export interface AttentionRow {
+  position: number
+  visible: boolean
+  dot: number
+  score: number
+  weight: number
+  model_weight: number
+  /** the summands of the dot product, one per dimension of the head */
+  products: number[]
+}
+
+export interface AttentionResult {
+  layer: number
+  head: number
+  position: number
+  d_head: number
+  divisor: number
+  rows: AttentionRow[]
+  max_diff: number
+  tokens: string[]
+}
+
+export interface KvStep {
+  token_id: number
+  text: string
+  /** tokens in the sequence when this step ran */
+  length: number
+  ms_cached: number
+  ms_plain: number
+  max_logit_diff: number
+  same_choice: boolean
+}
+
+export interface KvCacheResult {
+  n_prompt: number
+  repeats: number
+  device: string
+  prefill_ms: number
+  first_plain_ms: number
+  steps: KvStep[]
+  total_cached_ms: number
+  total_plain_ms: number
+  cache_bytes: number
+  cache_bytes_per_token: number
+  tokens: string[]
 }

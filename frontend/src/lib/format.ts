@@ -110,3 +110,14 @@ export function shade(w: number, floor = 0) {
   const a = Math.min(1, floor + (1 - floor) * w)
   return { background: `rgba(230,237,243,${a.toFixed(3)})`, dark: a >= 0.5 }
 }
+
+/** Text with its white space made visible, and nothing removed. */
+export const visible = (text: string) => text.replace(/ /g, '␣').replace(/\n/g, '⏎').replace(/\t/g, '⇥')
+/** A symbol of the vocabulary: its text, or its bytes in hexadecimal when they are not whole characters. */
+export const showPiece = (p: { bytes: number[]; text: string | null }) =>
+  p.text === null ? p.bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ') : visible(p.text)
+/** A duration in milliseconds. */
+export const ms = (v: number) => (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2))
+/** A size in bytes with a unit. */
+export const size = (bytes: number) =>
+  bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : bytes >= 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${bytes} bytes`

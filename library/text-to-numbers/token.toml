@@ -1,6 +1,7 @@
 title = "Token"
 needs = []
 order = 10
+exhibit = "tokenizer"
 status = "card"
 summary = "A token is the unit of text a language model reads and writes: a whole word, a piece of a word, a punctuation mark or a single byte."
 body = """

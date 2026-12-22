@@ -186,6 +186,7 @@ The library is read once at the start of the server.
 | `#/c/<concept>` | Card |
 | `#/x` | List of exhibits |
 | `#/x/lens/heads`, `lens`, `gen`, `visual` | The GPT-2 small exhibits |
+| `#/x/tokenizer`, `attention`, `kvcache` | Smaller exhibits, see [exhibits.md](exhibits.md) |
 | `#/settings` | Settings |
 
 The model data is loaded and the first prompt is run when an exhibit page is opened
