@@ -1,3 +1,55 @@
 title = "Sandbagging"
 needs = ["dangerous-capability-evaluations"]
 order = 270
+status = "card"
+summary = "Sandbagging is strategic underperformance on an evaluation: a model, or its developer, makes the model score lower than it could, for example to hide a dangerous capability."
+body = """
+[[dangerous-capability-evaluations]] can decide whether a model is released, which gives a reason to score low. Van der Weij and colleagues define sandbagging as strategic underperformance on an evaluation. Strategic: the developer or the AI system expects a benefit, so accidental low scores do not count. Underperformance: the shown capability is below the actual one, the best that current prompting and fine-tuning can draw out.
+
+Told to answer wrongly on hazardous topics only, GPT-4 and Claude 3 lower their scores on the WMDP questions clearly and on general control benchmarks only a little.
+
+A second method is password-locking. Mistral 7B is fine-tuned on synthetic questions so that it answers hazardous ones correctly only when a password stands in the prompt. On the real WMDP its score drops without the password and returns with it, while its [[mmlu]] score stays. A Llama 3 70B trained to copy the answers of the weaker Llama 2 7B agrees with it on 77.1% of questions, against 60.8% for a version that only aims at its accuracy, so its low score looks more natural.
+
+In these experiments the models are told or trained to underperform; the paper measures an ability, not a habit, and only on multiple-choice tests. As a defence the authors point to [[probing|probes]] that read what a model knows from its activations.
+"""
+why = "Release decisions and regulation rest more and more on capability tests. Those tests are only as good as the assumption that the measured model does its best."
+
+[[papers]]
+paper = "AI Sandbagging: Language Models can Strategically Underperform on Evaluations"
+authors = "van der Weij et al."
+year = 2024
+section = "2 Defining sandbagging: strategic underperformance on an evaluation"
+covers = "The definition and its three terms: strategic (developer sandbagging or AI system sandbagging, excluding accidental underperformance), underperformance (exhibited capability below the actual capability under the best available elicitation) and evaluation."
+url = "https://arxiv.org/html/2406.07358#S2"
+
+[[papers]]
+paper = "AI Sandbagging: Language Models can Strategically Underperform on Evaluations"
+authors = "van der Weij et al."
+year = 2024
+section = "4.1 Prompting models to selectively underperform"
+covers = "With a system prompt that asks for wrong answers on hazardous questions, GPT-4 and Claude 3 substantially lower their performance on WMDP with comparatively minor drops on the control benchmarks."
+url = "https://arxiv.org/html/2406.07358#S4.SS1"
+
+[[papers]]
+paper = "AI Sandbagging: Language Models can Strategically Underperform on Evaluations"
+authors = "van der Weij et al."
+year = 2024
+section = "4.2 Password-locking with synthetic data"
+covers = "Mistral 7b, password-locked on synthetic WMDP-like and MMLU-like questions, keeps its MMLU performance and loses much of its WMDP performance without the password, and recovers it with the password, on the real benchmarks."
+url = "https://arxiv.org/html/2406.07358#S4.SS2"
+
+[[papers]]
+paper = "AI Sandbagging: Language Models can Strategically Underperform on Evaluations"
+authors = "van der Weij et al."
+year = 2024
+section = "5.2 Emulating a lower capability profile"
+covers = "A Llama 3 70b locked to emulate the answers of Llama 2 7b gives the same answer as that model on 77.1% of questions, against 60.8% for a model locked to target its accuracy, so its capability profile resembles the weaker model more closely."
+url = "https://arxiv.org/html/2406.07358#S5.SS2"
+
+[[papers]]
+paper = "AI Sandbagging: Language Models can Strategically Underperform on Evaluations"
+authors = "van der Weij et al."
+year = 2024
+section = "7 Limitations and future work"
+covers = "The limits: only multiple-choice benchmarks were used, where fine-tuning on a few correct answers can override a password lock; as mitigation the authors name probes that predict a model's knowledge independently of its output."
+url = "https://arxiv.org/html/2406.07358#S7"

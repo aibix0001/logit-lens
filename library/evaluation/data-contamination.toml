@@ -2,3 +2,79 @@ title = "Test-set contamination"
 aka = ["data leakage"]
 needs = ["benchmark", "pretraining-data"]
 order = 220
+status = "card"
+summary = "Test-set contamination means that the test data of a benchmark was part of the training data of a model. The model can then score well from memory, and the score overstates what it can do on new inputs."
+body = """
+A [[benchmark]] score counts only if the model has not seen the test data (see [[train-test-split]]). For language models this is hard: [[pretraining-data]] is collected from large parts of the web, and benchmarks are published there. Sainz and colleagues note that such data cannot be filtered out completely. They sort the cases by what has leaked: the raw text behind a data set, the guidelines for its annotators, or the labelled examples. Leaked labels of the test split are the worst case.
+
+One way to detect it is a comparison with fresh data. Zhang and colleagues wrote 1205 new problems in the style of GSM8K (see [[math-benchmarks]]) and kept them private. Several model families scored systematically lower on them. The gap was only weakly related to how probable a model found the original test problems, so the authors see leaked data as only part of the explanation.
+
+Another way looks for traces in the model. Oren and colleagues use the fact that the order of the examples in a data set is arbitrary: a model that finds the published order more probable than shuffled orders has very likely seen the file. Their test found no widespread verbatim contamination in the open models checked.
+
+Defences are private or newly written test sets and markers such as the canary string of [[big-bench]].
+"""
+why = "Every public benchmark ends up on the web, and with it in training data. A reader of a score must ask whether the model could have seen the test, most of all for old and popular benchmarks."
+
+[[papers]]
+paper = "NLP Evaluation in trouble: On the Need to Measure LLM Data Contamination for each Benchmark"
+authors = "Sainz et al."
+year = 2023
+section = "3 Defining data contamination"
+covers = "Defines data contamination as a breach of the control over data sets that the experimental protocol requires, and distinguishes guideline, raw text and annotation contamination; exposure of the labelled evaluation split is the most harmful case."
+url = "https://arxiv.org/html/2310.18018#S3.2"
+
+[[papers]]
+paper = "NLP Evaluation in trouble: On the Need to Measure LLM Data Contamination for each Benchmark"
+authors = "Sainz et al."
+year = 2023
+section = "4.1 Contamination during pre-training"
+covers = "Explains why contamination during pre-training is likely: text gathered from the internet is hard to filter completely, deduplication is challenging, and standard benchmarks have been found in a pre-training corpus."
+url = "https://arxiv.org/html/2310.18018#S4.SS1"
+
+[[papers]]
+paper = "A Careful Examination of Large Language Model Performance on Grade School Arithmetic"
+authors = "Zhang et al."
+year = 2024
+section = "3 GSM1k"
+covers = "Describes GSM1k: 1205 new problems written by people to match the difficulty of GSM8K, made without language models and not released publicly, to avoid contamination."
+url = "https://arxiv.org/html/2405.00332#S3"
+
+[[papers]]
+paper = "A Careful Examination of Large Language Model Performance on Grade School Arithmetic"
+authors = "Zhang et al."
+year = 2024
+section = "5.1 Lesson 1: Some Model Families are Systematically Overfit"
+covers = "Several model families score systematically higher on GSM8K than on GSM1k across almost all their releases and sizes."
+url = "https://arxiv.org/html/2405.00332#S5.SS1"
+
+[[papers]]
+paper = "A Careful Examination of Large Language Model Performance on Grade School Arithmetic"
+authors = "Zhang et al."
+year = 2024
+section = "5.4 Lesson 4: Data Contamination Is Likely Not The Full Explanation for Overfitting"
+covers = "Relates the gap between GSM8K and GSM1k to the per-character log-likelihood that a model gives to the GSM8K test set: a positive but weak relation (rank correlation 0.36)."
+url = "https://arxiv.org/html/2405.00332#S5.SS4"
+
+[[papers]]
+paper = "Proving Test Set Contamination in Black Box Language Models"
+authors = "Oren et al."
+year = 2023
+section = "2 Problem Setting"
+covers = "Frames contamination as a hypothesis test with access to log probabilities only, and introduces exchangeability: the order of the examples of a data set is unimportant, so every order should be equally likely to a model that has not seen it."
+url = "https://arxiv.org/html/2310.17623#S2"
+
+[[papers]]
+paper = "Proving Test Set Contamination in Black Box Language Models"
+authors = "Oren et al."
+year = 2023
+section = "3.1 A permutation test for contamination"
+covers = "The permutation test: compare the log-likelihood of the data set in its published order with that of randomly shuffled copies, and reject the hypothesis of no contamination if the published order ranks unusually high."
+url = "https://arxiv.org/html/2310.17623#S3.SS1"
+
+[[papers]]
+paper = "Proving Test Set Contamination in Black Box Language Models"
+authors = "Oren et al."
+year = 2023
+section = "4.3 Evaluating existing models for dataset contamination"
+covers = "Applies the test to four open models and eight benchmarks and finds no evidence of pervasive verbatim test-set contamination, with few exceptions."
+url = "https://arxiv.org/html/2310.17623#S4.SS3"

@@ -2,3 +2,53 @@ title = "Hallucination"
 aka = ["confabulation"]
 needs = ["next-token-distribution"]
 order = 10
+status = "card"
+summary = "A hallucination is a statement of a model that reads well but is false or has no support in its sources. The model gives it with the same confidence as a true statement."
+body = """
+A language model writes the tokens that are [[next-token-distribution|most plausible]] after the prompt, and a plausible text is not always a true one. A hallucination is output that is fluent but wrong or unsupported, such as an invented reference. Ji and colleagues separate two kinds for tasks with a source text. An intrinsic hallucination contradicts the source, for example a summary with a wrong year. An extrinsic hallucination cannot be checked against the source, though it may be true.
+
+Kalai and colleagues argue that such errors follow from the statistics of training. Facts without a pattern, such as birthdays, can only be learned one by one. Their bound says that after [[pretraining]] the error rate on such facts is at least about the share of facts that stand exactly once in the training data. Later training does not remove the errors, because most [[benchmark|benchmarks]] grade an answer as right or wrong and give `I don't know` zero points. A model that guesses then scores higher than a model that abstains. The authors propose tests that name a confidence threshold and take points away for wrong answers.
+
+[[retrieval-augmented-generation]] reduces hallucination by putting sources into the prompt, but the authors note that guessing still pays when the search finds nothing. [[factuality-metrics]] measure the rate, and [[calibration]] tells whether confidence matches accuracy.
+"""
+why = "Hallucination is the reason why facts, references and code from a model must be checked before use. It sets the limit for every use of a model where an error costs more than no answer."
+
+[[papers]]
+paper = "Survey of Hallucination in Natural Language Generation"
+authors = "Ji et al."
+year = 2022
+section = "2.1. Categorization"
+covers = "Defines the two main types: intrinsic hallucination, output that contradicts the source, and extrinsic hallucination, output that the source neither supports nor contradicts and that may still be factually correct."
+url = "https://arxiv.org/html/2202.03629#S2.SS1"
+
+[[papers]]
+paper = "Why Language Models Hallucinate"
+authors = "Kalai et al."
+year = 2025
+section = "3.3.1 Arbitrary-fact hallucinations"
+covers = "For facts without a learnable pattern, bounds the error rate of any pretrained model from below by about the singleton rate, the fraction of prompts that appear exactly once in the training data."
+url = "https://arxiv.org/html/2509.04664#S3.SS3.SSS1"
+
+[[papers]]
+paper = "Why Language Models Hallucinate"
+authors = "Kalai et al."
+year = 2025
+section = "4.1 How evaluations reinforce hallucination"
+covers = "Shows that under binary grading an abstention is never the optimal response, and lists popular benchmarks, most of which grade this way and give no credit for an answer of 'I don't know'."
+url = "https://arxiv.org/html/2509.04664#S4.SS1"
+
+[[papers]]
+paper = "Why Language Models Hallucinate"
+authors = "Kalai et al."
+year = 2025
+section = "4.2 Explicit confidence targets"
+covers = "Proposes that evaluations state a confidence threshold t in their instructions and penalise a wrong answer with t/(1-t) points, so that answering pays only above that confidence."
+url = "https://arxiv.org/html/2509.04664#S4.SS2"
+
+[[papers]]
+paper = "Why Language Models Hallucinate"
+authors = "Kalai et al."
+year = 2025
+section = "Search (and reasoning) are not panaceas."
+covers = "Notes that search and retrieval reduce hallucinations, but that binary grading still rewards a guess whenever the search does not yield a confident answer."
+url = "https://arxiv.org/html/2509.04664#S5.SS0.SSS0.Px3"

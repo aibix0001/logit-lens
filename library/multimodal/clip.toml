@@ -2,3 +2,56 @@ title = "CLIP"
 aka = ["contrastive language-image pretraining", "SigLIP"]
 needs = ["vision-transformer", "contrastive-learning"]
 order = 30
+status = "card"
+summary = "CLIP trains an image encoder and a text encoder together so that an image and its caption get similar vectors. In the shared vector space a model can classify images from the names of the classes alone."
+body = """
+A classic image classifier learns a fixed list of labels. CLIP (Radford and colleagues) learns from 400 million pairs of an image and its text, collected from the internet. It has two encoders: a [[vision-transformer]] or a convolutional network for the image and a transformer for the text. Each gives one vector, and a linear projection brings both into one space.
+
+The training is [[contrastive-learning]]. A batch holds `N` pairs. The model computes the [[cosine-similarity]] of every image with every text, a table of `N` by `N` scores. A [[cross-entropy-loss]] over the rows and over the columns raises the `N` true pairs and lowers the other `N² − N`. A learned [[temperature]] scales the scores. The authors first tried to predict the words of the caption and found it several times slower to learn.
+
+For classification without training examples, the names of all classes go through the text encoder. The image gets the class whose text vector is most similar to the image vector.
+
+SigLIP (Zhai and colleagues) replaces the softmax over the batch by a sigmoid for each pair: every one of the `N²` pairs is its own yes-or-no question, and no step needs the whole table. CLIP itself writes no text. Its image encoder became the usual front part of a [[vision-language-model]].
+"""
+why = "Encoders trained in this way are the image input of most vision-language models, and the shared space is the base of image search by text."
+formula = ["scores = exp(t) · I Tᵀ   (I, T: image and text vectors of a batch, each scaled to length 1; t: learned scalar; row i and column i hold the true pair)"]
+
+[[papers]]
+paper = "Learning Transferable Visual Models From Natural Language Supervision"
+authors = "Radford et al."
+year = 2021
+section = "2.2 Creating a Sufficiently Large Dataset"
+covers = "Existing datasets of images with text are small or noisy, so the authors build a new dataset of 400 million image-text pairs from public sources on the internet."
+url = "https://arxiv.org/html/2103.00020#S2.SS2"
+
+[[papers]]
+paper = "Learning Transferable Visual Models From Natural Language Supervision"
+authors = "Radford et al."
+year = 2021
+section = "2.3 Selecting an Efficient Pre-Training Method"
+covers = "Predicting the exact caption learned slowly, so CLIP predicts which of the N × N pairings in a batch are real: it maximises the cosine similarity of the N real pairs and minimises that of the N² − N others with a symmetric cross-entropy loss, with linear projections into the shared space and a learned temperature."
+url = "https://arxiv.org/html/2103.00020#S2.SS3"
+
+[[papers]]
+paper = "Learning Transferable Visual Models From Natural Language Supervision"
+authors = "Radford et al."
+year = 2021
+section = "3.1.2 Using CLIP for Zero-Shot Transfer"
+covers = "Zero-shot classification: the class names are encoded as texts, and the class with the highest scaled cosine similarity to the image wins; each pre-training step is like a classification task with 32,768 classes described in natural language."
+url = "https://arxiv.org/html/2103.00020#S3.SS1.SSS2"
+
+[[papers]]
+paper = "Sigmoid Loss for Language Image Pre-Training"
+authors = "Zhai et al."
+year = 2023
+section = "3.2. Sigmoid loss for language image pre-training"
+covers = "Defines the sigmoid loss: every image-text pair of a batch is an independent binary classification, positive for the matching pair and negative for all others, with a learnable bias next to the temperature; no normalisation over the whole batch is needed."
+url = "https://arxiv.org/pdf/2303.15343#page=3"
+
+[[code]]
+repo = "openai/CLIP"
+commit = "d05afc436d78f1c48dc0dbf8e5980a9d471f35f6"
+path = "clip/model.py"
+lines = [358, 372]
+symbol = "def forward(self, image, text)"
+shows = "The forward pass: both encoders, the scaling of the vectors to length 1, and the table of cosine similarities multiplied by the learned scale, once per image and once per text."

@@ -2,3 +2,48 @@ title = "Evaluation of retrieval-augmented generation"
 aka = ["RAGAS"]
 needs = ["retrieval-augmented-generation", "llm-as-judge"]
 order = 170
+status = "card"
+summary = "The evaluation of retrieval-augmented generation scores the parts of the system separately: did the retriever find useful passages, does the answer follow from them, and does it address the question? Frameworks such as RAGAS let a language model score this."
+body = """
+A [[retrieval-augmented-generation]] system first retrieves passages and then writes an answer from them. A bad answer can have two causes: the retriever found the wrong passages, or the generator ignored or distorted the right ones. One score for the answer does not tell which. And a team with its own documents usually has no reference answers.
+
+RAGAS, by Es and colleagues, defines three scores that need no reference. Faithfulness: do the claims of the answer follow from the retrieved context? A language model splits the answer into statements and checks each against the context. Answer relevance: does the answer address the question? The model writes questions that fit the answer, and the score is the mean [[cosine-similarity]] between their embeddings and that of the real question. Context relevance: is the context free of ballast? The score is the share of its sentences that the model marks as needed.
+
+All three depend on an [[llm-as-judge|LLM as a judge]] and its errors. ARES, by Saad-Falcon and colleagues, scores the same three qualities with small classifiers trained on synthetic examples. About 150 examples labelled by people then serve to correct the judges statistically and to give a confidence interval for each score (see [[evaluation-statistics]]).
+
+Faithfulness is close to the [[factuality-metrics]] for [[hallucination]]. The retriever alone can be measured with ranking metrics (see [[embedding-benchmarks]]).
+"""
+why = "Most company applications of language models are retrieval-augmented systems. Separate scores for retrieval and generation show which part to improve, and they can be computed without a hand-made test set."
+formula = ["faithfulness = statements supported by the context / all statements of the answer", "context relevance = sentences needed for the answer / all sentences of the context"]
+
+[[papers]]
+paper = "Ragas: Automated Evaluation of Retrieval Augmented Generation"
+authors = "Es et al."
+year = 2023
+section = "3 Evaluation Strategies"
+covers = "Defines faithfulness, answer relevance and context relevance as reference-free quality aspects and shows how each is computed by prompting a language model: statement extraction and verification, generated questions compared by embedding similarity, and extraction of the needed sentences."
+url = "https://arxiv.org/html/2309.15217#S3"
+
+[[papers]]
+paper = "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems"
+authors = "Saad-Falcon et al."
+year = 2023
+section = "3 ARES"
+covers = "The three stages: synthetic queries and answers generated from the passages of the target corpus, judges trained on them, and scoring of a system with a human-annotated validation set of about 150 data points."
+url = "https://arxiv.org/html/2311.09476#S3"
+
+[[papers]]
+paper = "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems"
+authors = "Saad-Falcon et al."
+year = 2023
+section = "3.2 Preparing LLM Judges"
+covers = "One fine-tuned classifier per quality: context relevance, answer faithfulness and answer relevance, each labelling a query-passage-answer triple as positive or negative."
+url = "https://arxiv.org/html/2311.09476#S3.SS2"
+
+[[papers]]
+paper = "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems"
+authors = "Saad-Falcon et al."
+year = 2023
+section = "3.3 Ranking RAG Systems with Confidence Intervals"
+covers = "How prediction-powered inference combines the judge predictions on many unlabelled examples with the small human-labelled set to give a confidence interval for the score of a system."
+url = "https://arxiv.org/html/2311.09476#S3.SS3"

@@ -2,3 +2,62 @@ title = "Differentially private training"
 aka = ["DP-SGD"]
 needs = ["stochastic-gradient-descent", "memorization"]
 order = 80
+status = "card"
+summary = "Differentially private training limits how much any single training example can change the trained model. DP-SGD does this by clipping the gradient of each example and adding noise before every update."
+body = """
+A model can [[memorization|memorize]] single training examples. Differential privacy is a guarantee against this. A training method is (ε, δ)-differentially private if adding or removing one example changes the probability of any result by at most a factor of e^ε, apart from a small slack δ. With a small ε the model hardly depends on any one example, so little can be learned about it from the model.
+
+Abadi and colleagues turned the definition into DP-SGD, a variant of [[stochastic-gradient-descent]]. In each step it computes the gradient of every example separately, clips each one to a maximum length C (see [[gradient-clipping]]), sums them and adds Gaussian noise in proportion to C. Clipping bounds what one example can contribute, and the noise covers what is left. An accountant adds up the privacy cost of all steps to the final ε. On the digit data set MNIST the authors reached 97% accuracy at ε = 8 and 90% at ε = 0.5, against 98.3% without privacy.
+
+The price is accuracy, because the noise disturbs every update. Li and colleagues showed that private [[fine-tuning]] of a large pretrained model can come close to non-private results when the hyperparameters are set well. For web-scale [[pretraining-data]] the guarantee is harder to define, because the data of one person can stand in many documents.
+"""
+why = "It is the only common defence against [[training-data-extraction]] and [[membership-inference]] that comes with a mathematical guarantee. It is used where models are trained or fine-tuned on user data."
+formula = ["Pr[M(d) in S] <= exp(ε) · Pr[M(d') in S] + δ   (M: training method; d, d': data sets that differ in one example; S: any set of results)", "g_i <- g_i / max(1, ||g_i|| / C)   (g_i: gradient of example i; C: clipping bound)", "g = (sum_i g_i + Normal(0, σ² C²)) / L   (σ: noise scale; L: batch size)"]
+
+[[papers]]
+paper = "Deep Learning with Differential Privacy"
+authors = "Abadi et al."
+year = 2016
+section = "2.1 Differential Privacy"
+covers = "Definition 1 of (ε, δ)-differential privacy over adjacent data sets, which differ in one entry, and its useful properties such as composability."
+url = "https://arxiv.org/html/1607.00133#S2.SS1"
+
+[[papers]]
+paper = "Deep Learning with Differential Privacy"
+authors = "Abadi et al."
+year = 2016
+section = "3.1 Differentially Private SGD Algorithm"
+covers = "Algorithm 1: compute the gradient of each example, clip its l2 norm to C, add Gaussian noise with standard deviation σC to the sum, average, take a step, and track the total privacy cost with an accountant."
+url = "https://arxiv.org/html/1607.00133#S3.SS1"
+
+[[papers]]
+paper = "Deep Learning with Differential Privacy"
+authors = "Abadi et al."
+year = 2016
+section = "5.2 MNIST"
+covers = "Results on MNIST: 98.3% accuracy for the non-private baseline, and 90%, 95% and 97% test accuracy at ε of 0.5, 2 and 8 with δ = 1e-5."
+url = "https://arxiv.org/html/1607.00133#S5.SS2"
+
+[[papers]]
+paper = "Large Language Models Can Be Strong Differentially Private Learners"
+authors = "Li et al."
+year = 2021
+section = "3 Effective Differentially Private Fine-Tuning"
+covers = "With suitable hyperparameters and fine-tuning objective, the private Adam baseline improves substantially and matches some strong non-private results; private optimization is very sensitive to hyperparameters."
+url = "https://arxiv.org/html/2110.05679#S3"
+
+[[papers]]
+paper = "Extracting Training Data from Large Language Models"
+authors = "Carlini et al."
+year = 2020
+section = "8 Mitigating Privacy Leakage in LMs"
+covers = "Names differentially private training as a mitigation and explains why it is unclear how to apply it to web data: a rare piece of text, such as contact details, can appear on more than one page."
+url = "https://arxiv.org/html/2012.07805#S8"
+
+[[code]]
+repo = "pytorch/opacus"
+commit = "df040e4a1594ee8ae706679db06c9981eec9bf4c"
+path = "opacus/optimizers/optimizer.py"
+lines = [432, 491]
+symbol = "per_sample_clip_factor"
+shows = "The two steps of DP-SGD in a library: `clip_and_accumulate` computes the norm of each example's gradient, scales it to at most `max_grad_norm` and sums; `add_noise` adds Gaussian noise with standard deviation `noise_multiplier * max_grad_norm` to the sum."

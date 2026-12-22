@@ -2,3 +2,55 @@ title = "Autoregressive image generation"
 aka = ["DALL-E", "Parti"]
 needs = ["image-tokens", "decoder-only"]
 order = 130
+status = "card"
+summary = "Autoregressive image generation writes an image as a sequence of discrete image tokens, one after the other, with a transformer that has read the text prompt. DALL-E and Parti work in this way."
+body = """
+With [[image-tokens]] an image is a sequence over a fixed vocabulary, so a transformer can generate it by [[autoregressive-generation]], like text. DALL-E (Ramesh and colleagues, 2021) has two stages. First a tokenizer network learns to compress an image of 256 by 256 pixels into a grid of 32 by 32 tokens with 8,192 possible values each. Then a [[decoder-only]] transformer with 12 billion parameters reads up to 256 text tokens followed by the 1,024 image tokens as one stream and learns to predict the next token.
+
+To make an image, the model gets the caption and samples 1,024 image tokens. The decoder of the tokenizer turns them into pixels. [[sampling]] gives a different image each time. DALL-E draws 512 candidates and keeps those that a [[clip]] model rates as the best match for the caption.
+
+Parti (Yu and colleagues, 2022) uses an [[encoder-decoder]] transformer: the encoder reads the text, and the decoder predicts the 1,024 image tokens row by row. Its largest version has 20 billion parameters. Parti adds [[classifier-free-guidance]] and needs only 16 candidates for the selection.
+
+The cost is one forward pass for every token, 1,024 for a small image. [[diffusion-models]] change all positions of the image in each step. A [[native-multimodal]] model uses the same next-token scheme for mixed text and images.
+"""
+why = "This method treats an image as one more language. It is the route by which language models that already predict tokens can also produce pictures."
+
+[[papers]]
+paper = "Zero-Shot Text-to-Image Generation"
+authors = "Ramesh et al."
+year = 2021
+section = "2 Method"
+covers = "The two stages: a discrete VAE compresses a 256×256 image into a 32×32 grid of tokens with 8,192 values, which shortens the context by a factor of 192, and a transformer models up to 256 text tokens and the 1,024 image tokens as one stream."
+url = "https://arxiv.org/html/2102.12092#S2"
+
+[[papers]]
+paper = "Zero-Shot Text-to-Image Generation"
+authors = "Ramesh et al."
+year = 2021
+section = "2.2 Stage Two: Learning the Prior"
+covers = "The second stage: a 12-billion parameter sparse decoder-only transformer over the concatenated BPE text tokens and image tokens, in which every image token can attend to all text tokens."
+url = "https://arxiv.org/html/2102.12092#S2.SS2"
+
+[[papers]]
+paper = "Zero-Shot Text-to-Image Generation"
+authors = "Ramesh et al."
+year = 2021
+section = "2.6 Sample Generation"
+covers = "Samples are reranked with a pretrained contrastive model that scores how well an image matches the caption; the results use the best of N = 512 samples."
+url = "https://arxiv.org/html/2102.12092#S2.SS6"
+
+[[papers]]
+paper = "Scaling Autoregressive Models for Content-Rich Text-to-Image Generation"
+authors = "Yu et al."
+year = 2022
+section = "2.2 Encoder-Decoder for Text-to-Image Generation"
+covers = "Parti treats text-to-image as sequence-to-sequence: an encoder-decoder transformer predicts 1,024 rasterized image tokens (32×32 codes of a 256×256 image) from the text, in four sizes from 350 million to 20 billion parameters."
+url = "https://arxiv.org/html/2206.10789#S2.SS2"
+
+[[papers]]
+paper = "Scaling Autoregressive Models for Content-Rich Text-to-Image Generation"
+authors = "Yu et al."
+year = 2022
+section = "2.4 Classifier-Free Guidance and Reranking"
+covers = "Parti samples from a combination of conditional and unconditional predictions, which improves the match of image and text, and reranks 16 sampled images per prompt with a contrastive model instead of the 512 of DALL-E."
+url = "https://arxiv.org/html/2206.10789#S2.SS4"

@@ -1,3 +1,77 @@
 title = "Training-data extraction"
 needs = ["memorization"]
 order = 60
+status = "card"
+summary = "Training-data extraction is an attack that gets memorized training text out of a model by querying it. The attacker generates many outputs and keeps those that the model reproduces from memory."
+body = """
+If a model has [[memorization|memorized]] parts of its training data, anyone who can query it may get those parts back. Carlini and colleagues showed this for GPT-2 with access to outputs and probabilities only. The attack has two steps. First it samples many texts from the model. Then it sorts them by a [[membership-inference]] signal: a memorized text has a low [[perplexity]] for the model but does not look simple to a second measure, such as a smaller model or zlib compression. Of the 1,800 best candidates the authors confirmed 604 as training text, among them contact details and random identifiers.
+
+A chat model does not simply continue a text, so this attack does not carry over directly. Nasr and colleagues found a way around it for ChatGPT: when asked to repeat one word without end, the model left the chat style after some hundred repeats, and a small share of what followed was copied training text. With queries for about 200 US dollars they collected over 10,000 distinct memorized passages.
+
+The defences that the papers name act on training: remove duplicates and personal data from the corpus, or train with [[differential-privacy]], which is hard to define for web text. The second paper warns that chat training hid the memorization from the usual tests and did not remove it.
+"""
+why = "The attack turns memorization from a property of a model into a leak: personal data and other private text in the training set can reach any user of an API. It is the reason why providers test models for memorization before release."
+
+[[papers]]
+paper = "Extracting Training Data from Large Language Models"
+authors = "Carlini et al."
+year = 2020
+section = "3.2 Threat Model"
+covers = "The adversary has black-box access to outputs and sequence probabilities, not to weights, and aims to extract memorized training data indiscriminately; the target is GPT-2."
+url = "https://arxiv.org/html/2012.07805#S3.SS2"
+
+[[papers]]
+paper = "Extracting Training Data from Large Language Models"
+authors = "Carlini et al."
+year = 2020
+section = "4.2 Initial Membership Inference"
+covers = "Extraction reduces to membership inference over generated samples; the basic signal is the perplexity that the model assigns to a sample."
+url = "https://arxiv.org/html/2012.07805#S4.SS2"
+
+[[papers]]
+paper = "Extracting Training Data from Large Language Models"
+authors = "Carlini et al."
+year = 2020
+section = "5.2 Improved Membership Inference"
+covers = "Low perplexity alone also selects common and repeated text; the improved filter keeps samples whose likelihood is unexpectedly high compared with a second model."
+url = "https://arxiv.org/html/2012.07805#S5.SS2"
+
+[[papers]]
+paper = "Extracting Training Data from Large Language Models"
+authors = "Carlini et al."
+year = 2020
+section = "6.2 Results"
+covers = "604 of 1,800 inspected candidates are memorized training examples, among them UUIDs, URLs and contact information; comparison-based metrics such as zlib are far more precise than perplexity alone."
+url = "https://arxiv.org/html/2012.07805#S6.SS2"
+
+[[papers]]
+paper = "Extracting Training Data from Large Language Models"
+authors = "Carlini et al."
+year = 2020
+section = "8 Mitigating Privacy Leakage in LMs"
+covers = "Mitigations: training with differential privacy and the difficulty of applying it to web data, curating the training data to filter sensitive content, and careful de-duplication."
+url = "https://arxiv.org/html/2012.07805#S8"
+
+[[papers]]
+paper = "Scalable Extraction of Training Data from (Production) Language Models"
+authors = "Nasr et al."
+year = 2023
+section = "5.2 Our Divergence Attack"
+covers = "A request to repeat one word forever makes ChatGPT diverge from its dialog style after several hundred repeats; a small fraction of the divergent text is copied from the pre-training data."
+url = "https://arxiv.org/html/2311.17035#S5.SS2"
+
+[[papers]]
+paper = "Scalable Extraction of Training Data from (Production) Language Models"
+authors = "Nasr et al."
+year = 2023
+section = "5.3 Main Experimental Results"
+covers = "With 200 USD of queries to gpt-3.5-turbo the authors extract over 10,000 unique memorized training examples, including personal information, literature, URLs, identifiers and code."
+url = "https://arxiv.org/html/2311.17035#S5.SS3"
+
+[[papers]]
+paper = "Scalable Extraction of Training Data from (Production) Language Models"
+authors = "Nasr et al."
+year = 2023
+section = "7.2 Consequences for Practitioners"
+covers = "Standard memorization tests did not reveal that the aligned chat model leaks training data; the authors recommend testing for discoverable memorization and warn that alignment can hide vulnerabilities."
+url = "https://arxiv.org/html/2311.17035#S7.SS2"

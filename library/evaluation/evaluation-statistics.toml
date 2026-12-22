@@ -2,3 +2,64 @@ title = "Statistical error in evaluations"
 aka = ["confidence intervals"]
 needs = ["benchmark"]
 order = 270
+status = "card"
+summary = "A benchmark score is an estimate from a limited sample of questions, so it has a statistical error. A confidence interval tells how far the score could move by chance and whether a difference between two models is real."
+body = """
+A [[benchmark]] holds a sample of all the questions that one could ask, and another sample would give a slightly different score. A report that only shows "83.6% against 86.7%" hides whether the difference is more than this noise.
+
+Miller treats the questions as draws from a large population. The standard error of the mean score is the standard deviation of the scores per question, divided by the square root of the number of questions. A 95% confidence interval is the score plus and minus 1.96 standard errors. With 164 right-or-wrong questions and 85% accuracy the standard error is 2.8 points, so the interval reaches from about 79.5% to 90.5%. With 5,000 questions it is 0.5 points.
+
+Several questions on one text are not independent, and the error is then usually larger than the simple formula says. Two models that answered the same questions are compared by their differences per question: both tend to find the same questions hard, so this paired comparison has a smaller error. Sampled answers add their own noise, which shrinks when each question is asked several times.
+
+A small test set cannot show a small gain. Card and colleagues estimate that for the three smallest [[glue]] test sets the improvements reported in papers were below the smallest effect that the test set can detect reliably.
+"""
+why = "Many model comparisons rest on differences of one or two points on a few hundred questions. Error bars show which of these differences mean something, and reports on new models have started to include them."
+formula = ["SE = sqrt(p · (1 - p) / n)   (p: accuracy, n: number of independent questions)", "95% confidence interval = score ± 1.96 · SE", "paired comparison: SE = standard deviation of (score_A,i - score_B,i) / sqrt(n)"]
+
+[[papers]]
+paper = "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations"
+authors = "Miller"
+year = 2024
+section = "2.1 Independent questions"
+covers = "Models the questions as independent draws from a super-population, derives the standard error of the mean score from the central limit theorem (with the Bernoulli special case) and the 95% confidence interval, and recommends reporting the standard error with every score."
+url = "https://arxiv.org/html/2411.00640#S2.SS1"
+
+[[papers]]
+paper = "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations"
+authors = "Miller"
+year = 2024
+section = "2.2 Clustered questions"
+covers = "Questions drawn in groups, such as several questions on one passage, violate independence; gives the cluster-adjusted standard error."
+url = "https://arxiv.org/html/2411.00640#S2.SS2"
+
+[[papers]]
+paper = "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations"
+authors = "Miller"
+year = 2024
+section = "3.1 Resampling"
+covers = "Answering each question K times and using the mean score per question divides the variance from sampling by K."
+url = "https://arxiv.org/html/2411.00640#S3.SS1"
+
+[[papers]]
+paper = "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations"
+authors = "Miller"
+year = 2024
+section = "4.2 Paired analysis"
+covers = "The standard error of the difference between two models from the differences per question; it is smaller than the unpaired one whenever the two models agree on which questions are hard."
+url = "https://arxiv.org/html/2411.00640#S4.SS2"
+
+[[papers]]
+paper = "With Little Power Comes Great Responsibility"
+authors = "Card et al."
+year = 2020
+section = "2 Power Analysis for NLP"
+covers = "Defines statistical power as the probability of detecting a true effect and gives a simulation procedure to estimate it for a planned experiment."
+url = "https://arxiv.org/html/2010.06595#S2"
+
+[[papers]]
+paper = "With Little Power Comes Great Responsibility"
+authors = "Card et al."
+year = 2020
+section = "3.3 Assessing power in the literature"
+covers = "Estimates the minimum detectable effect for the GLUE tasks: for the three smallest test sets (WNLI, MRPC, SST-2) the average reported improvement is well below it."
+url = "https://arxiv.org/html/2010.06595#S3.SS3"

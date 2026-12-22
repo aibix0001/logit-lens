@@ -2,3 +2,55 @@ title = "Behavioural testing"
 aka = ["CheckList"]
 needs = ["benchmark"]
 order = 190
+status = "card"
+summary = "Behavioural testing checks a model like software: with many small, targeted test cases for single abilities and not with one accuracy number on held-out data. CheckList is the method that brought this to language models."
+body = """
+A model can reach high accuracy on a held-out test set and still fail on simple inputs: the test set shares the gaps of the training data, and one number does not show where the model fails. Ribeiro and colleagues take over behavioural testing from software engineering: treat the model as a black box and test one ability at a time.
+
+In the CheckList matrix the rows are abilities that the task needs, such as vocabulary, negation or robustness to typos. The columns are three types of tests. A minimum functionality test is like a unit test: simple examples with known labels, such as "This was a good flight." for positive. An invariance test changes the input in a way that must not change the output, such as a typo. A directional test changes the input so that the output must move in a known direction: adding "You are lame." must not make a text more positive. The last two types need no labels. Templates produce many cases at once.
+
+Among the models that the authors tested, a [[bert]] model for question answering with 93.2 F1 on its [[benchmark]] failed every case of one test: after "Jeremy is more optimistic than Taylor" it could not say who is more pessimistic.
+
+[[adversarial-benchmarks]] and [[red-teaming]] search for failures in a related way.
+"""
+why = "Teams that build on language models test them with suites of small cases, much like unit tests, and run the suite again after every change of model or prompt. CheckList gave this practice its vocabulary."
+
+[[papers]]
+paper = "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList"
+authors = "Ribeiro et al."
+year = 2020
+section = "2 CheckList"
+covers = "The matrix of capabilities (rows) and test types (columns), and the principle of treating the model as a black box so that testing is decoupled from implementation."
+url = "https://arxiv.org/html/2005.04118#S2.2"
+
+[[papers]]
+paper = "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList"
+authors = "Ribeiro et al."
+year = 2020
+section = "2.1 Capabilities"
+covers = "The capabilities that users should consider, among them vocabulary, taxonomy, robustness, named entities, fairness, temporal order, negation, coreference and logic, with examples for three tasks."
+url = "https://arxiv.org/html/2005.04118#S2.SS1"
+
+[[papers]]
+paper = "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList"
+authors = "Ribeiro et al."
+year = 2020
+section = "2.2 Test Types"
+covers = "Defines the three test types: minimum functionality tests, invariance tests with label-preserving perturbations, and directional expectation tests; the last two work on unlabelled data."
+url = "https://arxiv.org/html/2005.04118#S2.SS2"
+
+[[papers]]
+paper = "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList"
+authors = "Ribeiro et al."
+year = 2020
+section = "2.3 Generating Test Cases at Scale"
+covers = "How test cases are produced in large numbers: written from scratch with templates, filled with the help of a masked language model, or by perturbing existing data."
+url = "https://arxiv.org/html/2005.04118#S2.SS3"
+
+[[papers]]
+paper = "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList"
+authors = "Ribeiro et al."
+year = 2020
+section = "3 Testing SOTA models with CheckList"
+covers = "Failure rates of three commercial sentiment models and of fine-tuned BERT and RoBERTa models on the tests, among them a 100% failure rate of the question-answering model on comparisons with an antonym in the question."
+url = "https://arxiv.org/html/2005.04118#S3.2"

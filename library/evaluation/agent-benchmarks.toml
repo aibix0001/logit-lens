@@ -2,3 +2,63 @@ title = "Agent benchmarks"
 aka = ["WebArena", "GAIA"]
 needs = ["benchmark", "agent-loop"]
 order = 130
+status = "card"
+summary = "An agent benchmark gives a model a goal that takes many steps in an environment, such as a set of websites or a computer with tools, and checks the end result. WebArena and GAIA are two well-known examples."
+body = """
+A question-answer benchmark tests one output. An agent (see [[agent-loop]]) acts over many steps, and many paths lead to the goal. An agent benchmark therefore needs an environment to act in and a check of the outcome, not of the path.
+
+WebArena, by Zhou and colleagues, hosts its own copies of four kinds of websites: a shop, a forum, a platform for software development and a content management system. Nothing depends on live sites, so results stay comparable. The 812 tasks are instructions such as "Post to ask whether I need a car in NYC". An answer to a question is compared with a reference, for free-form answers by a language model. For a task that changes something, a program inspects the resulting state, such as the database of the site. In the paper the best GPT-4 agent succeeded in 14.41% of the tasks and people in 78.24%.
+
+GAIA, by Mialon and colleagues, has 466 questions for a general assistant. They need several steps with tools such as web search or code, and each has one short answer that is checked by near-exact match.
+
+A score belongs to the whole system: the model, its tools and the program around it. [[swe-bench]] is the agent benchmark for software work, and [[task-time-horizon]] puts the results of such tasks on one scale.
+"""
+why = "Agents are a main use of current models, and their value shows only in tasks of many steps. These benchmarks are how progress of agents is tracked, and they show how far agents are from people on everyday tasks."
+
+[[papers]]
+paper = "WebArena: A Realistic Web Environment for Building Autonomous Agents"
+authors = "Zhou et al."
+year = 2023
+section = "2 WebArena: Websites as an Environment for Autonomous Agents"
+covers = "The environment: standalone copies of websites from four categories (e-commerce, social forum, collaborative software development, content management) plus tools and knowledge resources, built to be realistic and reproducible without live websites."
+url = "https://arxiv.org/html/2307.13854#S2.2"
+
+[[papers]]
+paper = "WebArena: A Realistic Web Environment for Building Autonomous Agents"
+authors = "Zhou et al."
+year = 2023
+section = "3.1 Intent Collection"
+covers = "How the tasks were collected: 241 templates and 812 instantiated intents in three categories (information seeking, site navigation, content and configuration), with examples."
+url = "https://arxiv.org/html/2307.13854#S3.SS1"
+
+[[papers]]
+paper = "WebArena: A Realistic Web Environment for Building Autonomous Agents"
+authors = "Zhou et al."
+year = 2023
+section = "3.2 Evaluation Annotation"
+covers = "How success is checked: textual answers by exact match, must-include or a fuzzy match done by a language model; navigation and content tasks by programs that inspect the resulting state, such as the database or the page."
+url = "https://arxiv.org/html/2307.13854#S3.SS2"
+
+[[papers]]
+paper = "WebArena: A Realistic Web Environment for Building Autonomous Agents"
+authors = "Zhou et al."
+year = 2023
+section = "5 Results"
+covers = "Success rates of the baseline agents: GPT-4 with step-by-step reasoning reaches 11.70%, and 14.41% without the hint about unachievable tasks, against 78.24% for humans."
+url = "https://arxiv.org/html/2307.13854#S5"
+
+[[papers]]
+paper = "GAIA: A Benchmark for General AI Assistants"
+authors = "Mialon et al."
+year = 2023
+section = "3.1 A convenient yet challenging benchmark for general AI assistants"
+covers = "Describes GAIA: 466 questions written and annotated by people, sometimes with a file, that need several steps with tools and have one short correct answer; the model only has to be prompted with the question."
+url = "https://arxiv.org/html/2311.12983#S3.SS1"
+
+[[papers]]
+paper = "GAIA: A Benchmark for General AI Assistants"
+authors = "Mialon et al."
+year = 2023
+section = "3.2 Evaluation"
+covers = "Scoring: every answer is a string, a number or a list, and is compared with the ground truth by quasi exact match after normalisation."
+url = "https://arxiv.org/html/2311.12983#S3.SS2"

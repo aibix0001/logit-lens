@@ -2,3 +2,71 @@ title = "Speech recognition with transformers"
 aka = ["Whisper"]
 needs = ["encoder-decoder"]
 order = 90
+status = "card"
+summary = "Whisper is an encoder-decoder transformer that turns speech into text. The encoder reads 30 seconds of audio as a spectrogram, and the decoder writes the transcript token by token, steered by special tokens for language and task."
+body = """
+A classic speech recognition system is a chain of parts: one finds the speech, one recognises the words, one restores punctuation. Whisper (Radford and colleagues, 2022) replaces the chain with one [[encoder-decoder]] transformer. It was trained on 680,000 hours of audio with transcripts collected from the internet.
+
+The audio is cut into segments of 30 seconds and turned into a log-Mel spectrogram: a table with 80 frequency bands and one column for every 10 milliseconds. Two convolution layers turn the columns into vectors, and the second one halves their number. [[sinusoidal-positions|Sinusoidal position embeddings]] are added, and the encoder blocks follow. The decoder reads the encoder output through [[cross-attention]] and predicts text tokens with the [[byte-level-bpe]] vocabulary of GPT-2.
+
+The first tokens of the decoder are [[special-tokens]] that state the job: a start token, one token for the language (99 languages), `<|transcribe|>` or `<|translate|>`, and a choice for or against timestamps. Timestamps are tokens too, in steps of 20 milliseconds. A segment without speech gets the token `<|nospeech|>`. One model therefore detects speech, identifies the language, transcribes and translates.
+
+Longer recordings are handled window by window, and the predicted timestamps decide how far the window moves. A mistake in one window can harm the next. The authors add rules against this, among them [[beam-search]] and a higher [[temperature]] when the output repeats itself.
+"""
+why = "Whisper showed that the recipe of language models, a plain transformer and a very large amount of loosely labelled data, also works for speech. Speech input of many assistants runs through a model of this kind."
+
+[[papers]]
+paper = "Robust Speech Recognition via Large-Scale Weak Supervision"
+authors = "Radford et al."
+year = 2022
+section = "1 Introduction"
+covers = "States the scale of the approach: weakly supervised speech recognition with 680,000 hours of labelled audio, of which 117,000 hours cover 96 other languages."
+url = "https://arxiv.org/html/2212.04356#S1"
+
+[[papers]]
+paper = "Robust Speech Recognition via Large-Scale Weak Supervision"
+authors = "Radford et al."
+year = 2022
+section = "2.1 Data Processing"
+covers = "The data: audio paired with transcripts from the internet, filters against machine-generated transcripts, and the split of all audio into 30-second segments, including segments without speech."
+url = "https://arxiv.org/html/2212.04356#S2.SS1"
+
+[[papers]]
+paper = "Robust Speech Recognition via Large-Scale Weak Supervision"
+authors = "Radford et al."
+year = 2022
+section = "2.2 Model"
+covers = "The architecture: audio at 16,000 Hz as an 80-channel log-Mel spectrogram with a stride of 10 milliseconds, two convolution layers of which the second has stride two, sinusoidal position embeddings, an encoder-decoder transformer, and the byte-level BPE tokenizer of GPT-2."
+url = "https://arxiv.org/html/2212.04356#S2.SS2"
+
+[[papers]]
+paper = "Robust Speech Recognition via Large-Scale Weak Supervision"
+authors = "Radford et al."
+year = 2022
+section = "2.3 Multitask Format"
+covers = "The sequence of decoder tokens that specifies the task: start of transcript, one of 99 language tokens or a no-speech token, transcribe or translate, an optional no-timestamps token, and timestamp tokens quantised to 20 milliseconds between the text."
+url = "https://arxiv.org/html/2212.04356#S2.SS3"
+
+[[papers]]
+paper = "Robust Speech Recognition via Large-Scale Weak Supervision"
+authors = "Radford et al."
+year = 2022
+section = "4.5 Strategies for Reliable Long-form Transcription"
+covers = "Long audio relies on the timestamp tokens to shift the 30-second window, and errors in one window can affect the next; the heuristics include beam search with 5 beams and a temperature that rises when the text is repetitive or unlikely."
+url = "https://arxiv.org/html/2212.04356#S4.SS5"
+
+[[code]]
+repo = "openai/whisper"
+commit = "86098128c0b4f24f0e2aa2994de830614b474227"
+path = "whisper/model.py"
+lines = [181, 211]
+symbol = "class AudioEncoder"
+shows = "The encoder: two convolutions over the Mel spectrogram, the second with stride 2, added sinusoidal positions, the stack of attention blocks and a final layer normalisation."
+
+[[code]]
+repo = "openai/whisper"
+commit = "86098128c0b4f24f0e2aa2994de830614b474227"
+path = "whisper/tokenizer.py"
+lines = [147, 159]
+symbol = "sot_sequence = [sot]"
+shows = "How the start of the decoder input is put together: the start-of-transcript token, then the language token, then the token for transcribe or translate."

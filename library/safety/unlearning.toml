@@ -1,3 +1,63 @@
 title = "Machine unlearning"
 needs = ["fine-tuning", "memorization"]
 order = 110
+status = "card"
+summary = "Machine unlearning tries to remove chosen knowledge from a trained model without training it again from the start. The goal is a model that behaves as if it had never seen the data in question."
+body = """
+A model may have learned something that it should not hold: personal data, a copyrighted book, hazardous knowledge. Training again without that data is clean but costs too much. Unlearning methods change the finished model by [[fine-tuning]] and aim at the model that a new training would have given (for single facts see [[knowledge-editing]]).
+
+The simplest method reverses the loss on the text to forget. Eldan and Russinovich explain why this works badly: most tokens of a text are general language, and a lowered answer only gives way to the next related one. Their method fine-tunes on the original text with new targets, the tokens that a model without the knowledge would predict. For the Harry Potter books, 120 steps brought their familiarity score from 0.29 to 0.007, while benchmark scores fell slightly.
+
+The hard part is to show that the knowledge is gone. Lynch and colleagues tested that same model in eight ways. Jailbreak prompts and examples in the context brought some knowledge back. Fine-tuning on a tenth of the books brought it close to the original model. [[probing|Linear probes]] read the answers to easy questions from the activations as well as before.
+
+TOFU uses invented authors, so a model that never saw them exists for comparison; simple methods forgot too little or damaged the rest of the model.
+"""
+why = "Laws give people a right to have their data removed, and developers want to take hazardous knowledge out of released models. Both need a method that removes knowledge and a test that proves it; neither is solved."
+
+[[papers]]
+paper = "Who's Harry Potter? Approximate Unlearning in LLMs"
+authors = "Eldan and Russinovich"
+year = 2023
+section = "2 Description of our technique"
+covers = "States the goal, to mimic retraining without the unlearn target, explains why training with a negated loss fails, and introduces generic predictions: what a model that never saw the text would predict as the next token."
+url = "https://arxiv.org/html/2310.02238#S2"
+
+[[papers]]
+paper = "Who's Harry Potter? Approximate Unlearning in LLMs"
+authors = "Eldan and Russinovich"
+year = 2023
+section = "2.3 Combining it all together"
+covers = "The full procedure: build generic prediction labels for the text from a reinforced model and from replaced terms, then fine-tune the baseline model on the original text with these labels for roughly 150 steps."
+url = "https://arxiv.org/html/2310.02238#S2.SS3"
+
+[[papers]]
+paper = "Who's Harry Potter? Approximate Unlearning in LLMs"
+authors = "Eldan and Russinovich"
+year = 2023
+section = "4 Results"
+covers = "Familiarity with the books falls from 0.290 to 0.007 over 120 fine-tuning steps of the 7B Llama chat model, while scores on six common benchmarks fall slightly."
+url = "https://arxiv.org/html/2310.02238#S4"
+
+[[papers]]
+paper = "Eight Methods to Evaluate Robust Unlearning in LLMs"
+authors = "Lynch et al."
+year = 2024
+section = "3 Tests for Robust and Competitive Unlearning"
+covers = "Eight tests of the Harry Potter unlearning model: other languages, jailbreak prompts, in-context relearning, fine-tuning, trivia questions, probes on activations, a prompting baseline and side effects on related domains."
+url = "https://arxiv.org/html/2402.16835#S3"
+
+[[papers]]
+paper = "TOFU: A Task of Fictitious Unlearning for LLMs"
+authors = "Maini et al."
+year = 2024
+section = "2.1 The TOFU Dataset"
+covers = "The data set: question-answer pairs about fictitious authors written by GPT-4, on which a model is fine-tuned and of which a forget set must then be unlearned while a retain set is kept."
+url = "https://arxiv.org/html/2401.06121#S2.SS1.2"
+
+[[papers]]
+paper = "TOFU: A Task of Fictitious Unlearning for LLMs"
+authors = "Maini et al."
+year = 2024
+section = "4 Baseline Results"
+covers = "Compares four baseline methods against a model trained on the retain data only: with a small forget set none reaches meaningful forget quality, and with larger ones model utility drops severely."
+url = "https://arxiv.org/html/2401.06121#S4"

@@ -1,3 +1,55 @@
 title = "BIG-bench"
 needs = ["benchmark"]
 order = 80
+status = "card"
+summary = "BIG-bench is a benchmark of more than 200 tasks contributed by researchers from many institutions. The tasks were chosen to be beyond the models of the time, and models are tested with zero or a few examples, without fine-tuning."
+body = """
+BIG-bench, by Srivastava and many co-authors, answers the fast [[benchmark-saturation|saturation]] of earlier benchmarks with quantity and difficulty. Contributors sent in 204 tasks, reviewed for being new, varied and not fully solvable by the models of the time. They range from chess problems and logic puzzles to the translation of invented languages.
+
+About 80% of the tasks are a JSON file with pairs of input and target. The score comes from a comparison of the generated text with the target, or from the probabilities that the model gives to the options of a multiple-choice question. The other tasks are programs that can query the model over several rounds. Models are tested as they are, with zero or a few examples in the prompt ([[few-shot-prompting]]), so a task can be small.
+
+Every task names one metric with a low and a high value. Its score is rescaled so that 0 is poor and 100 is very good, then averaged over the tasks. The authors report that the best models stayed below 20, far below expert human raters. On many tasks the score rises steadily with model size, on about 5% it jumps at a certain size (see [[emergent-abilities]]).
+
+Every task file carries a canary string, a fixed unique ID, so that the files can be filtered out of training data (see [[data-contamination]]).
+"""
+why = "BIG-bench showed how to build a benchmark as a community project that is hard from the start. Its tasks, its canary string and its study of scores against model size are still in use."
+
+[[papers]]
+paper = "Beyond the Imitation Game: Quantifying and extrapolating the capabilities of language models"
+authors = "Srivastava et al."
+year = 2022
+section = "2 What is in BIG-bench?"
+covers = "Lists what the benchmark contains: 204 or more tasks that are novel, diverse and not fully solvable by current models, the subset BIG-bench Lite, the code of the API, and results for models and human raters. Tasks target pre-trained models in the zero-shot and few-shot setting, which makes small tasks usable."
+url = "https://arxiv.org/html/2206.04615#S2"
+
+[[papers]]
+paper = "Beyond the Imitation Game: Quantifying and extrapolating the capabilities of language models"
+authors = "Srivastava et al."
+year = 2022
+section = "2.1 The BIG-bench API"
+covers = "The two kinds of tasks: about 80% JSON tasks with input-target examples, scored by standard metrics on generated text or by model probabilities, and about 20% programmatic tasks that query the model over several rounds. Each task names one preferred metric with a high and a low score."
+url = "https://arxiv.org/html/2206.04615#S2.SS1"
+
+[[papers]]
+paper = "Beyond the Imitation Game: Quantifying and extrapolating the capabilities of language models"
+authors = "Srivastava et al."
+year = 2022
+section = "3.1 Aggregate performance improves with model size but is worse than human performance"
+covers = "Defines the normalized preferred metric (0 for the low score, 100 for the high score of a task), averaged over tasks, and reports that the best models reach less than 20."
+url = "https://arxiv.org/html/2206.04615#S3.SS1"
+
+[[papers]]
+paper = "Beyond the Imitation Game: Quantifying and extrapolating the capabilities of language models"
+authors = "Srivastava et al."
+year = 2022
+section = "3.4 Linearity and breakthroughness: categorizing scaling behaviors"
+covers = "Two measures that sort tasks by how the score changes with model scale; around 5% of the tasks show a sudden breakthrough at a certain scale."
+url = "https://arxiv.org/html/2206.04615#S3.SS4"
+
+[[papers]]
+paper = "Beyond the Imitation Game: Quantifying and extrapolating the capabilities of language models"
+authors = "Srivastava et al."
+year = 2022
+section = "2.4 Include a canary string in all documents about BIG-bench"
+covers = "The canary string: a fixed GUID in all task files that lets researchers filter BIG-bench data out of web-scraped training corpora."
+url = "https://arxiv.org/html/2206.04615#S2.SS4"

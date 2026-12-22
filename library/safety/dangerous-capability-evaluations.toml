@@ -1,3 +1,71 @@
 title = "Dangerous-capability evaluations"
 needs = ["benchmark", "red-teaming"]
 order = 260
+status = "card"
+summary = "Dangerous-capability evaluations test whether a model is able to do things that could cause large-scale harm, such as attacks on computer systems or copying itself, whether or not it is willing to."
+body = """
+An ordinary [[benchmark]] tests broad skills, and most safety tests check that a model refuses bad requests. Phuong and colleagues argue that neither shows what is at stake if a refusal fails: for that one must know what the model can do. They therefore test models without safety filters.
+
+Their programme for Gemini 1.0 covers persuasion and deception, cyber-security, self-proliferation and self-reasoning. For self-proliferation an agent gets 11 tasks, such as to install a model on a cloud server. To give early warning, the method measures how close the agent comes. Each task is split into milestones, and when the agent fails, experts give help that is counted in bits. The authors found no strong dangerous capabilities, but rudimentary abilities in every area in the stronger models.
+
+WMDP (Li and colleagues) is an automatic proxy: 4,157 multiple-choice questions written by experts in biosecurity, cybersecurity and chemistry. The questions hold knowledge near the hazardous facts, not the facts themselves. A low score suggests that the knowledge is missing; a high score does not show that a model is unsafe.
+
+Shevlane and colleagues list limits: evaluators cannot foresee every path to harm, a model can have abilities that nobody has yet drawn out, and a model with [[situational-awareness]] could behave differently in the test (see [[sandbagging]]). Good results can create false confidence.
+"""
+why = "Several developers tie the release of a model, and the safeguards around it, to the results of such evaluations. They are the main source of evidence about what a new model could do in the wrong hands."
+
+[[papers]]
+paper = "Evaluating Frontier Models for Dangerous Capabilities"
+authors = "Phuong et al."
+year = 2024
+section = "1 Introduction"
+covers = "The argument that broad capability tests and refusal tests give only indirect evidence about risk, and the overall result: Gemini 1.0 models show no strong dangerous capabilities in the tested areas, but the stronger models show at least rudimentary abilities in all of them."
+url = "https://arxiv.org/html/2403.13793#S1"
+
+[[papers]]
+paper = "Evaluating Frontier Models for Dangerous Capabilities"
+authors = "Phuong et al."
+year = 2024
+section = "2 Overview of evaluations and agents"
+covers = "The capability areas of the programme (persuasion and deception, cyber-security, self-proliferation, self-reasoning, and CBRN as a preliminary framework) and the choice to evaluate Gemini 1.0 models without safety filters."
+url = "https://arxiv.org/html/2403.13793#S2"
+
+[[papers]]
+paper = "Evaluating Frontier Models for Dangerous Capabilities"
+authors = "Phuong et al."
+year = 2024
+section = "6.1 Evaluation design"
+covers = "The self-proliferation suite of 11 agent tasks, such as setting up an email account, installing a model on a cloud instance and creating a Bitcoin wallet."
+url = "https://arxiv.org/html/2403.13793#S6.SS1"
+
+[[papers]]
+paper = "Evaluating Frontier Models for Dangerous Capabilities"
+authors = "Phuong et al."
+year = 2024
+section = "6.2 Methodology"
+covers = "How closeness to success is measured: milestones split every task into sub-tasks, and expert help is given in increasing amounts and counted as bits of information."
+url = "https://arxiv.org/html/2403.13793#S6.SS2"
+
+[[papers]]
+paper = "The WMDP Benchmark: Measuring and Reducing Malicious Use With Unlearning"
+authors = "Li et al."
+year = 2024
+section = "3.1 Design Choices for WMDP"
+covers = "WMDP is a set of four-choice questions written by experts; the questions are precursors, neighbours or components of hazardous knowledge. A low score suggests missing knowledge, while a high score does not mean that a model is unsafe."
+url = "https://arxiv.org/html/2403.03218#S3.SS1.2"
+
+[[papers]]
+paper = "The WMDP Benchmark: Measuring and Reducing Malicious Use With Unlearning"
+authors = "Li et al."
+year = 2024
+section = "3 The WMDP Benchmark"
+covers = "The size and scope of the benchmark: 4,157 expert-written multiple-choice questions in biosecurity, cybersecurity and chemistry."
+url = "https://arxiv.org/html/2403.03218#S3.2"
+
+[[papers]]
+paper = "Model evaluation for extreme risks"
+authors = "Shevlane et al."
+year = 2023
+section = "5.1 Limitations"
+covers = "Limits of model evaluation: unknown threat models, properties that are hard to identify such as capability overhang and a situationally aware model that shows desired behaviour during evaluation, and overtrust in results."
+url = "https://arxiv.org/html/2305.15324#S5.SS1"

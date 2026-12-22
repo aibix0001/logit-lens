@@ -2,3 +2,63 @@ title = "Spoken language models"
 aka = ["AudioLM"]
 needs = ["audio-tokens", "decoder-only"]
 order = 110
+status = "card"
+summary = "A spoken language model predicts audio tokens the way a text model predicts words. It learns from recordings without transcripts and can continue a spoken prompt, with new words in the voice of the speaker."
+body = """
+Speech carries more than text, for example the melody of a sentence, and children learn to speak before they can read. Lakhotia and colleagues (2021) therefore train a language model on audio alone. A speech encoder trained by [[self-supervised-learning]] gives one vector for every 10 or 20 milliseconds, and a clustering step maps each vector to one of 50 to 200 units. This "pseudo-text" trains a transformer as a causal language model. A third model turns generated units back into sound.
+
+AudioLM (Borsos and colleagues, 2022) improves the sound with two kinds of tokens. Semantic tokens come from clustering the vectors of a speech encoder. They capture what is said and give poor sound. Acoustic tokens come from a codec (see [[audio-tokens]]), with several codebooks. They rebuild the sound well but separate speech sounds poorly.
+
+Three [[decoder-only]] transformers work in a chain. The first predicts semantic tokens. The second predicts the coarse acoustic tokens from the semantic ones, and the third adds the fine acoustic tokens. The coarse tokens hold the speaker and the recording conditions. From 3 seconds of an unknown speaker, the authors report, the model continues in a voice that is hardly distinguishable from the original.
+
+The authors name the risk: such a model can imitate a specific person. A [[native-multimodal]] model puts speech tokens and text tokens into one sequence.
+"""
+why = "Voice assistants that answer directly in speech, without a detour through text, predict audio tokens in this way. Tone and timing of the answer are then part of what the model generates."
+
+[[papers]]
+paper = "Generative Spoken Language Modeling from Raw Audio"
+authors = "Lakhotia et al."
+year = 2021
+section = "1 Introduction"
+covers = "The motivation of language modeling without text, with the observation that children learn to speak before they read, and the idea: discovered discrete units encode speech into pseudo-text, a language model is trained on the units, and a synthesizer turns units back into speech."
+url = "https://arxiv.org/html/2102.01192#S1"
+
+[[papers]]
+paper = "Generative Spoken Language Modeling from Raw Audio"
+authors = "Lakhotia et al."
+year = 2021
+section = "4 Proposed Systems"
+covers = "The components: self-supervised speech encoders (CPC, wav2vec 2.0, HuBERT) with one vector per 10 or 20 milliseconds, k-means codebooks of 50, 100 or 200 units, and a transformer trained as a causal language model on the unit sequences."
+url = "https://arxiv.org/html/2102.01192#S4"
+
+[[papers]]
+paper = "AudioLM: a Language Modeling Approach to Audio Generation"
+authors = "Borsos et al."
+year = 2022
+section = "III-B Trade-offs of discrete audio representations"
+covers = "The two kinds of tokens: acoustic tokens from SoundStream at 50 Hz with residual quantizers, and semantic tokens from k-means on w2v-BERT embeddings at 25 Hz; acoustic tokens reconstruct well and discriminate phonemes poorly, semantic tokens the reverse."
+url = "https://arxiv.org/html/2209.03143#S3.SS2.6"
+
+[[papers]]
+paper = "AudioLM: a Language Modeling Approach to Audio Generation"
+authors = "Borsos et al."
+year = 2022
+section = "III-C Hierarchical modeling of semantic and acoustic tokens"
+covers = "The three stages, each a separate decoder-only transformer: semantic tokens, coarse acoustic tokens conditioned on the semantic ones, and fine acoustic tokens conditioned on the coarse ones; the coarse quantizers recover speaker identity and recording conditions."
+url = "https://arxiv.org/html/2209.03143#S3.SS3.6"
+
+[[papers]]
+paper = "AudioLM: a Language Modeling Approach to Audio Generation"
+authors = "Borsos et al."
+year = 2022
+section = "III-D Inference"
+covers = "How a prompt is continued through the three stages, with the statement that continuations of a 3-second prompt from an unseen speaker are hardly distinguishable from the original voice."
+url = "https://arxiv.org/html/2209.03143#S3.SS4.6"
+
+[[papers]]
+paper = "AudioLM: a Language Modeling Approach to Audio Generation"
+authors = "Borsos et al."
+year = 2022
+section = "VI Broader Impact"
+covers = "Risks: continuing speech while keeping speaker identity and prosody can be misused for impersonation or for spoofing biometric identification; the authors provide a detector for audio synthesized by the model."
+url = "https://arxiv.org/html/2209.03143#S6.2"

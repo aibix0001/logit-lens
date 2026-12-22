@@ -2,3 +2,48 @@ title = "Neural audio codecs"
 aka = ["SoundStream", "EnCodec"]
 needs = ["image-tokens"]
 order = 100
+status = "card"
+summary = "A neural audio codec compresses sound into a short sequence of discrete tokens and rebuilds the waveform from them. Residual vector quantization gives every time step several tokens, from coarse to fine."
+body = """
+One second of sound is 16,000 or more numbers, far too many positions for a transformer. SoundStream (Zeghidour and colleagues, 2021) has the three parts known from [[image-tokens]]. An encoder shrinks the waveform to a sequence of vectors: in the paper's example, 24,000 samples per second become 75 vectors. A quantizer replaces each vector by entries of a codebook. A decoder rebuilds the waveform.
+
+One codebook is not enough. The authors calculate: 6,000 bits per second at 75 vectors are 80 bits for each vector, and one codebook would need 2^80 entries. Residual vector quantization uses a row of small codebooks. The first picks the entry nearest to the vector. The second picks the entry nearest to what is left, the residual, and so on. Eight codebooks of 1,024 entries give the same 80 bits. The sum of the chosen entries stands for the vector.
+
+Each time step now has a stack of tokens, the first coarse and the later ones fine. Leaving out the later ones lowers the bit rate, and a model trained with a random number of codebooks serves several bit rates. EnCodec (Défossez and colleagues) follows the same design with up to 32 codebooks.
+
+These tokens are the vocabulary of [[spoken-language-models]]. The stack is their difficulty: 75 steps with 8 tokens are 600 tokens for one second.
+"""
+why = "Audio codecs give sound the form of text. Models that speak, and models that generate music, predict the tokens of such a codec."
+formula = ["ŷ = Q_1(r_1) + Q_2(r_2) + … + Q_n(r_n)   with  r_1 = y  and  r_(i+1) = r_i − Q_i(r_i)   (y: encoder output for one time step, Q_i: nearest entry of codebook i, n: number of codebooks)"]
+
+[[papers]]
+paper = "SoundStream: An End-to-End Neural Audio Codec"
+authors = "Zeghidour et al."
+year = 2021
+section = "III Model"
+covers = "The three building blocks, an encoder, a residual vector quantizer and a decoder, trained end-to-end together with a discriminator on a mix of adversarial and reconstruction losses."
+url = "https://arxiv.org/html/2107.03312#S3.2"
+
+[[papers]]
+paper = "SoundStream: An End-to-End Neural Audio Codec"
+authors = "Zeghidour et al."
+year = 2021
+section = "III-C Residual Vector Quantizer:"
+covers = "Why a single codebook fails (6,000 bps at 75 frames per second would need 2^80 vectors), the residual quantizer as a cascade in which each layer quantizes the residual of the one before (8 codebooks of 1,024 entries in the example), and quantizer dropout, which lets one model work at several bit rates."
+url = "https://arxiv.org/html/2107.03312#S3.SS3.6"
+
+[[papers]]
+paper = "High Fidelity Neural Audio Compression"
+authors = "Défossez et al."
+year = 2022
+section = "3.2 Residual Vector Quantization"
+covers = "EnCodec uses the residual vector quantization of SoundStream with at most 32 codebooks of 1,024 entries each, a straight-through estimator and a commitment loss; a variable number of codebooks gives bandwidths from 1.5 to 24 kbps at 24 kHz."
+url = "https://arxiv.org/html/2210.13438#S3.SS2"
+
+[[code]]
+repo = "facebookresearch/encodec"
+commit = "0e2d0aed29362c8e8f52494baf3e6f99056b214f"
+path = "encodec/quantization/core_vq.py"
+lines = [329, 347]
+symbol = "residual = residual - quantized"
+shows = "The loop over the codebooks: each layer quantizes the current residual, the result is subtracted from the residual and added to the output, and the indices of all layers are collected."

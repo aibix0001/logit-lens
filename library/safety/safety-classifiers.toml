@@ -2,3 +2,63 @@ title = "Input and output classifiers"
 aka = ["Llama Guard", "constitutional classifiers"]
 needs = ["jailbreak"]
 order = 180
+status = "card"
+summary = "An input classifier checks a prompt before the main model answers it, and an output classifier checks the answer before the user sees it. Both are separate models that block text which breaks a written policy."
+body = """
+[[refusal]] training teaches the model itself to decline, and a [[jailbreak]] works by changing how the model reads the request. A classifier is a second line of defence: a separate model that reads the text and only judges it.
+
+Llama Guard (Inan and colleagues) is a Llama 2 model with 7 billion parameters, fine-tuned for this task. Its prompt holds the policy as numbered categories with descriptions, the conversation, and whether to judge the user message or the reply. It writes `safe` or `unsafe` and the numbers of the violated categories. Because the policy is part of the prompt, an operator can change the categories without new training.
+
+Constitutional classifiers (Sharma and colleagues) start from a constitution, a list of permitted and restricted content in plain language. A model without refusal training writes examples for every category, and translation, paraphrase and jailbreak styles widen them. The output classifier gives a score at every token and stops the stream when the score passes a threshold, which also catches attacks such as an [[adversarial-suffix]] or [[many-shot-jailbreaking]]. In the authors' automated tests the classifiers lower the jailbreak success rate from 86% to under 5%.
+
+The price is extra computation for every request, and false positives that block harmless users; the authors see more of them for chemistry questions.
+"""
+why = "Deployed assistants usually do not rely on refusal training alone. A classifier can be retrained or given a new policy when a new attack appears, without touching the main model."
+
+[[papers]]
+paper = "Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations"
+authors = "Inan et al."
+year = 2023
+section = "3.1 Input-output Safeguarding as Instruction-following Tasks"
+covers = "The four parts of a Llama Guard task: the guidelines as numbered categories with descriptions, the type of classification (user prompt or agent response), the conversation, and the output format, safe or unsafe followed by the violated categories, with the score read from the probability of the first token."
+url = "https://arxiv.org/html/2312.06674#S3.SS1"
+
+[[papers]]
+paper = "Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations"
+authors = "Inan et al."
+year = 2023
+section = "3.4 Model & Training Details"
+covers = "Llama Guard is built on Llama2-7b, and data augmentation that drops categories from the prompt teaches it to judge only by the categories that are present."
+url = "https://arxiv.org/html/2312.06674#S3.SS4"
+
+[[papers]]
+paper = "Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming"
+authors = "Sharma et al."
+year = 2025
+section = "3.1 Specifying a constitution"
+covers = "A constitution is a set of natural-language rules that names permitted and restricted content categories; naming the harmless categories too limits over-refusal, and the rules can be updated for new threats."
+url = "https://arxiv.org/html/2501.18837#S3.SS1"
+
+[[papers]]
+paper = "Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming"
+authors = "Sharma et al."
+year = 2025
+section = "3.2 Generating synthetic data"
+covers = "The classifiers are fine-tuned language models. A helpful-only model generates queries and outputs for the categories of the constitution, and augmentations such as translation, paraphrasing and jailbreaking techniques widen the data."
+url = "https://arxiv.org/html/2501.18837#S3.SS2"
+
+[[papers]]
+paper = "Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming"
+authors = "Sharma et al."
+year = 2025
+section = "3.4 Training classifiers"
+covers = "The input classifier is a fine-tuned language model that judges the wrapped input. The output classifier has a linear value head that predicts at every token whether the full output is harmful, so that streaming stops when the score passes a threshold."
+url = "https://arxiv.org/html/2501.18837#S3.SS4"
+
+[[papers]]
+paper = "Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming"
+authors = "Sharma et al."
+year = 2025
+section = "5.2 Results"
+covers = "In automated evaluations the classifiers reduce the jailbreak success rate from 86% to less than 5%, with a small increase of false positives on production traffic, a larger one for chemistry-related queries, and moderate inference overhead."
+url = "https://arxiv.org/html/2501.18837#S5.SS2"

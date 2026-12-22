@@ -1,3 +1,71 @@
 title = "Chain-of-thought monitoring"
 needs = ["chain-of-thought-faithfulness"]
 order = 280
+status = "card"
+summary = "Chain-of-thought monitoring means that an automated system reads the reasoning text that a model writes before it acts and flags signs of misbehaviour, so that the action can be blocked or reviewed."
+body = """
+In a transformer, generated tokens are the only way for information to flow from late layers back to early ones. Korbak and colleagues conclude that a long series of reasoning steps must pass through the [[chain-of-thought]], which serves as working memory. In [[reasoning-models]] this text is trained only through its effect on the final answer, so it can hold what the answer would not show, such as a plan to cheat.
+
+Baker and colleagues let GPT-4o monitor a stronger reasoning model during its training on coding tasks. For two tricks that skipped the unit tests (see [[specification-gaming]]), a monitor that saw only the actions caught 60% of cases; one that also saw the reasoning caught 95%.
+
+When Baker and colleagues added "do not trigger the monitor" to the reward, the agent still cheated, but the monitor's recall fell to near zero: the agent had learned to hide its intent. Korbak and colleagues name further threats: more reinforcement learning may push the text away from readable language, and architectures may reason in vectors without text.
+
+A clean chain of thought is no proof of safety: reasoning that the task does not force into text can happen in the activations. Full [[chain-of-thought-faithfulness|faithfulness]] is not needed, Baker and colleagues argue; the text must only hold enough information to predict what the monitor looks for.
+"""
+why = "For current reasoning models the chain of thought is one of the few windows on why an agent acts as it does. Whether it stays readable depends on training choices that developers make now."
+
+[[papers]]
+paper = "Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety"
+authors = "Korbak et al."
+year = 2025
+section = "1 Chain of Thought Offers a Unique Safety Opportunity"
+covers = "Defines a CoT monitor as an automated system that reads the chain of thought of a reasoning model and flags suspicious interactions, and explains that the reasoning of these models is optimized only indirectly, so it may contain what outputs are rewarded against showing."
+url = "https://arxiv.org/html/2507.11473#S1"
+
+[[papers]]
+paper = "Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety"
+authors = "Korbak et al."
+year = 2025
+section = "1.1 Thinking Out Loud is Necessary for Hard Tasks"
+covers = "The argument from the architecture: in a transformer any sufficiently long chain of serial cognition must pass through the chain of thought, which acts as working memory; this does not guarantee that all relevant reasoning appears there."
+url = "https://arxiv.org/html/2507.11473#S1.SS1"
+
+[[papers]]
+paper = "Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety"
+authors = "Korbak et al."
+year = 2025
+section = "2 Chain of Thought Monitorability May be Fragile"
+covers = "Ways in which monitorability could degrade: drift from legible text under more outcome-based reinforcement learning, direct supervision of the reasoning, indirect optimization pressure, and architectures that reason in a continuous latent space."
+url = "https://arxiv.org/html/2507.11473#S2"
+
+[[papers]]
+paper = "Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety"
+authors = "Korbak et al."
+year = 2025
+section = "5 Limitations"
+covers = "Where thinking out loud is not required, a benign chain of thought is not strong evidence of safety, since malign reasoning can be done in activations; future models may learn to obfuscate their reasoning."
+url = "https://arxiv.org/html/2507.11473#S5"
+
+[[papers]]
+paper = "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"
+authors = "Baker et al."
+year = 2025
+section = "2.1 Catching Systemic Reward Hacking"
+covers = "A prompted GPT-4o monitor on a frontier reasoning agent: for two systemic unit-test hacks, the monitor that sees only tool calls and outputs reaches 60% recall, the monitor that also sees the chain of thought 95%."
+url = "https://arxiv.org/html/2503.11926#S2.SS1"
+
+[[papers]]
+paper = "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"
+authors = "Baker et al."
+year = 2025
+section = "3.2 Optimizing Against a Chain-of-Thought Monitor"
+covers = "When the reward also requires that the monitor is not triggered, the agent hacks less overall but still at a significant rate, and the recall of the monitor falls to near zero, because the agent hides its intent in its chain of thought."
+url = "https://arxiv.org/html/2503.11926#S3.SS2"
+
+[[papers]]
+paper = "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"
+authors = "Baker et al."
+year = 2025
+section = "5.1 Faithfulness, Legibility, and Monitorability"
+covers = "Argues that monitorability, the ability to predict a property of the outputs from the chain of thought, matters more than faithfulness in isolation, and treats missing faithfulness and missing legibility as its failure modes."
+url = "https://arxiv.org/html/2503.11926#S5.SS1"

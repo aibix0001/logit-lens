@@ -2,3 +2,48 @@ title = "BLEU and ROUGE"
 aka = ["n-gram overlap metrics"]
 needs = ["benchmark"]
 order = 40
+status = "card"
+summary = "BLEU and ROUGE score a generated text by counting the word sequences (n-grams) that it shares with reference texts written by people. BLEU is built on precision and used for translation, ROUGE on recall and used for summaries."
+body = """
+A translation or a summary has many correct forms, and asking people to rate every output is slow and costly. BLEU and ROUGE replace the rating with a count: how many n-grams (sequences of n words) does the candidate text share with one or more human references?
+
+BLEU, by Papineni and colleagues, measures precision: the share of candidate n-grams that occur in a reference. The count is clipped. A word counts at most as often as it occurs in one reference, so the candidate "the the the the the the the" gets 2/7 against a reference with two "the", not 7/7. BLEU takes the geometric mean of these precisions for n = 1 to 4, computed over the whole test set. Precision alone would favour very short outputs, so a brevity penalty lowers the score when the candidates are shorter than the references.
+
+ROUGE, by Lin, takes the side of the reference. ROUGE-N is n-gram recall: the share of reference n-grams that the candidate contains. ROUGE-L uses the longest common subsequence of candidate and reference. It rewards words in the same order and does not require that they stand next to each other.
+
+Both metrics see only the surface of the words. A correct paraphrase in other words scores low. [[embedding-based-metrics]] were made to repair this.
+"""
+why = "BLEU and ROUGE were the standard scores of translation and summarisation for about two decades and still appear in many result tables. Their blindness to paraphrase is the reason for the metrics that followed."
+formula = ["BLEU = BP · exp(sum over n of w_n · log p_n)   (p_n: clipped n-gram precision, w_n = 1/4 for n = 1..4)", "BP = 1 if c > r, else exp(1 - r/c)   (c: length of the candidates, r: length of the references)", "ROUGE-N = matched n-grams of the references / all n-grams of the references"]
+
+[[papers]]
+paper = "BLEU: a Method for Automatic Evaluation of Machine Translation"
+authors = "Papineni et al."
+year = 2002
+section = "2 The Baseline BLEU Metric"
+covers = "Introduces the comparison of candidate n-grams with reference translations and the modified (clipped) unigram precision, with the example of a candidate of seven times 'the' that gets 2/7."
+url = "https://aclanthology.org/P02-1040.pdf#page=2"
+
+[[papers]]
+paper = "BLEU: a Method for Automatic Evaluation of Machine Translation"
+authors = "Papineni et al."
+year = 2002
+section = "2.3 BLEU details"
+covers = "The full formula: the geometric mean of the modified n-gram precisions up to N = 4 with uniform weights, multiplied by a brevity penalty that is computed over the whole test corpus."
+url = "https://aclanthology.org/P02-1040.pdf#page=5"
+
+[[papers]]
+paper = "ROUGE: A Package for Automatic Evaluation of Summaries"
+authors = "Lin"
+year = 2004
+section = "ROUGE-N: N-gram Co-Occurrence Statistics"
+covers = "Defines ROUGE-N as the n-gram recall between a candidate summary and a set of reference summaries."
+url = "https://aclanthology.org/W04-1013.pdf#page=1"
+
+[[papers]]
+paper = "ROUGE: A Package for Automatic Evaluation of Summaries"
+authors = "Lin"
+year = 2004
+section = "ROUGE-L: Longest Common Subsequence"
+covers = "Explains the use of several references and introduces ROUGE-L, which compares two summaries by their longest common subsequence."
+url = "https://aclanthology.org/W04-1013.pdf#page=2"

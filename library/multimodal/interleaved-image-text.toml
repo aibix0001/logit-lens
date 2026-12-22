@@ -2,3 +2,64 @@ title = "Interleaved image-text models"
 aka = ["Flamingo"]
 needs = ["vision-language-model", "cross-attention"]
 order = 70
+status = "card"
+summary = "Flamingo reads a sequence in which images and text alternate, and writes text. It keeps a pretrained language model frozen and adds new cross-attention layers through which the text positions look at the images."
+body = """
+A web page or a prompt with examples mixes several images with text: image, caption, image, caption, image. Flamingo (Alayrac and colleagues, 2022) models such sequences. It predicts each text token from the text and the images before it.
+
+Two new parts stand between a frozen vision encoder and a frozen language model. The Perceiver Resampler holds a fixed set of learned query vectors that read the image features through [[cross-attention]]. It gives 64 vectors for each image. New blocks are inserted between the layers of the language model. In them the text positions are the queries and the visual vectors are the keys and values. The output of each new block is multiplied by `tanh(α)`, and `α` starts at 0. At the start the model is therefore exactly the pretrained language model.
+
+A mask lets a text token attend only to the last image before it. Earlier images still reach it through the [[self-attention]] of the language model. The model was trained with at most 5 images in a sequence and still gains from prompts with up to 32 examples: [[few-shot-prompting]] with images. The authors say this ability rests on training with 43 million web pages that keep their images in place.
+
+A [[q-former]] also uses learned queries. [[visual-projection]] puts the image vectors into the input sequence and adds no layers.
+"""
+why = "Flamingo showed that a vision-language model can learn a new image task from a few examples in the prompt. Chat models that accept several images in one conversation need the same interleaved input."
+formula = ["y = x + tanh(α) · CrossAttention(x, v)   (x: text states, v: visual vectors of the last image, α: learned number per layer, 0 at the start)"]
+
+[[papers]]
+paper = "Flamingo: a Visual Language Model for Few-Shot Learning"
+authors = "Alayrac et al."
+year = 2022
+section = "2.1 Visual processing and the Perceiver Resampler"
+covers = "The frozen vision encoder and the Perceiver Resampler: learned latent queries cross-attend to a variable number of image or video features and give a fixed number of 64 visual outputs; video frames are sampled at 1 frame per second."
+url = "https://arxiv.org/html/2204.14198#S2.SS1"
+
+[[papers]]
+paper = "Flamingo: a Visual Language Model for Few-Shot Learning"
+authors = "Alayrac et al."
+year = 2022
+section = "2.2 Conditioning frozen language models on visual representations"
+covers = "New cross-attention blocks with feed-forward layers are inserted between the frozen language model layers; a tanh gate with a learnable scalar initialised to 0 makes the model equal to the pretrained language model at initialisation."
+url = "https://arxiv.org/html/2204.14198#S2.SS2"
+
+[[papers]]
+paper = "Flamingo: a Visual Language Model for Few-Shot Learning"
+authors = "Alayrac et al."
+year = 2022
+section = "2.3 Multi-visual input support: per-image/video attention masking"
+covers = "The cross-attention mask: a text token attends only to the visual tokens of the image just before it. Trained with up to 5 images per sequence, the model benefits from up to 32 examples at evaluation."
+url = "https://arxiv.org/html/2204.14198#S2.SS3"
+
+[[papers]]
+paper = "Flamingo: a Visual Language Model for Few-Shot Learning"
+authors = "Alayrac et al."
+year = 2022
+section = "2.4 Training on a mixture of vision and language datasets"
+covers = "The training data: interleaved images and text from about 43 million web pages, on which the few-shot ability relies, and datasets of image-text and video-text pairs; the loss is a weighted sum of text likelihoods per dataset."
+url = "https://arxiv.org/html/2204.14198#S2.SS4"
+
+[[code]]
+repo = "mlfoundations/open_flamingo"
+commit = "655f693fbfa04cd6e9a987d960654624d48917cf"
+path = "open_flamingo/src/helpers.py"
+lines = [236, 279]
+symbol = "class GatedCrossAttentionBlock"
+shows = "An open reimplementation of the gated block: two gate parameters start at 0, and the outputs of the cross-attention and of the feed-forward layer are multiplied by their tanh before they are added to the text states."
+
+[[code]]
+repo = "mlfoundations/open_flamingo"
+commit = "655f693fbfa04cd6e9a987d960654624d48917cf"
+path = "open_flamingo/src/helpers.py"
+lines = [68, 132]
+symbol = "class PerceiverResampler"
+shows = "The resampler: 64 learned latent vectors are repeated for every image and updated by layers that attend to the flattened image features."

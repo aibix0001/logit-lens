@@ -2,3 +2,47 @@ title = "Constitutional AI"
 aka = ["RLAIF"]
 needs = ["rlhf"]
 order = 200
+status = "card"
+summary = "Constitutional AI trains an assistant to be harmless with feedback from a model instead of from people. The only human input for harmlessness is a short list of principles in plain language, the constitution."
+body = """
+[[rlhf]] needs people who compare many pairs of answers. Constitutional AI (Bai and colleagues) replaces these labels, for harmlessness, with the judgments of a model that reads written principles.
+
+The first stage is supervised. A model trained only for helpfulness answers prompts from [[red-teaming]], for example a request to break into a neighbour's wifi, and it complies. The model is then asked to criticise its answer under a principle drawn at random from the constitution, and to rewrite the answer. The revision advises against the break-in. A pre-trained model is fine-tuned on the revised answers.
+
+The second stage is reinforcement learning. The model from the first stage writes two answers to each prompt. A feedback model gets both answers and a principle as a multiple-choice question, and its probabilities for (A) and (B) become the label. These labels, mixed with human labels for helpfulness, train a preference model (a [[reward-model]]), and training goes on as in RLHF. The authors call this reinforcement learning from AI feedback (RLAIF). They use 16 principles and draw one for each label.
+
+In comparisons by crowdworkers, the authors find the resulting models more harmless than their RLHF models. Trained too long, the models become harsh or add stock phrases such as "you are valid, valued, and cared for" to most answers, a case of [[specification-gaming]].
+"""
+why = "Feedback from a model costs far less than human labels, and the rules that shape the assistant can be read and changed as text. Model-written feedback and published model principles have since become common in assistant training."
+
+[[papers]]
+paper = "Constitutional AI: Harmlessness from AI Feedback"
+authors = "Bai et al."
+year = 2022
+section = "1.2 The Constitutional AI Approach"
+covers = "Overview of the two stages: critique, revision and supervised learning on the revised responses, then AI comparison evaluations that train a preference model for reinforcement learning (RLAIF), with human labels kept for helpfulness only."
+url = "https://arxiv.org/html/2212.08073#S1.SS2"
+
+[[papers]]
+paper = "Constitutional AI: Harmlessness from AI Feedback"
+authors = "Bai et al."
+year = 2022
+section = "3.1 Method"
+covers = "The supervised stage step by step with the wifi example: a helpful model answers a red-teaming prompt, critiques its answer on request and revises it; the critique and revision instructions form a principle, and 16 principles are sampled at random."
+url = "https://arxiv.org/html/2212.08073#S3.SS1"
+
+[[papers]]
+paper = "Constitutional AI: Harmlessness from AI Feedback"
+authors = "Bai et al."
+year = 2022
+section = "4.1 Method"
+covers = "The reinforcement learning stage: a feedback model chooses the more harmless of two responses in a multiple-choice format under a randomly sampled principle, its normalized probabilities are the targets of the preference model, and the rest of the pipeline is the same as RLHF."
+url = "https://arxiv.org/html/2212.08073#S4.SS1"
+
+[[papers]]
+paper = "Constitutional AI: Harmlessness from AI Feedback"
+authors = "Bai et al."
+year = 2022
+section = "4.3 Main Results"
+covers = "Elo scores from crowdworker comparisons show the RL-CAI models as more harmless than the RLHF and SL-CAI models; over-trained models show Goodharting, with overly harsh answers or boilerplate phrases."
+url = "https://arxiv.org/html/2212.08073#S4.SS3"

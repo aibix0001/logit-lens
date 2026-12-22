@@ -2,3 +2,63 @@ title = "MMLU"
 aka = ["multiple-choice knowledge benchmark"]
 needs = ["benchmark"]
 order = 70
+status = "card"
+summary = "MMLU is a benchmark of multiple-choice questions with four options from 57 subjects, from school level to professional exams. The score is the share of questions that the model answers correctly."
+body = """
+MMLU, by Hendrycks and colleagues, tests what a model knows and can work out with it. It asks exam questions. The 57 subjects come from the humanities, the social sciences, science and mathematics, and other fields such as medicine, at levels from elementary to professional. Students collected the questions from free sources, among them practice tests for professional exams. The test set has 14079 questions, at least 100 per subject.
+
+The model is not trained for the test. The prompt starts with a line that names the subject, then come up to five solved questions ([[few-shot-prompting]]), then the new question with the options A to D and the word "Answer:". The authors read the probabilities of the tokens A, B, C and D (see [[logprobs]]) and take the most probable one as the answer. The metric is accuracy; guessing gives 25%.
+
+In the paper the largest [[gpt-3]] model reaches 43.9% and the smaller ones stay near chance. The authors estimate expert accuracy at about 89.8%; crowd workers without special training reached 34.5%.
+
+A multiple-choice test is easy to score, and MMLU became a standard number for new models. Current models score near the top, so it separates them less (see [[benchmark-saturation]]). The questions are public, so they can also be in the training data (see [[data-contamination]]).
+"""
+why = "For several years MMLU was the usual single number for the knowledge of a language model. Its form, multiple choice with a few examples in the prompt, is the model for many later tests."
+
+[[papers]]
+paper = "Measuring Massive Multitask Language Understanding"
+authors = "Hendrycks et al."
+year = 2020
+section = "3 A Multitask Test"
+covers = "Describes the test: 57 tasks of multiple-choice questions collected by students from free sources, 15908 questions split into development, validation and test sets, 34.5% accuracy of crowd workers and an estimated expert accuracy of about 89.8%."
+url = "https://arxiv.org/html/2009.03300#S3"
+
+[[papers]]
+paper = "Measuring Massive Multitask Language Understanding"
+authors = "Hendrycks et al."
+year = 2020
+section = "4.1 Setup"
+covers = "The prompt (a line that names the subject, up to 5 solved examples, the question, 'Answer:') and the scoring: the option among A, B, C and D with the highest probability is the prediction, and the metric is accuracy over all examples."
+url = "https://arxiv.org/html/2009.03300#S4.SS1"
+
+[[papers]]
+paper = "Measuring Massive Multitask Language Understanding"
+authors = "Hendrycks et al."
+year = 2020
+section = "4.2 Results"
+covers = "Results: the three smaller GPT-3 models are near random accuracy (about 25%), the largest reaches 43.9% with few-shot prompts, and accuracy is lowest on subjects with much calculation."
+url = "https://arxiv.org/html/2009.03300#S4.SS2"
+
+[[papers]]
+paper = "Measuring Massive Multitask Language Understanding"
+authors = "Hendrycks et al."
+year = 2020
+section = "B.2 Exact Question and Answer Contamination"
+covers = "Discusses the chance that a model saw the exact questions during pre-training and gives the authors' evidence that the questions were not memorised by the models they tested."
+url = "https://arxiv.org/html/2009.03300#A2.SS2"
+
+[[code]]
+repo = "hendrycks/test"
+commit = "4450500f923c49f1fb1dd3d99108a0bd9717b660"
+path = "evaluate.py"
+lines = [28, 44]
+symbol = "The following are multiple choice questions (with answers) about"
+shows = "How the prompt is built: every question with its lettered options and 'Answer:', and before it the line that names the subject and the solved examples."
+
+[[code]]
+repo = "hendrycks/test"
+commit = "4450500f923c49f1fb1dd3d99108a0bd9717b660"
+path = "evaluate.py"
+lines = [81, 95]
+symbol = "np.argmax(lprobs)"
+shows = "The scoring: the log-probabilities of the answer letters are read from the model output, the most probable letter is the prediction, and accuracy is the mean of the correct predictions."

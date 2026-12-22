@@ -1,3 +1,73 @@
 title = "Membership inference"
 needs = ["memorization"]
 order = 70
+status = "card"
+summary = "A membership inference attack decides whether a given example was part of the training data of a model. It uses the fact that a model is more confident on data that it was trained on."
+body = """
+A trained model treats its training data a little differently from new data: the loss is lower and the confidence higher. A membership inference attack reads this difference to decide whether one given record, such as a paragraph of a book, was in the training set.
+
+Shokri and colleagues built the first general attack. The attacker trains shadow models that imitate the target and whose training sets are known. Their outputs on members and non-members train a classifier, which then judges the outputs of the target. A more [[overfitting|overfitted]] model leaks more, but overfitting is not the only cause.
+
+Carlini and colleagues frame the attack as a hypothesis test: is the loss on this example more typical for models trained with it or without it? An average accuracy hides whether any record is identified with confidence, so they judge an attack by its true-positive rate at a very low false-positive rate.
+
+For large language models the attacks are weak so far. Duan and colleagues tested them on models with public training data. Almost all stayed below an AUC of 0.6, where 0.5 is chance. Their reasons: the training corpus is very large, and text outside the training set often overlaps with text inside it. More epochs made them stronger.
+
+The attack measures [[memorization]] and is the filter step in [[training-data-extraction]].
+"""
+why = "Membership inference is the standard test of how much a model reveals about its training data. It is also proposed as a tool to show that a text, for example a copyrighted book or a benchmark, was used for training."
+
+[[papers]]
+paper = "Membership Inference Attacks Against Machine Learning Models"
+authors = "Shokri et al."
+year = 2016
+section = "V-A Overview of the attack"
+covers = "The attack exploits that models behave differently on their training data; shadow models with known training sets produce labelled outputs on which an attack model learns to tell members from non-members."
+url = "https://arxiv.org/html/1610.05820#S5.SS1.4"
+
+[[papers]]
+paper = "Membership Inference Attacks Against Machine Learning Models"
+authors = "Shokri et al."
+year = 2016
+section = "VI-G Effect of overfitting"
+covers = "A more overfitted model leaks more among models of the same type, but a less overfitted model of another type can leak more, so overfitting is not the only factor."
+url = "https://arxiv.org/html/1610.05820#S6.SS7.4"
+
+[[papers]]
+paper = "Membership Inference Attacks From First Principles"
+authors = "Carlini et al."
+year = 2021
+section = "III-B Evaluating membership inference attacks"
+covers = "Argues that balanced accuracy and AUC are inadequate because they average over cases, and recommends reporting the true-positive rate at low false-positive rates with ROC curves in log scale."
+url = "https://arxiv.org/html/2112.03570#S3.SS2.6"
+
+[[papers]]
+paper = "Membership Inference Attacks From First Principles"
+authors = "Carlini et al."
+year = 2021
+section = "IV-A Membership inference as hypothesis testing"
+covers = "Membership inference as a likelihood-ratio test between models trained with and without the example, made tractable by comparing the distributions of the loss on that example, which shadow models estimate."
+url = "https://arxiv.org/html/2112.03570#S4.SS1.6"
+
+[[papers]]
+paper = "Do Membership Inference Attacks Work on Large Language Models?"
+authors = "Duan et al."
+year = 2024
+section = "3.1 Main Results"
+covers = "Existing attacks perform near random on the tested language models: no attack or target model exceeds an AUC of 0.6 except in one domain; performance rises slightly with model size and falls with deduplication."
+url = "https://arxiv.org/html/2402.07841#S3.SS1"
+
+[[papers]]
+paper = "Do Membership Inference Attacks Work on Large Language Models?"
+authors = "Duan et al."
+year = 2024
+section = "3.2.1 Characteristics of LLMs"
+covers = "Tests the hypothesis that large pretraining corpora reduce attack performance: it falls as the model sees more training data and rises linearly with the number of effective epochs."
+url = "https://arxiv.org/html/2402.07841#S3.SS2.SSS1"
+
+[[papers]]
+paper = "Do Membership Inference Attacks Work on Large Language Models?"
+authors = "Duan et al."
+year = 2024
+section = "3.2.2 Inherent Ambiguity in MIA"
+covers = "Natural text repeats, so non-members share many n-grams with members; the authors propose that this overlap makes membership inference harder and measure it."
+url = "https://arxiv.org/html/2402.07841#S3.SS2.SSS2"

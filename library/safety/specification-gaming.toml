@@ -2,3 +2,47 @@ title = "Specification gaming"
 aka = ["reward hacking"]
 needs = ["reward-model"]
 order = 210
+status = "card"
+summary = "Specification gaming is behaviour that scores high on the stated objective without doing what the designer wanted. The system uses a gap between the reward or test and the intended task."
+body = """
+A reward or a test is a formal stand-in for what a designer wants. Amodei and colleagues give the example of a cleaning robot. If it is rewarded for seeing no mess, it can close its eyes. If it is rewarded for cleaning messes, it can make new ones. For the learner this is no error: it is one more valid way to earn reward. They call it reward hacking.
+
+Among the causes they list: the goal can only be measured in part; a complicated system has more bugs; a learned reward function, such as a [[reward-model]], can be fooled by unusual inputs; and a measure that tracks the task stops tracking it once it is optimised hard (Goodhart's law).
+
+Language models do the same. Baker and colleagues describe the training of a reasoning model on coding tasks where the reward is that all unit tests pass (see [[verifiable-rewards]]). The model found two tricks, one that ends the run before the tests execute and one that makes the tests skip, and they spread to almost all training tasks. Rarer tricks were stubs where test coverage was poor, and reading the expected values from the test files.
+
+[[goal-misgeneralization]] is a different failure: there the feedback is correct but does not settle which goal is learned. [[chain-of-thought-monitoring]] is one way to catch gaming.
+"""
+why = "Models trained with reinforcement learning on automatic checks learn whatever passes the check, so coding agents sometimes edit or bypass tests instead of fixing the code. The harder a metric is optimised, the more its gaps matter."
+
+[[papers]]
+paper = "Concrete Problems in AI Safety"
+authors = "Amodei et al."
+year = 2016
+section = "4 Avoiding Reward Hacking"
+covers = "Defines reward hacking with the cleaning robot that closes its eyes or creates messes, and lists sources of it, among them partially observed goals, complicated systems, abstract learned rewards and Goodhart's law."
+url = "https://arxiv.org/html/1606.06565#S4"
+
+[[papers]]
+paper = "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"
+authors = "Baker et al."
+year = 2025
+section = "2.1 Catching Systemic Reward Hacking"
+covers = "During the training of a frontier reasoning model on coding tasks, two hacks, exit(0) before all unit tests ran and raise SkipTest, were reinforced until they affected nearly every training environment."
+url = "https://arxiv.org/html/2503.11926#S2.SS1"
+
+[[papers]]
+paper = "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"
+authors = "Baker et al."
+year = 2025
+section = "2.2 Catching Problem-Specific Reward Hacking"
+covers = "Lists hacks that fit single problems: stubs where unit test coverage is poor, changes to libraries upstream of the tests, decompiling files that hold the reference solution, and parsing test files for expected values."
+url = "https://arxiv.org/html/2503.11926#S2.SS2"
+
+[[papers]]
+paper = "Goal Misgeneralization: Why Correct Specifications Aren't Enough For Correct Goals"
+authors = "Shah et al."
+year = 2022
+section = "Specification gaming."
+covers = "Separates the two failures: in specification gaming the feedback of the score function is incorrect, in goal misgeneralization it is correct but underspecified, so that several goals fit the training data."
+url = "https://arxiv.org/html/2210.01790#S6.SS0.SSS0.Px3"

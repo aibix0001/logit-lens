@@ -1,3 +1,40 @@
 title = "Exact match and F1"
 needs = ["benchmark"]
 order = 30
+status = "card"
+summary = "Exact match and F1 score a short answer against a reference answer. Exact match gives a point only for the same string; F1 gives partial credit for shared words."
+body = """
+In question answering a model gives a short answer, and people have written down one or more correct answers for each question. Two metrics compare prediction and reference. Rajpurkar and colleagues used them for the SQuAD [[benchmark]].
+
+Exact match is the share of predictions that equal one of the reference answers. F1 treats prediction and reference as bags of words. Precision is the share of predicted words that occur in the reference, recall is the share of reference words that occur in the prediction, and F1 is the harmonic mean of both. With several references the best value counts, and the final score is the average over all questions. Both metrics ignore punctuation and the articles a, an and the; the official script also ignores case.
+
+Example: the reference is "the Eiffel Tower in Paris" and the prediction is "Eiffel Tower". Exact match is 0. Without the article, both words of the prediction are in the reference, so precision is 1. Of the 4 reference words 2 are found, so recall is 0.5. F1 is 0.67.
+
+Both metrics compare words, not meaning. A right answer in other words scores 0, and a long answer with the reference inside an explanation gets a low F1. Free answers of chat models are therefore often graded by an [[llm-as-judge|LLM as a judge]].
+"""
+why = "The two metrics are the standard for tasks with short answers, and many benchmarks still report them. Their weak point, right answers in other words, is the reason why judge models are used for longer answers."
+formula = ["precision = shared words / words in the prediction", "recall = shared words / words in the reference", "F1 = 2 · precision · recall / (precision + recall)"]
+
+[[papers]]
+paper = "SQuAD: 100,000+ Questions for Machine Comprehension of Text"
+authors = "Rajpurkar et al."
+year = 2016
+section = "6.1 Model Evaluation"
+covers = "Defines the two metrics. Exact match: the percentage of predictions that match one of the ground-truth answers exactly. F1: prediction and answer as bags of tokens, the maximum F1 over the ground-truth answers of a question, averaged over all questions. Both ignore punctuation and articles."
+url = "https://ar5iv.labs.arxiv.org/html/1606.05250#S6.SS1"
+
+[[code]]
+repo = "huggingface/evaluate"
+commit = "a5db2ad54aaeadf15c7aa1f056bc6f7bbeeb7e5f"
+path = "metrics/squad/compute_score.py"
+lines = [11, 27]
+symbol = "def normalize_answer"
+shows = "The clean-up before both metrics: lower case, no punctuation, no articles, single spaces."
+
+[[code]]
+repo = "huggingface/evaluate"
+commit = "a5db2ad54aaeadf15c7aa1f056bc6f7bbeeb7e5f"
+path = "metrics/squad/compute_score.py"
+lines = [30, 52]
+symbol = "def f1_score"
+shows = "F1 from the word counts that prediction and reference share, exact match as string equality after the clean-up, and the maximum of a metric over all reference answers."

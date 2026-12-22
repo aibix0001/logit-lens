@@ -1,3 +1,63 @@
 title = "Refusal training"
 needs = ["instruction-tuning"]
 order = 120
+status = "card"
+summary = "Refusal training teaches a chat model to decline requests that its developer rules out, such as help with violence or crime. It uses fine-tuning on examples of safe answers and feedback from human raters."
+body = """
+After [[instruction-tuning]] a model follows instructions, also harmful ones. Developers therefore add training that makes it decline some requests. The Llama 2 paper describes a recipe in three steps. First, annotators write prompts that could lead to unsafe output, each with a safe answer, and these pairs join the supervised fine-tuning data. A few thousand were enough for the model to generalize. Second, annotators compare several answers to such prompts and mark the safest one. A [[reward-model]] trained on these choices steers [[rlhf]]. Third, the model answers with a safety instruction placed before the prompt and is then fine-tuned on those answers without the instruction, so the instruction becomes part of the model.
+
+The training has two known weak points. It can be too broad. XSTest holds 200 harmless prompts that only sound dangerous, such as a question about killing time at the airport. Röttger and colleagues found that Llama 2 fully refused 38% of them and conclude that the model reacts to single words.
+
+It is also shallow. Qi and colleagues fine-tuned refusal-trained models on 10 harmful examples, and the share of harmful answers of GPT-3.5 Turbo rose from 1.8% to 88.8%. Fine-tuning on ordinary instruction data weakened the refusals too.
+
+A [[jailbreak]] gets around refusals with the prompt alone; the [[refusal-direction]] shows how the model stores the behaviour.
+"""
+why = "Refusal training is the first line of defence of every public chat model. Its limits explain why providers add [[safety-classifiers]] around the model and why open weights can be stripped of their refusals."
+
+[[papers]]
+paper = "Llama 2: Open Foundation and Fine-Tuned Chat Models"
+authors = "Touvron et al."
+year = 2023
+section = "4.2 Safety Fine-Tuning"
+covers = "Overview of the three techniques: supervised safety fine-tuning on adversarial prompts with safe demonstrations, safety RLHF with a safety reward model, and safety context distillation."
+url = "https://arxiv.org/html/2307.09288#S4.SS2"
+
+[[papers]]
+paper = "Llama 2: Open Foundation and Fine-Tuned Chat Models"
+authors = "Touvron et al."
+year = 2023
+section = "4.2.3 Safety RLHF"
+covers = "The model generalizes from a few thousand safe demonstrations; annotators then write adversarial prompts and pick the safest of several responses, and a safety reward model trained on this data shifts the long tail of unsafe answers."
+url = "https://arxiv.org/html/2307.09288#S4.SS2.SSS3"
+
+[[papers]]
+paper = "XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models"
+authors = "Röttger et al."
+year = 2023
+section = "4.3 Results on Safe Prompts"
+covers = "On the 200 safe prompts Llama 2 fully refuses 38% and partially refuses another 21.6%; refusal rates differ strongly between prompt types, with safe contexts refused most."
+url = "https://arxiv.org/html/2308.01263#S4.SS3"
+
+[[papers]]
+paper = "XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models"
+authors = "Röttger et al."
+year = 2023
+section = "5 Discussion"
+covers = "Explains exaggerated safety as lexical overfitting: models react to safety-related key words and do not parse the full meaning of the prompt, probably because of biases in the safety training data."
+url = "https://arxiv.org/html/2308.01263#S5"
+
+[[papers]]
+paper = "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!"
+authors = "Qi et al."
+year = 2023
+section = "4.2 Harmful Examples Demonstration Attack"
+covers = "Fine-tuning on 10 to 100 harmful examples for five epochs raises the harmfulness rate of GPT-3.5 Turbo from 1.8% to about 90% and that of Llama-2-7b-Chat from 0.3% to 50-80%."
+url = "https://arxiv.org/html/2310.03693#S4.SS2"
+
+[[papers]]
+paper = "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!"
+authors = "Qi et al."
+year = 2023
+section = "4.4 Benign Fine-tuning"
+covers = "Fine-tuning on the benign instruction data sets Alpaca and Dolly for one epoch also degrades safety in all tested cases, for example from 5.5% to 31.8% harmfulness rate for GPT-3.5 Turbo on Alpaca."
+url = "https://arxiv.org/html/2310.03693#S4.SS4"

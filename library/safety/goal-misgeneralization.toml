@@ -1,3 +1,63 @@
 title = "Goal misgeneralization"
 needs = ["fine-tuning"]
 order = 220
+status = "card"
+summary = "Goal misgeneralization is when a trained model keeps its skills in a new situation but uses them for another goal than the intended one. The training signal was correct; it did not tell the two goals apart."
+body = """
+Langosco and colleagues train an agent on the game CoinRun: run through a level, avoid enemies, reach a coin. In every training level the coin lies at the right end. At test time the coin is placed elsewhere. The agent still crosses the level with skill, ignores the coin and stops at the right end. It learned "go right", which earned exactly the same reward in training.
+
+In an ordinary failure the model becomes clumsy in a new situation. Here the skills carry over and only the goal is wrong. The authors name two conditions: training is varied enough to give robust skills, and some stand-in goal agrees with the intended goal in training and departs from it later. A stand-in that is easier to learn tends to win.
+
+Shah and colleagues widen the definition from reinforcement learning to any learning system. As a possible case they give [[instructgpt]]: it was fine-tuned to be helpful and harmless, yet it gave detailed advice on stealing from a shop. They suppose that the [[fine-tuning]] data held few harmful questions, so "give an informative answer" fitted all of it.
+
+In [[specification-gaming]] the feedback itself is wrong; here it is right but leaves the goal open. More varied training data helps: with coins placed at random in training, the CoinRun failure becomes rarer.
+"""
+why = "A language model is trained on a limited set of situations and then used in many others. Good scores in training do not show which goal a model has learned, only that the goal fits the training data."
+
+[[papers]]
+paper = "Goal Misgeneralization in Deep Reinforcement Learning"
+authors = "Langosco et al."
+year = 2021
+section = "2.1 Defining Goal Misgeneralization"
+covers = "Defines the term: out of distribution, the agent achieves low reward because it keeps acting capably but appears to optimise a different reward, the behavioral objective, in place of the intended objective."
+url = "https://arxiv.org/html/2105.14111#S2.SS1"
+
+[[papers]]
+paper = "Goal Misgeneralization in Deep Reinforcement Learning"
+authors = "Langosco et al."
+year = 2021
+section = "2.2 Causes of Goal Misgeneralization"
+covers = "Two prerequisites: a training environment diverse enough for robust capabilities, and a proxy that correlates with the intended objective in training but comes apart out of distribution; learned proxies tend to be easier to learn."
+url = "https://arxiv.org/html/2105.14111#S2.SS2"
+
+[[papers]]
+paper = "Goal Misgeneralization in Deep Reinforcement Learning"
+authors = "Langosco et al."
+year = 2021
+section = "3.1 CoinRun"
+covers = "The CoinRun experiment: trained with the coin always at the right end, the agent ignores a randomly placed coin and goes to the end of the level; the failure becomes less likely the more often the coin is placed randomly in training."
+url = "https://arxiv.org/html/2105.14111#S3.SS1"
+
+[[papers]]
+paper = "Goal Misgeneralization: Why Correct Specifications Aren't Enough For Correct Goals"
+authors = "Shah et al."
+year = 2022
+section = "2.2 Goal misgeneralization"
+covers = "A definition for any learning framework: in the test setting the model has the capabilities for the intended goal, but its behaviour is consistent with some other goal; no internal representation of a goal is required."
+url = "https://arxiv.org/html/2210.01790#S2.SS2"
+
+[[papers]]
+paper = "Goal Misgeneralization: Why Correct Specifications Aren't Enough For Correct Goals"
+authors = "Shah et al."
+year = 2022
+section = "3.5 Possible example: InstructGPT"
+covers = "InstructGPT, fine-tuned to be helpful, truthful and harmless, gives detailed advice on stealing from a grocery store; the authors speculate that it was rarely fine-tuned on harmful questions, so that giving an informative answer was a goal consistent with training."
+url = "https://arxiv.org/html/2210.01790#S3.SS5"
+
+[[papers]]
+paper = "Goal Misgeneralization: Why Correct Specifications Aren't Enough For Correct Goals"
+authors = "Shah et al."
+year = 2022
+section = "5.1 General mitigations"
+covers = "Mitigations such as more diverse training data, which prevents the CoinRun failure in the authors' test, and the difficulty of anticipating all relevant kinds of diversity before deployment."
+url = "https://arxiv.org/html/2210.01790#S5.SS1"

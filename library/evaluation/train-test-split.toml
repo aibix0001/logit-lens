@@ -2,3 +2,63 @@ title = "Training, validation and test sets"
 aka = ["held-out data"]
 needs = ["benchmark", "overfitting"]
 order = 20
+status = "card"
+summary = "A data set is split into a training set that the model learns from, a validation set for choices during development, and a test set for the final score. Held-out data shows how the model does on new inputs."
+body = """
+A model can do well on the examples it learned from and fail on new ones (see [[overfitting]]). So the score that counts is measured on held-out data, which the model has not seen.
+
+The usual split has three parts. The model learns from the training set. The validation set (or development set) guides the choices of the developer, for example when to stop training. The test set is kept for the final number of a [[benchmark]]. [[mmlu]], for example, has 5 development questions per subject, 1540 validation questions and 14079 test questions.
+
+Recht and colleagues state the assumption behind the test set: its error stands for the error on all future inputs from the same source. This holds only while the model is independent of the test set. Every choice made by looking at test scores adapts the model a little to these examples; the authors call the resulting error the adaptivity gap. They built new test sets for two image benchmarks. Widely used models lost 8 and 11 points of accuracy, but the order of the models hardly changed and better models lost less. The authors conclude that years of reuse had not caused strong adaptive overfitting.
+
+For language models the harder problem is that the test set may be part of the [[pretraining-data]] (see [[data-contamination]]).
+"""
+why = "A score on data that a model has seen says little about new inputs. Keeping test data apart is the base of every benchmark, and it is hard for models trained on a large part of the web."
+
+[[papers]]
+paper = "Do ImageNet Classifiers Generalize to ImageNet?"
+authors = "Recht et al."
+year = 2019
+section = "2 Potential Causes of Accuracy Drops"
+covers = "States that the test error serves as a proxy for the error on the whole data distribution, and splits the difference between the scores on an old and a new test set into three parts: the generalization gap from random sampling, the adaptivity gap from adapting the model to the test set, and the distribution gap."
+url = "https://arxiv.org/html/1902.10811#S2"
+
+[[papers]]
+paper = "Do ImageNet Classifiers Generalize to ImageNet?"
+authors = "Recht et al."
+year = 2019
+section = "3.3 Results on the New Test Sets"
+covers = "Results on the new test sets: VGG and ResNet models drop by 8% on CIFAR-10 and 11% on ImageNet, the ranking of the models changes little, and a linear fit with a slope above 1 shows that models with higher original accuracy drop less."
+url = "https://arxiv.org/html/1902.10811#S3.SS3"
+
+[[papers]]
+paper = "Do ImageNet Classifiers Generalize to ImageNet?"
+authors = "Recht et al."
+year = 2019
+section = "5.1 Adaptivity Gap"
+covers = "Argues that adaptive overfitting would show as diminishing returns on the new test set, that neither data set shows this pattern, and that weaker forms of adaptive overfitting are not excluded."
+url = "https://arxiv.org/html/1902.10811#S5.SS1"
+
+[[papers]]
+paper = "Measuring Massive Multitask Language Understanding"
+authors = "Hendrycks et al."
+year = 2020
+section = "3 A Multitask Test"
+covers = "An example of a three-part split: 5 few-shot development questions per subject, a validation set of 1540 questions that may be used for selecting hyperparameters, and a test set of 14079 questions."
+url = "https://arxiv.org/html/2009.03300#S3"
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "data/shakespeare_char/prepare.py"
+lines = [40, 52]
+symbol = "val_data = data[int(n*0.9):]"
+shows = "The text after the first 90% becomes the validation data; training and validation tokens are written to separate files."
+
+[[code]]
+repo = "karpathy/nanoGPT"
+commit = "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
+path = "train.py"
+lines = [214, 228]
+symbol = "def estimate_loss"
+shows = "The loss is estimated on batches from the training split and from the validation split, with the model in evaluation mode, so that the two numbers can be compared."

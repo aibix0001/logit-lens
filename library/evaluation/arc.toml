@@ -2,3 +2,61 @@ title = "Abstraction and Reasoning Corpus"
 aka = ["ARC-AGI"]
 needs = ["benchmark"]
 order = 150
+status = "card"
+summary = "ARC, the Abstraction and Reasoning Corpus, is a set of puzzles on coloured grids. A puzzle shows a few input-output pairs of a hidden rule and asks for the output of a new input. Every puzzle has another rule."
+body = """
+Most benchmarks measure skill at a task, and skill can be bought with training data. For Chollet, intelligence is how efficiently a system acquires a new skill, given what it knew before and how much experience it had. ARC is his attempt to measure that.
+
+A task shows about three demonstration pairs. Each pair is an input grid and an output grid of up to 30 by 30 cells in ten colours. The rule could be "mirror the shape" or "fill the closed areas". The solver gets a new input grid and must build the whole output grid, including its size. Only an exactly correct grid counts. The set has 400 training and 600 evaluation tasks, 200 of them private. The tasks need no language and no world knowledge, only notions that small children have, such as objects and counting.
+
+Every evaluation task follows a new rule, so a solver cannot prepare by memorising. The ARC Prize report states that [[gpt-3]] scored 0% with a direct prompt, and that the best competition score rose only from 20% in 2020 to 33% four years later. In the 2024 competition the best open solution reached 53.5%; the grand prize for 85% was not claimed. The leading language-model approaches use [[test-time-training]]: they fine-tune the model on the demonstration pairs of each task.
+"""
+why = "ARC is the best-known benchmark that tests learning a new rule from a few examples and not stored knowledge. It stayed hard for language models for years, and it made test-time training widely known."
+
+[[papers]]
+paper = "On the Measure of Intelligence"
+authors = "Chollet"
+year = 2019
+section = "III.1.1 What is ARC?"
+covers = "Describes ARC: its goals, the split into 400 training and 600 evaluation tasks (200 private), the format of demonstration and test pairs of grids up to 30 by 30 with 10 symbols, and the scoring by exactly correct output grids."
+url = "https://arxiv.org/html/1911.01547#S3.SS1.SSS1"
+
+[[papers]]
+paper = "On the Measure of Intelligence"
+authors = "Chollet"
+year = 2019
+section = "II.2.1 Intelligence as skill-acquisition efficiency"
+covers = "States the central idea: the intelligence of a system is a measure of its skill-acquisition efficiency over a scope of tasks, with respect to priors, experience and generalization difficulty."
+url = "https://arxiv.org/html/1911.01547#S2.SS2.SSS1"
+
+[[papers]]
+paper = "ARC Prize 2024: Technical Report"
+authors = "Chollet et al."
+year = 2024
+section = "1 Introduction: ARC-AGI"
+covers = "Restates the format of the tasks and the principle that it should not be possible to prepare for a task in advance; the only assumed knowledge is Core Knowledge such as objectness, basic topology and elementary arithmetic."
+url = "https://arxiv.org/html/2412.04604#S1"
+
+[[papers]]
+paper = "ARC Prize 2024: Technical Report"
+authors = "Chollet et al."
+year = 2024
+section = "1.2 Pre-2024 Progress"
+covers = "Progress before 2024: GPT-3 scored 0% on the public evaluation with direct prompting, and the top competition score rose from 20% in 2020 to only 33% four years later."
+url = "https://arxiv.org/html/2412.04604#S1.SS2"
+
+[[papers]]
+paper = "ARC Prize 2024: Technical Report"
+authors = "Chollet et al."
+year = 2024
+section = "2.1 Kaggle Leaderboard"
+covers = "The 2024 competition: a grand prize for 85% on the private evaluation set that was not claimed, and a winning open-source score of 53.5%."
+url = "https://arxiv.org/html/2412.04604#S2.SS1"
+
+[[papers]]
+paper = "ARC Prize 2024: Technical Report"
+authors = "Chollet et al."
+year = 2024
+section = "3.2 Test-Time Training"
+covers = "Explains test-time training as fine-tuning a pre-trained language model on the demonstration pairs of each task at test time, and states that all top transduction approaches with language models use it."
+url = "https://arxiv.org/html/2412.04604#S3.SS2"

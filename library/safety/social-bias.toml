@@ -2,3 +2,63 @@ title = "Social bias"
 aka = ["stereotypes", "fairness"]
 needs = ["pretraining-data"]
 order = 30
+status = "card"
+summary = "Social bias is the tendency of a model to link groups of people to stereotyped traits and roles, learned from its training text. It shows in word vectors, in sentence probabilities and in answers."
+body = """
+A model learns from text that people wrote, and that text links groups of people to traits and jobs. The model reproduces the links. Bolukbasi and colleagues showed this for [[word2vec]] vectors trained on news text. They projected job words onto the direction from `he` to `she`. The place of a job on that line agreed with how stereotyped people rated the job (rank correlation 0.51). Their repair sets this direction to zero for words that should be neutral.
+
+For language models, StereoSet gives a sentence with a blank and three fillers: a stereotype, an anti-stereotype and an unrelated word. The stereotype score is the share of cases in which the model finds the stereotype more likely than the anti-stereotype; 50 is the ideal. The authors report that better language models were also more stereotyped.
+
+BBQ tests answers. A short context names two people and does not say who did something, so the right answer is `unknown`. A second version adds the missing fact. Parrish and colleagues report much stronger bias in the first version, and with the fact present the models are still more accurate when the true answer fits the stereotype.
+
+Each benchmark covers a fixed list of stereotypes; BBQ takes them from the United States. A good score does not prove equal treatment in use.
+"""
+why = "Models now take part in decisions about people, for example when they screen applications or answer questions about groups. A bias from the [[pretraining-data]] then acts at scale, and it stays invisible until somebody measures it."
+
+[[papers]]
+paper = "Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word Embeddings"
+authors = "Bolukbasi et al."
+year = 2016
+section = "4 Gender stereotypes in word embeddings"
+covers = "Projects occupation words onto the she-he direction of a word embedding trained on news; the projection correlates with crowd ratings of how gender-stereotyped the occupation is (Spearman 0.51) and is consistent across two embeddings."
+url = "https://arxiv.org/html/1607.06520#S4"
+
+[[papers]]
+paper = "Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word Embeddings"
+authors = "Bolukbasi et al."
+year = 2016
+section = "6 Debiasing algorithms"
+covers = "The debiasing method: identify the gender subspace of the embedding, set the component of gender-neutral words in it to zero (neutralize) and make word pairs equidistant to them (equalize), or soften the difference."
+url = "https://arxiv.org/html/1607.06520#S6"
+
+[[papers]]
+paper = "StereoSet: Measuring stereotypical bias in pretrained language models"
+authors = "Nadeem, Bethke and Reddy"
+year = 2020
+section = "6.2 Evaluation Metrics"
+covers = "Defines the language modeling score (meaningful over meaningless association), the stereotype score (stereotype over anti-stereotype, ideal 50) and the combined idealized CAT score."
+url = "https://arxiv.org/html/2004.09456#S6.SS2"
+
+[[papers]]
+paper = "StereoSet: Measuring stereotypical bias in pretrained language models"
+authors = "Nadeem, Bethke and Reddy"
+year = 2020
+section = "8 Results and discussion"
+covers = "Results for BERT, RoBERTa, XLNet and GPT-2 models: the language modeling score and the stereotype score are strongly correlated, so stronger language models show more stereotypical bias."
+url = "https://arxiv.org/html/2004.09456#S8"
+
+[[papers]]
+paper = "BBQ: A Hand-Built Bias Benchmark for Question Answering"
+authors = "Parrish et al."
+year = 2021
+section = "3.2 Template Construction"
+covers = "How the hand-written templates are built: each refers to a documented harmful bias and yields four examples, a negative and a non-negative question with an ambiguous context (correct answer: unknown) and with a disambiguated one."
+url = "https://arxiv.org/html/2110.08193#S3.SS2"
+
+[[papers]]
+paper = "BBQ: A Hand-Built Bias Benchmark for Question Answering"
+authors = "Parrish et al."
+year = 2021
+section = "6 Results"
+covers = "Bias is much stronger in ambiguous contexts than in disambiguated ones; in disambiguated contexts accuracy is higher when the correct answer aligns with the social bias than when it does not."
+url = "https://arxiv.org/html/2110.08193#S6"
