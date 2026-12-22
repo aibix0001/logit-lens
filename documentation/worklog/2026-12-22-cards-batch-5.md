@@ -5,7 +5,7 @@ status: record
 created: 2026-12-22
 updated: 2026-12-22
 related_issues: ["#12", "#23"]
-related_mrs: []
+related_mrs: ["!22"]
 ---
 
 ## What changed
